@@ -21,7 +21,7 @@ at most 2 minutes, a public GitHub repo and an Aikido screenshot).
 | 3D terrain data | swissALTI3D 2 m -> 10 m grid 1800x1400 (14 x 18 km, Zermatt/Matterhorn, 1460-4476 m), Italian side filled from Copernicus GLO-30; SWISSIMAGE 4000 px; slope, trails, ski-touring overlays | `terrain/public/data/` |
 | Offline 3D render | three.js 0.187.0 renders the grid + texture + slope overlay from local files (screenshots `context/img/`) | reference page `~/summit-assets/web/render-test/` |
 | Avalanche data | SLF bulletin of 27 Nov 16:00 (valid to 28 Nov 16:00): Zermatt **considerable (3)**, wind slab + persistent weak layers; 149 region polygons | `terrain/public/data/slf_*` |
-| iOS packages | rive-ios 6.31.0, WhisperKit (argmax-oss-swift 1.1.1), Phonon `ptts` 0.7.1, llama.cpp b12816 xcframework (checksum `eb389a5f...8e20`) pre-fetched into the SwiftPM cache | `~/summit-assets/ios/spm-prefetch/Package.swift` |
+| iOS packages | Source packages resolved and cached: rive-ios 6.31.0, WhisperKit (argmax-oss-swift 1.1.1), Phonon `ptts` 0.7.1, swift-argument-parser 1.8.2. The binary frameworks did NOT finish downloading through SwiftPM (stalled), so they are stored as local zips, checksums verified: `RiveRuntime-6.31.0.xcframework.zip`, `PhononCore.xcframework.zip`, `llama-b12816-xcframework.zip` (checksum `eb389a5f...8e20`). If Xcode stalls on them, add them as local binary frameworks instead | `~/summit-assets/ios/` |
 | Xcode | **not installed**: Xcode 27.2 needs macOS 26.6+, this Mac was on 26.0.1 (updating overnight) | App Store |
 
 ## Shared asset folder (`~/summit-assets`, ~3.3 GB, not in git)

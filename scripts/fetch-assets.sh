@@ -33,6 +33,7 @@ get "$R/phonon-31m-en-coreml.zip" "$A/ios/phonon-31m-en-coreml.zip"
 get "$R/PhononCore.xcframework.zip" "$A/ios/PhononCore.xcframework.zip"
 get "$R/ptts-swift-0.7.1.zip" "$A/ios/ptts-swift-0.7.1.zip"
 get https://github.com/ggml-org/llama.cpp/releases/download/b12816/llama-b12816-xcframework.zip "$A/ios/llama-b12816-xcframework.zip"
+get https://github.com/rive-app/rive-ios/releases/download/6.31.0/RiveRuntime.xcframework.zip "$A/ios/RiveRuntime-6.31.0.xcframework.zip"
 [ -d "$A/ios/Models" ] || (cd "$A/ios" && unzip -q phonon-31m-en-coreml.zip && mv phonon-31m-en Models)
 [ -d "$A/ios/ptts-swift" ] || (mkdir -p "$A/ios/ptts-swift" && unzip -q "$A/ios/ptts-swift-0.7.1.zip" -d "$A/ios/ptts-swift")
 [ -d "$A/ios/whisperkit/openai_whisper-base" ] || hf download argmaxinc/whisperkit-coreml --include "openai_whisper-base/*" --local-dir "$A/ios/whisperkit"
