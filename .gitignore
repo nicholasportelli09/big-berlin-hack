@@ -1,0 +1,24 @@
+# deps / builds
+node_modules/
+.next/
+out/
+dist/
+build/
+.vercel/
+.turbo/
+coverage/
+playwright-report/
+test-results/
+
+# secrets
+.env
+.env*.local
+*.pem
+
+# agents / editors
+.claude/worktrees/
+.claude/settings.local.json
+.DS_Store
+*.log
+__pycache__/
+.venv/
