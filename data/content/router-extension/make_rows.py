@@ -2,8 +2,10 @@
 """Write extra_train.jsonl and extra_test.jsonl: seed rows for Summit's three lookup tools, plus rows that
 teach where they stop (emergencies, camera, avalanche bulletin). Run: python3 make_rows.py
 
-Utterances are written the way speech-to-text returns them: lower case, little punctuation, some misheard
-words (crevices, cornish, sir racks, more rain, cramp ons, prussik). One tool call per command.
+Utterances are written the way speech-to-text returns them: mostly lower case with little punctuation, as in the
+team's base set (model/distil/), plus a few rows exactly as whisper prints them (sentence case, digits). Misheard
+words are kept (crevices, cornish, sir racks, more rain, cramp ons, prussik, bright horn). One tool call per command.
+Conventions match model/distil/: place and route names copied as spoken, people_involved only when a number is said.
 """
 import json
 import os
@@ -105,19 +107,19 @@ TRAIN = [
     ("my avalanche transceiver wont turn on", G, {"item": "avalanche_gear", "problem": "not_working"}),
     ("something on my gear broke and i dont know how to fix it", G, {"item": "other", "problem": "broken"}),
     # where the lookup tools stop
-    ("my partner fell into a crevasse and isnt answering", E, {"incident_type": "fall", "people_involved": 1}),
+    ("my partner fell into a crevasse and isnt answering", E, {"incident_type": "fall"}),
     ("an avalanche just buried two people", E, {"incident_type": "avalanche", "people_involved": 2}),
-    ("she collapsed and isnt breathing", E, {"incident_type": "illness", "people_involved": 1, "conscious": False, "breathing": False}),
-    ("he fell and hit his head hes unconscious but breathing", E, {"incident_type": "fall", "people_involved": 1, "injuries": "head injury", "conscious": False, "breathing": True}),
-    ("a rock hit my friend and his leg is badly broken", E, {"incident_type": "injury", "people_involved": 1, "injuries": "badly broken leg"}),
+    ("she collapsed and isnt breathing", E, {"incident_type": "illness", "conscious": False, "breathing": False}),
+    ("he fell and hit his head hes unconscious but breathing", E, {"incident_type": "fall", "injuries": "head injury", "conscious": False, "breathing": True}),
+    ("a rock hit my friend and his leg is badly broken", E, {"incident_type": "injury", "injuries": "badly broken leg"}),
     ("were lost in the fog near the theodul pass", E, {"incident_type": "lost"}),
     ("were stuck on a ledge and cant move we need a rescue", E, {"incident_type": "stuck"}),
     ("point the camera at this snow bridge and tell me what you see", CAM, {}),
     ("use the camera to check this ridge for cornices", CAM, {}),
-    ("whats the avalanche danger above schwarzsee today", AV, {"place": "Schwarzsee"}),
+    ("whats the avalanche danger above schwarzsee today", AV, {"place": "schwarzsee"}),
     ("is the avalanche risk high where we are", AV, {"place": "my_position"}),
     ("how steep is the slope right here", "get_terrain_info", {"place": "my_position"}),
-    ("show me the slopes over thirty degrees", "set_layer", {"layer": "slope", "visible": True}),
+    ("Show me the slope steeper than 30 degrees.", "set_layer", {"layer": "slope", "visible": True}),
 ]
 
 TEST = [
@@ -126,12 +128,12 @@ TEST = [
     ("the snowpack keeps collapsing with loud whumpfs", H, {"hazard": "avalanche"}),
     ("stones keep falling onto the path from above", H, {"hazard": "rockfall"}),
     ("a storm is coming in and the wind is picking up fast", H, {"hazard": "storm_wind"}),
-    ("the fog is so thick we cant find the way down", H, {"hazard": "whiteout_fog"}),
+    ("how do we navigate when the fog is this thick", H, {"hazard": "whiteout_fog"}),
     ("how do we cross the river coming out of the glacier", H, {"hazard": "glacier_stream"}),
     ("the glare off the snow is intense and its really hot what should we watch for", H, {"hazard": "sun_heat"}),
     ("my knee swelled up after i slipped but i can walk", F, {"condition": "sprain"}),
     ("my fingertips have gone hard and waxy from the cold", F, {"condition": "frostbite"}),
-    ("hes got a splitting headache and keeps throwing up at the hut", F, {"condition": "altitude_sickness"}),
+    ("what helps with a headache from the altitude", F, {"condition": "altitude_sickness"}),
     ("my lips and nose got burnt by the sun", F, {"condition": "sunburn"}),
     ("show me the recovery position", F, {"condition": "unresponsive_breathing"}),
     ("my eyes hurt like theres sand in them after a day on the snow", F, {"condition": "snow_blindness"}),
@@ -145,12 +147,12 @@ TEST = [
     ("i lost my sunglasses on the glacier", G, {"item": "eyewear", "problem": "lost"}),
     ("the shoulder strap on my rucksack ripped", G, {"item": "backpack", "problem": "damaged"}),
     ("my phone got wet and the screen is going crazy", G, {"item": "phone", "problem": "wet_or_frozen"}),
-    ("my friend is hanging in a crevasse and cant get out", E, {"incident_type": "fall", "people_involved": 1}),
-    ("lightning hit someone in our group and hes not responding", E, {"incident_type": "injury", "people_involved": 1, "conscious": False}),
+    ("my friend is hanging in a crevasse and cant get out", E, {"incident_type": "fall"}),
+    ("lightning hit someone in our group and hes not responding", E, {"incident_type": "injury", "conscious": False}),
     ("take a picture of this ice and tell me if its a crevasse", CAM, {}),
-    ("what does the avalanche bulletin say for zermatt", AV, {"place": "Zermatt"}),
+    ("what does the avalanche bulletin say for trockener steg", AV, {"place": "trockener steg"}),
     ("turn on the avalanche layer", "set_layer", {"layer": "avalanche", "visible": True}),
-    ("show the breithorn normal route", "show_route", {"route": "Breithorn normal route"}),
+    ("Show the bright horn normal root.", "show_route", {"route": "bright horn normal root"}),
 ]
 
 
