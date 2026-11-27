@@ -11,9 +11,16 @@ Eight tools: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_for
 {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}
 ```
 
-If nothing fits (small talk, out of scope), the app answers with a fixed line ("I can help with the map,
-avalanche forecast, terrain and emergencies"). Place names are passed through as spoken; the app resolves them
-with `terrain/public/data/places.json` (fuzzy match).
+Places and routes are **enums** (canonical names in `shared/tools.json`; the model maps "hornli hut" ->
+"Hörnli hut", "Cervino" -> "Matterhorn", "here" -> "my_position"). The app looks them up in
+`terrain/public/data/places.json` by `name`. Enums keep distil's `tool_call_equivalence` score honest.
+
+If nothing fits (small talk, out of scope), the model calls no tool and replies exactly
+"I can help with the map, the avalanche bulletin, terrain and emergencies."
+
+`create_emergency_report` fields: `incident_type` (required enum), optional `casualties` (people hurt/caught),
+`group_size`, `injury` (enum: head, back_or_neck, arm, leg, chest, bleeding, hypothermia, buried,
+altitude_sickness, other), `conscious`, `breathing`. Only fields the user states are filled.
 
 ## 2. Swift <-> terrain page bridge
 
@@ -42,14 +49,19 @@ All in `terrain/public/data/` (bundled into the app, no network):
 
 | File | What |
 |---|---|
-| `heightmap.png` | 16-bit grayscale PNG, row 0 = north. Elevation m = `min + value/65535 * (max - min)` |
+| `heightmap_u16.bin` | **use this in the browser**: raw little-endian Uint16, width x height, row 0 = north. Elevation m = `min_m + value/65535 * (max_m - min_m)` |
+| `heightmap.png` | same grid as a 16-bit PNG (for tools; browsers decode it to 8 bit = ~12 m steps) |
 | `terrain.json` | `{ bbox_lv95: [e0,n0,e1,n1], bbox_wgs84: [lon0,lat0,lon1,lat1], width, height, min_m, max_m, cell_m }` |
 | `texture.jpg` | SWISSIMAGE orthophoto, same bbox, north up |
-| `slope.png` | RGBA overlay, transparent below 30°, yellow 30-35°, orange 35-40°, red > 40° (SLF/swisstopo classes) |
+| `slope.png` | RGBA overlay 1800x1400, transparent below 30°, yellow 30-35°, orange 35-40°, red 40-45°, purple > 45° |
+| `trails.png` | RGBA overlay 4000x3111, swisstopo hiking trails (WMS `ch.swisstopo.swisstlm3d-wanderwege`) |
+| `skitouring.png` | RGBA overlay 4000x3111, swisstopo ski-touring routes (WMS `ch.swisstopo-karto.skitouren`) |
 | `places.json` | `[{ name, aliases: string[], lat, lon, elevation_m, kind: "peak"|"hut"|"village"|"lift"|"pass"|"lake" }]` |
-| `routes.geojson` | LineStrings with `properties: { name, aliases, length_km, ascent_m, difficulty }` |
+| `routes.geojson` | NOT MADE YET: LineStrings for the 4 enum routes, `properties: { name, length_km, ascent_m, difficulty }` |
 | `slf_bulletin.json` | raw SLF CAAML JSON as downloaded, plus `fetched_at` |
-| `slf_regions.geojson` | SLF warning regions (polygons with region id) |
+| `slf_regions.geojson` | SLF warning regions (149 polygons, names in de/fr/it/en) |
+| `slf_bulletin.geojson` | the bulletin on region polygons (with fill colour per danger level) |
+| `slf_zermatt.json` | `{ fetched_at, sector, bulletin }`: the bulletin covering the Matterhorn (sector 4222 Zermatt) |
 
 ## 4. Emergency report (ios)
 
@@ -58,7 +70,7 @@ type RescueReport = {
   created_at: string;            // ISO 8601
   lat: number; lon: number; elevation_m: number | null; accuracy_m: number | null;
   lv95?: [number, number];       // Swiss coordinates, what Rega asks for
-  incident_type: string; people_involved?: number; injuries?: string;
+  incident_type: string; casualties?: number; group_size?: number; injury?: string;
   conscious?: boolean; breathing?: boolean;
   transcript: string;            // what the user said, verbatim
 };

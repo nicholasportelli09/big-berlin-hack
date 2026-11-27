@@ -1,44 +1,98 @@
-# Setup checklist (finish before Saturday 10:00)
+# Setup and status (prepared night of 27 Nov; read before Saturday 10:00)
 
 Big Berlin Hack: Sat 28 Nov doors 10:00, **Sun 29 Nov 14:00 submission deadline**, 15:30 finalist pitches.
-Check on site: the track brief and judging, whether code may be written before the event, and the submission form
-(an earlier edition asked for a demo video of 2 minutes at most, a public GitHub repo and an Aikido screenshot).
+Check on site: the track brief and judging, whether code may be written before the event (we wrote no app code,
+only data, datasets and setup scripts), and the submission form (an earlier edition asked for a demo video of
+at most 2 minutes, a public GitHub repo and an Aikido screenshot).
 
-## Everyone
-- [ ] GitHub access to this repo (send your username to Nicholas), `git clone`, `sh scripts/new-lane.sh <lane>`.
-- [ ] Claude Code / Codex logged in. Tell your agent: "Read AGENTS.md and follow it."
-- [ ] Join the distil labs Slack: https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g
+## What is ready and tested
 
-## Model lane (the track prize depends on this)
-- [ ] `curl -fsSL https://cli-assets.distillabs.ai/install.sh | sh`, then `distil signup` (browser), `distil whoami`.
-- [ ] Post the account email in #general on the distil Slack to get the extra $150 of credits. `distil billing balance`.
-- [ ] `distil skill install` (Claude Code then knows the whole distil workflow), `brew install llama.cpp`.
-- [ ] ~15 GB free disk for merging a 2B model. An 8 GB Mac can merge 2B; do not try 4B.
-- [ ] Read https://github.com/distil-labs/hackathon `hackathon.md` (20 min). Saturday: upload the Dataset first thing,
-      train 2B and 0.8B at once, merge + run the first model on the laptop on Saturday evening.
+| Area | State | Where |
+|---|---|---|
+| distil CLI 0.43.0 + agent skill | installed; **not logged in** (needs a browser, see below) | `~/.local/bin/distil`, `distil skill install` done |
+| Training data | 100 train / 50 test rows, distil `chat-completion` format, validated against the schema, no overlap | `model/distil/` (built from `model/seed/` by `python3 model/build_distil.py`) |
+| distil config | Qwen3.5-2B student, hackathon settings, 2 mutators, validator | `model/distil/config.yaml` |
+| Tool schema | 8 tools, places/routes as enums | `shared/tools.json`, `context/CONTRACT.md` |
+| Baseline (offline, llama.cpp) | base **Qwen3.5-2B Q4_K_M: 0.78** exact match (0.92 right tool, 0.77 s); base **0.8B Q8_0: 0.50**. Weakest: emergency reports (2B 4/9, 0.8B 0/9) and zoom/overview commands | `model/results.jsonl`, `python3 model/eval_local.py` |
+| Fine-tune import path | rehearsed end to end with a dummy LoRA on 0.8B: merge -> GGUF f16 -> Q8_0 -> llama-server -> eval (same score as base, as expected). ~2 min | steps below |
+| Speech in | WhisperKit `openai_whisper-base` (Core ML) + tokenizer stored locally; transcribed a Phonon clip word for word in 2 s on this Mac | `~/summit-assets/ios/whisperkit/` |
+| Speech out | Phonon 31m (English, Apache 2.0): CLI on Mac 6.3 s audio in 0.57 s; iOS Swift package + Core ML model folder ready | `~/summit-assets/ios/` |
+| Gradium online API | Python SDK `gradium` 0.6.5 installed; **no API key yet** | `~/summit-assets/tools/gradium-venv` |
+| 3D terrain data | swissALTI3D 2 m -> 10 m grid 1800x1400 (14 x 18 km, Zermatt/Matterhorn, 1460-4476 m), Italian side filled from Copernicus GLO-30; SWISSIMAGE 4000 px; slope, trails, ski-touring overlays | `terrain/public/data/` |
+| Offline 3D render | three.js 0.187.0 renders the grid + texture + slope overlay from local files (screenshots `context/img/`) | reference page `~/summit-assets/web/render-test/` |
+| Avalanche data | SLF bulletin of 27 Nov 16:00 (valid to 28 Nov 16:00): Zermatt **considerable (3)**, wind slab + persistent weak layers; 149 region polygons | `terrain/public/data/slf_*` |
+| iOS packages | rive-ios 6.31.0, WhisperKit (argmax-oss-swift 1.1.1), Phonon `ptts` 0.7.1, llama.cpp b12816 xcframework (checksum `eb389a5f...8e20`) pre-fetched into the SwiftPM cache | `~/summit-assets/ios/spm-prefetch/Package.swift` |
+| Xcode | **not installed**: Xcode 27.2 needs macOS 26.6+, this Mac was on 26.0.1 (updating overnight) | App Store |
 
-## iOS lane
-- [ ] **Xcode** from the App Store (~15 GB with the iOS platform, slow on venue Wi-Fi), opened once, iOS platform installed.
-- [ ] Xcode > Settings > Accounts: sign in with your Apple ID (a free account can run on your own phone for 7 days).
-- [ ] iPhone: Settings > Privacy & Security > Developer Mode on, then connect it by cable and trust the Mac.
-- [ ] iPhone on iOS 18 or newer (Phonon needs it); iPhone 15 Pro or newer for the 2B model (8 GB RAM).
-- [ ] Gradium API key from https://gradium.ai (free plan) into `.env.local` as `GRADIUM_API_KEY`; never in git.
-- [ ] Rive: a free account adds a short Rive splash to every animation. Decide whether we use Rive at all.
+## Shared asset folder (`~/summit-assets`, ~3.3 GB, not in git)
 
-## Offline assets already downloaded on Nicholas's Mac (`~/summit-models/`)
-| What | File |
-|---|---|
-| Base models for the baseline score | `base-gguf/Qwen3.5-2B-Q4_K_M.gguf`, `base-gguf/Qwen3.5-0.8B-Q8_0.gguf` |
-| Base weights for merging (HF cache) | `Qwen/Qwen3.5-2B`, `Qwen/Qwen3.5-0.8B` |
-| Speech recognition (WhisperKit, Core ML) | `ios/whisperkit/openai_whisper-base/` |
-| Offline voice (Gradium Phonon) | `ios/phonon-31m-en-coreml.zip`, `ios/PhononCore.xcframework.zip`, `ios/ptts-swift-0.7.1.zip` |
-| On-device LLM runtime | `ios/llama-b12816-xcframework.zip` |
+```
+models/base-gguf/   Qwen3.5-2B-Q4_K_M.gguf, Qwen3.5-0.8B-Q8_0.gguf      (baseline + smoke tests)
+ios/                Models/ (Phonon Core ML, add to Xcode as folder ref "Models"), ptts-swift/, *.zip,
+                    llama-b12816-xcframework.zip, whisperkit/openai_whisper-base + tokenizers/, spm-prefetch/
+tools/              llama.cpp-src (tag b12774 = installed llama-server), ptts (Phonon CLI), gradium-venv,
+                    make_dummy_adapter.py
+web/                three-0.187.0/ (offline copy), render-test/ (reference page)
+reference/          distil-hackathon (hackathon.md, examples/tools/merge.py, score_local.py)
+rehearsal/          dummy adapter used to test the import path
+```
+HF cache (`~/.cache/huggingface`): full `Qwen/Qwen3.5-2B` and `Qwen/Qwen3.5-0.8B` weights for merging.
+Teammates: `sh scripts/fetch-assets.sh` rebuilds the folder (add `--with-merge-weights` on the merging Mac),
+or copy it from Nicholas by AirDrop / USB.
 
-AirDrop or USB-stick these to teammates rather than downloading them again at the venue.
+## Needs a human (could not be done unattended)
 
-## Data sources (open, verified 27 Nov)
-- SLF bulletin, CC BY 4.0, credit "SLF" + link + valid time: `https://aws.slf.ch/api/bulletin/caaml/en/json`
-- SLF warning regions: `https://aws.slf.ch/api/warningregion/warnregionDefinition/current/geojson`
-- swissALTI3D tiles (STAC): `https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissalti3d/items?bbox=...`
-- swisstopo WMTS (slope > 30°, ski routes, imagery): `https://wmts.geo.admin.ch/1.0.0/{layer}/default/current/3857/{z}/{x}/{y}.{ext}`
-- Credit "© swisstopo" on screen.
+1. **distil labs login:** `distil signup` (or `distil auth`) opens a browser. Then `distil whoami`, post the account
+   email in #general on the distil Slack for +$150 credits
+   (https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g),
+   `distil billing balance`.
+2. **Xcode:** after the macOS update, App Store -> Xcode -> Get (~15 GB incl. iOS platform). Open it once, install
+   the iOS platform, Settings -> Accounts -> add Apple ID.
+3. **iPhone:** iOS 18+ (Phonon needs it), Settings -> Privacy & Security -> Developer Mode on, connect by cable,
+   trust the Mac. iPhone 15 Pro or newer for the 2B model.
+4. **Gradium API key:** sign up at https://gradium.ai (free plan: 20k credits/month), put the key in `.env.local`
+   as `GRADIUM_API_KEY` (key starts `gd_`). Test: `~/summit-assets/tools/gradium-venv/bin/python` with the SDK.
+5. **Rive:** files from a free account play a short Rive splash; decide whether we use Rive or plain SwiftUI motion.
+
+## Saturday morning, in this order
+
+1. `cd big-berlin-hack && git pull && python3 data/fetch_slf.py` (fresh bulletin).
+2. Model lane, first thing (training takes ~30 min for 2B; start before anything else):
+   ```sh
+   distil whoami                                   # logged in?
+   # In Claude Code: "Use the distil-cli skill. Upload model/distil as the root Dataset, run the teacher
+   # evaluation, smoke 128 rows, then generate 1500 and train Qwen3.5-2B and Qwen3.5-0.8B in parallel."
+   ```
+   Read 15-20 generated rows before the full generation. Keep the test set frozen; label fixes go in a log.
+3. Saturday evening, import the first trained model (rehearsed tonight with a dummy adapter):
+   ```sh
+   A=~/summit-assets; V=model/.venv/bin/python        # venv already has torch/transformers/peft/gguf
+   distil slm download --destination my-model <slm-id> && tar -xf my-model/model.tar -C my-model
+   $V $A/reference/distil-hackathon/examples/tools/merge.py my-model my-model-merged
+   $V $A/tools/llama.cpp-src/convert_hf_to_gguf.py my-model-merged --outfile my-model-f16.gguf --outtype f16
+   llama-quantize my-model-f16.gguf my-model.gguf Q4_K_M          # Q8_0 for the 0.8B
+   llama-server -m my-model.gguf --jinja --port 8080 --chat-template-kwargs '{"enable_thinking": false}'
+   python3 model/eval_local.py --label tuned-2B-it1             # compare with the base rows in results.jsonl
+   rm -rf my-model-merged my-model-f16.gguf                     # frees ~5 GB
+   ```
+   The `model/.venv` is created by `uv venv --python 3.12 model/.venv && uv pip install --python model/.venv/bin/python torch transformers peft accelerate openai gguf`.
+4. iOS lane, after Xcode: new SwiftUI app (iOS 18), add packages (they resolve from cache): `ptts` from
+   `https://github.com/gradium-ai/xn-ptts.git` 0.7.1, `WhisperKit` from `https://github.com/argmaxinc/argmax-oss-swift`
+   1.1.1, `RiveRuntime` from `https://github.com/rive-app/rive-ios` 6.31.0, and llama.cpp as a local binary target
+   from `~/summit-assets/ios/llama-b12816-xcframework.zip` (wrapper: `examples/llama.swiftui/llama.cpp.swift/LibLlama.swift`
+   in `~/summit-assets/tools/llama.cpp-src`). Bundle: `ios/Models` (Phonon), the WhisperKit model folder, the GGUF,
+   and `terrain/` built page. Set Excluded Architectures = x86_64 (Phonon is arm64 only).
+
+## Findings that change how we build
+
+- distil scores tool calls by exact equivalence, so places/routes/injuries are enums, not free text.
+- distil's own demo advice: run the model on a laptop with the network off. Plan B for us if iOS slips.
+- The base model invents emergency details the user never said (e.g. `casualties: 0`, `breathing: true`). That is
+  the fine-tune's clearest win to show.
+- Browsers decode 16-bit PNG to 8 bit; load `heightmap_u16.bin` instead (tested).
+- WKWebView: `fetch()` of `file://` URLs is blocked; serve the bundled page through a `WKURLSchemeHandler`
+  (e.g. `summit://`) or inline the data. Not tested yet (no Xcode).
+- SLF asks apps not to poll and to show "SLF" + link + valid time, and mark expired data (CC BY 4.0).
+  swisstopo: show "© swisstopo".
+- Free Apple ID: apps signed for 7 days, enough for the weekend. The "increased memory limit" entitlement may
+  need a paid account; the 2B Q4 model (1.3 GB) should fit without it on an 8 GB iPhone (not measured).

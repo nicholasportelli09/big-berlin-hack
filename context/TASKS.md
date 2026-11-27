@@ -19,16 +19,17 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 
 | Task | Lane | Owner | Status | Notes |
 |---|---|---|---|---|
-| Everyone: finish `context/SETUP.md` before Saturday | all | everyone | todo | Xcode, accounts, API keys |
-| Upload seed data + start first distil labs training run (Sat morning, first thing) | model | | todo | data in `model/distil/` |
-| Eval script: fine-tuned vs base on `model/distil/test.jsonl` | model | | todo | numbers go on the final slide |
-| Run the exported model locally with llama.cpp, Wi-Fi off | model | | todo | |
-| Terrain page: load heightmap + texture, orbit camera | terrain | | todo | |
-| Terrain: overlays (slope > 30°, avalanche region colour, routes) + `window.summit.apply(cmd)` | terrain | | todo | see CONTRACT |
-| iOS shell: WKWebView loading bundled `terrain/dist`, bridge | ios | | todo | |
-| iOS: push-to-talk -> whisper -> model -> tool call -> webview / answer | ios | | todo | |
-| iOS: TTS (Phonon offline, AVSpeechSynthesizer fallback) | ios | | todo | |
-| iOS: emergency report screen (coords, copy, SMS draft to 112) | ios | | todo | |
-| Data: refresh SLF bulletin on Saturday morning | data | | todo | `data/fetch_slf.py` |
-| Content packs read aloud by lookup tools (hazards, first aid, gear fixes, avalanche levels, emergency signals), proposed tools `get_hazard_advice` / `get_first_aid` / `get_gear_fix`, SLF warning regions | data | Wiktor + Claude (cloud) | doing | branch `lane/content`, files in `data/content/` |
-| Pitch: 3-minute demo script + model-vs-base slide | pitch | | todo | |
+| Pre-event setup (data, dataset, baselines, assets) | all | Claude (prep) | done | see `context/SETUP.md` |
+| distil login + Slack credits | model | Nicholas | todo | needs a browser, before 10:00 |
+| Install Xcode after macOS update, Apple ID, iPhone Developer Mode | ios | Nicholas | todo | Xcode 27.2 needs macOS 26.6+ |
+| Gradium API key into `.env.local` | ios | | todo | |
+| Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | | todo | first thing Saturday |
+| Import first trained model, `model/eval_local.py` vs base | model | | todo | Saturday evening; commands in SETUP.md |
+| `routes.geojson` for the 4 enum routes | data | | todo | trace from `trails.png` / swisstopo |
+| Terrain page: grid + texture + overlays + `window.summit.apply(cmd)` | terrain | | todo | reference render: `~/summit-assets/web/render-test/` |
+| iOS shell: WKWebView via WKURLSchemeHandler, bridge | ios | | todo | see CONTRACT section 2 |
+| iOS: push-to-talk -> WhisperKit -> llama.cpp -> tool call -> webview / Phonon | ios | | todo | |
+| iOS: emergency report screen (coords, LV95, SMS draft to 112) | ios | | todo | |
+| Refresh SLF bulletin Saturday morning and before the demo | data | | todo | `python3 data/fetch_slf.py` |
+| Content packs read aloud by lookup tools (hazards, first aid, gear fixes, avalanche levels, emergency signals), proposed tools `get_hazard_advice` / `get_first_aid` / `get_gear_fix`, SLF warning regions | data | Wiktor + Claude (cloud) | doing | branch `lane/content`, files in `data/content/`. New tools must be added to `shared/tools.json` + seed rows BEFORE the first distil upload (`python3 model/build_distil.py`) |
+| Pitch: 2-min demo video + model-vs-base slide | pitch | | todo | numbers from `model/results.jsonl` only |

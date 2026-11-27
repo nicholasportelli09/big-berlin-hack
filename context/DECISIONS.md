@@ -12,3 +12,8 @@ wrong, ask a human.
 | 2026-11-27 | Nicholas + Claude | 3D terrain is a Three.js page in `terrain/`, bundled into the iOS app's WKWebView; it also runs in a desktop browser | Terrain lane can build and test without Xcode; laptop Plan B demo for free |
 | 2026-11-27 | Nicholas + Claude | One demo region only: Zermatt / Matterhorn, preprocessed to a heightmap + texture before the event | 3D tiles streaming is out of scope; offline means bundled data |
 | 2026-11-27 | Nicholas + Claude | Never say "safe"; avalanche info is always the official SLF bulletin with its issue time | Honesty + liability; judges will ask |
+| 2026-11-27 | Claude (prep) | Places, routes and injuries are enums in `shared/tools.json`; emergency fields are `casualties`, `group_size`, `injury`, `conscious`, `breathing` | distil's `tool_call_equivalence` is exact; free text would fail correct answers |
+| 2026-11-27 | Claude (prep) | Student plan: Qwen3.5-2B (accuracy, base 0.78) and Qwen3.5-0.8B (phone speed, base 0.50) trained in parallel on the same Dataset | distil recommends Qwen3.5 2B-4B for tool calls; 4B is too heavy to merge on an 8 GB Mac |
+| 2026-11-27 | Claude (prep) | Speech recognition: WhisperKit `openai_whisper-base` (Core ML), tested offline. whisper.cpp not set up | WhisperKit worked end to end on the Mac; Core ML runs on the Neural Engine |
+| 2026-11-27 | Claude (prep) | The test set (`model/seed/test.jsonl`, 50 rows) is hand-written and frozen; never train on it | It is the "beats the base model" proof |
+| 2026-11-27 | Claude (prep) | Web view loads `heightmap_u16.bin`, not the 16-bit PNG | Browsers decode PNG to 8 bit (~12 m terraces) |

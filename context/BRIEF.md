@@ -22,7 +22,7 @@
 ## Scope (in priority order; cut from the bottom)
 1. Fine-tuned tool-calling model (distil labs) + eval vs base. **Must ship.**
 2. 3D terrain view (Three.js) of one region with slope + avalanche overlays, controlled by tool calls.
-3. Voice in (whisper.cpp / WhisperKit, offline) and voice out (Gradium Phonon offline; AVSpeechSynthesizer fallback).
+3. Voice in (WhisperKit, offline, tested) and voice out (Gradium Phonon offline; AVSpeechSynthesizer fallback).
 4. Emergency report screen.
 5. Camera hazard view (stretch). Wording: "possible hazards visible", never "safe".
 
@@ -33,15 +33,15 @@
 
 ## Stack
 - iOS app: SwiftUI shell, WKWebView with a bundled Three.js terrain page (works offline), Rive for UI motion.
-- On-device AI: distil labs fine-tuned small model (GGUF via llama.cpp), whisper.cpp or WhisperKit for speech
+- On-device AI: distil labs fine-tuned small model (GGUF via llama.cpp), WhisperKit for speech
   recognition, Gradium Phonon for offline speech, Gradium API for online voice when there is signal.
 - Data: swisstopo swissALTI3D (elevation) + SWISSIMAGE (imagery) for one region, SLF avalanche bulletin (CAAML).
 - Plan B demo if iOS integration slips: the same terrain page + model on a laptop with Wi-Fi off (llama.cpp server).
 
 ## Demo region
-Zermatt / Matterhorn, LV95 bbox E 2'614'000 to 2'628'000, N 1'086'000 to 1'100'000 (14 x 14 km).
+Zermatt / Matterhorn / Monte Rosa hut, LV95 bbox E 2'614'000 to 2'632'000, N 1'086'000 to 1'100'000 (18 x 14 km).
 
 ## Links
 - distil labs docs: https://www.distillabs.ai/docs/getting-started/overview/ (demos: https://www.distillabs.ai/demos/)
-- Setup checklist for the team: `context/SETUP.md`
-- Submission deadline / judging: _fill in on site_
+- Setup, status and Saturday steps: `context/SETUP.md` (read first)
+- Schedule: Sat 28 Nov 10:00 start, **Sun 29 Nov 14:00 submission**, 15:30 finalist pitches. Judging: confirm on site.
