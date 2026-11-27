@@ -30,4 +30,5 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | iOS: TTS (Phonon offline, AVSpeechSynthesizer fallback) | ios | | todo | |
 | iOS: emergency report screen (coords, copy, SMS draft to 112) | ios | | todo | |
 | Data: refresh SLF bulletin on Saturday morning | data | | todo | `data/fetch_slf.py` |
+| Content packs read aloud by lookup tools (hazards, first aid, gear fixes, avalanche levels, emergency signals), proposed tools `get_hazard_advice` / `get_first_aid` / `get_gear_fix`, SLF warning regions | data | Wiktor + Claude (cloud) | doing | branch `lane/content`, files in `data/content/` |
 | Pitch: 3-minute demo script + model-vs-base slide | pitch | | todo | |
