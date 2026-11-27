@@ -1,0 +1,20 @@
+[
+  {"name": "Matterhorn", "aliases": ["the Matterhorn", "Cervino", "Monte Cervino", "the summit"], "lat": 45.97639, "lon": 7.65861, "kind": "peak", "source": "known summit coordinates (gazetteer lookup returned lifts only)"},
+  {"name": "Hörnli hut", "aliases": ["Hörnlihütte", "Hornli hut", "Hoernli hut", "Hörnli hütte", "the hut"], "lat": 45.98214, "lon": 7.67695, "kind": "hut"},
+  {"name": "Zermatt", "aliases": ["the village", "town"], "lat": 46.01754, "lon": 7.74657, "kind": "village"},
+  {"name": "Gornergrat", "aliases": ["Gornergrat station", "Gornergrat summit"], "lat": 45.98332, "lon": 7.78463, "kind": "lift"},
+  {"name": "Breithorn", "aliases": ["the Breithorn"], "lat": 45.94101, "lon": 7.74773, "kind": "peak"},
+  {"name": "Monte Rosa hut", "aliases": ["Monte-Rosa-Hütte", "Monte Rosa Hütte", "Monte Rosa"], "lat": 45.95693, "lon": 7.81454, "kind": "hut"},
+  {"name": "Klein Matterhorn", "aliases": ["Little Matterhorn", "Matterhorn Glacier Paradise", "Glacier Paradise"], "lat": 45.93941, "lon": 7.73021, "kind": "lift"},
+  {"name": "Schwarzsee", "aliases": ["Black Lake", "Schwarzsee Paradise"], "lat": 45.99080, "lon": 7.70683, "kind": "lake"},
+  {"name": "Theodul pass", "aliases": ["Theodulpass", "Col de Saint Théodule", "Theodule"], "lat": 45.94331, "lon": 7.70883, "kind": "pass"},
+  {"name": "Riffelsee", "aliases": ["Riffel lake", "Riffelsee lake"], "lat": 45.98338, "lon": 7.76209, "kind": "lake"},
+  {"name": "Trockener Steg", "aliases": ["Trockener Steg station"], "lat": 45.97186, "lon": 7.72171, "kind": "lift"},
+  {"name": "Furi", "aliases": ["Furi station"], "lat": 46.00182, "lon": 7.73243, "kind": "lift"},
+  {"name": "Riffelberg", "aliases": ["Riffelberg station"], "lat": 45.98928, "lon": 7.75895, "kind": "lift"},
+  {"name": "Rotenboden", "aliases": ["Rotenboden station"], "lat": 45.98487, "lon": 7.76491, "kind": "lift"},
+  {"name": "Gandegg hut", "aliases": ["Gandegghütte", "Gandegg"], "lat": 45.96418, "lon": 7.72547, "kind": "hut"},
+  {"name": "Furggsattel", "aliases": ["Furgg saddle", "Furgg"], "lat": 45.95156, "lon": 7.70288, "kind": "pass"},
+  {"name": "Kleiner Pollux", "aliases": ["Little Pollux"], "lat": 45.94848, "lon": 7.79467, "kind": "peak"},
+  {"name": "Rothorn", "aliases": ["Unterrothorn", "Rothorn station"], "lat": 46.02163, "lon": 7.79805, "kind": "lift"}
+]
