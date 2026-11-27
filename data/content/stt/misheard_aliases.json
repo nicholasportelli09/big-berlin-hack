@@ -1,0 +1,20 @@
+{
+  "source": "model/stt-test/transcripts.csv on lane/prep (whisper.cpp base.en and small.en, two macOS voices, clean and wind noise, 2026-11-27)",
+  "note": "Only mis-hearings that whisper actually produced in that test. Proposed additions to the aliases in terrain/public/data/places.json and routes.geojson.",
+  "places": {
+    "Hörnlihütte": ["hunley heart", "harnley heart", "harnley hot", "hornley hot"],
+    "Breithorn": ["bright horn", "brief or", "bright or"]
+  },
+  "routes": {
+    "Breithorn normal route": ["bright horn normal rude", "brief or normal route", "bright or normal root"]
+  },
+  "words": {
+    "crevasse": ["crivast", "cravas", "cravass", "kravast"],
+    "route": ["road", "root", "rude"],
+    "fall": ["full"],
+    "isn't breathing": ["i isn't breathing", "ice breathing", "i some breathing", "i sent breathing"],
+    "crack ahead": ["cracker had", "crack a head", "cracka had"],
+    "steeper": ["deeper"],
+    "hut staffed": ["hub start", "hubstaffed", "hud staffed", "hub staffed"]
+  }
+}
