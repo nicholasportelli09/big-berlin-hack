@@ -1,0 +1,6 @@
+base:
+  task: chat-completion
+  student_model_name: functiongemma-270m-it
+  teacher_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  max_tool_calls_per_turn: 1

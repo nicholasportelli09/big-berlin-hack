@@ -1,0 +1,194 @@
+{
+  "task_description": "You are the voice command router of Summit, a fully offline alpine assistant app for the Zermatt / Matterhorn region of the Swiss Alps. The input is a speech-to-text transcript of what a ski tourer or alpinist said: often lower case, unpunctuated, with filler words and recognition errors in place names. Respond with exactly one tool call that performs the request. Pass place and route names through as the user said them (the app fuzzy-matches them); use 'my_position' when the user means where they are now ('here', 'where I am', 'my location'). For emergencies always call create_emergency_report and fill only the fields the user actually stated.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "fly_to",
+        "description": "Move the 3D map camera to a named place in the Zermatt / Matterhorn region, or to the user's own position.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "description": "Place name as the user said it (e.g. 'Matterhorn', 'Hörnli hut', 'Zermatt', 'Gornergrat', 'Breithorn', 'Monte Rosa hut', 'Klein Matterhorn', 'Schwarzsee', 'Theodul pass', 'Riffelsee'), or 'my_position'."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_layer",
+        "description": "Show or hide a map overlay.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "string",
+              "enum": [
+                "slope",
+                "avalanche",
+                "routes",
+                "satellite",
+                "topo"
+              ],
+              "description": "slope = terrain steeper than 30 degrees; avalanche = SLF danger by warning region; routes = hiking and ski-touring routes; satellite = aerial imagery; topo = topographic map."
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "true to show, false to hide."
+            }
+          },
+          "required": [
+            "layer",
+            "visible"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_view",
+        "description": "Change how the 3D map is viewed.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "top_down",
+                "first_person",
+                "follow_me",
+                "zoom_in",
+                "zoom_out"
+              ]
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "show_route",
+        "description": "Highlight a known route on the map and read its key facts (length, ascent, difficulty).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "description": "Route name as the user said it, e.g. 'Hörnli ridge', 'Breithorn normal route', 'Monte Rosa hut trail', 'Gornergrat to Riffelsee'."
+            }
+          },
+          "required": [
+            "route"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_avalanche_forecast",
+        "description": "Read the locally stored official SLF avalanche bulletin for a place (danger level, critical aspects and elevations, avalanche problems, issue time).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "description": "Place name, or 'my_position' for where the user is now or 'here'."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_terrain_info",
+        "description": "Elevation, slope angle and aspect at a place, computed from the stored swisstopo elevation model.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "description": "Place name, or 'my_position'."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "analyze_camera",
+        "description": "Open the camera and point out possible visible terrain hazards (it never states that terrain is safe).",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_emergency_report",
+        "description": "Start a structured rescue report with the user's GPS position from what they say about the incident.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "incident_type": {
+              "type": "string",
+              "enum": [
+                "fall",
+                "avalanche",
+                "injury",
+                "illness",
+                "lost",
+                "stuck",
+                "weather",
+                "other"
+              ]
+            },
+            "people_involved": {
+              "type": "integer",
+              "description": "Number of people affected, if said."
+            },
+            "injuries": {
+              "type": "string",
+              "description": "Short description of injuries, if said."
+            },
+            "conscious": {
+              "type": "boolean",
+              "description": "Whether the casualty is conscious, if said."
+            },
+            "breathing": {
+              "type": "boolean",
+              "description": "Whether the casualty is breathing, if said."
+            }
+          },
+          "required": [
+            "incident_type"
+          ]
+        }
+      }
+    }
+  ]
+}
