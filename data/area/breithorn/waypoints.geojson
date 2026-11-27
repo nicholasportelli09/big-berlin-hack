@@ -1,0 +1,273 @@
+{
+ "type": "FeatureCollection",
+ "name": "Breithorn route waypoints",
+ "credit": "Contains OSM data (c) OpenStreetMap contributors, ODbL; elevation: swisstopo swissALTI3D (Source: swisstopo)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Klein Matterhorn station (Matterhorn Glacier Paradise)",
+    "altitude_m": 3883.0,
+    "lat": 45.938218,
+    "lon": 7.729145,
+    "lv95_e": 2622531.4,
+    "lv95_n": 1087444.7,
+    "note": "Top cable-car station, start of the route; altitude is the OSM-tagged 3883 m (DEM at the node: ~3824 m).",
+    "dem_m": 3824.4
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729145,
+     45.938218,
+     3883.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Glacier entry (first mapped path node)",
+    "altitude_m": 3814.2,
+    "lat": 45.937302,
+    "lon": 7.729424,
+    "lv95_e": 2622553.4,
+    "lv95_n": 1087342.9,
+    "note": "First OSM-mapped path point below the station: ramp ends, you step onto the Theodul glacier; rope up and put on crampons here."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729424,
+     45.937302,
+     3814.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Breithorn plateau",
+    "altitude_m": 3784.1,
+    "lat": 45.931781,
+    "lon": 7.733896,
+    "lv95_e": 2622902.5,
+    "lv95_n": 1086730.4,
+    "note": "Flat glacier plateau at about 3790 m, easy walking; wide route, keep clear of crevasse-prone margins."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.733896,
+     45.931781,
+     3784.1
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Bergschrund / crevasse zone below SW flank",
+    "altitude_m": 3903.1,
+    "lat": 45.937012,
+    "lon": 7.746678,
+    "lv95_e": 2623891.8,
+    "lv95_n": 1087315.8,
+    "note": "Where the plateau meets the SW flank (about 3900 m): crevasses/bergschrund usually here and the slope steepens; exact position varies by season (approximate)."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.746678,
+     45.937012,
+     3903.1
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Start of summit slope / ridge",
+    "altitude_m": 4040.7,
+    "lat": 45.939787,
+    "lon": 7.746558,
+    "lv95_e": 2623881.3,
+    "lv95_n": 1087624.2,
+    "note": "Steepest part of the SW flank (about 30-35 deg) leading to the west summit ridge at about 4040 m."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.746558,
+     45.939787,
+     4040.7
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Summit ridge (corniced, exposed)",
+    "altitude_m": 4127.9,
+    "lat": 45.941226,
+    "lon": 7.746468,
+    "lv95_e": 2623873.7,
+    "lv95_n": 1087784.2,
+    "note": "Final narrow ridge to the summit at about 4125 m; cornice and exposure on the north side."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.746468,
+     45.941226,
+     4127.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Breithorn Westgipfel (summit)",
+    "altitude_m": 4164.0,
+    "lat": 45.941055,
+    "lon": 7.74768,
+    "lv95_e": 2623967.8,
+    "lv95_n": 1087765.5,
+    "note": "Summit of the Breithorn (Western), 4164 m; Swiss-Italian border.",
+    "dem_m": 4158.8
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.74768,
+     45.941055,
+     4164.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Gandegghütte",
+    "altitude_m": 3029.0,
+    "lat": 45.964184,
+    "lon": 7.725469,
+    "lv95_e": 2622235.8,
+    "lv95_n": 1090330.2,
+    "note": "SAC hut near Trockener Steg (mountain restaurant/hut, normally seasonal, check opening); swisstopo building position."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.725469,
+     45.964184,
+     3029.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Testa Grigia / Plateau Rosa (lift station)",
+    "altitude_m": 3480.0,
+    "lat": 45.934465,
+    "lon": 7.707593,
+    "lv95_e": 2620861.2,
+    "lv95_n": 1087021.6,
+    "note": "Italian-side cable-car/ski-lift station on the Plateau Rosa (3480 m), open escape / descent towards Cervinia; Rifugio Guide del Cervino is next to it.",
+    "dem_m": 3464.8
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.707593,
+     45.934465,
+     3480.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Rifugio Guide del Cervino",
+    "altitude_m": 3480.0,
+    "lat": 45.933893,
+    "lon": 7.708115,
+    "lv95_e": 2620901.9,
+    "lv95_n": 1086958.1,
+    "note": "Italian hut at Plateau Rosa/Testa Grigia (3480 m), in the immediate vicinity of the lift.",
+    "dem_m": 3456.4
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708115,
+     45.933893,
+     3480.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg (lift station)",
+    "altitude_m": 2929.0,
+    "lat": 45.970931,
+    "lon": 7.722348,
+    "lv95_e": 2621991.1,
+    "lv95_n": 1091079.4,
+    "note": "Middle station of the Matterhorn Glacier Ride cable car (2929 m); Gandegghuette is nearby. Lowest escape by cable car."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.722348,
+     45.970931,
+     2929.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Breithornpass (saddle)",
+    "altitude_m": 3814.0,
+    "lat": 45.92966,
+    "lon": 7.737968,
+    "lv95_e": 2623219.3,
+    "lv95_n": 1086495.9,
+    "note": "Saddle south-west of the summit on the Swiss-Italian border (OSM tag 3814 m); alternative approach/escape towards Italy.",
+    "dem_m": 3805.2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.737968,
+     45.92966,
+     3814.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Theodulpass (Colle del Teodulo)",
+    "altitude_m": 3295.0,
+    "lat": 45.943498,
+    "lon": 7.708714,
+    "lv95_e": 2620944.7,
+    "lv95_n": 1088026.0,
+    "note": "Glacier pass 3295 m between Zermatt and Cervinia, Rifugio Teodulo just south; long escape on the Theodul glacier.",
+    "dem_m": 3290.2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708714,
+     45.943498,
+     3295.0
+    ]
+   }
+  }
+ ]
+}

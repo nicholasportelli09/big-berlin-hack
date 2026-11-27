@@ -1,0 +1,2400 @@
+{
+ "type": "FeatureCollection",
+ "name": "POIs within 8 km of the Breithorn route",
+ "credit": "Contains OSM data (c) OpenStreetMap contributors, ODbL; elevation: swisstopo swissALTI3D (Source: swisstopo)",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Matterhorn Glacier Paradise",
+    "altitude_m": 3883.0,
+    "lat": 45.938218,
+    "lon": 7.729145,
+    "lv95_e": 2622531.4,
+    "lv95_n": 1087444.7,
+    "type": "lift_station",
+    "dist_to_route_km": 0.0,
+    "osm": "node/11017749649",
+    "dem_m": 3824.4
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729145,
+     45.938218,
+     3883.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3885.0,
+    "lat": 45.937376,
+    "lon": 7.729637,
+    "lv95_e": 2622569.9,
+    "lv95_n": 1087351.2,
+    "type": "lift_station",
+    "dist_to_route_km": 0.02,
+    "osm": "node/713084048",
+    "dem_m": 3812.3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729637,
+     45.937376,
+     3885.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Matterhorn Glacier Paradise",
+    "altitude_m": 3828.0,
+    "lat": 45.938421,
+    "lon": 7.729196,
+    "lv95_e": 2622535.2,
+    "lv95_n": 1087467.3,
+    "type": "lift_station",
+    "dist_to_route_km": 0.02,
+    "osm": "node/5069111999"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729196,
+     45.938421,
+     3828.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Matterhorn Glacier Paradise",
+    "altitude_m": 3820.0,
+    "lat": 45.939268,
+    "lon": 7.729502,
+    "lv95_e": 2622558.6,
+    "lv95_n": 1087561.5,
+    "type": "lift_station",
+    "dist_to_route_km": 0.12,
+    "osm": "node/240324415",
+    "dem_m": 3807.2,
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729502,
+     45.939268,
+     3820.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3429.0,
+    "lat": 45.936408,
+    "lon": 7.7163,
+    "lv95_e": 2621535.8,
+    "lv95_n": 1087239.9,
+    "type": "lift_station",
+    "dist_to_route_km": 1.01,
+    "osm": "node/563317857",
+    "dem_m": 3402.1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.7163,
+     45.936408,
+     3429.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3429.0,
+    "lat": 45.936303,
+    "lon": 7.715952,
+    "lv95_e": 2621508.9,
+    "lv95_n": 1087228.1,
+    "type": "lift_station",
+    "dist_to_route_km": 1.04,
+    "osm": "node/342765340",
+    "dem_m": 3405.9
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.715952,
+     45.936303,
+     3429.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3419.0,
+    "lat": 45.93637,
+    "lon": 7.715633,
+    "lv95_e": 2621484.1,
+    "lv95_n": 1087235.4,
+    "type": "lift_station",
+    "dist_to_route_km": 1.06,
+    "osm": "node/563317856",
+    "dem_m": 3402.8
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.715633,
+     45.93637,
+     3419.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3512.0,
+    "lat": 45.930679,
+    "lon": 7.717781,
+    "lv95_e": 2621653.0,
+    "lv95_n": 1086603.4,
+    "type": "lift_station",
+    "dist_to_route_km": 1.09,
+    "osm": "node/563317818",
+    "dem_m": 3500.2
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.717781,
+     45.930679,
+     3512.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3237.0,
+    "lat": 45.945309,
+    "lon": 7.711812,
+    "lv95_e": 2621184.3,
+    "lv95_n": 1088228.1,
+    "type": "lift_station",
+    "dist_to_route_km": 1.56,
+    "osm": "node/240324404",
+    "dem_m": 3209.6
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.711812,
+     45.945309,
+     3237.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3480.0,
+    "lat": 45.934303,
+    "lon": 7.708647,
+    "lv95_e": 2620943.0,
+    "lv95_n": 1087003.7,
+    "type": "lift_station",
+    "dist_to_route_km": 1.64,
+    "osm": "node/240324408",
+    "dem_m": 3443.0
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708647,
+     45.934303,
+     3480.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Rifugio Guide del Cervino",
+    "altitude_m": 3480.0,
+    "lat": 45.933893,
+    "lon": 7.708115,
+    "lv95_e": 2620901.9,
+    "lv95_n": 1086958.1,
+    "type": "hut",
+    "dist_to_route_km": 1.69,
+    "osm": "way/60356684",
+    "dem_m": 3456.4,
+    "phone": "+39 0166 948369",
+    "website": "https://www.rifugioguidedelcervino.com/",
+    "wikipedia": "it:Rifugio Guide del Cervino"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708115,
+     45.933893,
+     3480.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3464.8,
+    "lat": 45.934466,
+    "lon": 7.707653,
+    "lv95_e": 2620865.9,
+    "lv95_n": 1087021.6,
+    "type": "lift_station",
+    "dist_to_route_km": 1.71,
+    "osm": "node/3400152764"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.707653,
+     45.934466,
+     3464.8
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3458.0,
+    "lat": 45.934811,
+    "lon": 7.707585,
+    "lv95_e": 2620860.4,
+    "lv95_n": 1087060.0,
+    "type": "lift_station",
+    "dist_to_route_km": 1.71,
+    "osm": "node/5849604060"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.707585,
+     45.934811,
+     3458.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plateau Rosa",
+    "altitude_m": 3480.0,
+    "lat": 45.934465,
+    "lon": 7.707593,
+    "lv95_e": 2620861.2,
+    "lv95_n": 1087021.6,
+    "type": "lift_station",
+    "dist_to_route_km": 1.71,
+    "osm": "way/60356687",
+    "dem_m": 3464.8
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.707593,
+     45.934465,
+     3480.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Rifugio Teodulo",
+    "altitude_m": 3317.0,
+    "lat": 45.944058,
+    "lon": 7.708503,
+    "lv95_e": 2620928.1,
+    "lv95_n": 1088088.2,
+    "type": "hut",
+    "dist_to_route_km": 1.73,
+    "osm": "way/295875967",
+    "phone": "+39 335 63 46 403",
+    "website": "http://www.rifugioteodulo.it",
+    "operator": "C.A.I. Torino",
+    "capacity": "60",
+    "wikipedia": "it:Rifugio Teodulo"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708503,
+     45.944058,
+     3317.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Bontadini",
+    "altitude_m": 3301.0,
+    "lat": 45.944884,
+    "lon": 7.708477,
+    "lv95_e": 2620925.8,
+    "lv95_n": 1088180.1,
+    "type": "lift_station",
+    "dist_to_route_km": 1.77,
+    "osm": "node/240324465",
+    "dem_m": 3332.7
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708477,
+     45.944884,
+     3301.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": 3332.9,
+    "lat": 45.944878,
+    "lon": 7.708435,
+    "lv95_e": 2620922.6,
+    "lv95_n": 1088179.3,
+    "type": "lift_station",
+    "dist_to_route_km": 1.77,
+    "osm": "way/332858216"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708435,
+     45.944878,
+     3332.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Bivacco Rossi e Volante",
+    "altitude_m": 3750.0,
+    "lat": 45.929674,
+    "lon": 7.770696,
+    "lv95_e": 2625758.1,
+    "lv95_n": 1086507.6,
+    "type": "shelter",
+    "dist_to_route_km": 1.99,
+    "osm": "way/194909761",
+    "dem_m": 3774.0,
+    "operator": "CAI Sezione di Torino",
+    "capacity": "10",
+    "wikipedia": "it:Bivacco Rossi e Volante"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.770696,
+     45.929674,
+     3750.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furggsattel",
+    "altitude_m": 3365.0,
+    "lat": 45.950733,
+    "lon": 7.704321,
+    "lv95_e": 2620601.3,
+    "lv95_n": 1088829.1,
+    "type": "lift_station",
+    "dist_to_route_km": 2.38,
+    "osm": "node/713084121"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.704321,
+     45.950733,
+     3365.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Gandegghütte",
+    "altitude_m": 3029.0,
+    "lat": 45.964139,
+    "lon": 7.725586,
+    "lv95_e": 2622244.9,
+    "lv95_n": 1090325.2,
+    "type": "hut",
+    "dist_to_route_km": 2.89,
+    "osm": "way/332895975",
+    "dem_m": 3025.8,
+    "phone": "+41 79 607 88 68",
+    "website": "https://www.gandegg.ch/",
+    "capacity": "48",
+    "wikipedia": "de:Gandegghütte"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.725586,
+     45.964139,
+     3029.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plan Maison",
+    "altitude_m": 2876.0,
+    "lat": 45.945237,
+    "lon": 7.684917,
+    "lv95_e": 2619098.5,
+    "lv95_n": 1088213.3,
+    "type": "lift_station",
+    "dist_to_route_km": 3.52,
+    "osm": "way/166368556"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.684917,
+     45.945237,
+     2876.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Fornet",
+    "altitude_m": null,
+    "lat": 45.944658,
+    "lon": 7.684283,
+    "lv95_e": 2619049.5,
+    "lv95_n": 1088148.8,
+    "type": "lift_station",
+    "dist_to_route_km": 3.55,
+    "osm": "way/166368557"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.684283,
+     45.944658
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg",
+    "altitude_m": 2913.0,
+    "lat": 45.970155,
+    "lon": 7.721556,
+    "lv95_e": 2621930.0,
+    "lv95_n": 1090992.9,
+    "type": "lift_station",
+    "dist_to_route_km": 3.6,
+    "osm": "node/3400287969",
+    "dem_m": 2909.0
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.721556,
+     45.970155,
+     2913.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg",
+    "altitude_m": 2939.0,
+    "lat": 45.97021,
+    "lon": 7.721695,
+    "lv95_e": 2621940.8,
+    "lv95_n": 1090999.0,
+    "type": "lift_station",
+    "dist_to_route_km": 3.6,
+    "osm": "way/295875964",
+    "dem_m": 2910.1,
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.721695,
+     45.97021,
+     2939.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg",
+    "altitude_m": 2929.0,
+    "lat": 45.970931,
+    "lon": 7.722348,
+    "lv95_e": 2621991.1,
+    "lv95_n": 1091079.4,
+    "type": "lift_station",
+    "dist_to_route_km": 3.67,
+    "osm": "node/3412059221"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.722348,
+     45.970931,
+     2929.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg",
+    "altitude_m": 2939.0,
+    "lat": 45.971399,
+    "lon": 7.721865,
+    "lv95_e": 2621953.5,
+    "lv95_n": 1091131.3,
+    "type": "lift_station",
+    "dist_to_route_km": 3.73,
+    "osm": "way/295875963",
+    "dem_m": 2928.3,
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.721865,
+     45.971399,
+     2939.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg",
+    "altitude_m": 2923.0,
+    "lat": 45.971555,
+    "lon": 7.721365,
+    "lv95_e": 2621914.7,
+    "lv95_n": 1091148.5,
+    "type": "lift_station",
+    "dist_to_route_km": 3.75,
+    "osm": "node/5069111993"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.721365,
+     45.971555,
+     2923.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg",
+    "altitude_m": 2932.0,
+    "lat": 45.971605,
+    "lon": 7.721633,
+    "lv95_e": 2621935.4,
+    "lv95_n": 1091154.1,
+    "type": "lift_station",
+    "dist_to_route_km": 3.76,
+    "osm": "node/597252977",
+    "dem_m": 2927.8
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.721633,
+     45.971605,
+     2932.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Trockener Steg",
+    "altitude_m": 2929.0,
+    "lat": 45.971806,
+    "lon": 7.722245,
+    "lv95_e": 2621982.7,
+    "lv95_n": 1091176.6,
+    "type": "lift_station",
+    "dist_to_route_km": 3.77,
+    "osm": "node/240240219",
+    "dem_m": 2923.5
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.722245,
+     45.971806,
+     2929.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": null,
+    "lat": 45.929973,
+    "lon": 7.680582,
+    "lv95_e": 2618767.6,
+    "lv95_n": 1086515.3,
+    "type": "lift_station",
+    "dist_to_route_km": 3.87,
+    "osm": "node/633780526"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.680582,
+     45.929973
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Cime Bianche Laghi",
+    "altitude_m": 2812.0,
+    "lat": 45.930029,
+    "lon": 7.68039,
+    "lv95_e": 2618752.7,
+    "lv95_n": 1086521.6,
+    "type": "lift_station",
+    "dist_to_route_km": 3.88,
+    "osm": "way/114941952"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.68039,
+     45.930029,
+     2812.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": null,
+    "lat": 45.930051,
+    "lon": 7.680248,
+    "lv95_e": 2618741.6,
+    "lv95_n": 1086523.9,
+    "type": "lift_station",
+    "dist_to_route_km": 3.89,
+    "osm": "node/240324446"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.680248,
+     45.930051
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sandiger Boden",
+    "altitude_m": 2786.6,
+    "lat": 45.977492,
+    "lon": 7.719886,
+    "lv95_e": 2621797.6,
+    "lv95_n": 1091808.0,
+    "type": "lift_station",
+    "dist_to_route_km": 4.42,
+    "osm": "way/296189774"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.719886,
+     45.977492,
+     2786.6
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Sandiger Boden",
+    "altitude_m": 2786.6,
+    "lat": 45.9775,
+    "lon": 7.719898,
+    "lv95_e": 2621798.6,
+    "lv95_n": 1091809.0,
+    "type": "lift_station",
+    "dist_to_route_km": 4.43,
+    "osm": "node/3404209877"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.719898,
+     45.9775,
+     2786.6
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Photo Spot #7",
+    "altitude_m": 2779.6,
+    "lat": 45.981366,
+    "lon": 7.767965,
+    "lv95_e": 2625522.2,
+    "lv95_n": 1092253.1,
+    "type": "viewpoint",
+    "dist_to_route_km": 4.74,
+    "osm": "node/12943372467"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.767965,
+     45.981366,
+     2779.6
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Photo Spot #9",
+    "altitude_m": 2686.3,
+    "lat": 45.984241,
+    "lon": 7.753758,
+    "lv95_e": 2624419.9,
+    "lv95_n": 1092568.3,
+    "type": "viewpoint",
+    "dist_to_route_km": 4.81,
+    "osm": "node/12943372466"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.753758,
+     45.984241,
+     2686.3
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Photo Spot #8",
+    "altitude_m": 2776.1,
+    "lat": 45.983414,
+    "lon": 7.763863,
+    "lv95_e": 2625203.4,
+    "lv95_n": 1092479.5,
+    "type": "viewpoint",
+    "dist_to_route_km": 4.87,
+    "osm": "node/12943372465"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.763863,
+     45.983414,
+     2776.1
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Photo Spot #6",
+    "altitude_m": 2816.1,
+    "lat": 45.984347,
+    "lon": 7.764572,
+    "lv95_e": 2625257.9,
+    "lv95_n": 1092583.5,
+    "type": "viewpoint",
+    "dist_to_route_km": 4.98,
+    "osm": "node/12943372464"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.764572,
+     45.984347,
+     2816.1
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": null,
+    "lat": 45.956759,
+    "lon": 7.668924,
+    "lv95_e": 2617854.5,
+    "lv95_n": 1089490.4,
+    "type": "lift_station",
+    "dist_to_route_km": 5.1,
+    "osm": "node/6191902269"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.668924,
+     45.956759
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Pancheron",
+    "altitude_m": null,
+    "lat": 45.956761,
+    "lon": 7.668925,
+    "lv95_e": 2617854.6,
+    "lv95_n": 1089490.6,
+    "type": "lift_station",
+    "dist_to_route_km": 5.1,
+    "osm": "way/661383650"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.668925,
+     45.956761
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": null,
+    "lat": 45.941892,
+    "lon": 7.663204,
+    "lv95_e": 2617415.7,
+    "lv95_n": 1087836.4,
+    "type": "lift_station",
+    "dist_to_route_km": 5.13,
+    "osm": "node/3295747059"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.663204,
+     45.941892
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(defibrillator)",
+    "altitude_m": 3090.2,
+    "lat": 45.983262,
+    "lon": 7.782256,
+    "lv95_e": 2626628.9,
+    "lv95_n": 1092468.7,
+    "type": "defibrillator",
+    "dist_to_route_km": 5.4,
+    "osm": "node/10811355571",
+    "phone": "+41 848 642 442",
+    "opening_hours": "24/7",
+    "operator": "Matterhorn Gotthard Bahn"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.782256,
+     45.983262,
+     3090.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Gornergrat",
+    "altitude_m": 3089.0,
+    "lat": 45.983245,
+    "lon": 7.782189,
+    "lv95_e": 2626623.7,
+    "lv95_n": 1092466.7,
+    "type": "railway_station",
+    "dist_to_route_km": 5.4,
+    "osm": "way/296195270",
+    "operator": "GGB",
+    "wikipedia": "en:Gornergrat Railway"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.782189,
+     45.983245,
+     3089.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Golden Spot",
+    "altitude_m": 3086.5,
+    "lat": 45.983767,
+    "lon": 7.781721,
+    "lv95_e": 2626587.2,
+    "lv95_n": 1092524.6,
+    "type": "viewpoint",
+    "dist_to_route_km": 5.43,
+    "osm": "node/13479390066"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.781721,
+     45.983767,
+     3086.5
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Gifthittli",
+    "altitude_m": 2935.0,
+    "lat": 45.986144,
+    "lon": 7.775154,
+    "lv95_e": 2626077.1,
+    "lv95_n": 1092786.7,
+    "type": "lift_station",
+    "dist_to_route_km": 5.44,
+    "osm": "node/3400293499",
+    "dem_m": 2931.1
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.775154,
+     45.986144,
+     2935.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(defibrillator)",
+    "altitude_m": 3109.5,
+    "lat": 45.983114,
+    "lon": 7.783433,
+    "lv95_e": 2626720.1,
+    "lv95_n": 1092452.7,
+    "type": "defibrillator",
+    "dist_to_route_km": 5.44,
+    "osm": "node/8898103618",
+    "operator": "Hotel",
+    "description": "während Öffnungszeiten"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.783433,
+     45.983114,
+     3109.5
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Gifthittli",
+    "altitude_m": 2935.0,
+    "lat": 45.986152,
+    "lon": 7.775134,
+    "lv95_e": 2626075.5,
+    "lv95_n": 1092787.6,
+    "type": "lift_station",
+    "dist_to_route_km": 5.44,
+    "osm": "way/295875980",
+    "dem_m": 2930.9
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.775134,
+     45.986152,
+     2935.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Gornergrat",
+    "altitude_m": 3130.2,
+    "lat": 45.98331,
+    "lon": 7.78463,
+    "lv95_e": 2626812.8,
+    "lv95_n": 1092474.8,
+    "type": "viewpoint",
+    "dist_to_route_km": 5.5,
+    "osm": "node/434306780",
+    "wikipedia": "en:Gornergrat"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.78463,
+     45.98331,
+     3130.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plan Maison",
+    "altitude_m": null,
+    "lat": 45.941431,
+    "lon": 7.657078,
+    "lv95_e": 2616940.7,
+    "lv95_n": 1087783.8,
+    "type": "lift_station",
+    "dist_to_route_km": 5.6,
+    "osm": "node/330249976"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.657078,
+     45.941431
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furgg",
+    "altitude_m": 2427.5,
+    "lat": 45.987961,
+    "lon": 7.714032,
+    "lv95_e": 2621339.8,
+    "lv95_n": 1092970.3,
+    "type": "lift_station",
+    "dist_to_route_km": 5.65,
+    "osm": "node/240324384"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.714032,
+     45.987961,
+     2427.5
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plan Maison",
+    "altitude_m": 2555.0,
+    "lat": 45.941745,
+    "lon": 7.656453,
+    "lv95_e": 2616892.2,
+    "lv95_n": 1087818.6,
+    "type": "lift_station",
+    "dist_to_route_km": 5.65,
+    "osm": "node/240324453"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.656453,
+     45.941745,
+     2555.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furgg",
+    "altitude_m": 2432.0,
+    "lat": 45.98792,
+    "lon": 7.713785,
+    "lv95_e": 2621320.7,
+    "lv95_n": 1092965.6,
+    "type": "lift_station",
+    "dist_to_route_km": 5.65,
+    "osm": "way/296185315",
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.713785,
+     45.98792,
+     2432.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furgg",
+    "altitude_m": 2445.0,
+    "lat": 45.987488,
+    "lon": 7.710611,
+    "lv95_e": 2621074.9,
+    "lv95_n": 1092916.8,
+    "type": "lift_station",
+    "dist_to_route_km": 5.66,
+    "osm": "node/597252982",
+    "dem_m": 2436.0
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.710611,
+     45.987488,
+     2445.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furgg",
+    "altitude_m": 2435.7,
+    "lat": 45.987521,
+    "lon": 7.710638,
+    "lv95_e": 2621077.0,
+    "lv95_n": 1092920.5,
+    "type": "lift_station",
+    "dist_to_route_km": 5.67,
+    "osm": "way/296190998"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.710638,
+     45.987521,
+     2435.7
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Riffelberg",
+    "altitude_m": 2582.0,
+    "lat": 45.992945,
+    "lon": 7.755083,
+    "lv95_e": 2624518.7,
+    "lv95_n": 1093536.2,
+    "type": "railway_station",
+    "dist_to_route_km": 5.78,
+    "osm": "node/3110648198",
+    "operator": "GGB",
+    "wikipedia": "en:Riffelberg railway station"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.755083,
+     45.992945,
+     2582.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(defibrillator)",
+    "altitude_m": 2582.5,
+    "lat": 45.992965,
+    "lon": 7.755084,
+    "lv95_e": 2624518.8,
+    "lv95_n": 1093538.5,
+    "type": "defibrillator",
+    "dist_to_route_km": 5.78,
+    "osm": "node/10811355572",
+    "phone": "+41 27 927 71 98",
+    "opening_hours": "24/7",
+    "operator": "Matterhorn Gotthard Bahn"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.755084,
+     45.992965,
+     2582.5
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Riffelberg-Express",
+    "altitude_m": 2574.0,
+    "lat": 45.993053,
+    "lon": 7.754425,
+    "lv95_e": 2624467.6,
+    "lv95_n": 1093548.1,
+    "type": "lift_station",
+    "dist_to_route_km": 5.78,
+    "osm": "way/964591256"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.754425,
+     45.993053,
+     2574.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Riffelberg",
+    "altitude_m": 2582.0,
+    "lat": 45.993087,
+    "lon": 7.754303,
+    "lv95_e": 2624458.2,
+    "lv95_n": 1093551.9,
+    "type": "lift_station",
+    "dist_to_route_km": 5.79,
+    "osm": "node/2996363814",
+    "dem_m": 2572.5
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.754303,
+     45.993087,
+     2582.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plan Maison",
+    "altitude_m": 2555.0,
+    "lat": 45.940745,
+    "lon": 7.654395,
+    "lv95_e": 2616732.9,
+    "lv95_n": 1087706.9,
+    "type": "lift_station",
+    "dist_to_route_km": 5.8,
+    "osm": "way/166320768"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.654395,
+     45.940745,
+     2555.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plan Maison",
+    "altitude_m": 2555.0,
+    "lat": 45.940523,
+    "lon": 7.653979,
+    "lv95_e": 2616700.7,
+    "lv95_n": 1087682.1,
+    "type": "lift_station",
+    "dist_to_route_km": 5.84,
+    "osm": "way/166320782"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.653979,
+     45.940523,
+     2555.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Riffelberg",
+    "altitude_m": 2582.0,
+    "lat": 45.994102,
+    "lon": 7.754886,
+    "lv95_e": 2624502.9,
+    "lv95_n": 1093664.8,
+    "type": "lift_station",
+    "dist_to_route_km": 5.9,
+    "osm": "way/295875979",
+    "dem_m": 2557.3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.754886,
+     45.994102,
+     2582.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Riffelberg",
+    "altitude_m": 2560.0,
+    "lat": 45.994122,
+    "lon": 7.754843,
+    "lv95_e": 2624499.6,
+    "lv95_n": 1093667.1,
+    "type": "lift_station",
+    "dist_to_route_km": 5.91,
+    "osm": "node/240287137"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.754843,
+     45.994122,
+     2560.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Bivacco Oreste Bossi",
+    "altitude_m": 3345.0,
+    "lat": 45.971496,
+    "lon": 7.669267,
+    "lv95_e": 2617876.3,
+    "lv95_n": 1091128.7,
+    "type": "shelter",
+    "dist_to_route_km": 5.94,
+    "osm": "node/355336813",
+    "dem_m": 3321.4,
+    "operator": "CAI Gallarate",
+    "wikipedia": "it:Bivacco Oreste Bossi"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.669267,
+     45.971496,
+     3345.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Hirli",
+    "altitude_m": 2769.0,
+    "lat": 45.989167,
+    "lon": 7.699093,
+    "lv95_e": 2620181.7,
+    "lv95_n": 1093100.4,
+    "type": "lift_station",
+    "dist_to_route_km": 6.12,
+    "osm": "node/4018131518"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.699093,
+     45.989167,
+     2769.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schwarzsee",
+    "altitude_m": 2588.0,
+    "lat": 45.991907,
+    "lon": 7.708982,
+    "lv95_e": 2620947.0,
+    "lv95_n": 1093407.6,
+    "type": "lift_station",
+    "dist_to_route_km": 6.17,
+    "osm": "node/13929162486"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.708982,
+     45.991907,
+     2588.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": 1955.0,
+    "lat": 45.995778,
+    "lon": 7.729605,
+    "lv95_e": 2622543.4,
+    "lv95_n": 1093843.6,
+    "type": "drinking_water",
+    "dist_to_route_km": 6.19,
+    "osm": "node/3669265730"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729605,
+     45.995778,
+     1955.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": 1956.0,
+    "lat": 45.995708,
+    "lon": 7.729405,
+    "lv95_e": 2622527.9,
+    "lv95_n": 1093835.8,
+    "type": "drinking_water",
+    "dist_to_route_km": 6.19,
+    "osm": "node/11762607166"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.729405,
+     45.995708,
+     1956.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schwarzsee paradise",
+    "altitude_m": 2583.0,
+    "lat": 45.992072,
+    "lon": 7.709056,
+    "lv95_e": 2620952.7,
+    "lv95_n": 1093425.9,
+    "type": "lift_station",
+    "dist_to_route_km": 6.19,
+    "osm": "way/296185310",
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.709056,
+     45.992072,
+     2583.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schwarzsee",
+    "altitude_m": 2588.0,
+    "lat": 45.992196,
+    "lon": 7.709073,
+    "lv95_e": 2620953.9,
+    "lv95_n": 1093439.7,
+    "type": "lift_station",
+    "dist_to_route_km": 6.2,
+    "osm": "node/3404216693",
+    "dem_m": 2582.6
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.709073,
+     45.992196,
+     2588.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Pancheron",
+    "altitude_m": null,
+    "lat": 45.947828,
+    "lon": 7.649421,
+    "lv95_e": 2616345.0,
+    "lv95_n": 1088493.3,
+    "type": "lift_station",
+    "dist_to_route_km": 6.27,
+    "osm": "node/633780554"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.649421,
+     45.947828
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Cretaz",
+    "altitude_m": 2470.0,
+    "lat": 45.945666,
+    "lon": 7.648587,
+    "lv95_e": 2616280.9,
+    "lv95_n": 1088252.7,
+    "type": "lift_station",
+    "dist_to_route_km": 6.3,
+    "osm": "node/1172229162"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.648587,
+     45.945666,
+     2470.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furi Suspension Bridge",
+    "altitude_m": 1925.0,
+    "lat": 45.996706,
+    "lon": 7.727879,
+    "lv95_e": 2622409.3,
+    "lv95_n": 1093946.3,
+    "type": "viewpoint",
+    "dist_to_route_km": 6.32,
+    "osm": "node/13480434575",
+    "dem_m": 1906.3
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.727879,
+     45.996706,
+     1925.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Hörnlihütte",
+    "altitude_m": 3260.0,
+    "lat": 45.982197,
+    "lon": 7.677011,
+    "lv95_e": 2618473.0,
+    "lv95_n": 1092320.2,
+    "type": "hut",
+    "dist_to_route_km": 6.34,
+    "osm": "node/9070906905",
+    "phone": "+41 27 967 22 64",
+    "website": "https://hoernlihuette.ch/",
+    "operator": "SAC",
+    "capacity": "120",
+    "wikipedia": "de:Hörnlihütte"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.677011,
+     45.982197,
+     3260.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Aroleid",
+    "altitude_m": 2319.7,
+    "lat": 45.996446,
+    "lon": 7.719401,
+    "lv95_e": 2621752.5,
+    "lv95_n": 1093915.0,
+    "type": "lift_station",
+    "dist_to_route_km": 6.47,
+    "osm": "node/682186791"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.719401,
+     45.996446,
+     2319.7
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schweigmatten",
+    "altitude_m": 1839.2,
+    "lat": 46.000273,
+    "lon": 7.735224,
+    "lv95_e": 2622976.8,
+    "lv95_n": 1094345.0,
+    "type": "lift_station",
+    "dist_to_route_km": 6.61,
+    "osm": "node/240240214"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.735224,
+     46.000273,
+     1839.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furi",
+    "altitude_m": 1864.0,
+    "lat": 46.001225,
+    "lon": 7.732054,
+    "lv95_e": 2622730.9,
+    "lv95_n": 1094449.8,
+    "type": "lift_station",
+    "dist_to_route_km": 6.75,
+    "osm": "node/240240218",
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.732054,
+     46.001225,
+     1864.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furi",
+    "altitude_m": 1864.0,
+    "lat": 46.001345,
+    "lon": 7.732298,
+    "lv95_e": 2622749.7,
+    "lv95_n": 1094463.2,
+    "type": "lift_station",
+    "dist_to_route_km": 6.76,
+    "osm": "node/240240211",
+    "dem_m": 1857.5,
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.732298,
+     46.001345,
+     1864.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furi",
+    "altitude_m": 1864.0,
+    "lat": 46.001469,
+    "lon": 7.732146,
+    "lv95_e": 2622737.9,
+    "lv95_n": 1094477.0,
+    "type": "lift_station",
+    "dist_to_route_km": 6.78,
+    "osm": "node/240287133",
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.732146,
+     46.001469,
+     1864.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(defibrillator)",
+    "altitude_m": 1865.2,
+    "lat": 46.00159,
+    "lon": 7.731835,
+    "lv95_e": 2622713.7,
+    "lv95_n": 1094490.3,
+    "type": "defibrillator",
+    "dist_to_route_km": 6.79,
+    "osm": "node/7004033936"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.731835,
+     46.00159,
+     1865.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Furi",
+    "altitude_m": 1864.0,
+    "lat": 46.001671,
+    "lon": 7.731963,
+    "lv95_e": 2622723.6,
+    "lv95_n": 1094499.4,
+    "type": "lift_station",
+    "dist_to_route_km": 6.8,
+    "osm": "node/240240209",
+    "dem_m": 1859.3,
+    "operator": "ZBAG"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.731963,
+     46.001671,
+     1864.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Solvayhütte",
+    "altitude_m": 4003.0,
+    "lat": 45.978689,
+    "lon": 7.662978,
+    "lv95_e": 2617386.5,
+    "lv95_n": 1091927.0,
+    "type": "shelter",
+    "dist_to_route_km": 6.82,
+    "osm": "way/439390162",
+    "website": "https://www.sac-cas.ch/de/huetten-und-touren/sac-tourenportal/2147000252/",
+    "operator": "SAC Zentralkomitee Bern",
+    "capacity": "10",
+    "wikipedia": "de:Solvayhütte"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.662978,
+     45.978689,
+     4003.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Rifugio Duca degli Abruzzi all'Oriondé",
+    "altitude_m": 2810.0,
+    "lat": 45.959077,
+    "lon": 7.643778,
+    "lv95_e": 2615904.1,
+    "lv95_n": 1089742.7,
+    "type": "hut",
+    "dist_to_route_km": 7.01,
+    "osm": "way/125447845",
+    "phone": "+39 347 6859289",
+    "website": "https://www.rifugiorionde.it",
+    "operator": "private",
+    "capacity": "21",
+    "wikipedia": "it:Rifugio Duca degli Abruzzi all'Oriondé"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.643778,
+     45.959077,
+     2810.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Breitboden",
+    "altitude_m": 2430.0,
+    "lat": 46.001825,
+    "lon": 7.772658,
+    "lv95_e": 2625876.2,
+    "lv95_n": 1094529.1,
+    "type": "lift_station",
+    "dist_to_route_km": 7.02,
+    "osm": "node/313522504"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.772658,
+     46.001825,
+     2430.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Riffelalp",
+    "altitude_m": 2210.0,
+    "lat": 46.004809,
+    "lon": 7.753959,
+    "lv95_e": 2624426.3,
+    "lv95_n": 1094854.8,
+    "type": "railway_station",
+    "dist_to_route_km": 7.08,
+    "osm": "way/964538475",
+    "operator": "GGB",
+    "wikipedia": "en:Riffelalp railway station"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.753959,
+     46.004809,
+     2210.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(defibrillator)",
+    "altitude_m": 2210.8,
+    "lat": 46.004831,
+    "lon": 7.754006,
+    "lv95_e": 2624429.9,
+    "lv95_n": 1094857.2,
+    "type": "defibrillator",
+    "dist_to_route_km": 7.09,
+    "osm": "node/10811355573",
+    "phone": "+41 848642442",
+    "opening_hours": "24/7",
+    "operator": "Matterhorn Gotthard Bahn"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.754006,
+     46.004831,
+     2210.8
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Campetto",
+    "altitude_m": 2470.0,
+    "lat": 45.940254,
+    "lon": 7.63529,
+    "lv95_e": 2615251.3,
+    "lv95_n": 1087648.5,
+    "type": "lift_station",
+    "dist_to_route_km": 7.28,
+    "osm": "node/330240666"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.63529,
+     45.940254,
+     2470.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": 1763.2,
+    "lat": 46.006244,
+    "lon": 7.731835,
+    "lv95_e": 2622711.8,
+    "lv95_n": 1095007.7,
+    "type": "drinking_water",
+    "dist_to_route_km": 7.3,
+    "osm": "node/11992455798"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.731835,
+     46.006244,
+     1763.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": 1722.5,
+    "lat": 46.007358,
+    "lon": 7.74199,
+    "lv95_e": 2623498.0,
+    "lv95_n": 1095134.5,
+    "type": "drinking_water",
+    "dist_to_route_km": 7.35,
+    "osm": "node/1458721469"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.74199,
+     46.007358,
+     1722.5
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Rifugio Jean-Antoine Carrel",
+    "altitude_m": 3829.0,
+    "lat": 45.973048,
+    "lon": 7.647753,
+    "lv95_e": 2616208.2,
+    "lv95_n": 1091296.7,
+    "type": "hut",
+    "dist_to_route_km": 7.4,
+    "osm": "way/254529621",
+    "dem_m": 3824.1,
+    "website": "https://www.guidedelcervino.com/capanna-carrel/",
+    "operator": "Società Guide del Cervino",
+    "capacity": "60",
+    "wikipedia": "it:Rifugio Jean-Antoine Carrel"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.647753,
+     45.973048,
+     3829.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plan Maison",
+    "altitude_m": 2050.0,
+    "lat": 45.934276,
+    "lon": 7.633659,
+    "lv95_e": 2615126.4,
+    "lv95_n": 1086983.6,
+    "type": "lift_station",
+    "dist_to_route_km": 7.42,
+    "osm": "node/240324438"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.633659,
+     45.934276,
+     2050.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Plan Maison",
+    "altitude_m": 2050.0,
+    "lat": 45.934126,
+    "lon": 7.633641,
+    "lv95_e": 2615125.0,
+    "lv95_n": 1086966.9,
+    "type": "lift_station",
+    "dist_to_route_km": 7.42,
+    "osm": "node/240324468"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.633641,
+     45.934126,
+     2050.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": null,
+    "lat": 45.934232,
+    "lon": 7.63353,
+    "lv95_e": 2615116.4,
+    "lv95_n": 1086978.7,
+    "type": "lift_station",
+    "dist_to_route_km": 7.43,
+    "osm": "way/166437927"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.63353,
+     45.934232
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(lift_station)",
+    "altitude_m": null,
+    "lat": 45.934096,
+    "lon": 7.633583,
+    "lv95_e": 2615120.6,
+    "lv95_n": 1086963.6,
+    "type": "lift_station",
+    "dist_to_route_km": 7.43,
+    "osm": "way/166437929"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.633583,
+     45.934096
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Cieloalto",
+    "altitude_m": null,
+    "lat": 45.92934,
+    "lon": 7.633257,
+    "lv95_e": 2615096.6,
+    "lv95_n": 1086434.8,
+    "type": "lift_station",
+    "dist_to_route_km": 7.5,
+    "osm": "node/638688133"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.633257,
+     45.92934
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(defibrillator)",
+    "altitude_m": null,
+    "lat": 45.929913,
+    "lon": 7.63302,
+    "lv95_e": 2615078.1,
+    "lv95_n": 1086498.5,
+    "type": "defibrillator",
+    "dist_to_route_km": 7.51,
+    "osm": "node/13094040741"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.63302,
+     45.929913
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Cretaz",
+    "altitude_m": 2009.0,
+    "lat": 45.937128,
+    "lon": 7.631372,
+    "lv95_e": 2614948.2,
+    "lv95_n": 1087300.2,
+    "type": "lift_station",
+    "dist_to_route_km": 7.58,
+    "osm": "node/240324474"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.631372,
+     45.937128,
+     2009.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Campetto",
+    "altitude_m": 2009.0,
+    "lat": 45.937365,
+    "lon": 7.631393,
+    "lv95_e": 2614949.8,
+    "lv95_n": 1087326.6,
+    "type": "lift_station",
+    "dist_to_route_km": 7.58,
+    "osm": "node/330240665"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.631393,
+     45.937365,
+     2009.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Findelbach",
+    "altitude_m": 1770.0,
+    "lat": 46.009619,
+    "lon": 7.748849,
+    "lv95_e": 2624028.3,
+    "lv95_n": 1095388.0,
+    "type": "railway_station",
+    "dist_to_route_km": 7.6,
+    "osm": "node/3110648194",
+    "operator": "GGB",
+    "wikipedia": "en:Findelbach railway station"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.748849,
+     46.009619,
+     1770.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": null,
+    "lat": 45.936236,
+    "lon": 7.631163,
+    "lv95_e": 2614932.3,
+    "lv95_n": 1087201.0,
+    "type": "drinking_water",
+    "dist_to_route_km": 7.6,
+    "osm": "node/11276281581"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.631163,
+     45.936236
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Grünsee Mountain Lodge",
+    "altitude_m": 2296.0,
+    "lat": 46.005992,
+    "lon": 7.779697,
+    "lv95_e": 2626419.6,
+    "lv95_n": 1094994.7,
+    "type": "hut",
+    "dist_to_route_km": 7.63,
+    "osm": "node/13729864528",
+    "dem_m": 2292.5,
+    "phone": "+41 79 900 23 00",
+    "website": "https://gruenseemountainlodge.ch/"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.779697,
+     46.005992,
+     2296.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": null,
+    "lat": 45.934651,
+    "lon": 7.630539,
+    "lv95_e": 2614884.3,
+    "lv95_n": 1087024.7,
+    "type": "drinking_water",
+    "dist_to_route_km": 7.66,
+    "osm": "node/9789746737"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.630539,
+     45.934651
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": 1654.1,
+    "lat": 46.010639,
+    "lon": 7.742382,
+    "lv95_e": 2623527.0,
+    "lv95_n": 1095499.4,
+    "type": "drinking_water",
+    "dist_to_route_km": 7.71,
+    "osm": "node/12000395456"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.742382,
+     46.010639,
+     1654.1
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Eja",
+    "altitude_m": 2035.0,
+    "lat": 46.009872,
+    "lon": 7.769486,
+    "lv95_e": 2625626.7,
+    "lv95_n": 1095422.6,
+    "type": "lift_station",
+    "dist_to_route_km": 7.83,
+    "osm": "node/313522501"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.769486,
+     46.009872,
+     2035.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": 1622.3,
+    "lat": 46.012628,
+    "lon": 7.740291,
+    "lv95_e": 2623364.2,
+    "lv95_n": 1095719.9,
+    "type": "drinking_water",
+    "dist_to_route_km": 7.94,
+    "osm": "node/12358702443"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.740291,
+     46.012628,
+     1622.3
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "(drinking_water)",
+    "altitude_m": 1621.0,
+    "lat": 46.013027,
+    "lon": 7.740631,
+    "lv95_e": 2623390.3,
+    "lv95_n": 1095764.4,
+    "type": "drinking_water",
+    "dist_to_route_km": 7.99,
+    "osm": "node/12358702444"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     7.740631,
+     46.013027,
+     1621.0
+    ]
+   }
+  }
+ ]
+}

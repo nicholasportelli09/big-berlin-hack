@@ -1,0 +1,4 @@
+terrain/
+osm_raw/
+contract/
+*.npy

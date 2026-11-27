@@ -1,0 +1,25 @@
+{
+ "bbox_lv95": [
+  2614000,
+  1086000,
+  2628000,
+  1100000
+ ],
+ "bbox_wgs84": [
+  7.619108468962205,
+  45.9254521993792,
+  7.800395576231598,
+  46.0509534021676
+ ],
+ "width": 1400,
+ "height": 1400,
+ "min_m": 1459.799560546875,
+ "max_m": 4475.38427734375,
+ "cell_m": 10,
+ "nodata_png_value": 0,
+ "heightmap_bin": "heightmap.bin",
+ "dtype": "float32le",
+ "bin_nodata": "NaN",
+ "nodata_note": "cells with no swissALTI3D coverage (Italian side) are encoded as 0; elevation = min_m + v/65535*(max_m-min_m)",
+ "credit": "Source: swisstopo"
+}

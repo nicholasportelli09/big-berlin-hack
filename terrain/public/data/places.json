@@ -1,0 +1,1811 @@
+[
+ {
+  "name": "Matterhorn",
+  "aliases": [
+   "Cervino",
+   "Mattahorn",
+   "Matter horn",
+   "Matterhorne",
+   "Mont Cervin",
+   "Monte Cervino",
+   "The Matterhorn",
+   "matter horn",
+   "matterhorn"
+  ],
+  "lat": 45.976426,
+  "lon": 7.658602,
+  "elevation_m": 4478,
+  "kind": "peak"
+ },
+ {
+  "name": "Épaule de Furggen",
+  "aliases": [
+   "Epaule de Furggen",
+   "epaule de furggen",
+   "épaule de furggen"
+  ],
+  "lat": 45.975693,
+  "lon": 7.660331,
+  "elevation_m": 4243,
+  "kind": "peak"
+ },
+ {
+  "name": "Pic Tyndall",
+  "aliases": [
+   "pic tyndall"
+  ],
+  "lat": 45.974293,
+  "lon": 7.653724,
+  "elevation_m": 4241,
+  "kind": "peak"
+ },
+ {
+  "name": "Picco Muzio",
+  "aliases": [
+   "picco muzio"
+  ],
+  "lat": 45.975406,
+  "lon": 7.661017,
+  "elevation_m": 4187,
+  "kind": "peak"
+ },
+ {
+  "name": "Breithorn",
+  "aliases": [
+   "Breit horn",
+   "Breithorn Occidentale",
+   "Breithorn Occidentale / Westgipfel",
+   "Breithorn Westgipfel",
+   "Breithorn west summit",
+   "Bright horn",
+   "Brighthorn",
+   "Western Breithorn",
+   "breit horn",
+   "breithorn"
+  ],
+  "lat": 45.941013,
+  "lon": 7.747732,
+  "elevation_m": 4164,
+  "kind": "peak"
+ },
+ {
+  "name": "Breithorn Centrale",
+  "aliases": [
+   "breithorn centrale"
+  ],
+  "lat": 45.938774,
+  "lon": 7.756773,
+  "elevation_m": 4159,
+  "kind": "peak"
+ },
+ {
+  "name": "Breithorn Orientale",
+  "aliases": [
+   "Ostgipfel",
+   "breithorn orientale"
+  ],
+  "lat": 45.937499,
+  "lon": 7.76711,
+  "elevation_m": 4139,
+  "kind": "peak"
+ },
+ {
+  "name": "Gemello del Breithorn",
+  "aliases": [
+   "gemello del breithorn"
+  ],
+  "lat": 45.935838,
+  "lon": 7.770358,
+  "elevation_m": 4106,
+  "kind": "peak"
+ },
+ {
+  "name": "Pollux",
+  "aliases": [
+   "Polluce",
+   "Pollux peak",
+   "Punta Polluce",
+   "pollux"
+  ],
+  "lat": 45.927808,
+  "lon": 7.78531,
+  "elevation_m": 4092,
+  "kind": "peak"
+ },
+ {
+  "name": "Roccia Nera",
+  "aliases": [
+   "roccia nera"
+  ],
+  "lat": 45.932704,
+  "lon": 7.775131,
+  "elevation_m": 4075,
+  "kind": "peak"
+ },
+ {
+  "name": "Ober Gabelhorn",
+  "aliases": [
+   "Ober Gabel horn",
+   "Obergabelhorn",
+   "Upper Gabelhorn",
+   "ober gabelhorn"
+  ],
+  "lat": 46.038518,
+  "lon": 7.667948,
+  "elevation_m": 4063,
+  "kind": "peak"
+ },
+ {
+  "name": "Wellenkuppe",
+  "aliases": [
+   "wellenkuppe"
+  ],
+  "lat": 46.041991,
+  "lon": 7.677863,
+  "elevation_m": 3903,
+  "kind": "peak"
+ },
+ {
+  "name": "Zmuttzähne",
+  "aliases": [
+   "Zmuttzaehne",
+   "Zmuttzahne",
+   "zmuttzahne",
+   "zmuttzähne"
+  ],
+  "lat": 45.980494,
+  "lon": 7.653875,
+  "elevation_m": 3894,
+  "kind": "peak"
+ },
+ {
+  "name": "Klein Matterhorn",
+  "aliases": [
+   "Klein Matter horn",
+   "Klein Matterhorn station",
+   "Kleines Matterhorn",
+   "Little Matterhorn",
+   "Matterhorn Glacier Paradise",
+   "Matterhorn Paradise",
+   "Petit Cervin",
+   "Piccolo Cervino",
+   "klein matterhorn"
+  ],
+  "lat": 45.93836,
+  "lon": 7.729889,
+  "elevation_m": 3883,
+  "kind": "peak"
+ },
+ {
+  "name": "Grand Gendarme",
+  "aliases": [
+   "grand gendarme"
+  ],
+  "lat": 46.040693,
+  "lon": 7.673236,
+  "elevation_m": 3868,
+  "kind": "peak"
+ },
+ {
+  "name": "Pointe de Zinal",
+  "aliases": [
+   "pointe de zinal"
+  ],
+  "lat": 46.027209,
+  "lon": 7.630463,
+  "elevation_m": 3790,
+  "kind": "peak"
+ },
+ {
+  "name": "Testa del Leone",
+  "aliases": [
+   "testa del leone"
+  ],
+  "lat": 45.971308,
+  "lon": 7.64366,
+  "elevation_m": 3715,
+  "kind": "peak"
+ },
+ {
+  "name": "Mont Durand",
+  "aliases": [
+   "mont durand"
+  ],
+  "lat": 46.03372,
+  "lon": 7.65051,
+  "elevation_m": 3712,
+  "kind": "peak"
+ },
+ {
+  "name": "Punta Maria Cristina",
+  "aliases": [
+   "punta maria cristina"
+  ],
+  "lat": 45.972222,
+  "lon": 7.620369,
+  "elevation_m": 3704,
+  "kind": "peak"
+ },
+ {
+  "name": "Mittler Gabelhorn",
+  "aliases": [
+   "mittler gabelhorn"
+  ],
+  "lat": 46.033327,
+  "lon": 7.67651,
+  "elevation_m": 3685,
+  "kind": "peak"
+ },
+ {
+  "name": "Hohwänghorn",
+  "aliases": [
+   "Hohwaeng horn",
+   "Hohwaenghorn",
+   "Hohwang horn",
+   "Hohwanghorn",
+   "Hohwäng horn",
+   "hohwang horn",
+   "hohwanghorn",
+   "hohwäng horn",
+   "hohwänghorn"
+  ],
+  "lat": 46.02876,
+  "lon": 7.649905,
+  "elevation_m": 3671,
+  "kind": "peak"
+ },
+ {
+  "name": "Furggen",
+  "aliases": [
+   "furggen"
+  ],
+  "lat": 45.956818,
+  "lon": 7.681258,
+  "elevation_m": 3492,
+  "kind": "peak"
+ },
+ {
+  "name": "Testa Grigia",
+  "aliases": [
+   "testa grigia"
+  ],
+  "lat": 45.934136,
+  "lon": 7.708073,
+  "elevation_m": 3480,
+  "kind": "peak"
+ },
+ {
+  "name": "Theodulhorn",
+  "aliases": [
+   "Theodul horn",
+   "theodul horn",
+   "theodulhorn"
+  ],
+  "lat": 45.94931,
+  "lon": 7.708395,
+  "elevation_m": 3472,
+  "kind": "peak"
+ },
+ {
+  "name": "Äbihorn",
+  "aliases": [
+   "Abi horn",
+   "Abihorn",
+   "Aebi horn",
+   "Aebihorn",
+   "abi horn",
+   "abihorn",
+   "Äbi horn",
+   "äbi horn",
+   "äbihorn"
+  ],
+  "lat": 46.02072,
+  "lon": 7.653581,
+  "elevation_m": 3472,
+  "kind": "peak"
+ },
+ {
+  "name": "Furgghorn",
+  "aliases": [
+   "Furgg horn",
+   "furgg horn",
+   "furgghorn"
+  ],
+  "lat": 45.954152,
+  "lon": 7.699504,
+  "elevation_m": 3451,
+  "kind": "peak"
+ },
+ {
+  "name": "Unter Gabelhorn",
+  "aliases": [
+   "unter gabelhorn"
+  ],
+  "lat": 46.026192,
+  "lon": 7.696781,
+  "elevation_m": 3398,
+  "kind": "peak"
+ },
+ {
+  "name": "Eseltschuggen",
+  "aliases": [
+   "eseltschuggen"
+  ],
+  "lat": 46.050473,
+  "lon": 7.696804,
+  "elevation_m": 3359,
+  "kind": "peak"
+ },
+ {
+  "name": "Kleiner Pollux",
+  "aliases": [
+   "kleiner pollux"
+  ],
+  "lat": 45.948512,
+  "lon": 7.794675,
+  "elevation_m": 3306,
+  "kind": "peak"
+ },
+ {
+  "name": "Gemsspitz",
+  "aliases": [
+   "gemsspitz"
+  ],
+  "lat": 46.007514,
+  "lon": 7.634489,
+  "elevation_m": 3182,
+  "kind": "peak"
+ },
+ {
+  "name": "Gornergrat",
+  "aliases": [
+   "Gorner Grat",
+   "Gorner grat",
+   "Gornergrad",
+   "Gornergrat summit",
+   "gornergrat"
+  ],
+  "lat": 45.983337,
+  "lon": 7.784989,
+  "elevation_m": 3135,
+  "kind": "peak"
+ },
+ {
+  "name": "Unterrothorn",
+  "aliases": [
+   "Unterrot horn",
+   "unterrot horn",
+   "unterrothorn"
+  ],
+  "lat": 46.020826,
+  "lon": 7.797544,
+  "elevation_m": 3103,
+  "kind": "peak"
+ },
+ {
+  "name": "Unterer Blausatz",
+  "aliases": [
+   "unterer blausatz"
+  ],
+  "lat": 46.006903,
+  "lon": 7.637049,
+  "elevation_m": 3066,
+  "kind": "peak"
+ },
+ {
+  "name": "Wisshorn",
+  "aliases": [
+   "Wiss horn",
+   "wiss horn",
+   "wisshorn"
+  ],
+  "lat": 46.036951,
+  "lon": 7.734504,
+  "elevation_m": 2936,
+  "kind": "peak"
+ },
+ {
+  "name": "Riffelhorn",
+  "aliases": [
+   "Riffel horn",
+   "riffel horn",
+   "riffelhorn"
+  ],
+  "lat": 45.981584,
+  "lon": 7.758149,
+  "elevation_m": 2927,
+  "kind": "peak"
+ },
+ {
+  "name": "Hirli",
+  "aliases": [
+   "hirli"
+  ],
+  "lat": 45.990238,
+  "lon": 7.69688,
+  "elevation_m": 2890,
+  "kind": "peak"
+ },
+ {
+  "name": "Gugle",
+  "aliases": [
+   "gugle"
+  ],
+  "lat": 45.99803,
+  "lon": 7.768018,
+  "elevation_m": 2721,
+  "kind": "peak"
+ },
+ {
+  "name": "Gagenhaupt",
+  "aliases": [
+   "gagenhaupt"
+  ],
+  "lat": 45.985901,
+  "lon": 7.744387,
+  "elevation_m": 2568,
+  "kind": "peak"
+ },
+ {
+  "name": "Bielti",
+  "aliases": [
+   "bielti"
+  ],
+  "lat": 46.002823,
+  "lon": 7.726527,
+  "elevation_m": 1963,
+  "kind": "peak"
+ },
+ {
+  "name": "Dossen",
+  "aliases": [
+   "dossen"
+  ],
+  "lat": 45.996563,
+  "lon": 7.733579,
+  "elevation_m": 1954,
+  "kind": "peak"
+ },
+ {
+  "name": "Rifugio Jean-Antoine Carrel",
+  "aliases": [
+   "rifugio jean-antoine carrel"
+  ],
+  "lat": 45.973048,
+  "lon": 7.647753,
+  "elevation_m": 3829,
+  "kind": "hut"
+ },
+ {
+  "name": "Rifugio Guide del Cervino",
+  "aliases": [
+   "Guide del Cervino hut",
+   "Guides du Cervin hut",
+   "Plateau Rosa hut",
+   "rifugio guide del cervino"
+  ],
+  "lat": 45.933893,
+  "lon": 7.708115,
+  "elevation_m": 3480,
+  "kind": "hut"
+ },
+ {
+  "name": "Rifugio Teodulo",
+  "aliases": [
+   "Rifugio Teodulo CAI",
+   "Teodulo hut",
+   "Theodul hut",
+   "Theodulhutte",
+   "Theodulhütte",
+   "rifugio teodulo"
+  ],
+  "lat": 45.944058,
+  "lon": 7.708503,
+  "elevation_m": 3317,
+  "kind": "hut"
+ },
+ {
+  "name": "Hörnlihütte",
+  "aliases": [
+   "Hoernli Hut",
+   "Hoernli Hütte",
+   "Hoernli hut",
+   "Hoernli hutte",
+   "Hoernlihuette",
+   "Hornlee hut",
+   "Hornli Hut",
+   "Hornli Hutte",
+   "Hornli Hütte",
+   "Hornli hut",
+   "Hornli hutte",
+   "Hornli refuge",
+   "Hornlihutte",
+   "Hurnli hut",
+   "Hörnli Hut",
+   "Hörnli Hütte",
+   "Hörnli hut",
+   "Hörnli hutte",
+   "Hörnli refuge",
+   "hornli Hut",
+   "hornli Hütte",
+   "hornli hut",
+   "hornli hutte",
+   "hornlihutte",
+   "hörnli Hut",
+   "hörnli Hütte",
+   "hörnli hut",
+   "hörnli hutte",
+   "hörnlihütte"
+  ],
+  "lat": 45.982197,
+  "lon": 7.677011,
+  "elevation_m": 3260,
+  "kind": "hut"
+ },
+ {
+  "name": "Rothornhütte",
+  "aliases": [
+   "Rothorn Hut",
+   "Rothorn Hütte",
+   "Rothorn hut",
+   "Rothorn hutte",
+   "Rothornhuette",
+   "Rothornhutte",
+   "rothorn Hut",
+   "rothorn Hütte",
+   "rothorn hut",
+   "rothorn hutte",
+   "rothornhutte",
+   "rothornhütte"
+  ],
+  "lat": 46.048174,
+  "lon": 7.697287,
+  "elevation_m": 3180,
+  "kind": "hut"
+ },
+ {
+  "name": "Gandegghütte",
+  "aliases": [
+   "Gandeg hut",
+   "Gandegg Hut",
+   "Gandegg Hütte",
+   "Gandegg hut",
+   "Gandegg hutte",
+   "Gandegghuette",
+   "Gandegghutte",
+   "gandegg Hut",
+   "gandegg Hütte",
+   "gandegg hut",
+   "gandegg hutte",
+   "gandegghutte",
+   "gandegghütte"
+  ],
+  "lat": 45.964139,
+  "lon": 7.725586,
+  "elevation_m": 3029,
+  "kind": "hut"
+ },
+ {
+  "name": "Monte-Rosa-Hütte",
+  "aliases": [
+   "Cabane du Mont Rose",
+   "Capanna Monte Rosa",
+   "Monte Rosa Hut",
+   "Monte Rosa Hutte",
+   "Monte Rosa Hütte",
+   "Monte Rosa Hütte SAC",
+   "Monte Rosa hut",
+   "Monte Rosa refuge",
+   "Monte-Rosa-Huette",
+   "Monte-Rosa-Hutte",
+   "Monterosa hut",
+   "monte-rosa- Hut",
+   "monte-rosa- Hütte",
+   "monte-rosa- hut",
+   "monte-rosa- hutte",
+   "monte-rosa-hutte",
+   "monte-rosa-hütte"
+  ],
+  "lat": 45.956928,
+  "lon": 7.81454,
+  "elevation_m": 2879,
+  "kind": "hut",
+  "note": "outside the 14x14 km DEM box (just east of it)"
+ },
+ {
+  "name": "Rifugio Duca degli Abruzzi all'Oriondé",
+  "aliases": [
+   "Rifugio Duca degli Abruzzi all'Orionde",
+   "rifugio duca degli abruzzi all'orionde",
+   "rifugio duca degli abruzzi all'oriondé"
+  ],
+  "lat": 45.959077,
+  "lon": 7.643778,
+  "elevation_m": 2810,
+  "kind": "hut"
+ },
+ {
+  "name": "Schönbielhütte SAC",
+  "aliases": [
+   "Schoenbielhuette SAC",
+   "Schonbielhutte SAC",
+   "schonbielhutte sac",
+   "schönbielhütte sac"
+  ],
+  "lat": 46.00198,
+  "lon": 7.628957,
+  "elevation_m": 2694,
+  "kind": "hut"
+ },
+ {
+  "name": "Berggasthaus Trift",
+  "aliases": [
+   "berggasthaus trift"
+  ],
+  "lat": 46.030039,
+  "lon": 7.721071,
+  "elevation_m": 2337,
+  "kind": "hut"
+ },
+ {
+  "name": "Grünsee Mountain Lodge",
+  "aliases": [
+   "Gruensee Mountain Lodge",
+   "Grunsee Mountain Lodge",
+   "grunsee mountain lodge",
+   "grünsee mountain lodge"
+  ],
+  "lat": 46.005992,
+  "lon": 7.779697,
+  "elevation_m": 2296,
+  "kind": "hut"
+ },
+ {
+  "name": "Gornergrat",
+  "aliases": [
+   "Gorner Grat",
+   "Gorner grat",
+   "Gornergrad",
+   "Gornergrat summit",
+   "gornergrat"
+  ],
+  "lat": 45.983352,
+  "lon": 7.783229,
+  "elevation_m": 3106,
+  "kind": "village"
+ },
+ {
+  "name": "Rotenboden",
+  "aliases": [
+   "Roten boden",
+   "Rotenboden station",
+   "Rothenboden",
+   "rotenboden"
+  ],
+  "lat": 45.984599,
+  "lon": 7.765005,
+  "elevation_m": 2812,
+  "kind": "village"
+ },
+ {
+  "name": "Blauherd",
+  "aliases": [
+   "Blau herd",
+   "Blauherd station",
+   "blauherd"
+  ],
+  "lat": 46.016852,
+  "lon": 7.787363,
+  "elevation_m": 2585,
+  "kind": "village"
+ },
+ {
+  "name": "Schwarzsee",
+  "aliases": [
+   "Black lake",
+   "Schwartzsee",
+   "Schwarz see",
+   "Schwarzsee lake",
+   "schwarz see",
+   "schwarzsee",
+   "schwarzsee lake"
+  ],
+  "lat": 45.991241,
+  "lon": 7.709999,
+  "elevation_m": 2581,
+  "kind": "village"
+ },
+ {
+  "name": "Riffelberg",
+  "aliases": [
+   "Riffel berg",
+   "Riffelberg station",
+   "riffelberg"
+  ],
+  "lat": 45.992854,
+  "lon": 7.754665,
+  "elevation_m": 2580,
+  "kind": "village"
+ },
+ {
+  "name": "Furgg",
+  "aliases": [
+   "furgg"
+  ],
+  "lat": 45.987508,
+  "lon": 7.712574,
+  "elevation_m": 2441,
+  "kind": "village"
+ },
+ {
+  "name": "Sunnegga",
+  "aliases": [
+   "Sunega",
+   "Sunnegga Paradise",
+   "Sunnegga station",
+   "sunnegga"
+  ],
+  "lat": 46.017167,
+  "lon": 7.769759,
+  "elevation_m": 2284,
+  "kind": "village"
+ },
+ {
+  "name": "Riffelalp",
+  "aliases": [
+   "riffelalp"
+  ],
+  "lat": 46.001667,
+  "lon": 7.750526,
+  "elevation_m": 2222,
+  "kind": "village"
+ },
+ {
+  "name": "Tufteren",
+  "aliases": [
+   "tufteren"
+  ],
+  "lat": 46.029626,
+  "lon": 7.773947,
+  "elevation_m": 2208,
+  "kind": "village"
+ },
+ {
+  "name": "Eggen",
+  "aliases": [
+   "eggen"
+  ],
+  "lat": 46.013229,
+  "lon": 7.771342,
+  "elevation_m": 2180,
+  "kind": "village"
+ },
+ {
+  "name": "Findeln",
+  "aliases": [
+   "findeln"
+  ],
+  "lat": 46.013378,
+  "lon": 7.767434,
+  "elevation_m": 2143,
+  "kind": "village"
+ },
+ {
+  "name": "Stafel",
+  "aliases": [
+   "stafel"
+  ],
+  "lat": 46.005768,
+  "lon": 7.689851,
+  "elevation_m": 2138,
+  "kind": "village"
+ },
+ {
+  "name": "Bord",
+  "aliases": [
+   "bord"
+  ],
+  "lat": 46.01158,
+  "lon": 7.767356,
+  "elevation_m": 2091,
+  "kind": "village"
+ },
+ {
+  "name": "Biel",
+  "aliases": [
+   "biel"
+  ],
+  "lat": 46.006872,
+  "lon": 7.694603,
+  "elevation_m": 2080,
+  "kind": "village"
+ },
+ {
+  "name": "Ze Gassen",
+  "aliases": [
+   "ze gassen"
+  ],
+  "lat": 46.01107,
+  "lon": 7.765512,
+  "elevation_m": 2062,
+  "kind": "village"
+ },
+ {
+  "name": "Zmutt",
+  "aliases": [
+   "zmutt"
+  ],
+  "lat": 46.006478,
+  "lon": 7.71709,
+  "elevation_m": 1936,
+  "kind": "village"
+ },
+ {
+  "name": "Wigguhüs",
+  "aliases": [
+   "Wigguhues",
+   "Wigguhus",
+   "wigguhus",
+   "wigguhüs"
+  ],
+  "lat": 46.0069,
+  "lon": 7.723555,
+  "elevation_m": 1899,
+  "kind": "village"
+ },
+ {
+  "name": "Furi",
+  "aliases": [
+   "Furi gondola",
+   "Furi station",
+   "furi"
+  ],
+  "lat": 46.00196,
+  "lon": 7.730199,
+  "elevation_m": 1874,
+  "kind": "village"
+ },
+ {
+  "name": "Zum See",
+  "aliases": [
+   "zum see"
+  ],
+  "lat": 46.006495,
+  "lon": 7.73207,
+  "elevation_m": 1765,
+  "kind": "village"
+ },
+ {
+  "name": "Blatten",
+  "aliases": [
+   "blatten"
+  ],
+  "lat": 46.007622,
+  "lon": 7.736041,
+  "elevation_m": 1734,
+  "kind": "village"
+ },
+ {
+  "name": "Zermatt",
+  "aliases": [
+   "Zairmat",
+   "Zer matt",
+   "Zermat",
+   "Zermatt village",
+   "zermatt"
+  ],
+  "lat": 46.021208,
+  "lon": 7.749254,
+  "elevation_m": 1604,
+  "kind": "village"
+ },
+ {
+  "name": "Breuil-Cervinia",
+  "aliases": [
+   "breuil-cervinia"
+  ],
+  "lat": 45.935603,
+  "lon": 7.63044,
+  "elevation_m": null,
+  "kind": "village"
+ },
+ {
+  "name": "Mont de l'Eura",
+  "aliases": [
+   "mont de l'eura"
+  ],
+  "lat": 45.954294,
+  "lon": 7.639639,
+  "elevation_m": null,
+  "kind": "village"
+ },
+ {
+  "name": "Crétaz",
+  "aliases": [
+   "Cretaz",
+   "cretaz",
+   "crétaz"
+  ],
+  "lat": 45.939435,
+  "lon": 7.632217,
+  "elevation_m": null,
+  "kind": "village"
+ },
+ {
+  "name": "Cielo Alto",
+  "aliases": [
+   "cielo alto"
+  ],
+  "lat": 45.92957,
+  "lon": 7.63112,
+  "elevation_m": null,
+  "kind": "village"
+ },
+ {
+  "name": "Batse",
+  "aliases": [
+   "batse"
+  ],
+  "lat": 45.945357,
+  "lon": 7.631151,
+  "elevation_m": null,
+  "kind": "village"
+ },
+ {
+  "name": "Vieille",
+  "aliases": [
+   "vieille"
+  ],
+  "lat": 45.937266,
+  "lon": 7.641192,
+  "elevation_m": null,
+  "kind": "village"
+ },
+ {
+  "name": "Crot de Labies",
+  "aliases": [
+   "crot de labies"
+  ],
+  "lat": 45.951582,
+  "lon": 7.631515,
+  "elevation_m": null,
+  "kind": "village"
+ },
+ {
+  "name": "Klein Matterhorn lift",
+  "aliases": [
+   "klein matterhorn lift"
+  ],
+  "lat": 45.938636,
+  "lon": 7.729281,
+  "elevation_m": 3883,
+  "kind": "lift"
+ },
+ {
+  "name": "Plateau Rosa",
+  "aliases": [
+   "Plateau Rosa station",
+   "Platoo Rosa",
+   "Testa Grigia",
+   "plateau rosa"
+  ],
+  "lat": 45.934465,
+  "lon": 7.707593,
+  "elevation_m": 3480,
+  "kind": "lift"
+ },
+ {
+  "name": "Furggsattel",
+  "aliases": [
+   "furggsattel"
+  ],
+  "lat": 45.950733,
+  "lon": 7.704321,
+  "elevation_m": 3365,
+  "kind": "lift"
+ },
+ {
+  "name": "Bontadini",
+  "aliases": [
+   "bontadini"
+  ],
+  "lat": 45.944884,
+  "lon": 7.708477,
+  "elevation_m": 3301,
+  "kind": "lift"
+ },
+ {
+  "name": "Rothorn VS",
+  "aliases": [
+   "rothorn vs"
+  ],
+  "lat": 46.021497,
+  "lon": 7.797341,
+  "elevation_m": 3103,
+  "kind": "lift"
+ },
+ {
+  "name": "Rothorn",
+  "aliases": [
+   "Rot horn",
+   "rot horn",
+   "rothorn"
+  ],
+  "lat": 46.021263,
+  "lon": 7.797816,
+  "elevation_m": 3100,
+  "kind": "lift"
+ },
+ {
+  "name": "Gornergrat station",
+  "aliases": [
+   "Gornergrat Bahn",
+   "Gornergrat railway station",
+   "Gornergrat train",
+   "Gornergratbahn",
+   "gornergrat station"
+  ],
+  "lat": 45.9832,
+  "lon": 7.7822,
+  "elevation_m": 3089,
+  "kind": "lift"
+ },
+ {
+  "name": "Trockener Steg",
+  "aliases": [
+   "Trocken Steg",
+   "Trockener Steg lift",
+   "Trockener Steg station",
+   "Trockenersteg",
+   "Trockner Steg",
+   "trockener steg"
+  ],
+  "lat": 45.971095,
+  "lon": 7.721815,
+  "elevation_m": 2939,
+  "kind": "lift"
+ },
+ {
+  "name": "Gifthittli",
+  "aliases": [
+   "gifthittli"
+  ],
+  "lat": 45.986148,
+  "lon": 7.775144,
+  "elevation_m": 2935,
+  "kind": "lift"
+ },
+ {
+  "name": "Plan Maison",
+  "aliases": [
+   "plan maison"
+  ],
+  "lat": 45.939726,
+  "lon": 7.653446,
+  "elevation_m": 2876,
+  "kind": "lift"
+ },
+ {
+  "name": "Cime Bianche Laghi",
+  "aliases": [
+   "cime bianche laghi"
+  ],
+  "lat": 45.930029,
+  "lon": 7.68039,
+  "elevation_m": 2812,
+  "kind": "lift"
+ },
+ {
+  "name": "Sandiger Boden",
+  "aliases": [
+   "sandiger boden"
+  ],
+  "lat": 45.977496,
+  "lon": 7.719892,
+  "elevation_m": 2787,
+  "kind": "lift"
+ },
+ {
+  "name": "Hirli",
+  "aliases": [
+   "hirli"
+  ],
+  "lat": 45.989167,
+  "lon": 7.699093,
+  "elevation_m": 2769,
+  "kind": "lift"
+ },
+ {
+  "name": "Tufternkumme",
+  "aliases": [
+   "tufternkumme"
+  ],
+  "lat": 46.036271,
+  "lon": 7.78937,
+  "elevation_m": 2660,
+  "kind": "lift"
+ },
+ {
+  "name": "Blauherd",
+  "aliases": [
+   "Blau herd",
+   "Blauherd station",
+   "blauherd"
+  ],
+  "lat": 46.016906,
+  "lon": 7.786424,
+  "elevation_m": 2586,
+  "kind": "lift"
+ },
+ {
+  "name": "Schwarzsee Paradise",
+  "aliases": [
+   "Schwarzsee cable car",
+   "Schwarzsee gondola",
+   "Schwarzsee lift",
+   "Schwarzsee station",
+   "schwarzsee paradise"
+  ],
+  "lat": 45.992072,
+  "lon": 7.709056,
+  "elevation_m": 2583,
+  "kind": "lift"
+ },
+ {
+  "name": "Riffelberg",
+  "aliases": [
+   "Riffel berg",
+   "Riffelberg station",
+   "riffelberg"
+  ],
+  "lat": 45.99377,
+  "lon": 7.754678,
+  "elevation_m": 2582,
+  "kind": "lift"
+ },
+ {
+  "name": "Riffelberg-Express",
+  "aliases": [
+   "riffelberg-express"
+  ],
+  "lat": 45.993053,
+  "lon": 7.754425,
+  "elevation_m": 2574,
+  "kind": "lift"
+ },
+ {
+  "name": "Cretaz",
+  "aliases": [
+   "cretaz"
+  ],
+  "lat": 45.941397,
+  "lon": 7.63998,
+  "elevation_m": 2470,
+  "kind": "lift"
+ },
+ {
+  "name": "Campetto",
+  "aliases": [
+   "campetto"
+  ],
+  "lat": 45.93881,
+  "lon": 7.633342,
+  "elevation_m": 2470,
+  "kind": "lift"
+ },
+ {
+  "name": "Furgg",
+  "aliases": [
+   "furgg"
+  ],
+  "lat": 45.987723,
+  "lon": 7.712266,
+  "elevation_m": 2445,
+  "kind": "lift"
+ },
+ {
+  "name": "Breitboden",
+  "aliases": [
+   "breitboden"
+  ],
+  "lat": 46.001825,
+  "lon": 7.772658,
+  "elevation_m": 2430,
+  "kind": "lift"
+ },
+ {
+  "name": "Aroleid",
+  "aliases": [
+   "aroleid"
+  ],
+  "lat": 45.996446,
+  "lon": 7.719401,
+  "elevation_m": 2320,
+  "kind": "lift"
+ },
+ {
+  "name": "Sunnegga",
+  "aliases": [
+   "Sunega",
+   "Sunnegga Paradise",
+   "Sunnegga station",
+   "sunnegga"
+  ],
+  "lat": 46.01713,
+  "lon": 7.770415,
+  "elevation_m": 2290,
+  "kind": "lift"
+ },
+ {
+  "name": "Sunegga",
+  "aliases": [
+   "sunegga"
+  ],
+  "lat": 46.016407,
+  "lon": 7.768286,
+  "elevation_m": 2277,
+  "kind": "lift"
+ },
+ {
+  "name": "Gant",
+  "aliases": [
+   "gant"
+  ],
+  "lat": 46.0088,
+  "lon": 7.787906,
+  "elevation_m": 2230,
+  "kind": "lift"
+ },
+ {
+  "name": "Eisfluh",
+  "aliases": [
+   "eisfluh"
+  ],
+  "lat": 46.017422,
+  "lon": 7.763944,
+  "elevation_m": 2190,
+  "kind": "lift"
+ },
+ {
+  "name": "Tuftern",
+  "aliases": [
+   "tuftern"
+  ],
+  "lat": 46.035609,
+  "lon": 7.773079,
+  "elevation_m": 2135,
+  "kind": "lift"
+ },
+ {
+  "name": "Joscht",
+  "aliases": [
+   "joscht"
+  ],
+  "lat": 46.007161,
+  "lon": 7.697447,
+  "elevation_m": 2070,
+  "kind": "lift"
+ },
+ {
+  "name": "Eja",
+  "aliases": [
+   "eja"
+  ],
+  "lat": 46.009872,
+  "lon": 7.769486,
+  "elevation_m": 2035,
+  "kind": "lift"
+ },
+ {
+  "name": "Patrullarve",
+  "aliases": [
+   "patrullarve"
+  ],
+  "lat": 46.026125,
+  "lon": 7.768099,
+  "elevation_m": 1993,
+  "kind": "lift"
+ },
+ {
+  "name": "Furi",
+  "aliases": [
+   "Furi gondola",
+   "Furi station",
+   "furi"
+  ],
+  "lat": 46.001427,
+  "lon": 7.732115,
+  "elevation_m": 1864,
+  "kind": "lift"
+ },
+ {
+  "name": "Schweigmatten",
+  "aliases": [
+   "schweigmatten"
+  ],
+  "lat": 46.000273,
+  "lon": 7.735224,
+  "elevation_m": 1839,
+  "kind": "lift"
+ },
+ {
+  "name": "Zermatt Matterhorn Express",
+  "aliases": [
+   "zermatt matterhorn express"
+  ],
+  "lat": 46.014693,
+  "lon": 7.742827,
+  "elevation_m": 1620,
+  "kind": "lift"
+ },
+ {
+  "name": "Zermatt railway station",
+  "aliases": [
+   "Zermatt Bahnhof",
+   "Zermatt station",
+   "Zermatt train station",
+   "zermatt railway station"
+  ],
+  "lat": 46.0207,
+  "lon": 7.7491,
+  "elevation_m": 1604,
+  "kind": "lift"
+ },
+ {
+  "name": "Pancheron",
+  "aliases": [
+   "pancheron"
+  ],
+  "lat": 45.952294,
+  "lon": 7.659173,
+  "elevation_m": null,
+  "kind": "lift"
+ },
+ {
+  "name": "Cieloalto",
+  "aliases": [
+   "cieloalto"
+  ],
+  "lat": 45.92934,
+  "lon": 7.633257,
+  "elevation_m": null,
+  "kind": "lift"
+ },
+ {
+  "name": "Fornet",
+  "aliases": [
+   "fornet"
+  ],
+  "lat": 45.944658,
+  "lon": 7.684282,
+  "elevation_m": null,
+  "kind": "lift"
+ },
+ {
+  "name": "Selle",
+  "aliases": [
+   "selle"
+  ],
+  "lat": 45.93801,
+  "lon": 7.763317,
+  "elevation_m": 4022,
+  "kind": "pass"
+ },
+ {
+  "name": "Zwillingsjoch",
+  "aliases": [
+   "zwillingsjoch"
+  ],
+  "lat": 45.925724,
+  "lon": 7.7889,
+  "elevation_m": 3845,
+  "kind": "pass"
+ },
+ {
+  "name": "P3824",
+  "aliases": [
+   "p3824"
+  ],
+  "lat": 45.93188,
+  "lon": 7.743046,
+  "elevation_m": 3824,
+  "kind": "pass"
+ },
+ {
+  "name": "Breithornpass",
+  "aliases": [
+   "Breithorn Pass",
+   "Breithorn pass",
+   "Colle del Breithorn",
+   "breithorn pass",
+   "breithornpass"
+  ],
+  "lat": 45.92966,
+  "lon": 7.737968,
+  "elevation_m": 3814,
+  "kind": "pass"
+ },
+ {
+  "name": "Schwarztor",
+  "aliases": [
+   "schwarztor"
+  ],
+  "lat": 45.930261,
+  "lon": 7.777066,
+  "elevation_m": 3731,
+  "kind": "pass"
+ },
+ {
+  "name": "Passo di Ventina Sud",
+  "aliases": [
+   "passo di ventina sud"
+  ],
+  "lat": 45.927027,
+  "lon": 7.716423,
+  "elevation_m": 3666,
+  "kind": "pass"
+ },
+ {
+  "name": "Ober Gabeljoch",
+  "aliases": [
+   "ober gabeljoch"
+  ],
+  "lat": 46.035707,
+  "lon": 7.67426,
+  "elevation_m": 3594,
+  "kind": "pass"
+ },
+ {
+  "name": "Col du Lion",
+  "aliases": [
+   "col du lion"
+  ],
+  "lat": 45.971687,
+  "lon": 7.644818,
+  "elevation_m": 3579,
+  "kind": "pass"
+ },
+ {
+  "name": "Arbenjoch",
+  "aliases": [
+   "arbenjoch"
+  ],
+  "lat": 46.035942,
+  "lon": 7.655649,
+  "elevation_m": 3543,
+  "kind": "pass"
+ },
+ {
+  "name": "Triftjoch",
+  "aliases": [
+   "triftjoch"
+  ],
+  "lat": 46.049311,
+  "lon": 7.677252,
+  "elevation_m": 3527,
+  "kind": "pass"
+ },
+ {
+  "name": "Chli Triftjisattel",
+  "aliases": [
+   "chli triftjisattel"
+  ],
+  "lat": 45.943785,
+  "lon": 7.769787,
+  "elevation_m": 3489,
+  "kind": "pass"
+ },
+ {
+  "name": "Col de Zinal",
+  "aliases": [
+   "col de zinal"
+  ],
+  "lat": 46.030893,
+  "lon": 7.626623,
+  "elevation_m": 3488,
+  "kind": "pass"
+ },
+ {
+  "name": "Col Valtournenche",
+  "aliases": [
+   "col valtournenche"
+  ],
+  "lat": 45.970332,
+  "lon": 7.634913,
+  "elevation_m": 3486,
+  "kind": "pass"
+ },
+ {
+  "name": "Passo di Ventina Nord",
+  "aliases": [
+   "passo di ventina nord"
+  ],
+  "lat": 45.933565,
+  "lon": 7.709636,
+  "elevation_m": 3443,
+  "kind": "pass"
+ },
+ {
+  "name": "Col Durand",
+  "aliases": [
+   "col durand"
+  ],
+  "lat": 46.029604,
+  "lon": 7.639871,
+  "elevation_m": 3436,
+  "kind": "pass"
+ },
+ {
+  "name": "Furggsattel",
+  "aliases": [
+   "furggsattel"
+  ],
+  "lat": 45.951554,
+  "lon": 7.702877,
+  "elevation_m": 3348,
+  "kind": "pass"
+ },
+ {
+  "name": "Breuiljoch",
+  "aliases": [
+   "breuiljoch"
+  ],
+  "lat": 45.970806,
+  "lon": 7.670272,
+  "elevation_m": 3323,
+  "kind": "pass"
+ },
+ {
+  "name": "Äbilücke",
+  "aliases": [
+   "Abilucke",
+   "Aebiluecke",
+   "abilucke",
+   "äbilücke"
+  ],
+  "lat": 46.017962,
+  "lon": 7.649975,
+  "elevation_m": 3321,
+  "kind": "pass"
+ },
+ {
+  "name": "Unter Gabeljoch",
+  "aliases": [
+   "unter gabeljoch"
+  ],
+  "lat": 46.026883,
+  "lon": 7.690391,
+  "elevation_m": 3315,
+  "kind": "pass"
+ },
+ {
+  "name": "Theodulpass",
+  "aliases": [
+   "Col de Theodule",
+   "Col de Théodule",
+   "Col du Théodule",
+   "Colle del Teodulo",
+   "Teodulo pass",
+   "Theodol pass",
+   "Theodul pass",
+   "Theodule pass",
+   "theodul pass",
+   "theodulpass"
+  ],
+  "lat": 45.943498,
+  "lon": 7.708713,
+  "elevation_m": 3295,
+  "kind": "pass"
+ },
+ {
+  "name": "Furggjoch",
+  "aliases": [
+   "furggjoch"
+  ],
+  "lat": 45.96793,
+  "lon": 7.673808,
+  "elevation_m": 3271,
+  "kind": "pass"
+ },
+ {
+  "name": "Triftjisattel",
+  "aliases": [
+   "triftjisattel"
+  ],
+  "lat": 45.951205,
+  "lon": 7.75464,
+  "elevation_m": 3232,
+  "kind": "pass"
+ },
+ {
+  "name": "Sattelti",
+  "aliases": [
+   "sattelti"
+  ],
+  "lat": 45.98535,
+  "lon": 7.636648,
+  "elevation_m": 2961,
+  "kind": "pass"
+ },
+ {
+  "name": "Theodulsee",
+  "aliases": [
+   "Theodul see",
+   "Theodulsee lake",
+   "theodul see",
+   "theodulsee",
+   "theodulsee lake"
+  ],
+  "lat": 45.97176,
+  "lon": 7.715038,
+  "elevation_m": 2851,
+  "kind": "lake"
+ },
+ {
+  "name": "Riffelsee",
+  "aliases": [
+   "Riffel lake",
+   "Riffel see",
+   "Riffelsee Matterhorn reflection",
+   "Riffelsee lake",
+   "Riffle lake",
+   "riffel see",
+   "riffelsee",
+   "riffelsee lake"
+  ],
+  "lat": 45.983361,
+  "lon": 7.762052,
+  "elevation_m": 2757,
+  "kind": "lake"
+ },
+ {
+  "name": "Schwarzsee",
+  "aliases": [
+   "Black lake",
+   "Schwartzsee",
+   "Schwarz see",
+   "Schwarzsee lake",
+   "schwarz see",
+   "schwarzsee",
+   "schwarzsee lake"
+  ],
+  "lat": 45.990764,
+  "lon": 7.706783,
+  "elevation_m": 2552,
+  "kind": "lake"
+ },
+ {
+  "name": "Stellisee",
+  "aliases": [
+   "Stelli lake",
+   "Stelli see",
+   "Stellisee lake",
+   "stelli see",
+   "stellisee",
+   "stellisee lake"
+  ],
+  "lat": 46.013414,
+  "lon": 7.800366,
+  "elevation_m": 2538,
+  "kind": "lake"
+ },
+ {
+  "name": "Grindjisee",
+  "aliases": [
+   "Grindji see",
+   "Grindjisee lake",
+   "grindji see",
+   "grindjisee",
+   "grindjisee lake"
+  ],
+  "lat": 46.011476,
+  "lon": 7.791232,
+  "elevation_m": 2334,
+  "kind": "lake"
+ },
+ {
+  "name": "Grünsee",
+  "aliases": [
+   "Green lake",
+   "Gruen see",
+   "Gruensee",
+   "Gruensee lake",
+   "Grun see",
+   "Grunsee",
+   "Grunsee lake",
+   "Grün see",
+   "Grünsee lake",
+   "grun see",
+   "grunsee",
+   "grunsee lake",
+   "grün see",
+   "grünsee",
+   "grünsee lake"
+  ],
+  "lat": 46.005575,
+  "lon": 7.785652,
+  "elevation_m": 2299,
+  "kind": "lake"
+ },
+ {
+  "name": "Leisee",
+  "aliases": [
+   "Lei lake",
+   "Lei see",
+   "Leisee lake",
+   "lei see",
+   "leisee",
+   "leisee lake"
+  ],
+  "lat": 46.014984,
+  "lon": 7.772436,
+  "elevation_m": 2232,
+  "kind": "lake"
+ },
+ {
+  "name": "Mosjesee",
+  "aliases": [
+   "Mosje see",
+   "Mosjesee lake",
+   "mosje see",
+   "mosjesee",
+   "mosjesee lake"
+  ],
+  "lat": 46.010376,
+  "lon": 7.779558,
+  "elevation_m": 2140,
+  "kind": "lake"
+ },
+ {
+  "name": "Stausee Zmutt",
+  "aliases": [
+   "stausee zmutt"
+  ],
+  "lat": 46.007953,
+  "lon": 7.706221,
+  "elevation_m": 1966,
+  "kind": "lake"
+ },
+ {
+  "name": "Laghi delle Cime Bianche",
+  "aliases": [
+   "laghi delle cime bianche"
+  ],
+  "lat": 45.932586,
+  "lon": 7.686016,
+  "elevation_m": null,
+  "kind": "lake"
+ },
+ {
+  "name": "Lago Diga del Goillet",
+  "aliases": [
+   "lago diga del goillet"
+  ],
+  "lat": 45.929362,
+  "lon": 7.665241,
+  "elevation_m": null,
+  "kind": "lake"
+ },
+ {
+  "name": "Laghi dell'Oriondé",
+  "aliases": [
+   "Laghi dell'Orionde",
+   "laghi dell'orionde",
+   "laghi dell'oriondé"
+  ],
+  "lat": 45.96007,
+  "lon": 7.644011,
+  "elevation_m": null,
+  "kind": "lake"
+ },
+ {
+  "name": "Lac du Tramail",
+  "aliases": [
+   "lac du tramail"
+  ],
+  "lat": 45.940428,
+  "lon": 7.667454,
+  "elevation_m": null,
+  "kind": "lake"
+ }
+]

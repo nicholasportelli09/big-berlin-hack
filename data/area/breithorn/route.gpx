@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="alpine-router-hackathon/0.1" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Breithorn normal route (Klein Matterhorn - Westgipfel)</name><desc>Breithorn (Westgipfel, 4164 m) normal route from Klein Matterhorn / Matterhorn Glacier Paradise. Geometry: OpenStreetMap path ways [618952607, 733699350, 1043368581, 1434128381] (survey 2025-08-25 for the glacier part; sac_scale alpine_hiking/demanding_alpine_hiking, surface ice). INTERPOLATED: straight connector of 98 m from the cable-car station node to the first mapped path node and 6 m to the summit node; OSM vertices densified linearly to max 25 m spacing. Elevations: swissALTI3D 2 m (swisstopo). Crevasse positions and glacier conditions change every season - the track is not a safe-route guarantee. Built 2026-11-27.</desc><author><name>alpine-router area pack</name></author><copyright author="OpenStreetMap contributors / swisstopo"><year>2026</year><license>https://www.openstreetmap.org/copyright</license></copyright><time>2026-11-27T00:00:00Z</time></metadata>
+  <wpt lat="45.938218" lon="7.729145"><ele>3883.0</ele><name>Klein Matterhorn station (Matterhorn Glacier Paradise)</name><desc>Top cable-car station, start of the route; altitude is the OSM-tagged 3883 m (DEM at the node: ~3824 m).</desc></wpt>
+  <wpt lat="45.937302" lon="7.729424"><ele>3814.2</ele><name>Glacier entry (first mapped path node)</name><desc>First OSM-mapped path point below the station: ramp ends, you step onto the Theodul glacier; rope up and put on crampons here.</desc></wpt>
+  <wpt lat="45.931781" lon="7.733896"><ele>3784.1</ele><name>Breithorn plateau</name><desc>Flat glacier plateau at about 3790 m, easy walking; wide route, keep clear of crevasse-prone margins.</desc></wpt>
+  <wpt lat="45.937012" lon="7.746678"><ele>3903.1</ele><name>Bergschrund / crevasse zone below SW flank</name><desc>Where the plateau meets the SW flank (about 3900 m): crevasses/bergschrund usually here and the slope steepens; exact position varies by season (approximate).</desc></wpt>
+  <wpt lat="45.939787" lon="7.746558"><ele>4040.7</ele><name>Start of summit slope / ridge</name><desc>Steepest part of the SW flank (about 30-35 deg) leading to the west summit ridge at about 4040 m.</desc></wpt>
+  <wpt lat="45.941226" lon="7.746468"><ele>4127.9</ele><name>Summit ridge (corniced, exposed)</name><desc>Final narrow ridge to the summit at about 4125 m; cornice and exposure on the north side.</desc></wpt>
+  <wpt lat="45.941055" lon="7.74768"><ele>4164.0</ele><name>Breithorn Westgipfel (summit)</name><desc>Summit of the Breithorn (Western), 4164 m; Swiss-Italian border.</desc></wpt>
+  <wpt lat="45.964184" lon="7.725469"><ele>3029.0</ele><name>Gandegghütte</name><desc>SAC hut near Trockener Steg (mountain restaurant/hut, normally seasonal, check opening); swisstopo building position.</desc></wpt>
+  <wpt lat="45.934465" lon="7.707593"><ele>3480.0</ele><name>Testa Grigia / Plateau Rosa (lift station)</name><desc>Italian-side cable-car/ski-lift station on the Plateau Rosa (3480 m), open escape / descent towards Cervinia; Rifugio Guide del Cervino is next to it.</desc></wpt>
+  <wpt lat="45.933893" lon="7.708115"><ele>3480.0</ele><name>Rifugio Guide del Cervino</name><desc>Italian hut at Plateau Rosa/Testa Grigia (3480 m), in the immediate vicinity of the lift.</desc></wpt>
+  <wpt lat="45.970931" lon="7.722348"><ele>2929.0</ele><name>Trockener Steg (lift station)</name><desc>Middle station of the Matterhorn Glacier Ride cable car (2929 m); Gandegghuette is nearby. Lowest escape by cable car.</desc></wpt>
+  <wpt lat="45.92966" lon="7.737968"><ele>3814.0</ele><name>Breithornpass (saddle)</name><desc>Saddle south-west of the summit on the Swiss-Italian border (OSM tag 3814 m); alternative approach/escape towards Italy.</desc></wpt>
+  <wpt lat="45.943498" lon="7.708714"><ele>3295.0</ele><name>Theodulpass (Colle del Teodulo)</name><desc>Glacier pass 3295 m between Zermatt and Cervinia, Rifugio Teodulo just south; long escape on the Theodul glacier.</desc></wpt>
+  <trk>
+    <name>Breithorn normal route - ascent</name>
+    <desc>From Klein Matterhorn station to Breithorn Westgipfel. Breithorn (Westgipfel, 4164 m) normal route from Klein Matterhorn / Matterhorn Glacier Paradise. Geometry: OpenStreetMap path ways [618952607, 733699350, 1043368581, 1434128381] (survey 2025-08-25 for the glacier part; sac_scale alpine_hiking/demanding_alpine_hiking, surface ice). INTERPOLATED: straight connector of 98 m from the cable-car station node to the first mapped path node and 6 m to the summit node; OSM vertices densified linearly to max 25 m spacing. Elevations: swissALTI3D 2 m (swisstopo). Crevasse positions and glacier conditions change every season - the track is not a safe-route guarantee. Built 2026-11-27.</desc>
+    <!-- INTERPOLATED straight-line connector (not mapped in OSM) -->
+    <trkseg>
+      <trkpt lat="45.9382183" lon="7.7291449"><ele>3824.4</ele></trkpt>
+      <trkpt lat="45.9380004" lon="7.7291793"><ele>3814.4</ele></trkpt>
+      <trkpt lat="45.9377824" lon="7.7292136"><ele>3830.1</ele></trkpt>
+      <trkpt lat="45.9375645" lon="7.7292480"><ele>3831.3</ele></trkpt>
+      <trkpt lat="45.9373465" lon="7.7292823"><ele>3815.4</ele></trkpt>
+    </trkseg>
+    <!-- OSM-mapped path geometry (way ids 618952607,733699350,1043368581,1434128381) -->
+    <trkseg>
+      <trkpt lat="45.9373465" lon="7.7292823"><ele>3815.4</ele></trkpt>
+      <trkpt lat="45.9373017" lon="7.7294241"><ele>3814.2</ele></trkpt>
+      <trkpt lat="45.9372116" lon="7.7294738"><ele>3811.9</ele></trkpt>
+      <trkpt lat="45.9371332" lon="7.7294843"><ele>3811.2</ele></trkpt>
+      <trkpt lat="45.9369972" lon="7.7295358"><ele>3810.1</ele></trkpt>
+      <trkpt lat="45.9367904" lon="7.7296023"><ele>3809.2</ele></trkpt>
+      <trkpt lat="45.9366783" lon="7.7296973"><ele>3808.8</ele></trkpt>
+      <trkpt lat="45.9365661" lon="7.7297922"><ele>3808.9</ele></trkpt>
+      <trkpt lat="45.9364562" lon="7.7298721"><ele>3808.6</ele></trkpt>
+      <trkpt lat="45.9363463" lon="7.7299520"><ele>3808.2</ele></trkpt>
+      <trkpt lat="45.9361815" lon="7.7300314"><ele>3807.8</ele></trkpt>
+      <trkpt lat="45.9360168" lon="7.7301108"><ele>3807.5</ele></trkpt>
+      <trkpt lat="45.9358520" lon="7.7301902"><ele>3806.6</ele></trkpt>
+      <trkpt lat="45.9356872" lon="7.7302696"><ele>3806.0</ele></trkpt>
+      <trkpt lat="45.9354922" lon="7.7303610"><ele>3804.4</ele></trkpt>
+      <trkpt lat="45.9352971" lon="7.7304523"><ele>3802.3</ele></trkpt>
+      <trkpt lat="45.9351020" lon="7.7305437"><ele>3800.3</ele></trkpt>
+      <trkpt lat="45.9349070" lon="7.7306351"><ele>3799.0</ele></trkpt>
+      <trkpt lat="45.9347119" lon="7.7307264"><ele>3796.2</ele></trkpt>
+      <trkpt lat="45.9345169" lon="7.7308178"><ele>3794.4</ele></trkpt>
+      <trkpt lat="45.9343218" lon="7.7309091"><ele>3793.1</ele></trkpt>
+      <trkpt lat="45.9341267" lon="7.7310005"><ele>3792.4</ele></trkpt>
+      <trkpt lat="45.9339317" lon="7.7310919"><ele>3791.6</ele></trkpt>
+      <trkpt lat="45.9337366" lon="7.7311832"><ele>3791.3</ele></trkpt>
+      <trkpt lat="45.9335612" lon="7.7312547"><ele>3790.9</ele></trkpt>
+      <trkpt lat="45.9333859" lon="7.7313262"><ele>3791.5</ele></trkpt>
+      <trkpt lat="45.9332105" lon="7.7313977"><ele>3791.1</ele></trkpt>
+      <trkpt lat="45.9330448" lon="7.7315313"><ele>3790.5</ele></trkpt>
+      <trkpt lat="45.9328790" lon="7.7316649"><ele>3789.4</ele></trkpt>
+      <trkpt lat="45.9327133" lon="7.7317985"><ele>3788.9</ele></trkpt>
+      <trkpt lat="45.9325475" lon="7.7319321"><ele>3788.8</ele></trkpt>
+      <trkpt lat="45.9324057" lon="7.7321372"><ele>3788.0</ele></trkpt>
+      <trkpt lat="45.9322639" lon="7.7323424"><ele>3787.1</ele></trkpt>
+      <trkpt lat="45.9321221" lon="7.7325475"><ele>3786.8</ele></trkpt>
+      <trkpt lat="45.9320481" lon="7.7327446"><ele>3786.3</ele></trkpt>
+      <trkpt lat="45.9320038" lon="7.7329294"><ele>3785.8</ele></trkpt>
+      <trkpt lat="45.9319595" lon="7.7331142"><ele>3785.3</ele></trkpt>
+      <trkpt lat="45.9318999" lon="7.7333747"><ele>3784.9</ele></trkpt>
+      <trkpt lat="45.9318402" lon="7.7336352"><ele>3784.5</ele></trkpt>
+      <trkpt lat="45.9317806" lon="7.7338957"><ele>3784.1</ele></trkpt>
+      <trkpt lat="45.9317554" lon="7.7341869"><ele>3784.1</ele></trkpt>
+      <trkpt lat="45.9317302" lon="7.7344780"><ele>3783.8</ele></trkpt>
+      <trkpt lat="45.9317243" lon="7.7347473"><ele>3783.8</ele></trkpt>
+      <trkpt lat="45.9317183" lon="7.7350166"><ele>3783.7</ele></trkpt>
+      <trkpt lat="45.9317124" lon="7.7352859"><ele>3784.0</ele></trkpt>
+      <trkpt lat="45.9317064" lon="7.7355552"><ele>3784.6</ele></trkpt>
+      <trkpt lat="45.9317085" lon="7.7357967"><ele>3785.0</ele></trkpt>
+      <trkpt lat="45.9317106" lon="7.7360383"><ele>3785.5</ele></trkpt>
+      <trkpt lat="45.9317127" lon="7.7362798"><ele>3785.5</ele></trkpt>
+      <trkpt lat="45.9316968" lon="7.7365218"><ele>3786.2</ele></trkpt>
+      <trkpt lat="45.9316810" lon="7.7367638"><ele>3786.5</ele></trkpt>
+      <trkpt lat="45.9316651" lon="7.7370058"><ele>3786.8</ele></trkpt>
+      <trkpt lat="45.9316492" lon="7.7372478"><ele>3787.0</ele></trkpt>
+      <trkpt lat="45.9316517" lon="7.7375315"><ele>3787.5</ele></trkpt>
+      <trkpt lat="45.9316542" lon="7.7378153"><ele>3788.5</ele></trkpt>
+      <trkpt lat="45.9316567" lon="7.7380990"><ele>3789.2</ele></trkpt>
+      <trkpt lat="45.9317005" lon="7.7383629"><ele>3789.5</ele></trkpt>
+      <trkpt lat="45.9317442" lon="7.7386267"><ele>3790.4</ele></trkpt>
+      <trkpt lat="45.9317880" lon="7.7388906"><ele>3790.9</ele></trkpt>
+      <trkpt lat="45.9318400" lon="7.7391201"><ele>3791.5</ele></trkpt>
+      <trkpt lat="45.9318919" lon="7.7393495"><ele>3792.2</ele></trkpt>
+      <trkpt lat="45.9319439" lon="7.7395790"><ele>3793.2</ele></trkpt>
+      <trkpt lat="45.9320270" lon="7.7398122"><ele>3794.1</ele></trkpt>
+      <trkpt lat="45.9321101" lon="7.7400453"><ele>3795.3</ele></trkpt>
+      <trkpt lat="45.9321931" lon="7.7402785"><ele>3796.5</ele></trkpt>
+      <trkpt lat="45.9322762" lon="7.7405116"><ele>3797.8</ele></trkpt>
+      <trkpt lat="45.9323701" lon="7.7407765"><ele>3799.8</ele></trkpt>
+      <trkpt lat="45.9324639" lon="7.7410414"><ele>3801.3</ele></trkpt>
+      <trkpt lat="45.9325577" lon="7.7413064"><ele>3802.9</ele></trkpt>
+      <trkpt lat="45.9326516" lon="7.7415713"><ele>3804.2</ele></trkpt>
+      <trkpt lat="45.9327454" lon="7.7418362"><ele>3805.3</ele></trkpt>
+      <trkpt lat="45.9328586" lon="7.7420723"><ele>3806.0</ele></trkpt>
+      <trkpt lat="45.9329717" lon="7.7423083"><ele>3807.3</ele></trkpt>
+      <trkpt lat="45.9330848" lon="7.7425444"><ele>3808.0</ele></trkpt>
+      <trkpt lat="45.9331980" lon="7.7427804"><ele>3809.3</ele></trkpt>
+      <trkpt lat="45.9333111" lon="7.7430165"><ele>3810.3</ele></trkpt>
+      <trkpt lat="45.9334243" lon="7.7432525"><ele>3811.8</ele></trkpt>
+      <trkpt lat="45.9335374" lon="7.7434886"><ele>3813.4</ele></trkpt>
+      <trkpt lat="45.9337112" lon="7.7436825"><ele>3815.1</ele></trkpt>
+      <trkpt lat="45.9338849" lon="7.7438763"><ele>3817.4</ele></trkpt>
+      <trkpt lat="45.9340587" lon="7.7440702"><ele>3820.2</ele></trkpt>
+      <trkpt lat="45.9342324" lon="7.7442640"><ele>3823.0</ele></trkpt>
+      <trkpt lat="45.9343592" lon="7.7444182"><ele>3825.5</ele></trkpt>
+      <trkpt lat="45.9344861" lon="7.7445724"><ele>3828.0</ele></trkpt>
+      <trkpt lat="45.9346129" lon="7.7447266"><ele>3830.6</ele></trkpt>
+      <trkpt lat="45.9347731" lon="7.7448289"><ele>3834.0</ele></trkpt>
+      <trkpt lat="45.9349332" lon="7.7449311"><ele>3837.5</ele></trkpt>
+      <trkpt lat="45.9350358" lon="7.7450363"><ele>3840.5</ele></trkpt>
+      <trkpt lat="45.9351383" lon="7.7451414"><ele>3843.5</ele></trkpt>
+      <trkpt lat="45.9352623" lon="7.7452638"><ele>3847.3</ele></trkpt>
+      <trkpt lat="45.9353864" lon="7.7453863"><ele>3850.7</ele></trkpt>
+      <trkpt lat="45.9355104" lon="7.7455087"><ele>3854.8</ele></trkpt>
+      <trkpt lat="45.9356722" lon="7.7456819"><ele>3860.1</ele></trkpt>
+      <trkpt lat="45.9358340" lon="7.7458550"><ele>3865.7</ele></trkpt>
+      <trkpt lat="45.9359860" lon="7.7459785"><ele>3870.7</ele></trkpt>
+      <trkpt lat="45.9361381" lon="7.7461020"><ele>3875.6</ele></trkpt>
+      <trkpt lat="45.9362901" lon="7.7462255"><ele>3880.3</ele></trkpt>
+      <trkpt lat="45.9364421" lon="7.7463490"><ele>3884.9</ele></trkpt>
+      <trkpt lat="45.9366321" lon="7.7464588"><ele>3890.6</ele></trkpt>
+      <trkpt lat="45.9368221" lon="7.7465686"><ele>3896.5</ele></trkpt>
+      <trkpt lat="45.9370121" lon="7.7466783"><ele>3903.1</ele></trkpt>
+      <trkpt lat="45.9372021" lon="7.7467881"><ele>3909.6</ele></trkpt>
+      <trkpt lat="45.9373486" lon="7.7468510"><ele>3914.4</ele></trkpt>
+      <trkpt lat="45.9374950" lon="7.7469138"><ele>3919.0</ele></trkpt>
+      <trkpt lat="45.9376415" lon="7.7469767"><ele>3923.2</ele></trkpt>
+      <trkpt lat="45.9377879" lon="7.7470475"><ele>3927.9</ele></trkpt>
+      <trkpt lat="45.9378675" lon="7.7471834"><ele>3931.4</ele></trkpt>
+      <trkpt lat="45.9379471" lon="7.7473193"><ele>3935.8</ele></trkpt>
+      <trkpt lat="45.9380321" lon="7.7475696"><ele>3942.7</ele></trkpt>
+      <trkpt lat="45.9381171" lon="7.7478199"><ele>3951.3</ele></trkpt>
+      <trkpt lat="45.9382021" lon="7.7480702"><ele>3960.7</ele></trkpt>
+      <trkpt lat="45.9383910" lon="7.7479989"><ele>3969.9</ele></trkpt>
+      <trkpt lat="45.9385238" lon="7.7478636"><ele>3974.5</ele></trkpt>
+      <trkpt lat="45.9386566" lon="7.7477284"><ele>3979.2</ele></trkpt>
+      <trkpt lat="45.9387894" lon="7.7475931"><ele>3985.3</ele></trkpt>
+      <trkpt lat="45.9389067" lon="7.7474524"><ele>3991.3</ele></trkpt>
+      <trkpt lat="45.9390240" lon="7.7473118"><ele>3998.1</ele></trkpt>
+      <trkpt lat="45.9391413" lon="7.7471711"><ele>4004.8</ele></trkpt>
+      <trkpt lat="45.9392978" lon="7.7470079"><ele>4013.4</ele></trkpt>
+      <trkpt lat="45.9394543" lon="7.7468446"><ele>4022.1</ele></trkpt>
+      <trkpt lat="45.9396108" lon="7.7466814"><ele>4030.5</ele></trkpt>
+      <trkpt lat="45.9397866" lon="7.7465583"><ele>4040.7</ele></trkpt>
+      <trkpt lat="45.9399623" lon="7.7464353"><ele>4050.7</ele></trkpt>
+      <trkpt lat="45.9401381" lon="7.7463122"><ele>4061.2</ele></trkpt>
+      <trkpt lat="45.9402667" lon="7.7462317"><ele>4069.3</ele></trkpt>
+      <trkpt lat="45.9403953" lon="7.7461512"><ele>4077.2</ele></trkpt>
+      <trkpt lat="45.9405296" lon="7.7460758"><ele>4085.5</ele></trkpt>
+      <trkpt lat="45.9406638" lon="7.7460003"><ele>4091.9</ele></trkpt>
+      <trkpt lat="45.9408240" lon="7.7459579"><ele>4099.3</ele></trkpt>
+      <trkpt lat="45.9409841" lon="7.7459154"><ele>4104.3</ele></trkpt>
+      <trkpt lat="45.9411219" lon="7.7459242"><ele>4108.1</ele></trkpt>
+      <trkpt lat="45.9412596" lon="7.7459329"><ele>4111.4</ele></trkpt>
+      <trkpt lat="45.9412921" lon="7.7460882"><ele>4116.9</ele></trkpt>
+      <trkpt lat="45.9412590" lon="7.7462780"><ele>4122.4</ele></trkpt>
+      <trkpt lat="45.9412258" lon="7.7464677"><ele>4127.9</ele></trkpt>
+      <trkpt lat="45.9413065" lon="7.7465558"><ele>4134.2</ele></trkpt>
+      <trkpt lat="45.9412739" lon="7.7467788"><ele>4139.8</ele></trkpt>
+      <trkpt lat="45.9412412" lon="7.7470017"><ele>4146.6</ele></trkpt>
+      <trkpt lat="45.9412123" lon="7.7471771"><ele>4151.7</ele></trkpt>
+      <trkpt lat="45.9411834" lon="7.7473524"><ele>4154.1</ele></trkpt>
+      <trkpt lat="45.9410982" lon="7.7475422"><ele>4157.6</ele></trkpt>
+      <trkpt lat="45.9410130" lon="7.7477320"><ele>4158.3</ele></trkpt>
+    </trkseg>
+    <!-- INTERPOLATED straight-line connector (not mapped in OSM) -->
+    <trkseg>
+      <trkpt lat="45.9410130" lon="7.7477320"><ele>4158.3</ele></trkpt>
+      <trkpt lat="45.9410548" lon="7.7476801"><ele>4158.8</ele></trkpt>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Breithorn normal route - descent</name>
+    <desc>Same way back (reverse of the ascent track). Breithorn (Westgipfel, 4164 m) normal route from Klein Matterhorn / Matterhorn Glacier Paradise. Geometry: OpenStreetMap path ways [618952607, 733699350, 1043368581, 1434128381] (survey 2025-08-25 for the glacier part; sac_scale alpine_hiking/demanding_alpine_hiking, surface ice). INTERPOLATED: straight connector of 98 m from the cable-car station node to the first mapped path node and 6 m to the summit node; OSM vertices densified linearly to max 25 m spacing. Elevations: swissALTI3D 2 m (swisstopo). Crevasse positions and glacier conditions change every season - the track is not a safe-route guarantee. Built 2026-11-27.</desc>
+    <!-- INTERPOLATED straight-line connector (not mapped in OSM) -->
+    <trkseg>
+      <trkpt lat="45.9410548" lon="7.7476801"><ele>4158.8</ele></trkpt>
+      <trkpt lat="45.9410130" lon="7.7477320"><ele>4158.3</ele></trkpt>
+    </trkseg>
+    <!-- OSM-mapped path geometry (way ids 618952607,733699350,1043368581,1434128381) -->
+    <trkseg>
+      <trkpt lat="45.9410130" lon="7.7477320"><ele>4158.3</ele></trkpt>
+      <trkpt lat="45.9410982" lon="7.7475422"><ele>4157.6</ele></trkpt>
+      <trkpt lat="45.9411834" lon="7.7473524"><ele>4154.1</ele></trkpt>
+      <trkpt lat="45.9412123" lon="7.7471771"><ele>4151.7</ele></trkpt>
+      <trkpt lat="45.9412412" lon="7.7470017"><ele>4146.6</ele></trkpt>
+      <trkpt lat="45.9412739" lon="7.7467788"><ele>4139.8</ele></trkpt>
+      <trkpt lat="45.9413065" lon="7.7465558"><ele>4134.2</ele></trkpt>
+      <trkpt lat="45.9412258" lon="7.7464677"><ele>4127.9</ele></trkpt>
+      <trkpt lat="45.9412590" lon="7.7462780"><ele>4122.4</ele></trkpt>
+      <trkpt lat="45.9412921" lon="7.7460882"><ele>4116.9</ele></trkpt>
+      <trkpt lat="45.9412596" lon="7.7459329"><ele>4111.4</ele></trkpt>
+      <trkpt lat="45.9411219" lon="7.7459242"><ele>4108.1</ele></trkpt>
+      <trkpt lat="45.9409841" lon="7.7459154"><ele>4104.3</ele></trkpt>
+      <trkpt lat="45.9408240" lon="7.7459579"><ele>4099.3</ele></trkpt>
+      <trkpt lat="45.9406638" lon="7.7460003"><ele>4091.9</ele></trkpt>
+      <trkpt lat="45.9405296" lon="7.7460758"><ele>4085.5</ele></trkpt>
+      <trkpt lat="45.9403953" lon="7.7461512"><ele>4077.2</ele></trkpt>
+      <trkpt lat="45.9402667" lon="7.7462317"><ele>4069.3</ele></trkpt>
+      <trkpt lat="45.9401381" lon="7.7463122"><ele>4061.2</ele></trkpt>
+      <trkpt lat="45.9399623" lon="7.7464353"><ele>4050.7</ele></trkpt>
+      <trkpt lat="45.9397866" lon="7.7465583"><ele>4040.7</ele></trkpt>
+      <trkpt lat="45.9396108" lon="7.7466814"><ele>4030.5</ele></trkpt>
+      <trkpt lat="45.9394543" lon="7.7468446"><ele>4022.1</ele></trkpt>
+      <trkpt lat="45.9392978" lon="7.7470079"><ele>4013.4</ele></trkpt>
+      <trkpt lat="45.9391413" lon="7.7471711"><ele>4004.8</ele></trkpt>
+      <trkpt lat="45.9390240" lon="7.7473118"><ele>3998.1</ele></trkpt>
+      <trkpt lat="45.9389067" lon="7.7474524"><ele>3991.3</ele></trkpt>
+      <trkpt lat="45.9387894" lon="7.7475931"><ele>3985.3</ele></trkpt>
+      <trkpt lat="45.9386566" lon="7.7477284"><ele>3979.2</ele></trkpt>
+      <trkpt lat="45.9385238" lon="7.7478636"><ele>3974.5</ele></trkpt>
+      <trkpt lat="45.9383910" lon="7.7479989"><ele>3969.9</ele></trkpt>
+      <trkpt lat="45.9382021" lon="7.7480702"><ele>3960.7</ele></trkpt>
+      <trkpt lat="45.9381171" lon="7.7478199"><ele>3951.3</ele></trkpt>
+      <trkpt lat="45.9380321" lon="7.7475696"><ele>3942.7</ele></trkpt>
+      <trkpt lat="45.9379471" lon="7.7473193"><ele>3935.8</ele></trkpt>
+      <trkpt lat="45.9378675" lon="7.7471834"><ele>3931.4</ele></trkpt>
+      <trkpt lat="45.9377879" lon="7.7470475"><ele>3927.9</ele></trkpt>
+      <trkpt lat="45.9376415" lon="7.7469767"><ele>3923.2</ele></trkpt>
+      <trkpt lat="45.9374950" lon="7.7469138"><ele>3919.0</ele></trkpt>
+      <trkpt lat="45.9373486" lon="7.7468510"><ele>3914.4</ele></trkpt>
+      <trkpt lat="45.9372021" lon="7.7467881"><ele>3909.6</ele></trkpt>
+      <trkpt lat="45.9370121" lon="7.7466783"><ele>3903.1</ele></trkpt>
+      <trkpt lat="45.9368221" lon="7.7465686"><ele>3896.5</ele></trkpt>
+      <trkpt lat="45.9366321" lon="7.7464588"><ele>3890.6</ele></trkpt>
+      <trkpt lat="45.9364421" lon="7.7463490"><ele>3884.9</ele></trkpt>
+      <trkpt lat="45.9362901" lon="7.7462255"><ele>3880.3</ele></trkpt>
+      <trkpt lat="45.9361381" lon="7.7461020"><ele>3875.6</ele></trkpt>
+      <trkpt lat="45.9359860" lon="7.7459785"><ele>3870.7</ele></trkpt>
+      <trkpt lat="45.9358340" lon="7.7458550"><ele>3865.7</ele></trkpt>
+      <trkpt lat="45.9356722" lon="7.7456819"><ele>3860.1</ele></trkpt>
+      <trkpt lat="45.9355104" lon="7.7455087"><ele>3854.8</ele></trkpt>
+      <trkpt lat="45.9353864" lon="7.7453863"><ele>3850.7</ele></trkpt>
+      <trkpt lat="45.9352623" lon="7.7452638"><ele>3847.3</ele></trkpt>
+      <trkpt lat="45.9351383" lon="7.7451414"><ele>3843.5</ele></trkpt>
+      <trkpt lat="45.9350358" lon="7.7450363"><ele>3840.5</ele></trkpt>
+      <trkpt lat="45.9349332" lon="7.7449311"><ele>3837.5</ele></trkpt>
+      <trkpt lat="45.9347731" lon="7.7448289"><ele>3834.0</ele></trkpt>
+      <trkpt lat="45.9346129" lon="7.7447266"><ele>3830.6</ele></trkpt>
+      <trkpt lat="45.9344861" lon="7.7445724"><ele>3828.0</ele></trkpt>
+      <trkpt lat="45.9343592" lon="7.7444182"><ele>3825.5</ele></trkpt>
+      <trkpt lat="45.9342324" lon="7.7442640"><ele>3823.0</ele></trkpt>
+      <trkpt lat="45.9340587" lon="7.7440702"><ele>3820.2</ele></trkpt>
+      <trkpt lat="45.9338849" lon="7.7438763"><ele>3817.4</ele></trkpt>
+      <trkpt lat="45.9337112" lon="7.7436825"><ele>3815.1</ele></trkpt>
+      <trkpt lat="45.9335374" lon="7.7434886"><ele>3813.4</ele></trkpt>
+      <trkpt lat="45.9334243" lon="7.7432525"><ele>3811.8</ele></trkpt>
+      <trkpt lat="45.9333111" lon="7.7430165"><ele>3810.3</ele></trkpt>
+      <trkpt lat="45.9331980" lon="7.7427804"><ele>3809.3</ele></trkpt>
+      <trkpt lat="45.9330848" lon="7.7425444"><ele>3808.0</ele></trkpt>
+      <trkpt lat="45.9329717" lon="7.7423083"><ele>3807.3</ele></trkpt>
+      <trkpt lat="45.9328586" lon="7.7420723"><ele>3806.0</ele></trkpt>
+      <trkpt lat="45.9327454" lon="7.7418362"><ele>3805.3</ele></trkpt>
+      <trkpt lat="45.9326516" lon="7.7415713"><ele>3804.2</ele></trkpt>
+      <trkpt lat="45.9325577" lon="7.7413064"><ele>3802.9</ele></trkpt>
+      <trkpt lat="45.9324639" lon="7.7410414"><ele>3801.3</ele></trkpt>
+      <trkpt lat="45.9323701" lon="7.7407765"><ele>3799.8</ele></trkpt>
+      <trkpt lat="45.9322762" lon="7.7405116"><ele>3797.8</ele></trkpt>
+      <trkpt lat="45.9321931" lon="7.7402785"><ele>3796.5</ele></trkpt>
+      <trkpt lat="45.9321101" lon="7.7400453"><ele>3795.3</ele></trkpt>
+      <trkpt lat="45.9320270" lon="7.7398122"><ele>3794.1</ele></trkpt>
+      <trkpt lat="45.9319439" lon="7.7395790"><ele>3793.2</ele></trkpt>
+      <trkpt lat="45.9318919" lon="7.7393495"><ele>3792.2</ele></trkpt>
+      <trkpt lat="45.9318400" lon="7.7391201"><ele>3791.5</ele></trkpt>
+      <trkpt lat="45.9317880" lon="7.7388906"><ele>3790.9</ele></trkpt>
+      <trkpt lat="45.9317442" lon="7.7386267"><ele>3790.4</ele></trkpt>
+      <trkpt lat="45.9317005" lon="7.7383629"><ele>3789.5</ele></trkpt>
+      <trkpt lat="45.9316567" lon="7.7380990"><ele>3789.2</ele></trkpt>
+      <trkpt lat="45.9316542" lon="7.7378153"><ele>3788.5</ele></trkpt>
+      <trkpt lat="45.9316517" lon="7.7375315"><ele>3787.5</ele></trkpt>
+      <trkpt lat="45.9316492" lon="7.7372478"><ele>3787.0</ele></trkpt>
+      <trkpt lat="45.9316651" lon="7.7370058"><ele>3786.8</ele></trkpt>
+      <trkpt lat="45.9316810" lon="7.7367638"><ele>3786.5</ele></trkpt>
+      <trkpt lat="45.9316968" lon="7.7365218"><ele>3786.2</ele></trkpt>
+      <trkpt lat="45.9317127" lon="7.7362798"><ele>3785.5</ele></trkpt>
+      <trkpt lat="45.9317106" lon="7.7360383"><ele>3785.5</ele></trkpt>
+      <trkpt lat="45.9317085" lon="7.7357967"><ele>3785.0</ele></trkpt>
+      <trkpt lat="45.9317064" lon="7.7355552"><ele>3784.6</ele></trkpt>
+      <trkpt lat="45.9317124" lon="7.7352859"><ele>3784.0</ele></trkpt>
+      <trkpt lat="45.9317183" lon="7.7350166"><ele>3783.7</ele></trkpt>
+      <trkpt lat="45.9317243" lon="7.7347473"><ele>3783.8</ele></trkpt>
+      <trkpt lat="45.9317302" lon="7.7344780"><ele>3783.8</ele></trkpt>
+      <trkpt lat="45.9317554" lon="7.7341869"><ele>3784.1</ele></trkpt>
+      <trkpt lat="45.9317806" lon="7.7338957"><ele>3784.1</ele></trkpt>
+      <trkpt lat="45.9318402" lon="7.7336352"><ele>3784.5</ele></trkpt>
+      <trkpt lat="45.9318999" lon="7.7333747"><ele>3784.9</ele></trkpt>
+      <trkpt lat="45.9319595" lon="7.7331142"><ele>3785.3</ele></trkpt>
+      <trkpt lat="45.9320038" lon="7.7329294"><ele>3785.8</ele></trkpt>
+      <trkpt lat="45.9320481" lon="7.7327446"><ele>3786.3</ele></trkpt>
+      <trkpt lat="45.9321221" lon="7.7325475"><ele>3786.8</ele></trkpt>
+      <trkpt lat="45.9322639" lon="7.7323424"><ele>3787.1</ele></trkpt>
+      <trkpt lat="45.9324057" lon="7.7321372"><ele>3788.0</ele></trkpt>
+      <trkpt lat="45.9325475" lon="7.7319321"><ele>3788.8</ele></trkpt>
+      <trkpt lat="45.9327133" lon="7.7317985"><ele>3788.9</ele></trkpt>
+      <trkpt lat="45.9328790" lon="7.7316649"><ele>3789.4</ele></trkpt>
+      <trkpt lat="45.9330448" lon="7.7315313"><ele>3790.5</ele></trkpt>
+      <trkpt lat="45.9332105" lon="7.7313977"><ele>3791.1</ele></trkpt>
+      <trkpt lat="45.9333859" lon="7.7313262"><ele>3791.5</ele></trkpt>
+      <trkpt lat="45.9335612" lon="7.7312547"><ele>3790.9</ele></trkpt>
+      <trkpt lat="45.9337366" lon="7.7311832"><ele>3791.3</ele></trkpt>
+      <trkpt lat="45.9339317" lon="7.7310919"><ele>3791.6</ele></trkpt>
+      <trkpt lat="45.9341267" lon="7.7310005"><ele>3792.4</ele></trkpt>
+      <trkpt lat="45.9343218" lon="7.7309091"><ele>3793.1</ele></trkpt>
+      <trkpt lat="45.9345169" lon="7.7308178"><ele>3794.4</ele></trkpt>
+      <trkpt lat="45.9347119" lon="7.7307264"><ele>3796.2</ele></trkpt>
+      <trkpt lat="45.9349070" lon="7.7306351"><ele>3799.0</ele></trkpt>
+      <trkpt lat="45.9351020" lon="7.7305437"><ele>3800.3</ele></trkpt>
+      <trkpt lat="45.9352971" lon="7.7304523"><ele>3802.3</ele></trkpt>
+      <trkpt lat="45.9354922" lon="7.7303610"><ele>3804.4</ele></trkpt>
+      <trkpt lat="45.9356872" lon="7.7302696"><ele>3806.0</ele></trkpt>
+      <trkpt lat="45.9358520" lon="7.7301902"><ele>3806.6</ele></trkpt>
+      <trkpt lat="45.9360168" lon="7.7301108"><ele>3807.5</ele></trkpt>
+      <trkpt lat="45.9361815" lon="7.7300314"><ele>3807.8</ele></trkpt>
+      <trkpt lat="45.9363463" lon="7.7299520"><ele>3808.2</ele></trkpt>
+      <trkpt lat="45.9364562" lon="7.7298721"><ele>3808.6</ele></trkpt>
+      <trkpt lat="45.9365661" lon="7.7297922"><ele>3808.9</ele></trkpt>
+      <trkpt lat="45.9366783" lon="7.7296973"><ele>3808.8</ele></trkpt>
+      <trkpt lat="45.9367904" lon="7.7296023"><ele>3809.2</ele></trkpt>
+      <trkpt lat="45.9369972" lon="7.7295358"><ele>3810.1</ele></trkpt>
+      <trkpt lat="45.9371332" lon="7.7294843"><ele>3811.2</ele></trkpt>
+      <trkpt lat="45.9372116" lon="7.7294738"><ele>3811.9</ele></trkpt>
+      <trkpt lat="45.9373017" lon="7.7294241"><ele>3814.2</ele></trkpt>
+      <trkpt lat="45.9373465" lon="7.7292823"><ele>3815.4</ele></trkpt>
+    </trkseg>
+    <!-- INTERPOLATED straight-line connector (not mapped in OSM) -->
+    <trkseg>
+      <trkpt lat="45.9373465" lon="7.7292823"><ele>3815.4</ele></trkpt>
+      <trkpt lat="45.9375645" lon="7.7292480"><ele>3831.3</ele></trkpt>
+      <trkpt lat="45.9377824" lon="7.7292136"><ele>3830.1</ele></trkpt>
+      <trkpt lat="45.9380004" lon="7.7291793"><ele>3814.4</ele></trkpt>
+      <trkpt lat="45.9382183" lon="7.7291449"><ele>3824.4</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>
