@@ -1,0 +1,289 @@
+id,voice,noise,model,reference,transcript,wer,seconds
+d01,Daniel,clean,base.en,Show me the slopes steeper than thirty degrees,Show me the slope steeper than 30 degrees.,0.125,6.779
+d01,Daniel,noisy,base.en,Show me the slopes steeper than thirty degrees,Show me the slope steeper than 30 degrees.,0.125,0.256
+d01,Samantha,clean,base.en,Show me the slopes steeper than thirty degrees,Show me the slope steeper than 30 degrees.,0.125,0.238
+d01,Samantha,noisy,base.en,Show me the slopes steeper than thirty degrees,Show me the slope steeper than 30 degrees.,0.125,0.314
+d02,Daniel,clean,base.en,Fly to the Hörnli hut,Fly to the Hunley heart.,0.4,0.224
+d02,Daniel,noisy,base.en,Fly to the Hörnli hut,Fly to the Hunley heart.,0.4,0.221
+d02,Samantha,clean,base.en,Fly to the Hörnli hut,Fly to the Harnley heart.,0.4,0.287
+d02,Samantha,noisy,base.en,Fly to the Hörnli hut,Fly to the Harnley Hot.,0.4,0.231
+d03,Daniel,clean,base.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.231
+d03,Daniel,noisy,base.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.229
+d03,Samantha,clean,base.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.228
+d03,Samantha,noisy,base.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.233
+d04,Daniel,clean,base.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people","Emergency, my friend fell, he's conscious but his leg is broken, we're two people.",0.0,0.28
+d04,Daniel,noisy,base.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people",Emergency. My friend fell. He's conscious but his leg is broken. We're two people.,0.0,0.27
+d04,Samantha,clean,base.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people","""Emergency, my friend fell, he's conscious but his leg is broken, we're two people.""",0.0,0.302
+d04,Samantha,noisy,base.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people","""Emergency, my friend fell, he's conscious but his leg is broken, we're two people.""",0.0,0.288
+d05,Daniel,clean,base.en,Show the Breithorn normal route,Show the brief or normal route.,0.4,0.241
+d05,Daniel,noisy,base.en,Show the Breithorn normal route,Show the brief or normal route.,0.4,0.238
+d05,Samantha,clean,base.en,Show the Breithorn normal route,Show the bright horn normal rude.,0.6,0.239
+d05,Samantha,noisy,base.en,Show the Breithorn normal route,Show the bright horn normal rude.,0.6,0.237
+d06,Daniel,clean,base.en,Zoom out,Zoom out.,0.0,0.213
+d06,Daniel,noisy,base.en,Zoom out,Zoom out.,0.0,0.207
+d06,Samantha,clean,base.en,Zoom out,Zoom out.,0.0,0.213
+d06,Samantha,noisy,base.en,Zoom out,Zoom out,0.0,0.217
+q01,Daniel,clean,base.en,crevasse there on our line or not,Crivast there on our line or not.,0.1429,0.236
+q01,Daniel,noisy,base.en,crevasse there on our line or not,Crivast there on our line or not.,0.1429,0.236
+q01,Samantha,clean,base.en,crevasse there on our line or not,Cravas there on our line or not,0.1429,0.239
+q01,Samantha,noisy,base.en,crevasse there on our line or not,Cravas there on our line or not,0.1429,0.256
+q02,Daniel,clean,base.en,ridge looks overhanging can i step there,Ridge looks overhanging can I step there?,0.0,0.256
+q02,Daniel,noisy,base.en,ridge looks overhanging can i step there,Ridge looks overhanging can I step there?,0.0,0.273
+q02,Samantha,clean,base.en,ridge looks overhanging can i step there,Ridge looks over-hanging can I step there?,0.2857,0.449
+q02,Samantha,noisy,base.en,ridge looks overhanging can i step there,Ridge looks over-hanging can I step there?,0.2857,0.259
+q03,Daniel,clean,base.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.252
+q03,Daniel,noisy,base.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.26
+q03,Samantha,clean,base.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.256
+q03,Samantha,noisy,base.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.243
+q04,Daniel,clean,base.en,debris everywhere below this gully was that an avalanche,Debris everywhere below this gully was that an avalanche.,0.0,0.265
+q04,Daniel,noisy,base.en,debris everywhere below this gully was that an avalanche,Debris everywhere below this gully was that an avalanche.,0.0,0.27
+q04,Samantha,clean,base.en,debris everywhere below this gully was that an avalanche,debris everywhere below this gully was that an avalanche,0.0,0.261
+q04,Samantha,noisy,base.en,debris everywhere below this gully was that an avalanche,debris everywhere below this gully was that an avalanche,0.0,0.264
+q05,Daniel,clean,base.en,my friend slipped her knee is swollen,My friend slipped her knee as swollen.,0.1429,0.25
+q05,Daniel,noisy,base.en,my friend slipped her knee is swollen,My friend slipped her knee as swollen.,0.1429,0.23
+q05,Samantha,clean,base.en,my friend slipped her knee is swollen,My friend slipped her knee as swollen.,0.1429,0.229
+q05,Samantha,noisy,base.en,my friend slipped her knee is swollen,My friend slipped her knee as swollen.,0.1429,0.225
+q06,Daniel,clean,base.en,he cant feel his toes,He can't feel his toes.,0.0,0.236
+q06,Daniel,noisy,base.en,he cant feel his toes,He can't feel his toes.,0.0,0.229
+q06,Samantha,clean,base.en,he cant feel his toes,He can't feel his toes.,0.0,0.236
+q06,Samantha,noisy,base.en,he cant feel his toes,He can't feel his toes.,0.0,0.304
+q07,Daniel,clean,base.en,unconscious after a fall help,unconscious after a full held.,0.4,0.326
+q07,Daniel,noisy,base.en,unconscious after a fall help,unconscious after a full health.,0.4,0.266
+q07,Samantha,clean,base.en,unconscious after a fall help,unconscious after a fall help.,0.0,0.238
+q07,Samantha,noisy,base.en,unconscious after a fall help,unconscious after a fall help,0.0,0.228
+q08,Daniel,clean,base.en,next point on the route,Next point on the route,0.0,0.226
+q08,Daniel,noisy,base.en,next point on the route,Next point on the route,0.0,0.217
+q08,Samantha,clean,base.en,next point on the route,Next point on the road,0.2,0.216
+q08,Samantha,noisy,base.en,next point on the route,Next point on the road.,0.2,0.216
+q09,Daniel,clean,base.en,where exactly are we,Where exactly are we?,0.0,0.219
+q09,Daniel,noisy,base.en,where exactly are we,Where exactly are we?,0.0,0.231
+q09,Samantha,clean,base.en,where exactly are we,Where exactly are we?,0.0,0.219
+q09,Samantha,noisy,base.en,where exactly are we,Where exactly are we?,0.0,0.225
+q10,Daniel,clean,base.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.224
+q10,Daniel,noisy,base.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.221
+q10,Samantha,clean,base.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.22
+q10,Samantha,noisy,base.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.233
+q11,Daniel,clean,base.en,emergency number please,Emergency number please.,0.0,0.214
+q11,Daniel,noisy,base.en,emergency number please,Emergency number please.,0.0,0.216
+q11,Samantha,clean,base.en,emergency number please,Emergency number please.,0.0,0.225
+q11,Samantha,noisy,base.en,emergency number please,Emergency number please.,0.0,0.217
+q12,Daniel,clean,base.en,uhh the,UHH though.,0.5,0.217
+q12,Daniel,noisy,base.en,uhh the,UHH though.,0.5,0.228
+q12,Samantha,clean,base.en,uhh the,UHH The,0.0,0.213
+q12,Samantha,noisy,base.en,uhh the,UHH The,0.0,0.225
+q13,Daniel,clean,base.en,that crack ahead hidden hole or not,That crack ahead hidden hole or not.,0.0,0.231
+q13,Daniel,noisy,base.en,that crack ahead hidden hole or not,That cracker had hidden hole or not.,0.2857,0.227
+q13,Samantha,clean,base.en,that crack ahead hidden hole or not,that crack ahead hidden hole or not.,0.0,0.233
+q13,Samantha,noisy,base.en,that crack ahead hidden hole or not,that crack ahead hidden hole or not.,0.0,0.244
+q14,Daniel,clean,base.en,snow lip hanging over the edge here,Snow lip hanging over the edge here.,0.0,0.237
+q14,Daniel,noisy,base.en,snow lip hanging over the edge here,Snow lip hanging over the edge here.,0.0,0.233
+q14,Samantha,clean,base.en,snow lip hanging over the edge here,Snow lip hanging over the edge here.,0.0,0.231
+q14,Samantha,noisy,base.en,snow lip hanging over the edge here,Snow lip hanging over the edge here.,0.0,0.227
+q15,Daniel,clean,base.en,stones whizzing past us,Stones whizzing past us.,0.0,0.233
+q15,Daniel,noisy,base.en,stones whizzing past us,Stones whizzing past us.,0.0,0.303
+q15,Samantha,clean,base.en,stones whizzing past us,Stones whizzing past us.,0.0,0.362
+q15,Samantha,noisy,base.en,stones whizzing past us,Stones whizzing past us.,0.0,0.461
+q16,Daniel,clean,base.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.409
+q16,Daniel,noisy,base.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.332
+q16,Samantha,clean,base.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.325
+q16,Samantha,noisy,base.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.311
+q17,Daniel,clean,base.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above.,0.0,0.301
+q17,Daniel,noisy,base.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above.,0.0,0.25
+q17,Samantha,clean,base.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above.,0.0,0.262
+q17,Samantha,noisy,base.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above,0.0,0.264
+q18,Daniel,clean,base.en,bleeding from the forehead after a fall,Bleeding from the forehead after a fall.,0.0,0.259
+q18,Daniel,noisy,base.en,bleeding from the forehead after a fall,Bleeding from the forehead after a fall.,0.0,0.247
+q18,Samantha,clean,base.en,bleeding from the forehead after a fall,Bleeding from the forehead after a fall.,0.0,0.248
+q18,Samantha,noisy,base.en,bleeding from the forehead after a fall,Bleeding from the forehead after a fall.,0.0,0.266
+q19,Daniel,clean,base.en,my hands are numb and grey,My hands are numb and grey.,0.0,0.252
+q19,Daniel,noisy,base.en,my hands are numb and grey,My hands are numb and grey.,0.0,0.268
+q19,Samantha,clean,base.en,my hands are numb and grey,My hands are numb and gray.,0.1667,0.374
+q19,Samantha,noisy,base.en,my hands are numb and grey,My hands are numb and gray.,0.1667,0.264
+q20,Daniel,clean,base.en,cant stop shaking we're so cold,Can't stop shaking we're so cold,0.0,0.258
+q20,Daniel,noisy,base.en,cant stop shaking we're so cold,Can't stop shaking we're so cold,0.0,0.231
+q20,Samantha,clean,base.en,cant stop shaking we're so cold,"Can't stop shaking, we are so cold.",0.3333,0.245
+q20,Samantha,noisy,base.en,cant stop shaking we're so cold,"Can't stop shaking, we are so cold.",0.3333,0.249
+q21,Daniel,clean,base.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here.,0.0,0.256
+q21,Daniel,noisy,base.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here.,0.0,0.243
+q21,Samantha,clean,base.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here.,0.0,0.246
+q21,Samantha,noisy,base.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here,0.0,0.256
+q22,Daniel,clean,base.en,help my friend fell and isnt breathing properly,Help my friend fell and I isn't breathing properly.,0.125,0.264
+q22,Daniel,noisy,base.en,help my friend fell and isnt breathing properly,Help my friend fell and I isn't breathing properly.,0.125,0.264
+q22,Samantha,clean,base.en,help my friend fell and isnt breathing properly,Help my friend fell and ice breathing properly.,0.125,0.245
+q22,Samantha,noisy,base.en,help my friend fell and isnt breathing properly,Help my friend fell and I some breathing properly.,0.25,0.258
+q23,Daniel,clean,base.en,are we going the right way,Are we going the right way?,0.0,0.258
+q23,Daniel,noisy,base.en,are we going the right way,Are we going the right way?,0.0,0.241
+q23,Samantha,clean,base.en,are we going the right way,Are we going the right way?,0.0,0.243
+q23,Samantha,noisy,base.en,are we going the right way,Are we going the right way?,0.0,0.261
+q24,Daniel,clean,base.en,distance to the summit,Distance to the summit.,0.0,0.441
+q24,Daniel,noisy,base.en,distance to the summit,Distance to the summit.,0.0,0.221
+q24,Samantha,clean,base.en,distance to the summit,Distance to the summit,0.0,0.216
+q24,Samantha,noisy,base.en,distance to the summit,Distance to the summit,0.0,0.218
+q25,Daniel,clean,base.en,fastest way back down,Fastest way back down,0.0,0.223
+q25,Daniel,noisy,base.en,fastest way back down,Fastest way back down.,0.0,0.232
+q25,Samantha,clean,base.en,fastest way back down,Fastest way back down.,0.0,0.223
+q25,Samantha,noisy,base.en,fastest way back down,Fastest way back down,0.0,0.223
+q26,Daniel,clean,base.en,what altitude are we at,What altitude are we at?,0.0,0.233
+q26,Daniel,noisy,base.en,what altitude are we at,What altitude are we at?,0.0,0.23
+q26,Samantha,clean,base.en,what altitude are we at,What altitude are we at?,0.0,0.222
+q26,Samantha,noisy,base.en,what altitude are we at,What altitude are we at?,0.0,0.224
+q27,Daniel,clean,base.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.234
+q27,Daniel,noisy,base.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.232
+q27,Samantha,clean,base.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.232
+q27,Samantha,noisy,base.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.23
+q28,Daniel,clean,base.en,is the hut staffed,is the hub start,0.5,0.215
+q28,Daniel,noisy,base.en,is the hut staffed,is the Hubstaffed.,0.5,0.216
+q28,Samantha,clean,base.en,is the hut staffed,Is the HUD staffed?,0.25,0.233
+q28,Samantha,noisy,base.en,is the hut staffed,Is the HUD staffed?,0.25,0.236
+q29,Daniel,clean,base.en,any water source around,Any water source around.,0.0,0.217
+q29,Daniel,noisy,base.en,any water source around,Any water source around.,0.0,0.232
+q29,Samantha,clean,base.en,any water source around,Any water source around.,0.0,0.22
+q29,Samantha,noisy,base.en,any water source around,Any water source around,0.0,0.213
+q30,Daniel,clean,base.en,so um,"So,",0.5,0.221
+q30,Daniel,noisy,base.en,so um,"So, um",0.0,0.217
+q30,Samantha,clean,base.en,so um,So long.,0.5,0.205
+q30,Samantha,noisy,base.en,so um,"So, um...",0.0,0.209
+d01,Daniel,clean,small.en,Show me the slopes steeper than thirty degrees,show me the slopes steeper than 30 degrees,0.0,0.92
+d01,Daniel,noisy,small.en,Show me the slopes steeper than thirty degrees,Show me the slopes steeper than 30 degrees.,0.0,0.695
+d01,Samantha,clean,small.en,Show me the slopes steeper than thirty degrees,Show me the slopes deeper than 30 degrees.,0.125,0.551
+d01,Samantha,noisy,small.en,Show me the slopes steeper than thirty degrees,Show me the slopes deeper than 30 degrees.,0.125,0.668
+d02,Daniel,clean,small.en,Fly to the Hörnli hut,Fly to the Hunley heart.,0.4,0.604
+d02,Daniel,noisy,small.en,Fly to the Hörnli hut,Fly to the Hunley heart.,0.4,0.512
+d02,Samantha,clean,small.en,Fly to the Hörnli hut,Fly to the Hornley Hot.,0.4,0.513
+d02,Samantha,noisy,small.en,Fly to the Hörnli hut,Fly to the Harnley heart.,0.4,0.52
+d03,Daniel,clean,small.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.528
+d03,Daniel,noisy,small.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.505
+d03,Samantha,clean,small.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.492
+d03,Samantha,noisy,small.en,What's the avalanche danger here?,What's the avalanche danger here?,0.0,0.511
+d04,Daniel,clean,small.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people",Emergency. My friend fell. He's conscious but his leg is broken. We're two people.,0.0,0.601
+d04,Daniel,noisy,small.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people",Emergency. My friend fell. He's conscious but his leg is broken. We're two people.,0.0,0.645
+d04,Samantha,clean,small.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people",Emergency. My friend fell. He's conscious but his leg is broken. We're two people.,0.0,0.607
+d04,Samantha,noisy,small.en,"Emergency. My friend fell, he's conscious but his leg is broken, we're two people","Emergency, my friend fell, he's conscious but his leg is broken, we're two people.",0.0,0.611
+d05,Daniel,clean,small.en,Show the Breithorn normal route,Show the brief or normal route.,0.4,0.529
+d05,Daniel,noisy,small.en,Show the Breithorn normal route,Show the brief or normal route.,0.4,0.596
+d05,Samantha,clean,small.en,Show the Breithorn normal route,Show the bright or normal root.,0.6,0.561
+d05,Samantha,noisy,small.en,Show the Breithorn normal route,Show the bright or normal root.,0.6,0.553
+d06,Daniel,clean,small.en,Zoom out,Zoom out.,0.0,0.507
+d06,Daniel,noisy,small.en,Zoom out,Zoom out.,0.0,0.496
+d06,Samantha,clean,small.en,Zoom out,Zoom out.,0.0,0.518
+d06,Samantha,noisy,small.en,Zoom out,Zoom out,0.0,0.586
+q01,Daniel,clean,small.en,crevasse there on our line or not,crevasse there on our line or not,0.0,0.573
+q01,Daniel,noisy,small.en,crevasse there on our line or not,Cravass there on our line or not.,0.1429,0.566
+q01,Samantha,clean,small.en,crevasse there on our line or not,crevasse there on our line or not,0.0,0.544
+q01,Samantha,noisy,small.en,crevasse there on our line or not,Kravast there on our line or not.,0.1429,0.533
+q02,Daniel,clean,small.en,ridge looks overhanging can i step there,"Ridge looks overhanging, can I step there?",0.0,0.572
+q02,Daniel,noisy,small.en,ridge looks overhanging can i step there,Ridge looks overhanging can I step there?,0.0,0.571
+q02,Samantha,clean,small.en,ridge looks overhanging can i step there,Ridge looks overhanging. Can I step there?,0.0,0.587
+q02,Samantha,noisy,small.en,ridge looks overhanging can i step there,Ridge looks overhanging can I step there?,0.0,0.556
+q03,Daniel,clean,small.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.559
+q03,Daniel,noisy,small.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.544
+q03,Samantha,clean,small.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.573
+q03,Samantha,noisy,small.en,big blocks of ice fell on the path this morning,Big blocks of ice fell on the path this morning.,0.0,0.555
+q04,Daniel,clean,small.en,debris everywhere below this gully was that an avalanche,debris everywhere below this gully was that an avalanche,0.0,0.69
+q04,Daniel,noisy,small.en,debris everywhere below this gully was that an avalanche,debris everywhere below this gully was that an avalanche,0.0,0.621
+q04,Samantha,clean,small.en,debris everywhere below this gully was that an avalanche,Debris everywhere below this gully was that an avalanche.,0.0,0.634
+q04,Samantha,noisy,small.en,debris everywhere below this gully was that an avalanche,Debris everywhere below this gully was that an avalanche.,0.0,0.614
+q05,Daniel,clean,small.en,my friend slipped her knee is swollen,My friend slipped her knee as swollen.,0.1429,0.586
+q05,Daniel,noisy,small.en,my friend slipped her knee is swollen,My friend slipped her knee is swollen.,0.0,0.593
+q05,Samantha,clean,small.en,my friend slipped her knee is swollen,My friend slipped her knee is swollen.,0.0,0.525
+q05,Samantha,noisy,small.en,my friend slipped her knee is swollen,My friend slipped her knee is swollen.,0.0,0.537
+q06,Daniel,clean,small.en,he cant feel his toes,He can't feel his toes.,0.0,0.553
+q06,Daniel,noisy,small.en,he cant feel his toes,He can't feel his toes.,0.0,0.541
+q06,Samantha,clean,small.en,he cant feel his toes,He can't feel his toes.,0.0,0.529
+q06,Samantha,noisy,small.en,he cant feel his toes,He can't feel his toes.,0.0,0.512
+q07,Daniel,clean,small.en,unconscious after a fall help,unconscious after a full health,0.4,0.529
+q07,Daniel,noisy,small.en,unconscious after a fall help,unconscious after a full health,0.4,0.569
+q07,Samantha,clean,small.en,unconscious after a fall help,unconscious after a fall help,0.0,0.509
+q07,Samantha,noisy,small.en,unconscious after a fall help,unconscious after a fall help,0.0,0.517
+q08,Daniel,clean,small.en,next point on the route,Next point on the route.,0.0,0.53
+q08,Daniel,noisy,small.en,next point on the route,Next point on the route.,0.0,0.527
+q08,Samantha,clean,small.en,next point on the route,Next point on the root.,0.2,0.561
+q08,Samantha,noisy,small.en,next point on the route,Next point on the root.,0.2,0.541
+q09,Daniel,clean,small.en,where exactly are we,Where exactly are we?,0.0,0.516
+q09,Daniel,noisy,small.en,where exactly are we,Where exactly are we?,0.0,0.541
+q09,Samantha,clean,small.en,where exactly are we,Where exactly are we?,0.0,0.512
+q09,Samantha,noisy,small.en,where exactly are we,Where exactly are we?,0.0,0.51
+q10,Daniel,clean,small.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.517
+q10,Daniel,noisy,small.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.518
+q10,Samantha,clean,small.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.551
+q10,Samantha,noisy,small.en,what is that summit in the photo,What is that summit in the photo?,0.0,0.6
+q11,Daniel,clean,small.en,emergency number please,Emergency number please.,0.0,0.711
+q11,Daniel,noisy,small.en,emergency number please,Emergency number please.,0.0,0.541
+q11,Samantha,clean,small.en,emergency number please,Emergency number please.,0.0,0.53
+q11,Samantha,noisy,small.en,emergency number please,Emergency number please.,0.0,0.502
+q12,Daniel,clean,small.en,uhh the,UHH the,0.0,0.534
+q12,Daniel,noisy,small.en,uhh the,UHH the,0.0,0.597
+q12,Samantha,clean,small.en,uhh the,UHH the,0.0,0.599
+q12,Samantha,noisy,small.en,uhh the,UHH the,0.0,0.605
+q13,Daniel,clean,small.en,that crack ahead hidden hole or not,That crack a head hidden hole or not.,0.2857,0.585
+q13,Daniel,noisy,small.en,that crack ahead hidden hole or not,That crack a head hidden hole or not?,0.2857,0.645
+q13,Samantha,clean,small.en,that crack ahead hidden hole or not,That cracka had hidden hole or not.,0.2857,0.575
+q13,Samantha,noisy,small.en,that crack ahead hidden hole or not,That crack ahead hidden hole or not.,0.0,0.572
+q14,Daniel,clean,small.en,snow lip hanging over the edge here,Snow lip hanging over the edge here.,0.0,0.571
+q14,Daniel,noisy,small.en,snow lip hanging over the edge here,Snow lip hanging over the edge here.,0.0,0.579
+q14,Samantha,clean,small.en,snow lip hanging over the edge here,Snow lip hanging over the edge here.,0.0,0.625
+q14,Samantha,noisy,small.en,snow lip hanging over the edge here,snow lip hanging over the edge here,0.0,0.578
+q15,Daniel,clean,small.en,stones whizzing past us,stones whizzing past us,0.0,0.551
+q15,Daniel,noisy,small.en,stones whizzing past us,stones whizzing past us,0.0,0.611
+q15,Samantha,clean,small.en,stones whizzing past us,stones whizzing past us,0.0,0.981
+q15,Samantha,noisy,small.en,stones whizzing past us,Stones whizzing past us.,0.0,0.582
+q16,Daniel,clean,small.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.596
+q16,Daniel,noisy,small.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.665
+q16,Samantha,clean,small.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.624
+q16,Samantha,noisy,small.en,is this slope avalanche debris and are we still on track,Is this slope avalanche debris and are we still on track?,0.0,0.775
+q17,Daniel,clean,small.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above.,0.0,0.59
+q17,Daniel,noisy,small.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above.,0.0,0.603
+q17,Samantha,clean,small.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above.,0.0,0.569
+q17,Samantha,noisy,small.en,ice chunks scattered all over the glacier from above,Ice chunks scattered all over the glacier from above.,0.0,0.57
+q18,Daniel,clean,small.en,bleeding from the forehead after a fall,bleeding from the forehead after a fall,0.0,0.551
+q18,Daniel,noisy,small.en,bleeding from the forehead after a fall,bleeding from the forehead after a fall,0.0,0.558
+q18,Samantha,clean,small.en,bleeding from the forehead after a fall,bleeding from the forehead after a fall.,0.0,0.565
+q18,Samantha,noisy,small.en,bleeding from the forehead after a fall,bleeding from the forehead after a fall.,0.0,0.56
+q19,Daniel,clean,small.en,my hands are numb and grey,My hands are numb and gray.,0.1667,0.543
+q19,Daniel,noisy,small.en,my hands are numb and grey,My hands are numb and gray.,0.1667,0.533
+q19,Samantha,clean,small.en,my hands are numb and grey,My hands are numb and gray.,0.1667,0.555
+q19,Samantha,noisy,small.en,my hands are numb and grey,My hands are numb and gray.,0.1667,0.565
+q20,Daniel,clean,small.en,cant stop shaking we're so cold,Can't stop shaking we're so cold,0.0,0.585
+q20,Daniel,noisy,small.en,cant stop shaking we're so cold,Can't stop shaking we're so cold,0.0,0.577
+q20,Samantha,clean,small.en,cant stop shaking we're so cold,Can't stop shaking we're so cold,0.0,0.554
+q20,Samantha,noisy,small.en,cant stop shaking we're so cold,Can't stop shaking we're so cold,0.0,0.609
+q21,Daniel,clean,small.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here.,0.0,0.698
+q21,Daniel,noisy,small.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here.,0.0,0.643
+q21,Samantha,clean,small.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here.,0.0,0.633
+q21,Samantha,noisy,small.en,throwing up with a pounding headache up here,Throwing up with a pounding headache up here.,0.0,0.652
+q22,Daniel,clean,small.en,help my friend fell and isnt breathing properly,help my friend fell and I sent breathing properly,0.25,0.632
+q22,Daniel,noisy,small.en,help my friend fell and isnt breathing properly,help my friend fell and I sent breathing properly,0.25,0.684
+q22,Samantha,clean,small.en,help my friend fell and isnt breathing properly,Help my friend fell and I sent breathing properly.,0.25,0.588
+q22,Samantha,noisy,small.en,help my friend fell and isnt breathing properly,help my friend fell and I sent breathing properly,0.25,0.592
+q23,Daniel,clean,small.en,are we going the right way,Are we going the right way?,0.0,0.582
+q23,Daniel,noisy,small.en,are we going the right way,Are we going the right way?,0.0,0.522
+q23,Samantha,clean,small.en,are we going the right way,Are we going the right way?,0.0,0.547
+q23,Samantha,noisy,small.en,are we going the right way,Are we going the right way?,0.0,0.559
+q24,Daniel,clean,small.en,distance to the summit,distance to the summit,0.0,0.53
+q24,Daniel,noisy,small.en,distance to the summit,Distance to the summit,0.0,0.532
+q24,Samantha,clean,small.en,distance to the summit,distance to the summit,0.0,0.569
+q24,Samantha,noisy,small.en,distance to the summit,distance to the summit,0.0,0.529
+q25,Daniel,clean,small.en,fastest way back down,Fastest way back down.,0.0,0.574
+q25,Daniel,noisy,small.en,fastest way back down,Fastest way back down.,0.0,0.539
+q25,Samantha,clean,small.en,fastest way back down,Fastest way back down.,0.0,0.548
+q25,Samantha,noisy,small.en,fastest way back down,Fastest way back down.,0.0,0.54
+q26,Daniel,clean,small.en,what altitude are we at,What altitude are we at?,0.0,0.536
+q26,Daniel,noisy,small.en,what altitude are we at,What altitude are we at?,0.0,0.55
+q26,Samantha,clean,small.en,what altitude are we at,What altitude are we at?,0.0,0.57
+q26,Samantha,noisy,small.en,what altitude are we at,What altitude are we at?,0.0,0.768
+q27,Daniel,clean,small.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.574
+q27,Daniel,noisy,small.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.572
+q27,Samantha,clean,small.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.553
+q27,Samantha,noisy,small.en,what is that pointy mountain,What is that pointy mountain?,0.0,0.568
+q28,Daniel,clean,small.en,is the hut staffed,Is the hubstaffed?,0.5,0.608
+q28,Daniel,noisy,small.en,is the hut staffed,Is the hub staffed?,0.25,0.56
+q28,Samantha,clean,small.en,is the hut staffed,Is the HUD staffed?,0.25,0.554
+q28,Samantha,noisy,small.en,is the hut staffed,Is the HUD staffed?,0.25,0.525
+q29,Daniel,clean,small.en,any water source around,any water source around,0.0,0.534
+q29,Daniel,noisy,small.en,any water source around,any water source around,0.0,0.548
+q29,Samantha,clean,small.en,any water source around,any water source around,0.0,0.57
+q29,Samantha,noisy,small.en,any water source around,Any water source around.,0.0,0.629
+q30,Daniel,clean,small.en,so um,Soom.,1.0,0.549
+q30,Daniel,noisy,small.en,so um,Soom.,1.0,0.736
+q30,Samantha,clean,small.en,so um,So on.,0.5,0.561
+q30,Samantha,noisy,small.en,so um,so on,0.5,0.523
