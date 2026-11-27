@@ -52,3 +52,5 @@ Pack-specific fields:
 3. Paraphrased, short and speakable.
 4. Swiss numbers: Rega 1414 (air rescue), 112 (European emergency), 144 (ambulance).
 5. `reviewed_by_expert` stays `false` until a qualified person has checked the entry.
+6. In `spoken_summary`, write phone numbers digit by digit with spaces ("call Rega on 1 4 1 4", "1 1 2", "1 4 4"),
+   because a voice reads 1414 as "fourteen fourteen". Screen text (steps and the rest) keeps the normal form, 1414.
