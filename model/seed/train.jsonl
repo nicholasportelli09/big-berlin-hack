@@ -1,0 +1,100 @@
+{"utterance": "show me the slopes steeper than thirty degrees", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}}
+{"utterance": "turn off the slope layer", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": false}}}
+{"utterance": "can you put the avalanche map on", "call": {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": true}}}
+{"utterance": "hide the avalanche colours please", "call": {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": false}}}
+{"utterance": "show the hiking routes", "call": {"name": "set_layer", "arguments": {"layer": "routes", "visible": true}}}
+{"utterance": "switch to the satellite picture", "call": {"name": "set_layer", "arguments": {"layer": "satellite", "visible": true}}}
+{"utterance": "i want the normal topo map back", "call": {"name": "set_layer", "arguments": {"layer": "topo", "visible": true}}}
+{"utterance": "where is it too steep around here", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}}
+{"utterance": "fly to the matterhorn", "call": {"name": "fly_to", "arguments": {"place": "Matterhorn"}}}
+{"utterance": "take me to the hörnli hut", "call": {"name": "fly_to", "arguments": {"place": "Hörnli hut"}}}
+{"utterance": "go to zermatt", "call": {"name": "fly_to", "arguments": {"place": "Zermatt"}}}
+{"utterance": "zoom over to gornergrat", "call": {"name": "fly_to", "arguments": {"place": "Gornergrat"}}}
+{"utterance": "show me where i am", "call": {"name": "fly_to", "arguments": {"place": "my_position"}}}
+{"utterance": "center the map on me", "call": {"name": "fly_to", "arguments": {"place": "my_position"}}}
+{"utterance": "um can you go to the breithorn", "call": {"name": "fly_to", "arguments": {"place": "Breithorn"}}}
+{"utterance": "fly over to the monte rosa hut", "call": {"name": "fly_to", "arguments": {"place": "Monte Rosa hut"}}}
+{"utterance": "zoom in", "call": {"name": "set_view", "arguments": {"mode": "zoom_in"}}}
+{"utterance": "zoom out a bit", "call": {"name": "set_view", "arguments": {"mode": "zoom_out"}}}
+{"utterance": "look at it from above", "call": {"name": "set_view", "arguments": {"mode": "top_down"}}}
+{"utterance": "give me the whole valley", "call": {"name": "set_view", "arguments": {"mode": "overview"}}}
+{"utterance": "follow me while i walk", "call": {"name": "set_view", "arguments": {"mode": "follow_me"}}}
+{"utterance": "show it like i'm standing there", "call": {"name": "set_view", "arguments": {"mode": "first_person"}}}
+{"utterance": "show me the hörnli ridge route", "call": {"name": "show_route", "arguments": {"route": "Hörnli ridge"}}}
+{"utterance": "how long is the normal route up the breithorn", "call": {"name": "show_route", "arguments": {"route": "Breithorn normal route"}}}
+{"utterance": "what's the trail to the monte rosa hut like", "call": {"name": "show_route", "arguments": {"route": "Monte Rosa hut trail"}}}
+{"utterance": "route from gornergrat down to riffelsee", "call": {"name": "show_route", "arguments": {"route": "Gornergrat to Riffelsee"}}}
+{"utterance": "what's the avalanche danger here", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}}
+{"utterance": "avalanche forecast for zermatt", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Zermatt"}}}
+{"utterance": "is the avalanche risk high on the breithorn today", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Breithorn"}}}
+{"utterance": "what level is the bulletin at for the matterhorn", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Matterhorn"}}}
+{"utterance": "which aspects are dangerous right now", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}}
+{"utterance": "what does the slf say about the theodul pass", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Theodul pass"}}}
+{"utterance": "how steep is it here", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}}
+{"utterance": "what altitude am i at", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}}
+{"utterance": "how high is the klein matterhorn", "call": {"name": "get_terrain_info", "arguments": {"place": "Klein Matterhorn"}}}
+{"utterance": "which way does the slope face at schwarzsee", "call": {"name": "get_terrain_info", "arguments": {"place": "Schwarzsee"}}}
+{"utterance": "what's the slope angle at the furggsattel", "call": {"name": "get_terrain_info", "arguments": {"place": "Furggsattel"}}}
+{"utterance": "look at this slope with the camera", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "open the camera and check what's in front of me", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "can you see any hazards over there", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "scan the terrain ahead", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "emergency my friend fell he's conscious but his leg is broken there are two of us", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "group_size": 2, "injury": "leg", "conscious": true}}}
+{"utterance": "help there was an avalanche and someone is buried", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "avalanche", "casualties": 1, "injury": "buried"}}}
+{"utterance": "we're lost and it's getting dark", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "lost"}}}
+{"utterance": "my partner is not breathing please help", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "other", "casualties": 1, "breathing": false}}}
+{"utterance": "i twisted my ankle and can't walk down", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "injury", "casualties": 1, "injury": "leg"}}}
+{"utterance": "we're stuck on a ledge and can't go up or down three people", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "stuck", "group_size": 3}}}
+{"utterance": "a whiteout came in and we can't see anything we need rescue", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "weather"}}}
+{"utterance": "my friend has a terrible headache and is vomiting at altitude", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "altitude_sickness"}}}
+{"utterance": "call for help someone fell into a crevasse he's unconscious", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "conscious": false}}}
+{"utterance": "what's the weather going to be tomorrow", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "tell me a joke", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "how do i put on crampons", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "what is the capital of switzerland", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "thanks that's all", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "slope angle overlay on", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}}
+{"utterance": "uh can you hide the routes", "call": {"name": "set_layer", "arguments": {"layer": "routes", "visible": false}}}
+{"utterance": "show ski touring routes", "call": {"name": "set_layer", "arguments": {"layer": "routes", "visible": true}}}
+{"utterance": "turn on the danger map for avalanches", "call": {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": true}}}
+{"utterance": "switch off satellite", "call": {"name": "set_layer", "arguments": {"layer": "satellite", "visible": false}}}
+{"utterance": "fly to the theodul pass", "call": {"name": "fly_to", "arguments": {"place": "Theodul pass"}}}
+{"utterance": "show me zermat", "call": {"name": "fly_to", "arguments": {"place": "Zermatt"}}}
+{"utterance": "take me to the gandegg hut", "call": {"name": "fly_to", "arguments": {"place": "Gandegg hut"}}}
+{"utterance": "go to trockener steg station", "call": {"name": "fly_to", "arguments": {"place": "Trockener Steg"}}}
+{"utterance": "where's the schwarzsee", "call": {"name": "fly_to", "arguments": {"place": "Schwarzsee"}}}
+{"utterance": "fly me up to the furgsattel", "call": {"name": "fly_to", "arguments": {"place": "Furggsattel"}}}
+{"utterance": "show me the little matterhorn", "call": {"name": "fly_to", "arguments": {"place": "Klein Matterhorn"}}}
+{"utterance": "top view", "call": {"name": "set_view", "arguments": {"mode": "top_down"}}}
+{"utterance": "zoom in on that", "call": {"name": "set_view", "arguments": {"mode": "zoom_in"}}}
+{"utterance": "can you zoom out", "call": {"name": "set_view", "arguments": {"mode": "zoom_out"}}}
+{"utterance": "3d view from the ground please", "call": {"name": "set_view", "arguments": {"mode": "first_person"}}}
+{"utterance": "show me the way from gornergrat to the riffelsee", "call": {"name": "show_route", "arguments": {"route": "Gornergrat to Riffelsee"}}}
+{"utterance": "the hornli route on the matterhorn", "call": {"name": "show_route", "arguments": {"route": "Hörnli ridge"}}}
+{"utterance": "how hard is the breithorn climb", "call": {"name": "show_route", "arguments": {"route": "Breithorn normal route"}}}
+{"utterance": "draw the monte rosa hut path", "call": {"name": "show_route", "arguments": {"route": "Monte Rosa hut trail"}}}
+{"utterance": "avalanche report", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}}
+{"utterance": "what's the lawinen danger at the gornergrat", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Gornergrat"}}}
+{"utterance": "is there wind slab on the breithorn", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Breithorn"}}}
+{"utterance": "slf bulletin for here", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}}
+{"utterance": "danger level at schwarzsee today", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Schwarzsee"}}}
+{"utterance": "how bad is the avalanche situation around the monte rosa hut", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Monte Rosa hut"}}}
+{"utterance": "elevation here", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}}
+{"utterance": "how steep is the slope below the hornli hut", "call": {"name": "get_terrain_info", "arguments": {"place": "Hörnli hut"}}}
+{"utterance": "how high is the gornergrat", "call": {"name": "get_terrain_info", "arguments": {"place": "Gornergrat"}}}
+{"utterance": "what's the aspect of this slope", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}}
+{"utterance": "altitude of the theodul pass", "call": {"name": "get_terrain_info", "arguments": {"place": "Theodul pass"}}}
+{"utterance": "check the snow with the camera", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "is that slope loaded can you look", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "camera hazard check", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "mayday mayday my partner slipped on ice and hurt her back", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "injury": "back_or_neck"}}}
+{"utterance": "someone in our group collapsed and isn't breathing there are five of us", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "group_size": 5, "breathing": false}}}
+{"utterance": "we got caught in an avalanche three of us are buried", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "avalanche", "casualties": 3, "injury": "buried"}}}
+{"utterance": "my friend is shivering uncontrollably and confused i think hypothermia", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "hypothermia"}}}
+{"utterance": "he fell and is bleeding a lot but he's awake", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "injury": "bleeding", "conscious": true}}}
+{"utterance": "we can't find the path back and the batteries are dying two of us", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "lost", "group_size": 2}}}
+{"utterance": "lightning storm we're pinned down on the summit ridge", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "weather"}}}
+{"utterance": "i hurt my knee badly and can't walk", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "injury", "casualties": 1, "injury": "leg"}}}
+{"utterance": "what's your name", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "how do i tie a figure eight knot", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "will it snow this weekend", "call": null, "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
