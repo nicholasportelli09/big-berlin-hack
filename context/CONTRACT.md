@@ -4,8 +4,9 @@ Change it only in a small commit to `main`, and note the change in `context/DECI
 
 ## 1. Tool schema (model <-> app). Source of truth: `shared/tools.json`
 
-Eight tools: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`, `get_terrain_info`,
-`analyze_camera`, `create_emergency_report`. The model's whole output for one utterance is ONE tool call:
+Eleven tools: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`, `get_terrain_info`,
+`analyze_camera`, `create_emergency_report`, plus three lookup tools `get_hazard_advice`, `get_first_aid` and
+`get_gear_fix` (proposed 2026-11-28, see DECISIONS). The model's whole output for one utterance is ONE tool call:
 
 ```json
 {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}
@@ -21,6 +22,11 @@ If nothing fits (small talk, out of scope), the model calls no tool and replies 
 `create_emergency_report` fields: `incident_type` (required enum), optional `casualties` (people hurt/caught),
 `group_size`, `injury` (enum: head, back_or_neck, arm, leg, chest, bleeding, hypothermia, buried,
 altitude_sickness, other), `conscious`, `breathing`. Only fields the user states are filled.
+
+The three lookup tools (proposed in the `lane/content` PR, see DECISIONS) are handled in Swift, not in the
+terrain page. They read the content packs in `data/content/` (shape in `data/content/SCHEMA.md`; the enum values
+are the entry ids), speak `spoken_summary`, and show the steps with the source and its `source_checked` date.
+They never generate advice.
 
 ## 2. Swift <-> terrain page bridge
 

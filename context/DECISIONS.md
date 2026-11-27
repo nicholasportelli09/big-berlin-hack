@@ -17,3 +17,4 @@ wrong, ask a human.
 | 2026-11-27 | Claude (prep) | Speech recognition: WhisperKit `openai_whisper-base` (Core ML), tested offline. whisper.cpp not set up | WhisperKit worked end to end on the Mac; Core ML runs on the Neural Engine |
 | 2026-11-27 | Claude (prep) | The test set (`model/seed/test.jsonl`, 50 rows) is hand-written and frozen; never train on it | It is the "beats the base model" proof |
 | 2026-11-27 | Claude (prep) | Web view loads `heightmap_u16.bin`, not the 16-bit PNG | Browsers decode PNG to 8 bit (~12 m terraces) |
+| 2026-11-28 | Wiktor + Claude (proposed in the lane/content PR; team to confirm) | Add three lookup tools: `get_hazard_advice`, `get_first_aid`, `get_gear_fix`. They only read sourced, dated packs in `data/content/`; still one tool call per command | Wiktor wants spoken help with hazards, injuries and broken gear; the advice stays sourced, never generated |
