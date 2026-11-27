@@ -51,7 +51,7 @@
           "problem": {
             "type": "string",
             "enum": ["broken", "lost", "loose", "wet_or_frozen", "not_working", "damaged"],
-            "description": "broken = snapped or cracked; lost = lost, dropped or forgotten; loose = slipping, coming off or does not fit; wet_or_frozen = wet, frozen, iced up or snow balling; not_working = will not work, dead or does not stick; damaged = worn, frayed, torn or cut."
+            "description": "broken = snapped, cracked or split, or a zip that broke or jammed; lost = lost, dropped, blown away, forgotten or run out; loose = slipping, coming off or does not fit; wet_or_frozen = wet, frozen, iced up, fogged or snow balling; not_working = will not work, dead, will not light or does not stick; damaged = worn, frayed, torn, cut, dented, peeling or leaking."
           }
         },
         "required": ["item"]
