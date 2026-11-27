@@ -406,7 +406,7 @@
               "not_working",
               "damaged"
             ],
-            "description": "broken = snapped, cracked or split, or a zip that broke or jammed; lost = lost, dropped, blown away, forgotten or run out; loose = slipping, coming off or does not fit; wet_or_frozen = wet, frozen, iced up, fogged or snow balling; not_working = will not work, dead, will not light or does not stick; damaged = worn, frayed, torn, cut, dented, peeling or leaking."
+            "description": "broken = snapped or split apart, or a zip that broke or jammed; lost = lost, dropped, blown away, forgotten or run out; loose = slipping, coming off or does not fit; wet_or_frozen = wet, frozen, iced up, fogged or snow balling; not_working = will not work, dead, will not light or does not stick; damaged = cracked, worn, frayed, torn, cut, dented, peeling or leaking."
           }
         },
         "required": [

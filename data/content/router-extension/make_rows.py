@@ -2,6 +2,9 @@
 """Write extra_train.jsonl and extra_test.jsonl: seed rows for Summit's three lookup tools, plus rows that
 teach where they stop (emergencies, camera, avalanche bulletin). Run: python3 make_rows.py
 
+Rows come from two places: the hand-written TRAIN and TEST lists below, and generated_rows.json (written by
+writer agents, each label checked by a separate judge and a cross-batch auditor, then blind re-labelled).
+
 Utterances are written the way speech-to-text returns them: mostly lower case with little punctuation, as in the
 team's base set (model/distil/), plus a few rows exactly as whisper prints them (sentence case, digits). Misheard
 words are kept (crevices, cornish, sir racks, more rain, cramp ons, prussik, bright horn). One tool call per command.
@@ -32,7 +35,6 @@ TRAIN = [
     ("we have to walk under some sir racks how do we do it", H, {"hazard": "icefall_serac"}),
     ("the slope is bare ice how do i stop myself if i slip", H, {"hazard": "slip_hard_snow_ice"}),
     ("how do i self arrest with my axe", H, {"hazard": "slip_hard_snow_ice"}),
-    ("i cant see anything its a total whiteout", H, {"hazard": "whiteout_fog"}),
     ("thunder in the distance and were still on the ridge", H, {"hazard": "lightning"}),
     ("my hair is standing up and my ice axe is buzzing", H, {"hazard": "lightning"}),
     ("the wind is so strong we can barely stand up", H, {"hazard": "storm_wind"}),
@@ -95,7 +97,7 @@ TRAIN = [
     ("i lost my goggles", G, {"item": "eyewear", "problem": "lost"}),
     ("my head torch died", G, {"item": "headlamp", "problem": "not_working"}),
     ("the hip belt buckle on my backpack broke", G, {"item": "backpack", "problem": "broken"}),
-    ("one of the tent poles cracked", G, {"item": "tent", "problem": "broken"}),
+    ("one of the tent poles snapped", G, {"item": "tent", "problem": "broken"}),
     ("the stove wont light in this cold", G, {"item": "stove", "problem": "not_working"}),
     ("my skins arent sticking anymore", G, {"item": "skins", "problem": "not_working"}),
     ("the toe piece on my binding broke", G, {"item": "ski_binding", "problem": "broken"}),
@@ -106,20 +108,18 @@ TRAIN = [
     ("a rock hit my helmet and now its cracked", G, {"item": "helmet", "problem": "damaged"}),
     ("my avalanche transceiver wont turn on", G, {"item": "avalanche_gear", "problem": "not_working"}),
     ("something on my gear broke and i dont know how to fix it", G, {"item": "other", "problem": "broken"}),
+    ("need some help with my harness", G, {"item": "harness"}),
+    ("can you tell me what to do about my headlamp", G, {"item": "headlamp"}),
+    ("theres something up with my tent", G, {"item": "tent"}),
     # where the lookup tools stop
-    ("my partner fell into a crevasse and isnt answering", E, {"incident_type": "fall"}),
-    ("an avalanche just buried two people", E, {"incident_type": "avalanche", "people_involved": 2}),
+    ("my partner fell into a crevasse and isnt answering", E, {"incident_type": "fall", "conscious": False}),
     ("she collapsed and isnt breathing", E, {"incident_type": "illness", "conscious": False, "breathing": False}),
     ("he fell and hit his head hes unconscious but breathing", E, {"incident_type": "fall", "injuries": "head injury", "conscious": False, "breathing": True}),
     ("a rock hit my friend and his leg is badly broken", E, {"incident_type": "injury", "injuries": "badly broken leg"}),
     ("were lost in the fog near the theodul pass", E, {"incident_type": "lost"}),
-    ("were stuck on a ledge and cant move we need a rescue", E, {"incident_type": "stuck"}),
     ("point the camera at this snow bridge and tell me what you see", CAM, {}),
-    ("use the camera to check this ridge for cornices", CAM, {}),
     ("whats the avalanche danger above schwarzsee today", AV, {"place": "schwarzsee"}),
     ("is the avalanche risk high where we are", AV, {"place": "my_position"}),
-    ("how steep is the slope right here", "get_terrain_info", {"place": "my_position"}),
-    ("Show me the slope steeper than 30 degrees.", "set_layer", {"layer": "slope", "visible": True}),
 ]
 
 TEST = [
@@ -152,7 +152,6 @@ TEST = [
     ("take a picture of this ice and tell me if its a crevasse", CAM, {}),
     ("what does the avalanche bulletin say for trockener steg", AV, {"place": "trockener steg"}),
     ("turn on the avalanche layer", "set_layer", {"layer": "avalanche", "visible": True}),
-    ("Show the bright horn normal root.", "show_route", {"route": "bright horn normal root"}),
 ]
 
 
@@ -167,9 +166,15 @@ def main():
     names = {t["function"]["name"] for t in tools}
     tools += [t for t in json.load(open(os.path.join(HERE, "tools_extension.json"), encoding="utf-8"))
               if t["function"]["name"] not in names]
-    train, test = [row(*r) for r in TRAIN], [row(*r) for r in TEST]
+    generated = json.load(open(os.path.join(HERE, "generated_rows.json"), encoding="utf-8"))
+    all_train = TRAIN + [(g["text"], g["tool"], g["arguments"]) for g in generated if g["split"] == "train"]
+    all_test = TEST + [(g["text"], g["tool"], g["arguments"]) for g in generated if g["split"] == "test"]
+    train, test = [row(*r) for r in all_train], [row(*r) for r in all_test]
     errors = validate(train, tools, "train") + validate(test, tools, "test")
-    leaks = {r[0] for r in TRAIN} & {r[0] for r in TEST}
+    key = lambda t: " ".join("".join(c if c.isalnum() else " " for c in t.lower()).split())
+    texts = [key(r[0]) for r in all_train + all_test]
+    errors += [f"duplicate text: {t!r}" for t in sorted({t for t in texts if texts.count(t) > 1})]
+    leaks = {r[0] for r in all_train} & {r[0] for r in all_test}
     errors += [f"test row also in train: {t!r}" for t in sorted(leaks)]
     for e in errors:
         print("ERROR", e)
@@ -177,7 +182,7 @@ def main():
         return 1
     write_jsonl(os.path.join(HERE, "extra_train.jsonl"), train)
     write_jsonl(os.path.join(HERE, "extra_test.jsonl"), test)
-    for label, rows in (("train", TRAIN), ("test", TEST)):
+    for label, rows in (("train", all_train), ("test", all_test)):
         counts = {}
         for _, name, _ in rows:
             counts[name] = counts.get(name, 0) + 1
