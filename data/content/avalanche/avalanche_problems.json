@@ -1,0 +1,407 @@
+{
+  "pack": "avalanche_problems",
+  "title": "Typical avalanche problems",
+  "version": "2026-11-28",
+  "language": "en",
+  "disclaimer": "Explains the typical avalanche problems from SLF and EAWS sources, not checked by an avalanche professional. Always use the current official bulletin and its issue time; this does not replace training, a guide or your own judgement on site.",
+  "entries": [
+    {
+      "id": "new_snow",
+      "title": "New snow",
+      "spoken_summary": "New snow loads the old snowpack and can release slabs on all aspects. Keep off steep slopes during and for at least one to three days after heavy snowfall, longer when cold, above all on the first sunny day.",
+      "recognise": [
+        "Recent or ongoing snowfall over most of the terrain",
+        "New snow at or above the critical amount (total of the last 1 to 3 days): about 10 to 20 cm in unfavourable conditions, 20 to 30 cm in mixed and 30 to 50 cm in favourable ones",
+        "Unfavourable: strong wind (over about 40 km/h), cold below about -5 to -10 °C, especially as the snowfall starts, or a smooth or loose old snow surface such as a crust, sugary snow or surface hoar. Favourable: light wind, temperatures around freezing, a rough, often-tracked or wind-eroded old surface",
+        "New snow falling with wind",
+        "Recent natural slab or loose-snow avalanches"
+      ],
+      "where_when": {
+        "where": "Widespread, often on all aspects; the weak layer usually lies between the new and the old snow, or within the new snow.",
+        "when": "During snowfall and usually for a few days after, longer when cold; over a persistent weak layer it can turn into an old snow problem that lasts weeks. The first sunny day and the first strong warming after snowfall are especially critical."
+      },
+      "steps": [
+        "After heavy snowfall, keep off steep slopes for at least one to three days, longer when cold.",
+        "If new snow may have reached the critical amount, treat the danger as at least level 3, considerable.",
+        "Stay on gentle terrain on the first sunny day after the storm.",
+        "Keep off steep slopes above cliffs, crevasses or gullies, where even a small sluff can sweep you over.",
+        "Check the bulletin for how much new snow fell, and where."
+      ],
+      "do_not": [
+        "Do not go onto or below steep slopes during heavy snowfall, with or without wind.",
+        "Do not assume small loose slides are harmless above cliffs, crevasses or gullies."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "Summit cannot measure today's new snow where you are, and amounts vary over short distances. Critical amounts are rules of thumb, not guarantees. If snow has fallen since the stored bulletin was issued, the bulletin does not include it and the danger is likely higher.",
+      "sources": [
+        {
+          "title": "New snow (typical avalanche problems)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/new-snow/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Problems",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-problems/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "wind_slab",
+      "title": "Wind slab",
+      "spoken_summary": "Wind piles snow into slabs on slopes facing away from it, in gullies and behind ridges; fresh slabs trigger easily. Avoid drifted snow on steep slopes, above all for one to three days after strong wind, longer when cold.",
+      "recognise": [
+        "Fresh drifts, pillows and dunes of wind-blown snow",
+        "Wind signs such as ripples and new cornices near ridges",
+        "Shooting cracks or whumpfs in drifted snow",
+        "Recent slab avalanches on lee slopes",
+        "Snow blowing off ridges and crests"
+      ],
+      "where_when": {
+        "where": "Lee slopes (facing away from the wind), gullies, bowls and spots behind ridges, often where the slope angle changes. Terrain can channel the wind, so slabs can also lie on other aspects; more common above the treeline and very patchy.",
+        "when": "Forms quickly whenever wind moves loose snow, new or old, so also without fresh snowfall. Usually becomes harder to trigger within a few days, but can stay easy to trigger longer in cold weather or over a weak layer. Hard slabs can feel firm and still release."
+      },
+      "steps": [
+        "Note the wind direction of recent days and expect slabs on the lee side.",
+        "Avoid drifted snow on steep slopes, above all for one to three days after strong wind, longer when cold.",
+        "If a drifted steep slope blocks your way, turn back rather than cross it.",
+        "Prefer windward slopes and scoured ridges; keep far back from ridge edges, since cornices can break well behind them.",
+        "Turn back at shooting cracks or whumpfs."
+      ],
+      "do_not": [
+        "Do not trust hard, firm drifts; hard slabs can still release.",
+        "Do not enter gullies or bowls that the wind has loaded.",
+        "Do not stop or regroup below a drifted slope."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "Summit cannot tell how old a drift is or whether a weak layer lies under it. New snow can hide wind slabs completely, so seeing no wind signs does not mean there is no slab. On a crevassed glacier, stay roped: keep spacing with the rope, never by unroping.",
+      "sources": [
+        {
+          "title": "Wind slabs (typical avalanche problems)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/wind-slabs/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Problems",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-problems/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "persistent_weak_layers",
+      "title": "Persistent weak layers (old snow)",
+      "spoken_summary": "Weak layers buried in old snow can last weeks, are hard to detect, and can release large slabs from a distance. Avoid big steep slopes and the ground below them, above all where snow is thin or near rocks.",
+      "recognise": [
+        "Whumpf sounds, though they are not always present",
+        "Remote triggering, or long cracks running across a slope",
+        "The bulletin names an old snow or persistent weak layer problem",
+        "Poor results in snowpack tests such as the extended column test",
+        "Soft, large-grained or sugary layers under a firmer slab"
+      ],
+      "where_when": {
+        "where": "Any aspect, but more often on shady, wind-sheltered slopes; worst where the snowpack is thin, at thin-to-deep transitions and near rocks.",
+        "when": "Can persist for weeks to months, sometimes most of the winter. Deeply buried layers are harder to trigger, but the avalanches are larger."
+      },
+      "steps": [
+        "When this problem is named, keep to slopes under about 30 degrees, away from big steep slopes.",
+        "Avoid large steep slopes, above all those above gullies, hollows, crevasses or cliffs.",
+        "Keep off steep slopes where snow is thin, near rocks, or where thin snow turns deep.",
+        "Treat any whumpf as a clear warning and back off steep terrain.",
+        "Use snowpack tests only with training; never take a good result as proof that a slope will hold.",
+        "Slopes can release from a distance: stay away from the foot of steep slopes, even on flat ground."
+      ],
+      "do_not": [
+        "Do not take an absence of whumpfs as proof that a slope will hold.",
+        "Do not rely on a single stability test.",
+        "Do not trust a slope because others have crossed it; the next person can still trigger it."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "Summit cannot see buried weak layers, and neither can a photo; even experts find them hard to detect. This problem can remain for weeks after the last warning sign.",
+      "sources": [
+        {
+          "title": "Old snow (persistent weak layers) (typical avalanche problems)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/old-snow/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Problems",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-problems/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "wet_snow",
+      "title": "Wet snow",
+      "spoken_summary": "Melt or rain soaks the snowpack and can release wet avalanches, often as the day warms; people can trigger them too. Go only after a clear, freezing night; be off steep slopes and runout zones before the snow softens.",
+      "recognise": [
+        "Rain on snow, or no refreeze after a warm, cloudy night",
+        "Snowballs and pinwheels rolling down slopes",
+        "Sinking in deeply on foot or skis",
+        "Small wet slides or loose wet avalanches",
+        "The first strong warming or first rain after a cold spell"
+      ],
+      "where_when": {
+        "where": "With melt, mostly sun-facing slopes and the elevations where the air is warm enough; with rain, all aspects below the rain line.",
+        "when": "Lasts hours to days and can develop fast, usually as the day warms unless rain dominates. The first deep wetting of the snowpack is the most critical."
+      },
+      "steps": [
+        "Start early and finish steep sunny slopes before they soften.",
+        "After a warm or cloudy night without a hard refreeze, do not start; wait for a clear, freezing night.",
+        "Turn back when you sink in deeply or snowballs start rolling.",
+        "Keep out of runout zones and gullies below sunny slopes.",
+        "Keep away from slopes below rock bands that warm in the sun.",
+        "If rain falls on snow, leave steep slopes and runout zones at once."
+      ],
+      "do_not": [
+        "Do not cross below steep sunny slopes once the snow has softened, often by late morning.",
+        "Do not count on a morning crust lasting; stability can drop fast."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "Summit cannot tell how wet the snow is or whether it froze overnight where you are. Rain on new snow creates this problem almost at once.",
+      "sources": [
+        {
+          "title": "Wet snow (typical avalanche problems)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/wet-snow-avalanches/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Problems",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-problems/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "gliding_snow",
+      "title": "Gliding snow",
+      "spoken_summary": "Glide avalanches happen when the whole snowpack slides off smooth grass or rock, often from open glide cracks; they cannot be predicted and release on their own. Keep away from slopes below glide cracks, and never stop under them.",
+      "recognise": [
+        "Glide cracks: open, dark cracks in the snow cover",
+        "A thick snowpack lying on smooth grassy slopes or rock slabs",
+        "Recent glide avalanches nearby"
+      ],
+      "where_when": {
+        "where": "Smooth ground such as grass or rock slabs, on any aspect but more often on sunny slopes.",
+        "when": "Days to months, sometimes all winter. A release can come at any time, in spring often in the second half of the day."
+      },
+      "steps": [
+        "Keep away from slopes below glide cracks, and never stop under them.",
+        "If you must pass below, move through quickly, one at a time.",
+        "Treat steep, smooth grassy or rock-slab slopes under thick snow as able to glide, even without cracks.",
+        "In spring, pass below glide-prone slopes early in the day."
+      ],
+      "do_not": [
+        "Do not rest, camp or dig below a glide crack.",
+        "Do not assume a crack must open before a release."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "No one can predict when a glide crack will release, and releases also happen without visible cracks. Summit cannot reliably spot glide cracks, even in a photo, and fresh snow can cover them. On a crevassed glacier, stay roped: keep spacing with the rope, never by unroping.",
+      "sources": [
+        {
+          "title": "Gliding snow (typical avalanche problems)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/gliding-avalanches/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Problems",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-problems/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "no_distinct_problem",
+      "title": "No distinct avalanche problem",
+      "spoken_summary": "Keep normal caution: the bulletin names no distinct avalanche problem here, but any type of avalanche is still possible on steep slopes. It does not mean the snow is stable, so follow the danger level's advice in full.",
+      "recognise": [
+        "The bulletin gives 'no distinct avalanche problem' instead of one of the typical problems",
+        "Often given at danger level 1, low",
+        "No clear pattern of terrain or time of day that you could avoid to lower the risk"
+      ],
+      "where_when": {
+        "where": "No typical terrain: the forecasters see no clear pattern. Any type of avalanche is possible, above all on slopes over 30 degrees.",
+        "when": "Often when the danger is low. New snow, wind or warming can quickly bring a typical avalanche problem back, so check the bulletin's issue time."
+      },
+      "steps": [
+        "Follow the danger level's advice in full; this label does not lower the danger.",
+        "Still read the bulletin's aspects and elevations, and treat slopes over 30 degrees as avalanche terrain.",
+        "Turn back at whumpfs, shooting cracks or fresh avalanches.",
+        "Keep spacing; regroup only out of avalanche paths and runout zones.",
+        "Keep your transceiver on send, with your phone at least 20 cm from it."
+      ],
+      "do_not": [
+        "Do not take 'no distinct avalanche problem' to mean stable snow or no danger.",
+        "Do not leave transceiver, probe and shovel at home.",
+        "Do not stop or regroup below steep slopes or in gullies."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "The label means the forecasters found no clear pattern, not that avalanches cannot happen: any type is still possible. Summit reads the stored bulletin; if it has expired, or new snow, wind or warming has come since, a typical problem may now be present.",
+      "faq": [
+        {
+          "q": "What does 'no distinct avalanche problem' mean?",
+          "a": "SLF uses this label when none of the typical avalanche problems stands out, often at level 1, low. It is a very unclear situation, with no pattern you could follow to lower the risk. Keep normal caution.",
+          "sources": [
+            {
+              "title": "No distinct avalanche problem (typical avalanche problems)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+              "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/translate-to-englisch-kein-ausgepraegtes-lawinenproblem/",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Avalanche Bulletin Interpretation Guide (edition November 2025)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What warning signs should I still watch for?",
+          "a": "Fresh slab avalanches, whumpf sounds and shooting cracks as you step onto the snow. If you notice any, turn back from steep slopes. In strong wind you may not hear whumpfs.",
+          "sources": [
+            {
+              "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "No distinct avalanche problem (typical avalanche problems)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/translate-to-englisch-kein-ausgepraegtes-lawinenproblem/",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Avalanche Bulletin Interpretation Guide (edition November 2025)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Avalanche Problems",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-problems/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-28",
+      "reviewed_by_expert": false
+    }
+  ]
+}
