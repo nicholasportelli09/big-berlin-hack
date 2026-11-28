@@ -347,3 +347,7 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   (1,059,405,135 bytes) in ~/summit-assets/models/mlx/; the text-only 6-bit is smaller than the full 4-bit the phone
   ran. Mixed 4/6-bit hedge (mlx_lm.convert --quant-predicate mixed_4_6 from mlx-community/Qwen3.5-2B-bf16): text-only,
   1,097,678,063 bytes; measuring.
+- 2026-11-28 19:45: mixed 4/6-bit (1,097,678,063 bytes): router 0.979, controller 0.939, emergency 0.826, knowledge
+  0.859, vision 0.880, end to end 0.870 (untrained 0.264): same as plain 4-bit, so no hedge value. Recommendation:
+  text-only 6-bit (0.911), then full 6-bit with the describer swap, then 4-bit text-only + schema guard. A first
+  vision run hit a Metal out-of-memory while Blender rendered; retried.
