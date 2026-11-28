@@ -39,6 +39,8 @@ clone "$PHOTOS/cornice/wildspitze_corniced_ridge.jpg" cornice.jpg
 clone "$PHOTOS/serac_icefall/glacier_des_bans_serac.jpg" serac.jpg
 
 python3 -I "$PACKAGE/Scripts/make_accuracy_suite.py" "$REF" "$SUITE"
+# benchmark.json is the default manifest, and the SUMMIT app (same container) reads its "stacks" to use these
+# models without a second copy.
 cp "$PACKAGE"/Benchmarks/manifests/*.json "$SUITE/"
 echo "suite ready: $SUITE"
 ls -la "$SUITE"
