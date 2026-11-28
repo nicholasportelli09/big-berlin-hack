@@ -1,0 +1,72 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: Qwen3.5-2B
+  task: chat-completion
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  max_tool_calls_per_turn: 1
+  mutators:
+  - name: hazard
+    target_distribution:
+    - 0.15
+    - 0.15
+    - 0.1
+    - 0.15
+    - 0.1
+    - 0.15
+    - 0.1
+    - 0.1
+    values:
+    - a photo description showing a crevasse
+    - a photo description showing a cornice
+    - a photo description showing an ice wall or serac
+    - a photo description showing avalanche debris or a fresh slide
+    - a photo description showing rockfall
+    - a photo description showing another hazard (glide cracks, loose moraine, a glacier
+      stream, a whiteout, a steep icy slope)
+    - a photo description showing nothing dangerous
+    - a vague photo description that names several shapes
+  - name: context
+    target_distribution:
+    - 0.3333333333333333
+    - 0.2222222222222222
+    - 0.1111111111111111
+    - 0.3333333333333333
+    values:
+    - a message with a goal
+    - a message with no goal but a place the user came from
+    - a message where today's avalanche danger is 4 or 5
+    - a message where today's avalanche danger is 1 to 3
+  - name: language
+    target_distribution:
+    - 0.5
+    - 0.2
+    - 0.2
+    - 0.1
+    values:
+    - a message spoken in English
+    - "a message spoken in German (place names as German speakers say them, such as\
+      \ H\xF6rnlih\xFCtte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du H\xF6rnli, Cervin,\
+      \ Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna H\xF6rnli, Cervino,\
+      \ Piccolo Cervino)"
+  train_generation_target: 128
+  validation_instructions: 'Work out the correct assess_hazards call yourself from
+    the task description, then compare. Reject the example if: (1) hazard differs
+    from yours, or does not follow the first shape named; (2) level does not follow
+    rule 2; (3) action or reroute_to does not follow rule 3 and the goal / came-from
+    / danger lines; (4) reroute_to names a place that is not in the message; (5) the
+    user message is not in the four-line format; (6) there is not exactly one call,
+    or there is text. Otherwise accept.'
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free

@@ -248,3 +248,20 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   Knowledge aimed-1 ($26.13, account 1): 2,598 rows kept of 2,598 -> K3; it2-2B and it2-0.8B training.
   llama.cpp lift so far (Q4_K_M, same runtime as the phone): router base 0.654 -> tuned 0.976 (0.05 s median per
   request with the system prompt cached); controller base 0.683.
+
+## Lift on the phone's runtime (llama.cpp b12359, Qwen3.5-2B Q4_K_M, one base + LoRA adapters switched per request)
+
+Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperature 0); `results.jsonl` has every run.
+
+| Model | Base | Fine-tuned | Test rows | Median latency (Mac) |
+|---|---|---|---|---|
+| router | 0.654 | **0.976** (it3) | 292 | 0.05 s |
+| controller | 0.683 | **0.976** (it2) | 82 | 0.32 s |
+| emergency | 0.348 | **0.826** (it1) | 23 | 0.62 s |
+| end to end, every model base | 0.449 | | 292 seed test rows | 0.33 s |
+
+- 2026-11-28 17:00: vision smoke-1 (account 2, $1.05): 213 new rows, 0 of 212 break the rules for their own hazard,
+  212 / 213 in the four-line format, every hazard present. Generation prompt now pins canonical English place
+  names in the context lines (some rows used Petit Cervin / Hörnlihütte); filter_rows knows the vision model.
+  Vision full-1 (1,500, about $12) queued on account 2, then 2B and 0.8B. Knowledge it1 adapter converted; a second
+  lift batch measures knowledge and end to end with all four adapters.

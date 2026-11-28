@@ -35,16 +35,17 @@ def problem(name: str, row: dict) -> str | None:
             return "emergency or none combined"
         return None
     calls = [c["function"] for c in a.get("tool_calls") or []]
+    allowed = ["assess_hazards"] if name == "vision" else build.SPECIALIST_TOOLS[name]
     if not calls:
-        if name != "emergency" and (a.get("content") or "").strip() == build.NO_TOOL_REPLY:
+        if name not in ("emergency", "vision") and (a.get("content") or "").strip() == build.NO_TOOL_REPLY:
             return None
         return "text instead of calls"
     if (a.get("content") or "").strip():
         return "text next to calls"
-    if len(calls) > (1 if name == "emergency" else 2):
+    if len(calls) > (1 if name in ("emergency", "vision") else 2):
         return "too many calls"
     for c in calls:
-        if c["name"] not in build.SPECIALIST_TOOLS[name]:
+        if c["name"] not in allowed:
             return f"tool {c['name']} not this model's"
         args = c["arguments"] if isinstance(c["arguments"], dict) else None
         if args is None:
@@ -57,7 +58,8 @@ def problem(name: str, row: dict) -> str | None:
 def main() -> int:
     name, run = sys.argv[1], sys.argv[2]
     src = HERE / name / "synthetic-data-generation-train" / run / "output" / "train.jsonl"
-    test_rows = [json.loads(l) for l in (HERE / name / "upload" / "test.jsonl").open()]
+    test_file = HERE / name / "upload" / ("test_full.jsonl" if (HERE / name / "upload" / "test_full.jsonl").exists() else "test.jsonl")
+    test_rows = [json.loads(l) for l in test_file.open()]
     test_msgs = {" ".join(r["messages"][0]["content"].lower().split()) for r in test_rows}
     kept, why = [], Counter()
     for line in src.open():
@@ -74,8 +76,9 @@ def main() -> int:
     out = HERE / name / "dataset-uploads" / f"{run}-filtered"
     out.mkdir(parents=True, exist_ok=True)
     (out / "train.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept))
-    for f in ("config.yaml", "job_description.json", "test.jsonl"):
+    for f in ("config.yaml", "job_description.json"):
         shutil.copy(HERE / name / "upload" / f, out / f)
+    shutil.copy(test_file, out / "test.jsonl")
     (out / "run.md").write_text(f"Filtered from {src.relative_to(HERE.parents[1])} by filter_rows.py: kept {len(kept)} "
                                 f"of {total}; dropped {dict(why)}.\n")
     if "--upload" in sys.argv:

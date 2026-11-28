@@ -50,7 +50,8 @@ TASK = (
 GENERATE = (
     "Each example is one user message in exactly this format, four lines: 'said: ...', 'photo: ground: ... | "
     "shapes: ... | people: ...', 'near: <place>; goal: <place or none>; came from: <place or none>', 'avalanche "
-    "danger today: <1 to 5>'. Places are from the tool's reroute_to list. The photo line is written the way a "
+    "danger today: <1 to 5>'. Places in the near, goal and came from lines are written exactly as in the tool's "
+    "reroute_to list, in English, whatever language the 'said' line is in. The photo line is written the way a "
     "small vision model writes: short, sometimes vague or mixing several shapes. The assistant turn is exactly "
     "one assess_hazards call and no text."
 )
