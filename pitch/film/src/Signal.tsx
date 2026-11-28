@@ -34,7 +34,7 @@ export const Signal: React.FC<{ f: number }> = ({ f }) => {
         <div style={{ fontSize: 112, fontWeight: 300, letterSpacing: -3.4, lineHeight: 1.1, opacity: keys(f, [[0, 1], [EV.noService, 1], [EV.noService + 20, 0.42]]) }}>{f >= 4 && <Rise f={f - 4} each={4} dur={20} text="36 rescue patients a day." />}</div>
         <div style={{ fontSize: 112, fontWeight: 500, letterSpacing: -3.4, lineHeight: 1.22, marginTop: 14, height: 140 }}>{f >= EV.noService && <><Rise f={f - EV.noService} each={5} dur={18} text="No signal" /><span style={{ display: "inline-block", width: 22, height: 22, borderRadius: 11, marginLeft: 12, background: C.orange, opacity: f < EV.contours - 6 ? clamp((f - EV.noService - 8) / 6) : 0, transform: `scale(${expoOut(prog(f, EV.noService + 8, EV.noService + 26))})`, boxShadow: "0 0 34px 5px rgba(255,90,31,.5)" }} /></>}</div>
       </div>
-      <div style={{ position: "absolute", left: 156, top: 900, fontFamily: MONO, fontSize: 25, color: "rgba(255,255,255,.5)", opacity: clamp((f - beat(1)) / 14) }}>Rega, 2025</div>
+      <div style={{ position: "absolute", left: 156, top: 900, fontFamily: MONO, fontSize: 32, color: "rgba(255,255,255,.66)", opacity: clamp((f - beat(1)) / 14) }}>Rega, 2025</div>
     </AbsoluteFill>
   );
 };

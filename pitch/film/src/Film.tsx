@@ -12,11 +12,15 @@ const T = track as unknown as Record<string, { M: P; H: P; Z: P }>;
 export const pos = (f: number, k: "M" | "H" | "Z"): P => { const r = T[String(f)]?.[k] ?? [0.5, 0.5]; return [r[0] * 1920, r[1] * 1080]; };
 
 /** The captured map. A second, blurred copy on top is the light that bright lines and lit rock throw. */
+/** Frames where the replayed search starts its next wave: the old wave's light fades instead of snapping off. */
+const POPS = [1038, 1105];
 export const MapLayer: React.FC<{ f: number; bloom?: number; style?: React.CSSProperties }> = ({ f, bloom = 0.34, style }) => {
   const src = `${FOOT}map/${pad(f)}.jpg`;
+  const pop = POPS.find((p) => f >= p && f < p + 9);
   return (
     <AbsoluteFill style={style}>
       <Img src={src} style={{ width: 1920, height: 1080 }} />
+      {pop !== undefined && <Img src={`${FOOT}map/${pad(pop - 1)}.jpg`} style={{ position: "absolute", width: 1920, height: 1080, opacity: 1 - (f - pop + 1) / 10 }} />}
       {bloom > 0 && <Img src={src} style={{ position: "absolute", width: 1920, height: 1080, mixBlendMode: "screen", opacity: bloom, filter: "brightness(.62) contrast(2.1) saturate(1.25) blur(16px)" }} />}
     </AbsoluteFill>
   );
@@ -28,10 +32,10 @@ const Said: React.FC<{ f: number; a: number; b: number; text: string }> = ({ f, 
   if (f < a || f >= b) return null;
   const t = f - a, go = expoIn(prog(f, b - 5, b));
   return (
-    <div style={{ position: "absolute", left: 112, bottom: 108, display: "flex", alignItems: "center", gap: 30, fontFamily: SANS, transform: `translateY(${-go * 60}px)`, opacity: 1 - go }}>
+    <><AbsoluteFill style={{ opacity: (1 - go) * prog(t, 0, 8), background: "radial-gradient(72% 62% at 12% 100%, rgba(3,5,10,.82) 10%, rgba(3,5,10,.5) 45%, transparent 78%)" }} /><div style={{ position: "absolute", left: 112, bottom: 100, display: "flex", alignItems: "center", gap: 30, fontFamily: SANS, transform: `translateY(${-go * 60}px)`, opacity: 1 - go }}>
       <div style={{ width: 22, height: 22, borderRadius: 11, background: C.orange, transform: `scale(${1 + 0.5 * Math.exp(-t / 9) * Math.abs(Math.cos(t / 4))})`, boxShadow: "0 0 34px 5px rgba(255,90,31,.55)" }} />
-      <Rise f={t + 3} each={3} dur={14} text={text} style={{ fontSize: 84, fontWeight: 300, letterSpacing: -1.6, color: "#fff", textShadow: "0 2px 44px rgba(3,5,10,.75), 0 1px 6px rgba(3,5,10,.45)" }} />
-    </div>
+      <Rise f={t + 3} each={3} dur={14} text={text} style={{ fontSize: 96, fontWeight: 400, letterSpacing: -2.2, color: "#fff", textShadow: "0 2px 44px rgba(3,5,10,.75), 0 1px 6px rgba(3,5,10,.45)" }} />
+    </div></>
   );
 };
 
@@ -40,9 +44,9 @@ const Title: React.FC<{ f: number }> = ({ f }) => {
   if (f < a || f >= b) return null;
   const go = expoIn(prog(f, b - 10, b));
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, bottom: 104, textAlign: "center", fontFamily: SANS, fontSize: 70, fontWeight: 300, letterSpacing: -1, color: "#fff", opacity: 1 - go, transform: `translateY(${go * 40}px)`, textShadow: "0 2px 40px rgba(2,4,10,.9)" }}>
+    <><AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(2,4,10,.86) 4%, rgba(2,4,10,.55) 20%, transparent 40%)", opacity: expoOut(prog(f, a - 6, a + 20)) * (1 - go) }} /><div style={{ position: "absolute", left: 0, right: 0, bottom: 84, textAlign: "center", fontFamily: SANS, fontSize: 84, fontWeight: 400, letterSpacing: -1, color: "#fff", opacity: 1 - go, transform: `translateY(${go * 40}px)`, textShadow: "0 2px 40px rgba(2,4,10,.9)" }}>
       <Rise f={f - a + 2} each={4} text="Talk to the mountain." />
-    </div>
+    </div></>
   );
 };
 
@@ -70,6 +74,7 @@ const Talk: React.FC<{ f: number }> = ({ f }) => {
       <div style={{ position: "absolute", left: 960 - W / 2 - 27, top: 0, transform: `translateY(${y + (1 - inT) * 1250 + drop * 1700}px) rotateX(${rx + drop * 22}deg) rotateZ(${rz}deg) scale(${1 - dip * 0.006})`, transformOrigin: "50% 80%", filter: drop > 0.02 ? `blur(${drop * 10}px)` : undefined }}>
         <Phone w={W}>
           <Shot src={src} />
+          {f >= EV.press && f < EV.press + 12 && <Shot src={`phone/${pad(EV.press - 1)}.jpg`} style={{ opacity: (1 - prog(f, EV.press - 1, EV.press + 12)) ** 1.5 }} />}
           <div style={{ position: "absolute", left: W * 0.5 - 155, top: 28, width: 310, height: 92, borderRadius: 46, background: "#000" }} />
           {ripple > 0 && ripple < 1 && <div style={{ position: "absolute", left: W * 0.5 - 104, top: (796 / 874) * 1957 - 104, width: 208, height: 208, borderRadius: "50%", border: `${5 * (1 - ripple)}px solid ${C.orange}`, transform: `scale(${1 + expoOut(ripple) * 2.6})`, opacity: 1 - ripple }} />}
         </Phone>

@@ -66,10 +66,10 @@
     if (!film.title) return; const { group, total } = film.title, E9 = E.burst;
     const on = f >= E9 - 2 && f < b(15.6);
     const c = want.p, dir = new V(M.x - c.x, 0, M.z - c.z).normalize(), right = new V(-dir.z, 0, dir.x);
-    const back = 1300, D = Math.hypot(M.x - c.x, M.z - c.z) + back, W = 2 * D * Math.tan(want.fov * Math.PI / 360) * (16 / 9) * 0.80, k = W / total;
+    const back = 1300, D = Math.hypot(M.x - c.x, M.z - c.z) + back, W = 2 * D * Math.tan(want.fov * Math.PI / 360) * (16 / 9) * 0.78, k = W / total;
     group.forEach((m, i) => {
       m.visible = on; if (!on) return;
-      const t = out((f - E9 - Math.abs(i - 2.5) * 2.2) / 46), base = lerp(M.y - 1450 - 900, M.y - 640, t), gone = clamp((f - b(14.4)) / 26, 0, 1);
+      const t = out((f - E9 - Math.abs(i - 2.5) * 2.2) / 46), base = lerp(M.y - 1450 - 900, M.y - 800, t), gone = clamp((f - b(14.4)) / 26, 0, 1);
       m.position.set(M.x + dir.x * back + right.x * m.userData.cx * k, base + gone * gone * 500, M.z + dir.z * back + right.z * m.userData.cx * k);
       m.scale.set(k, k, k); m.rotation.set(0, Math.atan2(-dir.x, -dir.z), 0); m.material.uniforms.o.value = clamp((f - E9) / 10, 0, 1) * (1 - gone);
     });
@@ -102,7 +102,7 @@
     for (const c of film.calls) if (f >= c.f && !film.done.has(c)) { film.done.add(c); if (f - c.f < 2 || !quiet) c.run(); }
     if (f >= E.look + (E.ground - E.look) * 0.8 && f < E.red && !d.looking) { d.looking = true; d.lookLive = true; d.fp = false; d.look = { eye: want.p, heading: 0, pitch: 0, roll: 0, to: { heading: 0, pitch: 0, roll: 0 } }; document.body.dataset.view = 'look'; }
     if (f >= E.pull && d.looking) { d.looking = d.lookLive = false; document.body.dataset.view = 'map'; }
-    film.camera(f); film.uniforms(f); film.drawTitle(f); { const m = film.mood(f), day = sm((f - E.pull - 34) / (E.phone - E.pull - 30)); F.uMood.value = f >= E.pull - 1 ? 1 - day : m.p.x; F.uDawn.value = f >= E.pull - 1 ? lerp(0.7, 1, day) : clamp(m.p.y, 0, 1); } if (S._scatter) { if (S._scatter.tufts) S._scatter.tufts.visible = false; if (S._scatter.stones) S._scatter.stones.visible = false; } film.labels?.(f);
+    film.camera(f); film.uniforms(f); film.drawTitle(f); { const m = film.mood(f), day = sm((f - E.pull - 34) / (E.phone - E.pull - 30)); F.uMood.value = f >= E.pull - 1 ? 1 - day : m.p.x; F.uDawn.value = f >= E.pull - 1 ? lerp(0.42, 1, day) : clamp(m.p.y, 0, 1); } if (S._scatter) { if (S._scatter.tufts) S._scatter.tufts.visible = false; if (S._scatter.stones) S._scatter.stones.visible = false; } film.labels?.(f);
     await film.tick((1000 / 60) * film.speed(f));
     for (let i = 0; i < 6; i++) await new Promise((r) => queueMicrotask(r));
   };

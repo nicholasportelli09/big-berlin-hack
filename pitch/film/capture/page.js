@@ -51,15 +51,15 @@
     const THREE_Mesh = S._sky.constructor, G = S._sky.geometry.constructor, Mat = S._sky.material.constructor;
     await document.fonts.load('600 400px Geist');
     const bases = []; let x = 0; const cv = document.createElement('canvas').getContext('2d'); cv.font = '600 700px Geist';
-    for (const ch of word) { const w = cv.measureText(ch).width; bases.push({ ch, x, w }); x += w + 130; }
-    const total = x - 130; const group = [];
+    for (const ch of word) { const w = cv.measureText(ch).width; bases.push({ ch, x, w }); x += w + (bases.length === 3 ? 215 : 130); }
+    const total = x - 130; const group = []; const gap = (bases[2].x + bases[2].w + bases[3].x) / 2; // the peak stands in the middle of the word
     for (const g of bases) {
       const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const k = c.getContext('2d'); k.font = '600 700px Geist'; k.fillStyle = '#fff'; k.textBaseline = 'alphabetic'; k.fillText(g.ch, (1024 - g.w) / 2, 800);
       const t = new TH(new Uint8Array(k.getImageData(0, 0, 1024, 1024).data.buffer), 1024, 1024); t.flipY = true; t.magFilter = 1006; t.minFilter = 1008; t.generateMipmaps = true; t.needsUpdate = true; t.anisotropy = 8;
       const m = new Mat({ transparent: true, depthWrite: false, side: 2, uniforms: { t: { value: t }, o: { value: 0 }, c: { value: new V(1, 1, 1) } }, vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform sampler2D t; uniform float o; uniform vec3 c; varying vec2 v; void main(){ float a = texture2D(t, v).a * o; if (a < 0.004) discard; gl_FragColor = vec4(c, a); }' });
       const geom = new S._mesh.geometry.constructor(); const BA = S._mesh.geometry.attributes.position.constructor;
       geom.setAttribute('position', new BA(new Float32Array([-512, -224, 0, 512, -224, 0, -512, 800, 0, 512, 800, 0]), 3)); geom.setAttribute('uv', new BA(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 2)); geom.setIndex([0, 1, 2, 2, 1, 3]);
-      const mesh = new THREE_Mesh(geom, m); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.visible = false; mesh.userData = { cx: g.x + g.w / 2 - total / 2 }; S._scene.add(mesh); group.push(mesh);
+      const mesh = new THREE_Mesh(geom, m); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.visible = false; mesh.userData = { cx: g.x + g.w / 2 - gap }; S._scene.add(mesh); group.push(mesh);
     }
     return { group, total };
   };

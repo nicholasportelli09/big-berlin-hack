@@ -17,7 +17,6 @@ export const cues = () => [
   c('burst', EV.sweep, 'slope colours'),
   c('whip', EV.card, 'bulletin card', { dir: 'left' }),
   c('swish', to('bulletin') - 2, 'card leaves', { dir: 'right' }),
-  c('land', EV.trace, 'search starts'),
   c('patter', EV.lines, 'three lines', { steps: [0, 12, 12] }),
   c('zoom', EV.look + 22, 'dive to the ridge'),
   c('riser', EV.riserFrom, 'riser to red', { to: EV.red - GAP }),

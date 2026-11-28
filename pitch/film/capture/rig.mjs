@@ -65,9 +65,14 @@ export async function open({ page: dir, query = 'chrome=0&shot', w = 1280, h = 7
   await page.waitForFunction(() => window.summit?.state, null, { timeout: 240000, polling: 500 });
   await page.addStyleTag({ content: '*,*::before,*::after{transition:none !important;animation:none !important}' + css });
   const cdp = await ctx.newCDPSession(page);
-  const shoot = async (file, quality = 93, clip) => {
-    const { data } = await cdp.send('Page.captureScreenshot', { format: file.endsWith('png') ? 'png' : 'jpeg', ...(file.endsWith('png') ? {} : { quality }), optimizeForSpeed: !file.endsWith('png'), captureBeyondViewport: false, ...(clip ? { clip: { ...clip, scale: 1 } } : {}) });
-    fs.writeFileSync(file, Buffer.from(data, 'base64'));
+  const real = await page.evaluate(() => window.devicePixelRatio);
+  if (real !== dsf) throw new Error('device pixel ratio is ' + real);
+  // Pictures at device pixels: the clip's scale multiplies CSS pixels, and the size is checked, never assumed.
+  let checked = false;
+  const shoot = async (file, quality = 93) => {
+    const buf = await page.screenshot({ type: 'jpeg', quality, scale: 'device', animations: 'allow', caret: 'initial' });
+    fs.writeFileSync(file, buf);
+    if (!checked) { checked = true; let i = 2; while (buf[i + 1] < 0xc0 || buf[i + 1] > 0xc3) i += 2 + buf.readUInt16BE(i + 2); const W = buf.readUInt16BE(i + 7), want = Math.round(w * dsf); console.log('frame width', W); if (W !== want) throw new Error(`frame is ${W} px wide, wanted ${want}`); }
   };
   return { page, shoot, close: async () => { await browser.close(); server.close(); } };
 }
