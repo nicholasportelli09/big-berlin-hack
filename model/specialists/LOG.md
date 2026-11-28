@@ -17,6 +17,9 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | R0 | Dataset (upload) | 64e7330c-29c9-42e8-bf20-8aee1c4466bf | router | 419 train / 292 test, labels, job description v1 | 0 | done |
 | E0 | Dataset (upload) | f180de59-df53-45b4-9467-7741711b63bc | emergency | 34 train / 23 test, 1 tool, v1 | 0 | done |
 | C0 | Dataset (upload) | 8c7f47ce-9ee7-461d-982d-130b5e07b108 | controller | 129 train / 82 test, 5 tools incl. trace_route, v1 | 0 | done |
+| R1 | Dataset (upload) | 7573b7a4-f992-476c-a3d5-fe0a78933bcf | router | same rows, job description v2 (frozen) | 0 | done |
+| E1 | Dataset (upload) | 2a6d1d9f-d750-4918-8640-a0df0083c5d0 | emergency | same rows, job description v2 (frozen) | 0 | done |
+| C1 | Dataset (upload) | 9aeb2f8d-fe2f-401a-8421-f1f028be6d1f | controller | same rows, job description v2 (frozen) | 0 | done |
 | K0 | Dataset (upload) | 681351b1-5f2e-4913-9bd9-4502ee84b363 | knowledge | 264 train / 192 test, 7 tools, v1 (on Wiktor's account; re-upload on the knowledge account) | 0 | done |
 
 ## Prices (dry runs, 28 Nov 13:35)
@@ -65,3 +68,11 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   Finding: the 0.8B describer cannot tell these hazards apart, so a text interpreter after it is capped by it.
   Next: try the shared Qwen3.5-2B base as describer (it is a vision model too; needs the 1.2 GB base + 0.64 GB
   mmproj, Wiktor to approve) before building the interpreter dataset.
+- 2026-11-28 14:23: Teacher round 2 (job description v2): router 0.983 / 0.990 (mean 0.99, was 0.93);
+  emergency 0.826 / 0.826 (mean 0.83, was 0.76 with ±0.22 noise); controller 0.939 / 0.988 (mean 0.96, was
+  0.94). v2 kept and frozen for all three (targets: router 0.99, emergency 0.83, controller 0.96). Emergency rows
+  still missed: teacher slips against stated rules (unstated breathing false after "not responding"; conscious
+  missing after "okay otherwise"), a lightning strike as incident other (our label: injury, hurt without a
+  fall), the garbled "I sent breathing", one broken tool-call output. Within the noise, so no round 3
+  (hackathon.md). Uploaded R1 / E1 / C1 with v2 (free) and queued the 128-row smokes (`queue_gen.sh`):
+  about $0.04 + $0.72 + $1.90.
