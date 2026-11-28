@@ -1,0 +1,31 @@
+{"utterance": "where are we right now", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "um whats the nearest place to us", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "tell me where we are", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "are we close to the hornli hut or what where are we", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "read out our gps coordinates", "call": {"name": "get_my_position", "arguments": {"info": "coordinates"}}}
+{"utterance": "whats our exact position for the rescue", "call": {"name": "get_my_position", "arguments": {"info": "coordinates"}}}
+{"utterance": "coordinates", "call": {"name": "get_my_position", "arguments": {"info": "coordinates"}}}
+{"utterance": "give me the lat long", "call": {"name": "get_my_position", "arguments": {"info": "coordinates"}}}
+{"utterance": "which direction am i facing", "call": {"name": "get_my_position", "arguments": {"info": "heading"}}}
+{"utterance": "am i looking north", "call": {"name": "get_my_position", "arguments": {"info": "heading"}}}
+{"utterance": "compass", "call": {"name": "get_my_position", "arguments": {"info": "heading"}}}
+{"utterance": "what does danger level three mean", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_3_considerable"}}}
+{"utterance": "explain level four high", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_4_high"}}}
+{"utterance": "what does moderate mean in the avalanche bulletin", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_2_moderate"}}}
+{"utterance": "whats level five", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_5_very_high"}}}
+{"utterance": "what is a persistent weak layer", "call": {"name": "get_alpine_info", "arguments": {"topic": "persistent_weak_layers"}}}
+{"utterance": "explain wind slab", "call": {"name": "get_alpine_info", "arguments": {"topic": "wind_slab"}}}
+{"utterance": "what are gliding snow avalanches", "call": {"name": "get_alpine_info", "arguments": {"topic": "gliding_snow"}}}
+{"utterance": "what does new snow problem mean", "call": {"name": "get_alpine_info", "arguments": {"topic": "new_snow"}}}
+{"utterance": "how do the aspects and elevations in the bulletin work", "call": {"name": "get_alpine_info", "arguments": {"topic": "aspects_elevations"}}}
+{"utterance": "why does slope angle matter for avalanches", "call": {"name": "get_alpine_info", "arguments": {"topic": "slope_angle"}}}
+{"utterance": "when does the slf publish the bulletin", "call": {"name": "get_alpine_info", "arguments": {"topic": "bulletin_times"}}}
+{"utterance": "what is remote triggering", "call": {"name": "get_alpine_info", "arguments": {"topic": "remote_triggering"}}}
+{"utterance": "how big is a size three avalanche", "call": {"name": "get_alpine_info", "arguments": {"topic": "avalanche_sizes"}}}
+{"utterance": "what is the alpine distress signal", "call": {"name": "get_alpine_info", "arguments": {"topic": "alpine_distress_signal"}}}
+{"utterance": "how do i signal a helicopter", "call": {"name": "get_alpine_info", "arguments": {"topic": "helicopter_signals"}}}
+{"utterance": "whats the swiss mountain rescue number", "call": {"name": "get_alpine_info", "arguments": {"topic": "rescue_numbers"}}}
+{"utterance": "what number do i call for rega", "call": {"name": "get_alpine_info", "arguments": {"topic": "rescue_numbers"}}}
+{"utterance": "how does an avalanche transceiver work", "call": {"name": "get_alpine_info", "arguments": {"topic": "avalanche_transceiver"}}}
+{"utterance": "how do i check my beacon before we go", "call": {"name": "get_alpine_info", "arguments": {"topic": "avalanche_transceiver"}}}
+{"utterance": "what gear do i need for glacier travel", "call": {"name": "get_alpine_info", "arguments": {"topic": "glacier_travel_gear"}}}

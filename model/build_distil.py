@@ -3,7 +3,7 @@
 Run: python3 model/build_distil.py
 Seed files per split (train, test), in this order: <split>.jsonl (the team's hand-written rows; test.jsonl is
 frozen), lookup_<split>.jsonl (the three lookup tools and their boundaries, from data/content/router-extension/),
-multi_<split>.jsonl (two commands in one sentence). A seed row has "call" (one call, or null for the fixed reply)
+multi_<split>.jsonl (two commands in one sentence), info_<split>.jsonl (get_my_position and get_alpine_info). A seed row has "call" (one call, or null for the fixed reply)
 or "calls" (a list of two). Also writes model/test_groups.json: the group of each test row, for eval_local.py.
 Validates every seed call against the tool schema (names, enums, types, required) so uploads don't bounce.
 Format follows github.com/distil-labs/hackathon examples/tool-calling (chat-completion, tools per row).
@@ -49,7 +49,13 @@ TASK_DESCRIPTION = (
     "not working and the user wants a fix or a substitute. A photo or the camera is still analyze_camera, and "
     "the bulletin for a place is still get_avalanche_forecast. Use the value other when nothing else in an "
     "enum fits. "
-    "(6) If no tool fits (small talk, weather, general questions), do not call a tool and reply exactly: "
+    "(6) get_my_position reads out where the user is: the nearest named place (location), exact GPS coordinates "
+    "(coordinates) or which way they are facing (heading); showing or centring them on the map is still fly_to "
+    "my_position, and their altitude is still get_terrain_info. get_alpine_info explains general mountain "
+    "knowledge: what a danger level or an avalanche problem means, bulletin concepts, the alpine distress signal, "
+    "helicopter signals, rescue numbers, how an avalanche transceiver works or is checked, glacier travel gear; "
+    "today's bulletin for a place is still get_avalanche_forecast and broken gear is still get_gear_fix. "
+    "(7) If no tool fits (small talk, weather, general questions), do not call a tool and reply exactly: "
     f"\"{NO_TOOL_REPLY}\" "
     "Answer with the tool calls only."
 )
@@ -103,7 +109,7 @@ def main() -> int:
     for split in ("train", "test"):
         rows, counts = [], {}
         for group, name in (("team", f"{split}.jsonl"), ("lookup", f"lookup_{split}.jsonl"),
-                            ("two_calls", f"multi_{split}.jsonl")):
+                            ("two_calls", f"multi_{split}.jsonl"), ("info", f"info_{split}.jsonl")):
             path = SEED / name
             part = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
             counts[group] = len(part)

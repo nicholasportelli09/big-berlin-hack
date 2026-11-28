@@ -4,10 +4,14 @@ Change it only in a small commit to `main`, and note the change in `context/DECI
 
 ## 1. Tool schema (model <-> app). Source of truth: `shared/tools.json`
 
-Eleven tools. App actions: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`,
+Thirteen tools. App actions: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`,
 `get_terrain_info`, `analyze_camera`, `create_emergency_report`. Lookups that read saved, sourced advice from
 `data/content/` (PR #2): `get_hazard_advice` (`hazard`), `get_first_aid` (`condition`), `get_gear_fix` (`item`,
 optional `problem`); the app reads the card's `spoken_summary` aloud (see `data/content/SCHEMA.md`).
+Two more: `get_my_position` (`info`: location, coordinates, heading) reads the phone's GPS and compass aloud;
+`get_alpine_info` (`topic`) reads a card from `data/content/avalanche/` (danger levels, problems, concepts) or
+`data/content/emergency/` (distress signal, helicopter signals, rescue numbers); `avalanche_transceiver` and
+`glacier_travel_gear` have no card yet.
 
 The model's output for one utterance is ONE tool call, or TWO when the user asks for two separate things in one
 sentence ("fly to the hörnli hut and show the steep slopes"). Run them in order. An emergency is always alone.

@@ -419,5 +419,71 @@
         ]
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_my_position",
+      "description": "Read out the user's own GPS position: the nearest named place (location), the exact coordinates, for example for a rescue call (coordinates), or which way they are facing (heading). Altitude, steepness or slope aspect here is get_terrain_info; showing or centring the user on the map is fly_to my_position.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "info": {
+            "type": "string",
+            "enum": [
+              "location",
+              "coordinates",
+              "heading"
+            ],
+            "description": "location = where we are, the nearest named place; coordinates = exact GPS coordinates; heading = which direction the user is facing."
+          }
+        },
+        "required": [
+          "info"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "get_alpine_info",
+      "description": "Explain general mountain knowledge from saved, sourced text: what an avalanche danger level means, an avalanche problem type, a bulletin concept, the alpine distress signal, helicopter signals, rescue phone numbers, how an avalanche transceiver works, or the gear for glacier travel. Not for today's bulletin at a place (get_avalanche_forecast), not for how to deal with a hazard (get_hazard_advice), not for injuries or illness (get_first_aid), not for broken gear (get_gear_fix).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "level_1_low",
+              "level_2_moderate",
+              "level_3_considerable",
+              "level_4_high",
+              "level_5_very_high",
+              "new_snow",
+              "wind_slab",
+              "persistent_weak_layers",
+              "wet_snow",
+              "gliding_snow",
+              "aspects_elevations",
+              "slope_angle",
+              "bulletin_times",
+              "remote_triggering",
+              "avalanche_sizes",
+              "alpine_distress_signal",
+              "helicopter_signals",
+              "rescue_numbers",
+              "avalanche_transceiver",
+              "glacier_travel_gear",
+              "other"
+            ],
+            "description": "level_1_low to level_5_very_high = what that danger level means; new_snow, wind_slab, persistent_weak_layers, wet_snow, gliding_snow = avalanche problem types; aspects_elevations = how the bulletin's slope directions and heights work; slope_angle = why slope steepness matters; bulletin_times = when the bulletin is issued and valid; remote_triggering; avalanche_sizes; alpine_distress_signal; helicopter_signals = signalling to a rescue helicopter; rescue_numbers = Rega 1414 and 112; avalanche_transceiver = how a transceiver works or how to check it; glacier_travel_gear; other."
+          }
+        },
+        "required": [
+          "topic"
+        ]
+      }
+    }
   }
 ]

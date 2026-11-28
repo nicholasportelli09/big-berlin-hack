@@ -1,0 +1,20 @@
+{"utterance": "where exactly are we", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "uh whats the closest hut to where we are", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "read me our coordinates", "call": {"name": "get_my_position", "arguments": {"info": "coordinates"}}}
+{"utterance": "gps position please", "call": {"name": "get_my_position", "arguments": {"info": "coordinates"}}}
+{"utterance": "which way am i facing", "call": {"name": "get_my_position", "arguments": {"info": "heading"}}}
+{"utterance": "what direction is that im looking", "call": {"name": "get_my_position", "arguments": {"info": "heading"}}}
+{"utterance": "what does level three considerable mean", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_3_considerable"}}}
+{"utterance": "explain danger level one", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_1_low"}}}
+{"utterance": "what's a weak layer in the snowpack", "call": {"name": "get_alpine_info", "arguments": {"topic": "persistent_weak_layers"}}}
+{"utterance": "what is wet snow avalanche problem", "call": {"name": "get_alpine_info", "arguments": {"topic": "wet_snow"}}}
+{"utterance": "what elevations and aspects does the bulletin mean", "call": {"name": "get_alpine_info", "arguments": {"topic": "aspects_elevations"}}}
+{"utterance": "when is the avalanche bulletin updated usually", "call": {"name": "get_alpine_info", "arguments": {"topic": "bulletin_times"}}}
+{"utterance": "what are avalanche sizes", "call": {"name": "get_alpine_info", "arguments": {"topic": "avalanche_sizes"}}}
+{"utterance": "alpine distress signal", "call": {"name": "get_alpine_info", "arguments": {"topic": "alpine_distress_signal"}}}
+{"utterance": "how do you wave down a rescue helicopter", "call": {"name": "get_alpine_info", "arguments": {"topic": "helicopter_signals"}}}
+{"utterance": "what is the emergency number in switzerland", "call": {"name": "get_alpine_info", "arguments": {"topic": "rescue_numbers"}}}
+{"utterance": "how does a transceiver search work", "call": {"name": "get_alpine_info", "arguments": {"topic": "avalanche_transceiver"}}}
+{"utterance": "how do i test my avalanche transceiver", "call": {"name": "get_alpine_info", "arguments": {"topic": "avalanche_transceiver"}}}
+{"utterance": "what do we need to bring for a glacier", "call": {"name": "get_alpine_info", "arguments": {"topic": "glacier_travel_gear"}}}
+{"utterance": "what does remote triggering mean", "call": {"name": "get_alpine_info", "arguments": {"topic": "remote_triggering"}}}
