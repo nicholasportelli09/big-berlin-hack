@@ -209,7 +209,7 @@ async function main() {
       sheet.setAnswer({ text: 'Looking around from where you stand. Turn and tilt the phone. Possible view only: check the real terrain yourself.' });
       if (sheet.state !== 'peek') sheet.set('peek');
     }
-    return director.lookAround(summit.meScene(), summit.me.heading ?? 0);
+    return director.lookAround(summit.meScene(), summit.routeHeading() ?? summit.me.heading ?? 0);
   };
   const RESCUE = { 144: 'rescue in Valais', 1414: 'Rega air rescue', 112: 'the emergency number' };
   async function uiAction(action, option) {

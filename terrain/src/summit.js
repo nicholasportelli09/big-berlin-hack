@@ -304,6 +304,17 @@ export class Summit {
     return out;
   }
 
+  // Compass heading from my position along the first 150 m of the chosen line (null without one that starts
+  // here): where look-around faces first when no sensor says otherwise, so the line is in view.
+  routeHeading() {
+    const t = this.traced;
+    if (!t || t.a.kind !== 'me') return null;
+    const me = this.meScene();
+    const pts = t.opts[t.selected].points;
+    const p = pts.find((q) => Math.hypot(q.x - me.x, q.z - me.z) >= 150) || pts[pts.length - 1];
+    return ((Math.atan2(p.x - me.x, -(p.z - me.z)) * 180) / Math.PI + 360) % 360;
+  }
+
   // "Go": keep the chosen line and drop the others. The line stays on the map in every view, look-around too.
   async startRoute() {
     const t = this.traced;
