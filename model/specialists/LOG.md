@@ -132,6 +132,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | emergency | it2b (more-1) | 2,425 rows | aff7ba0a-2303-4907-ad6c-102d5f09fc44 | 0.304 | 0.783 (worse: it1 stays) | 0.83 | 0.54 |
 | knowledge | it2 (aimed-1, acct 1) | K3 2,598 rows | 72ab352e-f78a-4ce0-8096-0028cc78e69c | 0.604 | 0.854 | 0.974 | 3.64 |
 | knowledge | it2b (more-1, acct 2) | 3,343 rows | b4365d51-bd92-4e60-913d-5b32fe5d57b4 | 0.542 | **0.885** (best) | 0.974 | 4.69 |
+| vision | it1 | 1,621 rows (acct 2) | a9b8aeb3-6ed9-4ce6-a315-abaec8418079 | 0.166 | **0.867** (generated 188/191, real_photo 21/50) | 0.86 (generated 0.97, real 0.44) | 0.52 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -294,3 +295,6 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   0.865 and A (aimed) 0.854 -> knowledge it2b is the knowledge model. Emergency A 0.870 (= it1) and B 0.783 (worse)
   -> emergency it1 stays. Controller 0.8B: 0.927 on C2 and on C3. Knowledge it2b converted
   (adapters-gguf/knowledge-it2b-2B-f16.gguf); llama.cpp lift and the final end to end re-measured with it.
+- 2026-11-28 17:40: vision interpreter it1 (2B, account 2): base 0.166 -> tuned 0.867 on 241 test rows. Generated
+  descriptions 188/191 (0.98, above the teacher's 0.97); real photos 21/50 (0.42, teacher 0.44): the 0.8B describer
+  caps that group, not the interpreter. Adapter converted: adapters-gguf/vision-it1-2B-f16.gguf.
