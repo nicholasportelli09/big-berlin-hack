@@ -15,7 +15,7 @@ wrapper dies. `film/scripts/bl --status` shows who holds the slots.
 """
 import fcntl, os, subprocess, sys, time
 
-SLOTS = int(os.environ.get("FILM_BLENDER_SLOTS", "2"))
+SLOTS = int(os.environ.get("FILM_BLENDER_SLOTS", "3"))   # max; only 2 while the model lane measures/builds or memory is tight
 LOCKDIR = os.path.expanduser("~/summit-assets/film/.locks")
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
 os.makedirs(LOCKDIR, exist_ok=True)
@@ -33,6 +33,25 @@ def mem_free_pct():
 
 
 MEASURING = "eval_llama|eval_mlx|mlx_lm|llama-bench|SummitBench|run_eval|bench_"
+
+
+BUILDING = "xcodebuild|swift-build|swift-frontend|swiftc "
+
+
+def busy_builds():
+    try:
+        out = subprocess.run(["pgrep", "-fl", BUILDING], capture_output=True, text=True, timeout=10).stdout
+        return [l for l in out.splitlines() if l.strip() and "pgrep" not in l]
+    except Exception:
+        return []
+
+
+def allowed_slots():
+    """3 while the model lane is idle (owner OK 19:35), 2 while it measures, an Xcode/Swift build runs,
+    or free memory is under 20 %."""
+    if model_lane_measuring() or busy_builds() or mem_free_pct() < 20:
+        return min(2, SLOTS)
+    return SLOTS
 
 
 def model_lane_measuring():
@@ -55,7 +74,7 @@ if sys.argv[1:2] == ["--status"]:
             f.seek(0)
             print(f"slot {i}: BUSY  {f.read().strip()}")
         f.close()
-    print(f"memory free: {mem_free_pct()}%")
+    print(f"memory free: {mem_free_pct()}%   allowed slots now: {allowed_slots()}")
     m = model_lane_measuring()
     print("model lane measuring:", "yes (heavy renders wait)" if m else "no")
     for l in m:
@@ -76,7 +95,7 @@ while held is None:
         time.sleep(30)
         continue
     if mem_free_pct() >= 12:
-        for i in range(SLOTS):
+        for i in range(allowed_slots()):
             f = open(os.path.join(LOCKDIR, f"blender-slot-{i}.lock"), "a+")
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)

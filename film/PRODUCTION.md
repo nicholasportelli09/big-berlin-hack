@@ -5,6 +5,19 @@ Worktree: `/Users/aristeguillochet/orca/workspaces/big-berlin-hack/launch-film`.
 **Finished film due Sun 29 Nov 12:00 Berlin.** Always keep a shippable cut; a rendered shot replaces its still
 only after the lead approves it.
 
+## 00. CHANGE 19:20 (Wiktor): the film is REAL 3D ANIMATION in all 14 shots
+
+- No animated stills in the final film. Every shot = the 3D goat moving in the 3D world, a 3D phone with the real
+  UI on its screen, real camera moves. The 2D animatic is only the timing reference and last-resort fallback.
+- **Block first, refine second.** Every shot gets a blocking pass (set + camera + rough animation) delivered as a
+  playblast: Eevee (or Cycles 8–16 spp) at 960×540, exact frame count, 1-based PNGs in
+  `~/summit-assets/film/renders/blocking/shot-XX/0001.png …`, plus a small mp4 in `previews/<area>/`.
+  The lead assembles all blocking playblasts into a 30 s 3D cut (target ~00:00), then shots are refined and
+  rendered on Verda in priority order 08, 10, 11, 13–14, 01, 12, 09, 07, 06, 02, 05, 03–04.
+- Shot ownership: 01 gear · 03, 04, 06, 07, 08 phone-inserts · 10, 14 world · 11, 12, 13 layout-crest ·
+  02, 05, 09 layout-glacier. Rust (rig + `film/scripts/lib/rust_pose.py`) from rust-builder; shots append
+  `rust.blend` at build time so look upgrades flow into every shot when its script is re-run.
+
 ## 0. CHANGE 17:45 (Wiktor): final renders run on Verda cloud GPUs, not on this Mac
 
 - **On this Mac: modelling, layout, lookdev, animation and only small low-sample previews.** No full-shot or

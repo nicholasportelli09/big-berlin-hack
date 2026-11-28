@@ -29,7 +29,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pngcheck import check_png  # noqa: E402
+from pngcheck import check_jpeg, check_png  # noqa: E402
 
 FATAL_CODES = {3: "no GPU", 4: "missing files / linked libraries", 5: "engine or camera problem"}
 
@@ -66,10 +66,16 @@ def frame_size(unit):
     return w, h
 
 
-def missing_frames(unit):
+def frame_ok(unit, f):
+    """Rendered (valid PNG) and, when the unit downloads JPEGs, converted (valid ####.jpg)."""
     w, h = frame_size(unit)
-    return [f for f in range(unit["first"], unit["last"] + 1)
-            if not check_png(os.path.join(unit["out"], "%04d.png" % f), w, h)[0]]
+    if not check_png(os.path.join(unit["out"], "%04d.png" % f), w, h)[0]:
+        return False
+    return not unit.get("jpeg") or check_jpeg(os.path.join(unit["out"], "%04d.jpg" % f), w, h)[0]
+
+
+def missing_frames(unit):
+    return [f for f in range(unit["first"], unit["last"] + 1) if not frame_ok(unit, f)]
 
 
 def make_chunks(unit, frames, size):
@@ -127,6 +133,8 @@ class Driver:
                "--", "--frames", str(chunk["first"]), str(chunk["last"]), "--out", u["out"], "--skip-existing"]
         if u.get("samples"):
             cmd += ["--samples", str(u["samples"])]
+        if u.get("jpeg"):
+            cmd += ["--jpeg", str(u["jpeg"])]
         cmd += [str(x) for x in u.get("extra_args", [])]
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu))
         log_path = os.path.join(self.log_dir, "%s_%04d-%04d_gpu%s_try%d.log" % (
@@ -181,9 +189,7 @@ class Driver:
                 continue
             rc, log_path = self.run_chunk(gpu, chunk)
             u = chunk["unit"]
-            w, h = frame_size(u)
-            done = all(check_png(os.path.join(u["out"], "%04d.png" % f), w, h)[0]
-                       for f in range(chunk["first"], chunk["last"] + 1))
+            done = all(frame_ok(u, f) for f in range(chunk["first"], chunk["last"] + 1))
             with self.lock:
                 self.inflight.pop(gpu, None)
                 if self.stopping:
@@ -274,9 +280,7 @@ def report(jobs_path, since):
         pass
     per_shot = {}
     for u in jobs["units"]:
-        w, h = frame_size(u)
-        n = sum(1 for f in range(u["first"], u["last"] + 1)
-                if check_png(os.path.join(u["out"], "%04d.png" % f), w, h)[0])
+        n = sum(1 for f in range(u["first"], u["last"] + 1) if frame_ok(u, f))
         tot = per_shot.setdefault(u["shot"], [0, 0])
         tot[0] += n
         tot[1] += u["last"] - u["first"] + 1

@@ -11,6 +11,8 @@
   --samples / --res-pct override them. Output is forced to PNG in DIR, named by scene frame: DIR/0001.png.
 - Each frame renders to DIR/.tmp/ and is moved into place only when complete and valid, so a downloader
   never sees a half-written frame. --skip-existing skips frames whose PNG is already valid (resume).
+- --jpeg Q also writes DIR/0001.jpg (quality Q, 4:4:4 chroma, via OpenImageIO from the final PNG) for a lean
+  download; the PNG stays. Without OpenImageIO it falls back to Blender's JPEG writer (4:2:0) and says so.
 - Refuses to render when the file has missing external files or linked libraries (exit 4), or when the
   engine is not Cycles (exit 5, unless --allow-engine). No GPU found -> exit 3. Failed frame -> exit 1.
 - One machine-readable line per frame on stdout:  RENDER_FRAME {"frame": 5, "seconds": 61.2, ...}
@@ -23,7 +25,7 @@ import time
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pngcheck import check_png  # noqa: E402
+from pngcheck import check_jpeg, check_png  # noqa: E402
 
 
 def parse_args():
@@ -40,6 +42,7 @@ def parse_args():
     ap.add_argument("--allow-missing", action="store_true", help="render even with missing files (tests)")
     ap.add_argument("--persistent-data", action="store_true", help="keep scene data between frames")
     ap.add_argument("--cpu-denoise", action="store_true", help="keep OIDN on the CPU (default: GPU when rendering on GPU)")
+    ap.add_argument("--jpeg", type=int, default=0, metavar="Q", help="also write ####.jpg at quality Q (4:4:4)")
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--list-devices", action="store_true")
     a = ap.parse_args(argv)
@@ -177,6 +180,42 @@ def probe(scene):
     return info
 
 
+def jpeg_from_png(png, jpg, quality):
+    """PNG (final display-referred 8-bit) -> JPEG quality Q, 4:4:4, atomically. Returns the method or None."""
+    tmp = os.path.join(os.path.dirname(jpg), ".tmp", os.path.basename(jpg))
+    try:
+        import OpenImageIO as oiio
+    except ImportError:
+        return None
+    buf = oiio.ImageBuf(png)
+    if buf.nchannels > 3:
+        buf = oiio.ImageBufAlgo.channels(buf, (0, 1, 2))
+    buf.specmod().attribute("Compression", "jpeg:%d" % quality)
+    buf.specmod().attribute("jpeg:subsampling", "4:4:4")
+    if not buf.write(tmp, "uint8") or not check_jpeg(tmp)[0]:
+        raise RuntimeError("JPEG write failed: %s" % buf.geterror())
+    os.replace(tmp, jpg)
+    return "oiio q%d 4:4:4" % quality
+
+
+def jpeg_from_render(scene, jpg, quality):
+    """Fallback without OpenImageIO: save the fresh Render Result as JPEG (Blender's writer uses 4:2:0)."""
+    tmp = os.path.join(os.path.dirname(jpg), ".tmp", os.path.basename(jpg))
+    s = scene.render.image_settings
+    keep = (s.file_format, s.quality, s.color_mode)
+    try:
+        s.file_format = "JPEG"
+        s.color_mode = "RGB"
+        s.quality = quality
+        bpy.data.images["Render Result"].save_render(filepath=tmp, scene=scene)
+    finally:
+        s.file_format, s.quality, s.color_mode = keep
+    if not check_jpeg(tmp)[0]:
+        raise RuntimeError("JPEG fallback write failed")
+    os.replace(tmp, jpg)
+    return "blender q%d 4:2:0 (no OpenImageIO)" % quality
+
+
 def force_png(scene):
     s = scene.render.image_settings
     if s.file_format != "PNG":
@@ -247,12 +286,20 @@ def main():
     t_all = time.time()
     rendered = skipped = 0
     first, last = a.frames
+    jpeg_via = None
     for frame in range(first, last + 1):
         final = os.path.join(out, "%04d.png" % frame)
+        jpg = os.path.join(out, "%04d.jpg" % frame)
         if a.skip_existing and check_png(final, w, h)[0]:
-            skipped += 1
-            emit("RENDER_SKIP", {"frame": frame})
-            continue
+            if not a.jpeg or check_jpeg(jpg, w, h)[0]:
+                skipped += 1
+                emit("RENDER_SKIP", {"frame": frame})
+                continue
+            jpeg_via = jpeg_from_png(final, jpg, a.jpeg)
+            if jpeg_via:  # PNG was there, only the JPEG was missing
+                skipped += 1
+                emit("RENDER_SKIP", {"frame": frame, "jpeg": jpeg_via})
+                continue
         tmp = os.path.join(tmpdir, "%04d.png" % frame)
         if os.path.exists(tmp):
             os.remove(tmp)
@@ -269,10 +316,18 @@ def main():
         if "FINISHED" not in result or not ok:
             print("render_shot: frame %d produced no valid PNG (%s, %s)" % (frame, result, why), flush=True)
             return 1
+        if a.jpeg:  # JPEG first, then the PNG lands: a frame counts as done only with both
+            try:
+                jpeg_via = jpeg_from_png(tmp, jpg, a.jpeg) or jpeg_from_render(scene, jpg, a.jpeg)
+            except Exception as e:  # noqa: BLE001 - reported, frame fails
+                print("render_shot: frame %d JPEG failed: %s" % (frame, e), flush=True)
+                return 1
         os.replace(tmp, final)
         rendered += 1
-        emit("RENDER_FRAME", {"frame": frame, "seconds": round(dt, 2), "bytes": os.path.getsize(final),
-                              "backend": backend})
+        rec = {"frame": frame, "seconds": round(dt, 2), "bytes": os.path.getsize(final), "backend": backend}
+        if a.jpeg:
+            rec.update({"jpeg_bytes": os.path.getsize(jpg), "jpeg": jpeg_via})
+        emit("RENDER_FRAME", rec)
     emit("RENDER_DONE", {"rendered": rendered, "skipped": skipped, "seconds": round(time.time() - t_all, 1)})
     return 0
 

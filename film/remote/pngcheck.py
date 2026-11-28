@@ -1,8 +1,10 @@
-"""PNG integrity check, stdlib only (works in Blender's Python, the instance's python3 and macOS python3.9).
+"""Frame integrity checks, stdlib only (works in Blender's Python, the instance's python3 and macOS python3.9).
 
 check_png(path, width=None, height=None, deep=False) -> (ok, reason)
 - quick: signature, IHDR (size, bit depth, colour type) and a final IEND chunk (file is complete).
 - deep: also every chunk CRC and a full zlib decode of the image data with the exact expected size.
+check_jpeg(path, width=None, height=None) -> (ok, reason): SOI, markers up to the frame header (size, 4:4:4 or
+  subsampled), and the EOI marker at the end (complete file). check_image() picks by extension.
 """
 import struct
 import zlib
@@ -82,3 +84,56 @@ def write_png(path, width, height, rgb=(128, 128, 128), stripe=None):
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
     with open(path, "wb") as f:
         f.write(SIG + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+def check_jpeg(path, width=None, height=None, deep=False):
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError as e:
+        return False, "unreadable: %s" % e.strerror
+    if len(data) < 128 or data[:2] != b"\xff\xd8":
+        return False, "not a JPEG"
+    if data.rstrip(b"\x00")[-2:] != b"\xff\xd9":
+        return False, "truncated (no EOI)"
+    pos = 2
+    while pos + 4 <= len(data):
+        if data[pos] != 0xFF:
+            return False, "bad marker at %d" % pos
+        marker = data[pos + 1]
+        if marker == 0xFF:
+            pos += 1
+            continue
+        if 0xD0 <= marker <= 0xD7 or marker in (0x01, 0xD8):
+            pos += 2
+            continue
+        seglen = struct.unpack(">H", data[pos + 2:pos + 4])[0]
+        if marker in (0xC0, 0xC1, 0xC2):
+            h, w = struct.unpack(">HH", data[pos + 5:pos + 9])
+            n = data[pos + 9]
+            samp = [data[pos + 11 + 3 * i] for i in range(n)]
+            if width and w != width or height and h != height:
+                return False, "size %dx%d, expected %sx%s" % (w, h, width, height)
+            return True, "ok %dx%d %s" % (w, h, "4:4:4" if all(x == 0x11 for x in samp) else "subsampled")
+        if marker == 0xDA:
+            break
+        pos += 2 + seglen
+    return False, "no frame header"
+
+
+def check_image(path, width=None, height=None, deep=False):
+    if path.lower().endswith((".jpg", ".jpeg")):
+        return check_jpeg(path, width, height, deep)
+    return check_png(path, width, height, deep)
+
+
+def write_fake_jpeg(path, width, height, payload=b""):
+    """A structurally valid baseline-JPEG container (for tests only: it is not decodable image data)."""
+    sof = struct.pack(">BHHB", 8, height, width, 3) + b"\x01\x11\x00\x02\x11\x01\x03\x11\x01"
+    app0 = b"JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    sos = b"\x03\x01\x00\x02\x11\x03\x11\x00\x3f\x00"
+    body = (payload or b"\x12\x34" * 64)
+    with open(path, "wb") as f:
+        f.write(b"\xff\xd8" + b"\xff\xe0" + struct.pack(">H", len(app0) + 2) + app0 + b"\xff\xc0" +
+                struct.pack(">H", len(sof) + 2) + sof + b"\xff\xda" + struct.pack(">H", len(sos) + 2) + sos +
+                body + b"\xff\xd9")

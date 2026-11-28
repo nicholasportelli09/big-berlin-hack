@@ -53,7 +53,13 @@ $R status                                           # live summit-film instances
 $R cleanup                                          # delete every summit-film-* instance + volume, confirmed
 ```
 
+Delivered frames are JPEG by default: the instance writes `####.jpg` (quality 95, 4:4:4 chroma, made with
+OpenImageIO from the final PNG, about 1/10 of the PNG size; visually lossless, mean error about 0.5/255) and only
+the JPEGs travel over the slow venue link. The PNGs stay on the instance until it is deleted. `--png 08` downloads
+shot 08 as `####.png` instead (one format per shot folder; the cut reads either).
+
 `run` options worth knowing: `--count N` instances (shots are spread over them, long shots are split),
+`--png SHOT ...` (PNG delivery for those shots), `--jpeg-quality Q` (default 95),
 `--samples N` override, `--max-hours H` (default 1.6 x the estimate + 0.5 h), `--location FIN-0x`,
 `--dry-run` (plans and checks everything, creates nothing), `--yes` (no confirmation prompt; needed when not in
 a terminal), `--spot` (half price, can be evicted: re-run the same command to finish the missing frames),
@@ -66,8 +72,9 @@ download.blender.org (checksum pinned, 3 mirrors as fallback), checks that Cycle
 the packages smallest first (rsync, tar fallback) and starts rendering as soon as the first one is there (the
 others upload meanwhile; a GPU only takes frames of a fully uploaded package), renders on every GPU (OIDN
 denoising is moved to the GPU: 9.1 s -> 1.6 s per smoke frame), streams one line per frame, downloads frames
-every 45 s into `~/summit-assets/film/renders/cloud/<shot>/####.png` (never `renders/final/`: the lead
-promotes), deep-checks every expected PNG, saves the instance's Blender logs to `remote/_runs/<run>/instance-N/`,
+every 45 s into `~/summit-assets/film/renders/cloud/<shot>/####.jpg` (or `.png` with `--png`; never
+`renders/final/`: the lead promotes), checks every expected frame (count, size, complete file; PNGs fully
+decoded), saves the instance's Blender logs to `remote/_runs/<run>/instance-N/`,
 deletes the instances and prints a summary with a timing breakdown and the spend. Frames already valid locally
 are skipped, so re-running a command resumes.
 

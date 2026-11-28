@@ -39,7 +39,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pngcheck import check_png  # noqa: E402
+from pngcheck import check_image  # noqa: E402
 
 # ---------------------------------------------------------------- configuration
 API_BASE = os.environ.get("VERDA_API_BASE", "https://api.verda.com/v1").rstrip("/")
@@ -81,7 +81,7 @@ REF_GPU = "RTX6000ADA"
 DEFAULT_SPF = 120.0  # seconds per final 1080p frame on one RTX 6000 Ada when nothing better is known
 # boot/setup measured 2026-11-28 on 1x RTX 6000 Ada: deploy->ssh 44-47 s, setup 27 s (kept conservative here);
 # up/down: the venue network measured ~12 Mbit/s each way to FIN-01.
-EST = {"boot_min": 3.0, "setup_min": 2.0, "chunk_overhead_s": 30.0, "teardown_min": 1.0, "png_mb": 5.0,
+EST = {"boot_min": 3.0, "setup_min": 2.0, "chunk_overhead_s": 30.0, "teardown_min": 1.0, "jpg_mb": 0.6, "png_mb": 2.5,
        "up_mbit": 12.0, "down_mbit": 12.0, "billing_block_min": 10.0}
 
 
@@ -301,7 +301,7 @@ def instance_types(api):
                 if p.get("spot_price")}
         out[t["instance_type"]] = {
             "type": t["instance_type"], "gpus": int(n), "name": t.get("name") or t.get("model") or "",
-            "vram": (t.get("gpu_memory") or {}).get("size_in_gigabytes"),
+            "vram": ((t.get("gpu_memory") or {}).get("size_in_gigabytes") or 0) // int(n) or None,  # per GPU
             "cpus": (t.get("cpu") or {}).get("number_of_cores"), "ram": (t.get("memory") or {}).get(
                 "size_in_gigabytes"), "price": float(t.get("price_per_hour") or 0), "prices": prices,
             "spot_prices": spot, "currency": t.get("currency"), "family": gpu_family(t["instance_type"]),
@@ -489,10 +489,12 @@ def all_package_names():
                   if os.path.isdir(os.path.join(PKG_ROOT, n)) and not n.startswith(("_", ".")))
 
 
-def local_done(name, first, last, size=None, deep=False):
+def local_done(name, first, last, size=None, deep=False, ext="jpg"):
+    """Frames of a shot already valid in renders/cloud/<shot>/####.<ext>."""
     w, h = size or (None, None)
     d = os.path.join(CLOUD, name)
-    return {f for f in range(first, last + 1) if check_png(os.path.join(d, "%04d.png" % f), w, h, deep=deep)[0]}
+    return {f for f in range(first, last + 1)
+            if check_image(os.path.join(d, "%04d.%s" % (f, ext)), w, h, deep=deep)[0]}
 
 
 def ranges(frames):
@@ -520,14 +522,15 @@ def fmt_dur(s):
 
 
 # ---------------------------------------------------------------- planning + estimate
-def plan_units(pkgs, n_inst, chunk, spf_for, resume=True, size=None):
+def plan_units(pkgs, n_inst, chunk, spf_for, resume=True, size=None, fmt_for=lambda name: "jpg"):
     """Split the missing frames of each package into units and spread them over instances (LPT)."""
     units = []
     for p in pkgs:
-        done = local_done(p["name"], p["first"], p["last"], size) if resume else set()
+        fmt = fmt_for(p["name"])
+        done = local_done(p["name"], p["first"], p["last"], size, ext=fmt) if resume else set()
         todo = [f for f in range(p["first"], p["last"] + 1) if f not in done]
         for a, b in ranges(todo):
-            units.append({"shot": p["name"], "first": a, "last": b, "spf": spf_for(p)})
+            units.append({"shot": p["name"], "first": a, "last": b, "spf": spf_for(p), "fmt": fmt})
     for _ in range(12):  # split big units so no instance waits on one long shot
         bins, loads = _lpt(units, n_inst)
         total = sum(_w(u) for u in units)
@@ -579,11 +582,12 @@ def estimate(assign, t, price, pkgs_by_name, est, chunk):
         shots = sorted({u["shot"] for u in units})
         upload_total += sum(pkgs_by_name[s]["bytes"] for s in shots)
         frames = sum(u["last"] - u["first"] + 1 for u in units)
+        dl_mb = sum((u["last"] - u["first"] + 1) * est["%s_mb" % u.get("fmt", "jpg")] for u in units)
         gpu_s = sum(_w(u) for u in units)
         n_chunks = sum(math.ceil((u["last"] - u["first"] + 1) / chunk) for u in units)
         mean_spf = gpu_s / frames if frames else 0
         render = (gpu_s + n_chunks * est["chunk_overhead_s"]) / g + 0.5 * min(chunk, frames) * mean_spf
-        insts.append({"shots": shots, "frames": frames, "render_s": render, "gpu_s": gpu_s})
+        insts.append({"shots": shots, "frames": frames, "render_s": render, "gpu_s": gpu_s, "dl_mb": dl_mb})
     upload_s = upload_total / up_bps  # one local uplink shared by every instance
     wall = cost = 0.0
     block = est["billing_block_min"] * 60
@@ -593,8 +597,9 @@ def estimate(assign, t, price, pkgs_by_name, est, chunk):
         first_up = sizes[0] / rate if sizes else 0.0  # rendering starts after the smallest package ...
         rest_up = sum(sizes[1:]) / rate  # ... while the others upload
         render_part = max(i["render_s"], rest_up + i["render_s"] / max(1, len(sizes)))
-        dl_total = i["frames"] * est["png_mb"] * 1e6 / down_bps
-        dl_tail = min(dl_total, g * chunk * est["png_mb"] * 1e6 / down_bps) + 30
+        dl_total = i["dl_mb"] * 1e6 / down_bps
+        per_frame_mb = i["dl_mb"] / max(1, i["frames"])
+        dl_tail = min(dl_total, g * chunk * per_frame_mb * 1e6 / down_bps) + 30
         i["download_s"] = dl_tail + max(0.0, dl_total - render_part)
         i["first_upload_s"], i["upload_wait_s"] = first_up, render_part - i["render_s"]
         i["wall_s"] = (est["boot_min"] + est["setup_min"] + est["teardown_min"]) * 60 + first_up + \
@@ -695,15 +700,20 @@ class Remote:
         self.push_tar(local_dir, remote_dir, timeout, UPLOAD_EXCLUDES)
         return "tar"
 
-    def pull_dir(self, remote_dir, local_dir, timeout, rsync_ok=True):
+    def pull_dir(self, remote_dir, local_dir, timeout, rsync_ok=True, ext=None):
+        """Download remote_dir into local_dir; with ext only the top-level *.ext files (frames)."""
         os.makedirs(local_dir, exist_ok=True)
+        filt = ["--include", "*.%s" % ext, "--exclude", "*"] if ext else ["--exclude", ".tmp/"]
         if rsync_ok:
-            p = self._rsync(["--exclude", ".tmp/", "%s:%s/" % (self.target, remote_dir), local_dir.rstrip("/") + "/"],
-                            timeout)
+            p = self._rsync(filt + ["%s:%s/" % (self.target, remote_dir), local_dir.rstrip("/") + "/"], timeout)
             if p.returncode == 0:
                 return "rsync"
             log("rsync download failed (%s), falling back to tar" % p.stderr.strip()[-200:])
-        cmd = "cd %s 2>/dev/null && tar -cf - --exclude ./.tmp --exclude .tmp . || true" % shlex.quote(remote_dir)
+        if ext:
+            cmd = "cd %s 2>/dev/null && find . -maxdepth 1 -name '*.%s' -print0 | tar --null -T - -cf - || true" % (
+                shlex.quote(remote_dir), ext)
+        else:
+            cmd = "cd %s 2>/dev/null && tar -cf - --exclude ./.tmp --exclude .tmp . || true" % shlex.quote(remote_dir)
         ssh = subprocess.Popen(["ssh"] + self.opts() + [self.target, cmd], stdout=subprocess.PIPE)
         try:
             t = subprocess.run(["tar", "-xf", "-", "-C", local_dir], stdin=ssh.stdout, capture_output=True,
@@ -1180,7 +1190,15 @@ def cmd_run(args):
     t = choose_type(types, avail, args.gpu, args.gpus, args.spot)
     size = [1920 * args.res_pct // 100, 1080 * args.res_pct // 100]
     spf_for, spf_note = spf_resolver(args)
-    assign = scale_units(plan_units(pkgs, args.count, args.chunk, spf_for, size=size), t)
+    png_shots = {norm_shot(x) for x in (args.png or [])}
+    unknown = png_shots - set(by_name)
+    if unknown:
+        raise Refused("--png names shots that are not in this run: %s" % ", ".join(sorted(unknown)))
+
+    def fmt_for(name):
+        return "png" if name in png_shots else "jpg"
+
+    assign = scale_units(plan_units(pkgs, args.count, args.chunk, spf_for, size=size, fmt_for=fmt_for), t)
     if not any(assign):
         log("every frame of %s is already in %s: nothing to render" % (", ".join(by_name), CLOUD))
         return 0
@@ -1203,7 +1221,8 @@ def cmd_run(args):
         raise Refused("a shot needs ~%s GB VRAM but %s has %s GB per GPU" % (vram, t["type"], t["vram"]))
     key_id = ssh_key_id(api)
     image = pick_image(api, t["type"], args.image)
-    log("image %s, ssh key %s, max %.2f h" % (image, SSH_KEY_NAME, max_hours))
+    log("image %s, ssh key %s, max %.2f h; download: %s" % (
+        image, SSH_KEY_NAME, max_hours, ", ".join("%s .%s" % (n, fmt_for(n)) for n in sorted(by_name))))
     if args.dry_run:
         log("dry run: nothing created")
         return 0
@@ -1236,7 +1255,7 @@ def cmd_run(args):
     stop_evt = threading.Event()
     threading.Thread(target=watchdog, args=(fleet, stop_evt), daemon=True).start()
     log("run %s started (log %s); Ctrl-C stops it and deletes the instances" % (run_id, _LOGFILE[0]))
-    result = {"run_id": run_id, "ok": False, "nodes": [], "evictions": 0}
+    result = {"run_id": run_id, "ok": False, "nodes": [], "evictions": 0, "fmt_for": fmt_for}
     code = 1
     try:
         attempt = 0
@@ -1259,7 +1278,8 @@ def cmd_run(args):
                     except (RuntimeError, subprocess.TimeoutExpired, OSError):
                         pass
                 fleet.teardown_hosts([nd["host"] for nd in result["nodes"]], "spot eviction")
-                assign = scale_units(plan_units(pkgs, args.count, args.chunk, spf_for, size=size), t)
+                assign = scale_units(plan_units(pkgs, args.count, args.chunk, spf_for, size=size, fmt_for=fmt_for),
+                                     t)
                 if not any(assign):
                     log("every frame is already here")
                     result["ok"], code = True, 0
@@ -1458,7 +1478,7 @@ def setup_node(node, by_name, size, args, guard_min, run_dir, t):
         units.append({"shot": u["shot"], "first": u["first"], "last": u["last"],
                       "blend": "%s/pkgs/%s/%s" % (REMOTE_BASE, u["shot"], os.path.basename(pk["blend"])),
                       "out": "%s/out/%s" % (REMOTE_BASE, u["shot"]), "samples": args.samples, "size": size,
-                      "ready_file": ready[u["shot"]],
+                      "ready_file": ready[u["shot"]], "jpeg": args.jpeg_quality if u["fmt"] == "jpg" else 0,
                       "extra_args": ["--res-pct", str(args.res_pct)] if args.res_pct != 100 else []})
     units.sort(key=lambda u: (shots.index(u["shot"]), u["first"]))
     jobs = {"base": REMOTE_BASE, "blender": REMOTE_BLENDER, "render_script": REMOTE_BASE + "/tools/render_shot.py",
@@ -1490,11 +1510,12 @@ def setup_node(node, by_name, size, args, guard_min, run_dir, t):
 
 def monitor(args, fleet, t, nodes, size, result):
     """Stream progress, download frames as they land, watch the projection, verify, finish."""
-    expected, est_spf = {}, {}
+    expected, est_spf, fmts = {}, {}, {}
     for node in nodes:
         for u in node["units"]:
             expected.setdefault(u["shot"], set()).update(range(u["first"], u["last"] + 1))
             est_spf[u["shot"]] = u["spf"]
+            fmts[u["shot"]] = u["fmt"]
     total = sum(len(v) for v in expected.values())
     measured, state = {}, {}
     since = {nd["host"]: 0 for nd in nodes}
@@ -1504,9 +1525,9 @@ def monitor(args, fleet, t, nodes, size, result):
     def make_sync(node):
         def sync(final=False):
             t0 = time.time()
-            for s in sorted({u["shot"] for u in node["units"]}):
+            for s, fmt in sorted({(u["shot"], u["fmt"]) for u in node["units"]}):
                 node["remote"].pull_dir("%s/out/%s" % (REMOTE_BASE, s), os.path.join(CLOUD, s),
-                                        timeout=90 if final else 600, rsync_ok=node.get("rsync_ok", True))
+                                        timeout=90 if final else 600, rsync_ok=node.get("rsync_ok", True), ext=fmt)
             node["last_sync"] = time.time()
             node["dl_seconds"] = node.get("dl_seconds", 0) + time.time() - t0
             return time.time() - t0
@@ -1594,13 +1615,13 @@ def monitor(args, fleet, t, nodes, size, result):
         node["times"]["download_done"] = time.time()
     result["measured"] = measured
     save_measured(measured, t["family"], size)
-    missing = verify_frames(expected, size)
+    missing = verify_frames(expected, size, fmts)
     if any(missing.values()):
         log("missing or invalid after download: %s; downloading once more" % ", ".join(
             "%s %s" % (s, fmt_ranges(m)) for s, m in missing.items() if m))
         for node in nodes:
             node["sync"]()
-        missing = verify_frames(expected, size)
+        missing = verify_frames(expected, size, fmts)
     result["ok"] = not any(missing.values())
     return 0 if result["ok"] else 1
 
@@ -1620,13 +1641,15 @@ def projection(fleet, nodes, state, measured, est_spf, t):
     return fleet.spend(committed=True) + remaining
 
 
-def verify_frames(expected, size):
-    """Deep-check every expected frame locally; returns {shot: set(missing or invalid)}."""
+def verify_frames(expected, size, fmts):
+    """Check every expected frame locally (PNG: full decode; JPEG: structure, size, end marker);
+    returns {shot: set(missing or invalid)}."""
     out = {}
     for shot, frames in expected.items():
         d = os.path.join(CLOUD, shot)
-        out[shot] = {f for f in frames if not check_png(os.path.join(d, "%04d.png" % f), size[0], size[1],
-                                                        deep=True)[0]}
+        ext = fmts.get(shot, "jpg")
+        out[shot] = {f for f in frames if not check_image(os.path.join(d, "%04d.%s" % (f, ext)), size[0], size[1],
+                                                          deep=True)[0]}
     return out
 
 
@@ -1635,18 +1658,25 @@ def summary(fleet, result, by_name, size, run_dir, t):
     log("=" * 78, stamp=False)
     log("SUMMARY run %s" % fleet.run_id)
     rows = []
+    fmt_for = result.get("fmt_for") or (lambda name: "jpg")
     for name, p in sorted(by_name.items()):
+        ext = fmt_for(name)
         full = set(range(p["first"], p["last"] + 1))
-        ok = local_done(name, p["first"], p["last"], size, deep=True)
-        sizes = [os.path.getsize(os.path.join(CLOUD, name, "%04d.png" % f)) for f in sorted(ok)]
+        ok = local_done(name, p["first"], p["last"], size, deep=True, ext=ext)
+        other = "png" if ext == "jpg" else "jpg"
+        if local_done(name, p["first"], p["last"], size, ext=other):
+            log("  NOTE %s also holds .%s frames from another run: the cut should read the .%s ones" % (
+                name, other, ext))
+        sizes = [os.path.getsize(os.path.join(CLOUD, name, "%04d.%s" % (f, ext))) for f in sorted(ok)]
         small = []
         if sizes:
             med = sorted(sizes)[len(sizes) // 2]
             small = [f for f, sz in zip(sorted(ok), sizes) if sz < 0.05 * med]
-        rows.append({"shot": name, "valid": len(ok), "expected": len(full), "missing": fmt_ranges(full - ok),
-                     "suspicious_small": fmt_ranges(small) if small else ""})
-        log("  %-10s %3d/%-3d valid frames  missing: %s%s  -> %s" % (
-            name, len(ok), len(full), fmt_ranges(full - ok),
+        rows.append({"shot": name, "format": ext, "valid": len(ok), "expected": len(full),
+                     "missing": fmt_ranges(full - ok), "suspicious_small": fmt_ranges(small) if small else "",
+                     "mb": round(sum(sizes) / 1e6, 1)})
+        log("  %-10s %3d/%-3d valid .%s frames (%.0f MB)  missing: %s%s  -> %s" % (
+            name, len(ok), len(full), ext, sum(sizes) / 1e6, fmt_ranges(full - ok),
             ("  SUSPICIOUS tiny frames: %s" % fmt_ranges(small)) if small else "", os.path.join(CLOUD, name)))
     timing = []
     for node in result.get("nodes", []):
@@ -1697,7 +1727,7 @@ def summary(fleet, result, by_name, size, run_dir, t):
     if fleet.left_alive:
         log("  !!! instances possibly still alive: %s -> run `python3 film/remote/verda_run.py cleanup`" %
             ", ".join(fleet.left_alive))
-    log("  frames: %s/<shot>/####.png (the lead promotes them to renders/final/)" % CLOUD)
+    log("  frames: %s/<shot>/####.jpg (####.png for --png shots); the lead promotes them to renders/final/" % CLOUD)
     log("=" * 78, stamp=False)
     save_json(os.path.join(run_dir, "summary.json"), {
         "run_id": fleet.run_id, "shots": rows, "spend_usd": round(spent, 3), "committed_usd": round(committed, 3),
@@ -1808,7 +1838,7 @@ def check_packages(args):
         p = package(n)
         frames = ("%d-%d" % (p["first"], p["last"])) if "first" in p else "?"
         nframes = (p["last"] - p["first"] + 1) if "first" in p else 0
-        done = len(local_done(n, p["first"], p["last"])) if "first" in p else 0
+        done = max(len(local_done(n, p["first"], p["last"], ext=x)) for x in ("jpg", "png")) if "first" in p else 0
         log("  %-10s frames %-7s %7.1f MB  s/frame %-30s vram %-4s seq files %-4s cloud frames %d/%d %s" % (
             n, frames, p["bytes"] / 1e6, ("%.0f (%s)" % (p["spf_ref"], p["spf_src"])) if p["spf_ref"] else "default",
             p.get("vram") or "?", p.get("seq_files", 0), done, nframes,
@@ -1876,7 +1906,12 @@ def cmd_estimate(args):
         return loc, table.get(loc, tt["price"])
 
     loc, price = pr(t)
-    assign = scale_units(plan_units(pkgs, args.count, args.chunk, spf_for, resume=resume), t)
+    png_shots = {norm_shot(x) for x in (args.png or [])}
+
+    def fmt_for(name):
+        return "png" if name in png_shots else "jpg"
+
+    assign = scale_units(plan_units(pkgs, args.count, args.chunk, spf_for, resume=resume, fmt_for=fmt_for), t)
     e = estimate(assign, t, price, by_name, est, args.chunk)
     print_estimate(e, t, loc, est, note, args.spot)
     led, spent, _ = ledger_summary()
@@ -1886,7 +1921,8 @@ def cmd_estimate(args):
     for tt in sorted(types.values(), key=lambda x: (x["family"], x["gpus"])):
         if tt["family"] in ("RTX6000ADA", "A6000", "RTXPRO6000", "L40S", "H100") and "CC" not in tt["type"]:
             l2, p2 = pr(tt)
-            e2 = estimate(scale_units(plan_units(pkgs, 1, args.chunk, spf_for, resume=resume), tt), tt, p2, by_name,
+            e2 = estimate(scale_units(plan_units(pkgs, 1, args.chunk, spf_for, resume=resume, fmt_for=fmt_for), tt),
+                          tt, p2, by_name,
                           est, args.chunk)
             log("  %-18s %8s/h  wall %8s  cost %8s" % (tt["type"], usd(p2), fmt_dur(e2["wall_s"]), usd(e2["cost"])),
                 stamp=False)
@@ -2011,6 +2047,7 @@ def main(argv=None):
         p.add_argument("--location", help="FIN-01 / FIN-02 / FIN-03 (default: cheapest available)")
         p.add_argument("--spf", type=float, help="assumed seconds per frame on one RTX 6000 Ada (all shots)")
         p.add_argument("--chunk", type=int, default=4, help="frames per Blender process")
+        p.add_argument("--png", nargs="*", metavar="SHOT", help="download these shots as PNG (default: JPEG q95 4:4:4)")
         for k, v in EST.items():
             p.add_argument("--" + k.replace("_", "-"), dest=k, type=float, default=None,
                            help=argparse.SUPPRESS if k == "billing_block_min" else "default %g" % v)
@@ -2026,6 +2063,7 @@ def main(argv=None):
     r.add_argument("--max-hours", type=float, help="hard wall-clock limit (default 1.6 x estimate + 0.5 h)")
     r.add_argument("--samples", type=int, help="override Cycles samples")
     r.add_argument("--res-pct", type=int, default=100, help="resolution percentage (100 for finals)")
+    r.add_argument("--jpeg-quality", type=int, default=95, help="JPEG quality of downloaded frames (4:4:4)")
     r.add_argument("--image", help="OS image type (default: newest Ubuntu 24.04 + CUDA)")
     r.add_argument("--disk-gb", type=int, default=100)
     r.add_argument("--boot-timeout-min", type=float, default=20)

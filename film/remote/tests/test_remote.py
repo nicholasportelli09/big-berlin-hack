@@ -230,15 +230,19 @@ class E2E(unittest.TestCase):
 
     def test_happy_path_with_retry(self):
         self.fake_cfg(spf=0.1, fail_once="shot-01:3")
-        p = self.cli(self.RUN + ["--budget-usd", "5"])
+        p = self.cli(self.RUN + ["--budget-usd", "5", "--png", "02"])
         out = p.stdout + p.stderr
         if os.environ.get("SHOW_OUT"):
             print(out)
         self.assertEqual(p.returncode, 0, out[-3000:])
-        for shot, n in (("shot-01", 6), ("shot-02", 5)):
+        for shot, n, ext, other in (("shot-01", 6, "jpg", "png"), ("shot-02", 5, "png", "jpg")):
+            d = os.path.join(self.assets, "renders", "cloud", shot)
             for f in range(1, n + 1):
-                path = os.path.join(self.assets, "renders", "cloud", shot, "%04d.png" % f)
-                self.assertTrue(pngcheck.check_png(path, 96, 54, deep=True)[0], path)
+                path = os.path.join(d, "%04d.%s" % (f, ext))
+                self.assertTrue(pngcheck.check_image(path, 96, 54, deep=True)[0], path)
+            self.assertFalse([x for x in os.listdir(d) if x.endswith("." + other)], "only .%s in %s" % (ext, d))
+        remote_out = os.path.join(self.remote_base, "out", "shot-01")
+        self.assertEqual(len([x for x in os.listdir(remote_out) if x.endswith(".png")]), 6)  # PNGs stay remote
         self.assertEqual(len(self.mock.deploys), 1)
         dep = self.mock.deploys[0]
         self.assertTrue(dep["hostname"].startswith("summit-film-"))
@@ -296,7 +300,7 @@ class E2E(unittest.TestCase):
                                                                              "shot.json"), "w"))
         args = ["run", "--shots", "01", "--gpu", "1RTX6000ADA.10V", "--count", "1", "--yes", "--res-pct", "5",
                 "--poll", "1", "--sync-every", "2", "--boot-min", "0.1", "--setup-min", "0.1", "--teardown-min",
-                "0.01", "--chunk-overhead-s", "0", "--png-mb", "0.001", "--billing-block-min", "0.05",
+                "0.01", "--chunk-overhead-s", "0", "--png-mb", "0.001", "--jpg-mb", "0.001", "--billing-block-min", "0.05",
                 "--budget-usd", "2"]
         p = self.cli(args + ["--no-projection-abort"], timeout=400)
         self.assertNotEqual(p.returncode, 0, p.stdout[-2000:])
@@ -337,7 +341,7 @@ class E2E(unittest.TestCase):
         def evict():
             t0 = time.time()
             while time.time() - t0 < 120:
-                if os.path.isdir(cloud) and len([f for f in os.listdir(cloud) if f.endswith(".png")]) >= 3:
+                if os.path.isdir(cloud) and len([f for f in os.listdir(cloud) if f.endswith(".jpg")]) >= 3:
                     break
                 time.sleep(0.3)
             subprocess.run(["pkill", "-f", self.remote_base], capture_output=True)
@@ -363,7 +367,7 @@ class E2E(unittest.TestCase):
         self.assertTrue(all(d["is_spot"] for d in self.mock.deploys))
         self.assertIn("-r1-", self.mock.deploys[1]["hostname"])
         for f in range(1, 25):
-            self.assertTrue(pngcheck.check_png(os.path.join(cloud, "%04d.png" % f), 96, 54, deep=True)[0], f)
+            self.assertTrue(pngcheck.check_image(os.path.join(cloud, "%04d.jpg" % f), 96, 54, deep=True)[0], f)
         self.assert_clean()
 
     def test_cleanup_only_ours(self):
