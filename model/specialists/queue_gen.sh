@@ -16,9 +16,10 @@ for item in "$@"; do
   d="model/specialists/$name/synthetic-data-generation-train/$run"
   mkdir -p "$d/input" "$d/output"
   sed "s/train_generation_target: [0-9]*/train_generation_target: $rows/" "model/specialists/$name/upload/config.yaml" > "$d/input/config.yaml"
-  price=$(distil dataset generate-synthetic-data-train --dry-run --config "$d/input/config.yaml" "$parent" 2>&1 | grep 'Estimated Cost' | awk '{print $3}')
+  cp "model/specialists/$name/upload/job_description.json" "$d/input/job_description.json"
+  price=$(distil dataset generate-synthetic-data-train --dry-run --config "$d/input/config.yaml" --job-description "$d/input/job_description.json" "$parent" 2>&1 | grep 'Estimated Cost' | awk '{print $3}')
   while :; do
-    out=$(distil dataset generate-synthetic-data-train --output json --config "$d/input/config.yaml" "$parent" 2>&1)
+    out=$(distil dataset generate-synthetic-data-train --output json --config "$d/input/config.yaml" --job-description "$d/input/job_description.json" "$parent" 2>&1)
     id=$(echo "$out" | jq -r '.id // empty' 2>/dev/null)
     [ -n "$id" ] && break
     echo "$out" | grep -q "as many jobs as it can" || { echo "$name $run: submit failed: $out"; exit 1; }

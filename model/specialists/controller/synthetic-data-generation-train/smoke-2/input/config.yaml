@@ -1,0 +1,47 @@
+# distil labs config for SUMMIT's controller (context/ARCHITECTURE.md); built by model/specialists/build.py.
+# Values from hackathon.md 'Settings for the weekend'. Student: the one shared base on the phone.
+base:
+  task: chat-completion
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 128
+  max_tool_calls_per_turn: 2
+  mutators:
+  - name: tool
+    values:
+    - "a spoken request that calls set_layer"
+    - "a spoken request that calls fly_to"
+    - "a spoken request that calls set_view"
+    - "a spoken request or question about one of the four known routes that calls show_route"
+    - "a spoken request for a walking route to a place that is not one of the four known routes, that calls trace_route"
+    - "a spoken request for a route that avoids steep slopes, that calls trace_route with max_slope_deg"
+    - "a spoken request to go around a hazard the user saw, that calls trace_route with avoid_marked_hazards true"
+    - "one spoken sentence that asks for two separate map actions, so the assistant makes two calls in the order they were said"
+    - "one spoken sentence with a map action and a question, so the assistant makes only the map call"
+    - "a spoken message with no map action, answered with the fixed sentence"
+    target_distribution: [3, 3, 2, 2, 2, 1, 1, 2, 1, 1]
+  - name: speech
+    values:
+    - "a clean transcript"
+    - "a transcript with filler words (um, uh, like, okay so) and no punctuation"
+    - "a transcript with a misspelled or anglicised Swiss place name (hornli, zermat, gornegrat, teodul)"
+    - "a short clipped command of one to four words, as said with gloves on in the wind"
+    - "a transcript where speech recognition garbled a Swiss place name (hunley heart for Hörnli hut, bright or for Breithorn, horneux or orli for Hörnli)"
+    target_distribution: [2, 2, 2, 1, 1]
+  - name: language
+    values:
+    - "a message spoken in English"
+    - "a message spoken in German (place names as German speakers say them, such as Hörnlihütte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du Hörnli, Cervin, Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna Hörnli, Cervino, Piccolo Cervino)"
+    target_distribution: [5, 2, 2, 1]
+  validation_instructions: "Work out the correct map tool calls for the user's message yourself from the task description and the tool schema, then compare them with the assistant turn. Reject the example if: (1) a tool differs from yours; (2) a place or route is not the canonical English enum value for what the user said, or a named place was replaced by my_position or the reverse; (3) fly_to, show_route and trace_route are mixed up (camera move vs one of the four known routes vs a new walking route); (4) trace_route has avoid_marked_hazards or max_slope_deg the user did not ask for, or misses one they asked for; (5) there are two calls for one map action, one call for two, more than two, or a different order from the request; (6) a question or emergency in the message got a call or an answer instead of being left out; (7) a message with no map action got a call or anything but the exact fixed sentence; (8) there is any text next to the tool calls; (9) the assistant answers with text instead of tool calls (such as 'Flying you to ...' or 'I've drawn a route ...'): a map action is always the tool calls only. Otherwise accept."

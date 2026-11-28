@@ -26,7 +26,7 @@ synthgen:
     - "a message whose correct label is vision: the user asks to look at, check or scan something with the camera"
     - "a message whose correct label is none: small talk, the weather or a general question"
     - "one sentence with a map request and a question, labelled 'controller knowledge' or 'knowledge controller' in the order said"
-    target_distribution: [3, 1, 3, 3, 3, 2, 1, 1, 2]
+    target_distribution: [3, 1, 3, 4, 4, 2, 1, 1, 2]
   - name: speech
     values:
     - "a clean transcript"

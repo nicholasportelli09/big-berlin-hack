@@ -62,5 +62,6 @@
         }
       }
     }
-  ]
+  ],
+  "synthetic_data_generation_instructions": "Each example is one user message and one assistant turn. The assistant turn is exactly one create_emergency_report call and no text, never a sentence such as 'Emergency report created'. Many messages are short and broken, as people speak in panic, out of breath or with gloves on. A lightning strike that hurt someone is incident_type injury."
 }

@@ -24,6 +24,15 @@ def answer(row: dict) -> str:
     return a.get("content", "").strip() if len(a.get("content", "")) < 40 else "fixed sentence"
 
 
+def user(row: dict) -> str:
+    return [m for m in row["messages"] if m["role"] == "user"][-1]["content"]
+
+
+def key(row: dict) -> str:
+    a = row["messages"][-1]
+    return json.dumps([user(row), a.get("tool_calls") or a.get("content")], sort_keys=True, ensure_ascii=False)
+
+
 def lang(text: str) -> str:
     scores = {k: len(re.findall(v, text.lower())) for k, v in LANG.items()}
     best = max(scores, key=scores.get)
@@ -34,16 +43,16 @@ def main() -> int:
     name, run = sys.argv[1], sys.argv[2]
     k = int(sys.argv[3]) if len(sys.argv) > 3 else 15
     out = HERE / name / "synthetic-data-generation-train" / run / "output" / "train.jsonl"
-    seeds = {json.dumps(json.loads(l)["messages"], sort_keys=True) for l in (HERE / name / "upload" / "train.jsonl").open()}
+    seeds = {key(json.loads(l)) for l in (HERE / name / "upload" / "train.jsonl").open()}
     rows = [json.loads(l) for l in out.open()]
-    new = [r for r in rows if json.dumps(r["messages"], sort_keys=True) not in seeds]
+    new = [r for r in rows if key(r) not in seeds]
     test = [json.loads(l) for l in (HERE / name / "upload" / "test.jsonl").open()]
     print(f"{name} {run}: {len(rows)} rows, {len(new)} new")
     for label, data in (("new rows", new), ("test set", test)):
         n = len(data) or 1
         a = Counter(answer(r) for r in data)
-        langs = Counter(lang(r["messages"][0]["content"]) for r in data)
-        words = sum(len(r["messages"][0]["content"].split()) for r in data) / n
+        langs = Counter(lang(user(r)) for r in data)
+        words = sum(len(user(r).split()) for r in data) / n
         print(f"\n{label}: {len(data)} rows, {words:.1f} words per message, languages {dict(langs)}")
         print("  " + ", ".join(f"{k} {v / n:.0%}" for k, v in a.most_common()))
     print("\nsample of new rows:")
@@ -52,7 +61,7 @@ def main() -> int:
         a = r["messages"][-1]
         calls = [f"{c['function']['name']} {json.dumps(c['function']['arguments'], ensure_ascii=False)}"
                  for c in a.get("tool_calls") or []]
-        print(f"- {r['messages'][0]['content']!r}\n    -> {' | '.join(calls) or a.get('content')}")
+        print(f"- {user(r)!r}\n    -> {' | '.join(calls) or a.get('content')}")
     return 0
 
 

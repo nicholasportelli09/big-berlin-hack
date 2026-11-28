@@ -76,3 +76,20 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   fall), the garbled "I sent breathing", one broken tool-call output. Within the noise, so no round 3
   (hackathon.md). Uploaded R1 / E1 / C1 with v2 (free) and queued the 128-row smokes (`queue_gen.sh`):
   about $0.04 + $0.72 + $1.90.
+- 2026-11-28 14:45: Smokes on R1 / E1 / C1 (about 175 new rows each, not 128; $0.05 / $0.72 / $1.90).
+  Read 25 rows of each (`smoke_check.py`, blind review skipped per hackathon.md):
+  - router: 0 malformed; all 25 sampled labels right (two-label order, de/fr/it emergencies, camera checks).
+    Knowledge 28% of new rows vs 62% of the test set: weights of the two knowledge values 3 -> 4.
+  - emergency: 168 of 173 rows one correct-looking call, 24 of 25 sampled follow the v2 rules; 5 rows (3%)
+    answer with text ("Emergency report created."); lightning written as incident other (test label and schema:
+    injury); messages 23 words vs 11 in the test set.
+  - controller: 45 of 175 rows (26%) answer with narration instead of calls ("Flying you to the Hörnli hut
+    now.", "I've drawn a walking route ..."); only 1 exact fixed sentence. Failed.
+  One change (generation prompt + matching validator reason, hackathon.md): `synthetic_data_generation_instructions`
+  for controller / emergency / knowledge ("the assistant turn is only the tool calls, never text"; emergency also
+  "a lightning strike that hurt someone is injury", "many messages short and broken"), validator reason "text
+  instead of tool calls" (+ lightning for emergency); emergency speech weights [2,2,2,2,1]. The frozen
+  task_descriptions are unchanged (checked against jd-v2). Every full run is filtered by `filter_rows.py`
+  (drops malformed rows, logs counts) and re-uploaded before training. Queued: controller smoke-2, router full-1
+  (1,500), emergency full-1 (1,500); emergency's settings changed after its smoke, so its full run is
+  sample-read before training (make-rows "when time runs short").

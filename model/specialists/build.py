@@ -189,7 +189,7 @@ FIRST = {
          "a message whose correct label is vision: the user asks to look at, check or scan something with the camera",
          "a message whose correct label is none: small talk, the weather or a general question",
          "one sentence with a map request and a question, labelled 'controller knowledge' or 'knowledge controller' in the order said"],
-        [3, 1, 3, 3, 3, 2, 1, 1, 2],
+        [3, 1, 3, 4, 4, 2, 1, 1, 2],
     ),
     "controller": (
         "tool",
@@ -237,6 +237,25 @@ EMERGENCY_DETAILS = (
     [2, 1, 1, 1, 2, 2, 2],
 )
 
+GENERATE = {
+    "controller": (
+        "Each example is one user message and one assistant turn. The assistant turn is only the tool calls, with "
+        "no text: never write sentences such as 'Flying you to the Hörnli hut' or 'I've drawn a route'. The only "
+        "text answer is the exact fixed sentence, for a message that asks for no map action at all."
+    ),
+    "emergency": (
+        "Each example is one user message and one assistant turn. The assistant turn is exactly one "
+        "create_emergency_report call and no text, never a sentence such as 'Emergency report created'. Many "
+        "messages are short and broken, as people speak in panic, out of breath or with gloves on. A lightning "
+        "strike that hurt someone is incident_type injury."
+    ),
+    "knowledge": (
+        "Each example is one user message and one assistant turn. The assistant turn is only the tool calls, with "
+        "no text: never write the answer itself. The only text answer is the exact fixed sentence, for a message "
+        "that no lookup answers."
+    ),
+}
+
 VALIDATE = {
     "router": (
         "Decide the label yourself from the task description before reading the answer. Reject the example if "
@@ -254,7 +273,8 @@ VALIDATE = {
         "are two calls for one map action, one call for two, more than two, or a different order from the "
         "request; (6) a question or emergency in the message got a call or an answer instead of being left out; "
         "(7) a message with no map action got a call or anything but the exact fixed sentence; (8) there is any "
-        "text next to the tool calls. Otherwise accept."
+        "text next to the tool calls; (9) the assistant answers with text instead of tool calls (such as 'Flying "
+        "you to ...' or 'I've drawn a route ...'): a map action is always the tool calls only. Otherwise accept."
     ),
     "emergency": (
         "Work out the correct create_emergency_report call for the user's message yourself from the task "
@@ -263,8 +283,9 @@ VALIDATE = {
         "the user did not state or clearly imply it, or the user stated it and it is missing; (3) group_size was "
         "taken from the casualties or from a companion; (4) breathing is false for someone breathing with "
         "difficulty; (5) injury is not the canonical enum for the stated body part or condition; (6) a value is "
-        "not the English enum value; (7) there is not exactly one call, or there is text next to it; (8) the "
-        "message is not an emergency happening now. Otherwise accept."
+        "not the English enum value; (7) there is not exactly one call, or there is text next to it or instead of it "
+        "(such as 'Emergency report created'); (8) the message is not an emergency happening now; (9) a lightning "
+        "strike that hurt someone is not incident_type injury. Otherwise accept."
     ),
     "knowledge": (
         "Work out the correct lookup calls for the user's message yourself from the task description and the "
@@ -276,7 +297,7 @@ VALIDATE = {
         "calls for one question, one call for two, more than two, or a different order from the question; (7) a "
         "map action or an emergency in the message got a call instead of being left out; (8) a message no lookup "
         "answers got a call or anything but the exact fixed sentence; (9) there is any text next to the tool "
-        "calls. Otherwise accept."
+        "calls, or text instead of them (such as 'Here is the avalanche bulletin ...'). Otherwise accept."
     ),
 }
 
@@ -307,7 +328,8 @@ def config_yaml(name: str) -> str:
     ]
     if not qa:
         lines.append(f"  max_tool_calls_per_turn: {1 if name == 'emergency' else 2}")
-    mutators = [FIRST[name]] + ([EMERGENCY_DETAILS] if name == "emergency" else []) + [("speech",) + SPEECH, ("language",) + LANGUAGE]
+    speech = (SPEECH[0], [2, 2, 2, 2, 1]) if name == "emergency" else SPEECH
+    mutators = [FIRST[name]] + ([EMERGENCY_DETAILS] if name == "emergency" else []) + [("speech",) + speech, ("language",) + LANGUAGE]
     lines.append("  mutators:")
     for mname, values, weights in mutators:
         lines.append(f"  - name: {mname}")
@@ -422,6 +444,7 @@ def main(names: list[str]) -> int:
         job = {"task_description": TASK[name]}
         if name != "router":
             job["tools"] = [TOOLS[t] for t in SPECIALIST_TOOLS[name]]
+            job["synthetic_data_generation_instructions"] = GENERATE[name]
         (out / "job_description.json").write_text(json.dumps(job, indent=2, ensure_ascii=False) + "\n")
         (out / "config.yaml").write_text(config_yaml(name))
         (HERE / name / "test_groups.json").write_text(json.dumps(groups) + "\n")

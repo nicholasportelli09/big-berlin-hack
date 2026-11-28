@@ -44,7 +44,7 @@ synthgen:
     - "a transcript with a misspelled or anglicised Swiss place name (hornli, zermat, gornegrat, teodul)"
     - "a short clipped command of one to four words, as said with gloves on in the wind"
     - "a transcript where speech recognition garbled a Swiss place name (hunley heart for Hörnli hut, bright or for Breithorn, horneux or orli for Hörnli)"
-    target_distribution: [2, 2, 2, 1, 1]
+    target_distribution: [2, 2, 2, 2, 1]
   - name: language
     values:
     - "a message spoken in English"
@@ -52,4 +52,4 @@ synthgen:
     - "a message spoken in French (place names such as cabane du Hörnli, Cervin, Petit Cervin)"
     - "a message spoken in Italian (place names such as capanna Hörnli, Cervino, Piccolo Cervino)"
     target_distribution: [5, 2, 2, 1]
-  validation_instructions: "Work out the correct create_emergency_report call for the user's message yourself from the task description and the tool schema, then compare it with the assistant turn. Reject the example if: (1) incident_type differs from yours; (2) casualties, group_size, injury, conscious or breathing is set but the user did not state or clearly imply it, or the user stated it and it is missing; (3) group_size was taken from the casualties or from a companion; (4) breathing is false for someone breathing with difficulty; (5) injury is not the canonical enum for the stated body part or condition; (6) a value is not the English enum value; (7) there is not exactly one call, or there is text next to it; (8) the message is not an emergency happening now. Otherwise accept."
+  validation_instructions: "Work out the correct create_emergency_report call for the user's message yourself from the task description and the tool schema, then compare it with the assistant turn. Reject the example if: (1) incident_type differs from yours; (2) casualties, group_size, injury, conscious or breathing is set but the user did not state or clearly imply it, or the user stated it and it is missing; (3) group_size was taken from the casualties or from a companion; (4) breathing is false for someone breathing with difficulty; (5) injury is not the canonical enum for the stated body part or condition; (6) a value is not the English enum value; (7) there is not exactly one call, or there is text next to it or instead of it (such as 'Emergency report created'); (8) the message is not an emergency happening now; (9) a lightning strike that hurt someone is not incident_type injury. Otherwise accept."

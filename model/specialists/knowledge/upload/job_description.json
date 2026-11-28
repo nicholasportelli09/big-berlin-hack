@@ -293,5 +293,6 @@
         }
       }
     }
-  ]
+  ],
+  "synthetic_data_generation_instructions": "Each example is one user message and one assistant turn. The assistant turn is only the tool calls, with no text: never write the answer itself. The only text answer is the exact fixed sentence, for a message that no lookup answers."
 }
