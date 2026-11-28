@@ -148,7 +148,7 @@ struct BulletinPane: View {
                     }
                 }
                 if !b.comment.isEmpty {
-                    Text(b.comment).font(Brand.sans(15)).foregroundStyle(Brand.ink2)
+                    Text(plainText(b.comment)).font(Brand.sans(15)).foregroundStyle(Brand.ink2)
                 }
                 Text("Official SLF bulletin stored on this phone. The map marks the slopes the bulletin names; it is not our own assessment. Summit is an aid, not a replacement for training, a guide or your own judgement.")
                     .font(Brand.sans(12)).foregroundStyle(Brand.ink3)
@@ -400,4 +400,12 @@ struct LayersPane: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(name), \(on ? "on" : "off")")
     }
+}
+
+/// The bulletin text arrives with a few HTML line breaks and tags; show it as plain paragraphs.
+func plainText(_ html: String) -> String {
+    html.replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: [.regularExpression, .caseInsensitive])
+        .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+        .replacingOccurrences(of: "[ \\t]*\n[ \\t]*", with: "\n", options: .regularExpression)
+        .trimmingCharacters(in: .whitespacesAndNewlines)
 }

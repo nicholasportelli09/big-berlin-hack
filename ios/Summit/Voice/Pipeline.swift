@@ -14,12 +14,27 @@ protocol CommandPipeline: AnyObject {
     /// The talk button went down. Report the live transcript (and a microphone level, 0 to 1) while listening.
     func startListening(onPartial: @escaping (String, Double) -> Void)
     /// The talk button was released: return what was said and the tool calls to run, in order.
+    /// The app first checks the transcript against the fixed spoken commands (north up, option two, close,
+    /// call rescue ...; `terrain/src/phrases.js`) and runs that instead, so those never need a model.
     func finishListening() async -> Turn
     /// A photo from the camera hazard check: return the vision interpreter's assess_hazards call.
     func assess(photo: UIImage?) async -> Turn
 }
 
 final class ScriptedPipeline: CommandPipeline {
+    static let topo = Turn(transcript: "Show the trails on the topo map",
+                           calls: [ToolCall(name: "set_layer", arguments: ["layer": "topo", "visible": true]),
+                                   ToolCall(name: "set_layer", arguments: ["layer": "routes", "visible": true])])
+    static let emergency = Turn(transcript: "Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.",
+                                calls: [ToolCall(name: "create_emergency_report",
+                                                 arguments: ["incident_type": "fall", "casualties": 1, "group_size": 2, "injury": "leg", "conscious": true])])
+    private static func action(_ said: String, _ action: String, option: Int? = nil) -> Turn {
+        var arguments: [String: Any] = ["action": action]
+        if let option { arguments["option"] = option }
+        return Turn(transcript: said, calls: [ToolCall(name: "ui_action", arguments: arguments)])
+    }
+
+    /// The first four keep their places (the debug walkthrough uses them by index).
     static let script: [Turn] = [
         Turn(transcript: "Where is it steeper than thirty degrees?",
              calls: [ToolCall(name: "set_layer", arguments: ["layer": "slope", "visible": true])]),
@@ -32,23 +47,38 @@ final class ScriptedPipeline: CommandPipeline {
                      ToolCall(name: "trace_route", arguments: ["to": "Hörnli hut"])]),
         Turn(transcript: "Is there a gentler way, under thirty-five degrees?",
              calls: [ToolCall(name: "trace_route", arguments: ["to": "Hörnli hut", "max_slope_deg": 35])]),
+        ScriptedPipeline.action("Option two", "select_route", option: 2),
         Turn(transcript: "Fly to the Matterhorn",
              calls: [ToolCall(name: "fly_to", arguments: ["place": "Matterhorn"])]),
-        Turn(transcript: "Show the trails on the topo map",
-             calls: [ToolCall(name: "set_layer", arguments: ["layer": "topo", "visible": true]),
-                     ToolCall(name: "set_layer", arguments: ["layer": "routes", "visible": true])]),
-        Turn(transcript: "Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.",
-             calls: [ToolCall(name: "create_emergency_report",
-                              arguments: ["incident_type": "fall", "casualties": 1, "group_size": 2, "injury": "leg", "conscious": true])]),
+        ScriptedPipeline.action("North up", "north_up"),
+        topo,
+        ScriptedPipeline.action("Look around", "look_around"),
+        ScriptedPipeline.action("Back to the map", "map_view"),
+        emergency,
     ]
+    /// On the emergency and camera screens the scripted voice presses their buttons instead.
+    var screen = "map"
+    private static let onScreen: [String: [Turn]] = [
+        "emergency": [ScriptedPipeline.action("Read the report aloud", "read_report"), ScriptedPipeline.action("Close", "close")],
+        "camera": [ScriptedPipeline.action("Take the photo", "take_photo"), ScriptedPipeline.action("Close", "close")],
+    ]
+    private var screenStep: [String: Int] = [:]
     private var next = 0
     private var current: Turn?
     private var timer: Timer?
     private var shown = 0
 
     func startListening(onPartial: @escaping (String, Double) -> Void) {
-        let turn = Self.script[next % Self.script.count]
-        next += 1
+        let turn: Turn
+        if let lines = Self.onScreen[screen] {
+            let step = screenStep[screen, default: 0]
+            turn = lines[step % lines.count]
+            screenStep[screen] = step + 1
+        } else {
+            turn = Self.script[next % Self.script.count]
+            next += 1
+            screenStep = [:]
+        }
         current = turn
         let words = turn.transcript.split(separator: " ").map(String.init)
         shown = 0

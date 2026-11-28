@@ -41,7 +41,7 @@ struct RootView: View {
                         HStack(alignment: .bottom) {
                             VStack(alignment: .leading, spacing: 10) {
                                 ReadoutChip()
-                                if !state.firstPerson { ScaleBar() }
+                                if !state.firstPerson && !state.lookingAround { ScaleBar() }
                             }
                             Spacer(minLength: 8)
                             MapRail()
@@ -67,6 +67,7 @@ struct RootView: View {
         }
         .fullScreenCover(item: $state.emergency) { payload in
             EmergencyView(payload: payload)
+                .environmentObject(state)
         }
         .fullScreenCover(isPresented: $state.cameraOpen) {
             CameraCheckView()
@@ -289,7 +290,10 @@ struct MapRail: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            MapButton(symbol: "person", label: "First-person view from my position", isOn: state.firstPerson) { state.toggleFirstPerson() }
+            MapButton(symbol: "iphone.radiowaves.left.and.right", label: "Look around: the view turns with the phone", isOn: state.lookingAround) { state.toggleLookAround() }
+            if !state.lookingAround {
+                MapButton(symbol: "person", label: "First-person view from my position", isOn: state.firstPerson) { state.toggleFirstPerson() }
+            }
             MapButton(symbol: "location", label: "Show my position") { state.locate() }
             VStack(spacing: 0) {
                 zoomButton("plus", "Zoom in") { state.zoom(0.5) }
@@ -385,5 +389,36 @@ struct TalkButton: View {
             )
             .accessibilityLabel(listening ? "Listening. Tap to send." : "Hold to talk")
             .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Talk button for the full-screen states (emergency, camera), so they can be worked by voice alone:
+/// tap, speak, tap again to send. White on dark.
+struct ScreenTalkButton: View {
+    @EnvironmentObject var state: AppState
+    let hint: String
+
+    var body: some View {
+        let listening = state.voice == .listening
+        HStack(spacing: 12) {
+            Button {
+                if listening { state.talkUp() } else { state.talkDown() }
+            } label: {
+                Image(systemName: "mic")
+                    .font(.system(size: 22, weight: .light))
+                    .foregroundStyle(Color.white)
+                    .frame(width: Brand.tap, height: Brand.tap)
+                    .background(Circle().fill(listening ? Brand.orange : Color.black.opacity(0.32)))
+                    .overlay(Circle().stroke(listening ? Brand.orange : Color.white.opacity(0.85), lineWidth: 1.5))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(listening ? "Listening. Tap to send." : "Tap to talk")
+
+            let line = state.voice == .idle ? hint : (state.transcript.isEmpty ? "Listening…" : state.transcript)
+            if !line.isEmpty {
+                Text(line).font(Brand.sans(13)).foregroundStyle(Color.white.opacity(0.85)).lineLimit(2)
+            }
+        }
     }
 }

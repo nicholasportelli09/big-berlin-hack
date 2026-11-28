@@ -15,15 +15,16 @@ struct CameraCheckView: View {
             Color.black.ignoresSafeArea()
 
             if let photo = state.photo {
-                Image(uiImage: photo).resizable().scaledToFill().ignoresSafeArea()
+                fill(photo)
             } else if hasCamera {
-                CameraPicker { image in
+                CameraPicker(shutter: { state.shutter = $0 }) { image in
+                    state.shutter = nil
                     if let image { state.assess(photo: image) } else { dismiss() }
                 }
                 .ignoresSafeArea()
             } else if let sample = Self.sample {
                 // No camera (the Simulator): the bundled sample photo stands in.
-                Image(uiImage: sample).resizable().scaledToFill().ignoresSafeArea()
+                fill(sample)
             }
 
             LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
@@ -41,10 +42,14 @@ struct CameraCheckView: View {
                         .buttonStyle(.plain)
                         .glass(.button, in: Capsule())
                         Spacer()
-                        if state.photo == nil {
+                        if state.photo == nil && !hasCamera {
                             Text("Sample photo: Thomas Guthruf, CC BY-SA 4.0").font(Brand.sans(10.5)).foregroundStyle(.white.opacity(0.8))
                                 .multilineTextAlignment(.trailing).frame(maxWidth: 150, alignment: .trailing)
                         }
+                    }
+                    HStack {
+                        Spacer()
+                        ScreenTalkButton(hint: "")
                     }
                     Spacer()
                     if let hazard = state.hazard {
@@ -73,6 +78,14 @@ struct CameraCheckView: View {
                 .padding(.top, 8)
             }
         }
+    }
+
+    /// A photo that fills the screen without widening the layout around it.
+    private func fill(_ image: UIImage) -> some View {
+        Color.black
+            .overlay(Image(uiImage: image).resizable().scaledToFill())
+            .clipped()
+            .ignoresSafeArea()
     }
 
     static let sample: UIImage? = {
@@ -135,6 +148,8 @@ struct HazardCard: View {
 
 /// The system camera. Returns the photo, or nil if the user cancelled.
 struct CameraPicker: UIViewControllerRepresentable {
+    /// Hands out a way to press the shutter, so "take the photo" can be said.
+    var shutter: ((@escaping () -> Void) -> Void)?
     let done: (UIImage?) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(done: done) }
@@ -143,6 +158,7 @@ struct CameraPicker: UIViewControllerRepresentable {
         let picker = UIImagePickerController()
         picker.sourceType = .camera
         picker.delegate = context.coordinator
+        shutter?({ [weak picker] in picker?.takePicture() })
         return picker
     }
 

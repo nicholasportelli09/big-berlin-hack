@@ -21,6 +21,13 @@ export const DEMO = [
   { say: 'Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.', cmds: [call('create_emergency_report', { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true })] },
 ];
 
+// On the emergency and camera screens the talk button stays, and the scripted voice presses their buttons.
+const action = (say, name) => ({ say, cmds: [call('ui_action', { action: name })] });
+const SCREEN_DEMO = {
+  emergency: [action('Read the report aloud', 'read_report'), action('Close', 'close')],
+  camera: [action('Take the photo', 'take_photo'), action('Close', 'close')],
+};
+
 export function makeVoice({ native, post, run, reduced }) {
   const body = document.body;
   const talk = $('talk');
@@ -29,6 +36,7 @@ export function makeVoice({ native, post, run, reduced }) {
   talk.innerHTML = icon.mic;
   let level = 0.5;
   let demo = 0;
+  let screenStep = {};
   let script = null;
   let timer = null;
   let raf = 0;
@@ -85,7 +93,9 @@ export function makeVoice({ native, post, run, reduced }) {
     post({ type: 'talk', state: 'start' });
     if (native) return;
     // Browser: "hear" the next scripted command, word by word.
-    script = DEMO[demo++ % DEMO.length];
+    const here = SCREEN_DEMO[body.dataset.mode];
+    if (here) { script = here[(screenStep[body.dataset.mode] = (screenStep[body.dataset.mode] ?? -1) + 1) % here.length]; }
+    else { script = DEMO[demo++ % DEMO.length]; screenStep = {}; }
     const words = script.say.split(' ');
     let n = 0;
     clearInterval(timer);

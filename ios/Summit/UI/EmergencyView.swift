@@ -6,6 +6,7 @@ import UIKit
 
 struct EmergencyView: View {
     let payload: EmergencyPayload
+    @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var speaker = Speaker()
@@ -65,6 +66,11 @@ struct EmergencyView: View {
                 }
                 .padding(16)
             }
+
+            ScreenTalkButton(hint: "Tap and say “call rescue”, “read the report” or “close”.")
+                .padding(.horizontal, 16)
+                .padding(.bottom, 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: 8) {
                 HStack(spacing: 8) {

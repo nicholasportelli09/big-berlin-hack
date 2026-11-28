@@ -92,6 +92,14 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         return PageJSON.decode(ToolResult.self, from: value) ?? ToolResult(ok: false, error: "no answer from the map")
     }
 
+    /// The fixed spoken commands: a transcript that is one of them comes back as its `ui_action` call.
+    func match(_ transcript: String) async -> ToolCall? {
+        guard !transcript.isEmpty,
+              let value = await run("return window.summit.match(text)", ["text": transcript]) as? [String: Any],
+              let name = value["name"] as? String else { return nil }
+        return ToolCall(name: name, arguments: value["arguments"] as? [String: Any] ?? [:])
+    }
+
     /// Fire-and-forget page calls for the native map buttons (see "map-only mode" in CONTRACT section 2).
     func ui(_ js: String, _ arguments: [String: Any] = [:]) {
         whenReady { [weak self] in
@@ -163,6 +171,10 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             case "emergency": state.emergency = PageJSON.decode(EmergencyPayload.self, from: data)
             case "hazard": state.hazard = PageJSON.decode(HazardPayload.self, from: data)
             case "camera": state.cameraOpen = true
+            case "action":
+                if let d = data as? [String: Any], let action = d["action"] as? String {
+                    state.uiAction(action, option: (d["option"] as? NSNumber)?.intValue)
+                }
             default: break
             }
         default:

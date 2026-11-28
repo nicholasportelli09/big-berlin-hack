@@ -15,7 +15,12 @@ final class AppState: ObservableObject {
     @Published var here: HereInfo?
     @Published var layers = LayerState()
     @Published var route: RoutePayload?
-    @Published var view = ViewInfo()
+    @Published var view = ViewInfo() {
+        didSet {
+            // Look-around: the phone's motion sensors drive the view while the mode is on, and only then.
+            if view.mode == "look_around" { motion.start() } else if oldValue.mode == "look_around" { motion.stop() }
+        }
+    }
     @Published var picked: PickedPoint?
     @Published var emergency: EmergencyPayload?
     @Published var hazard: HazardPayload?
@@ -41,6 +46,9 @@ final class AppState: ObservableObject {
     let bridge = MapBridge()
     let speaker = Speaker()
     let location = LocationProvider()
+    let motion = MotionProvider()
+    /// Set by the camera screen while the system camera is up, so "take the photo" can be said.
+    var shutter: (() -> Void)?
     /// Swap in the on-device pipeline here once the models are in the app.
     var pipeline: CommandPipeline = ScriptedPipeline()
 
@@ -53,9 +61,13 @@ final class AppState: ObservableObject {
             Task { @MainActor in self?.bridge.setPosition(lat: lat, lon: lon, heading: heading, accuracy: accuracy) }
         }
         location.start()
+        motion.onOrientation = { [weak self] heading, pitch, roll in
+            Task { @MainActor in self?.bridge.ui("orient(o)", ["o": ["heading": heading, "pitch": pitch, "roll": roll]]) }
+        }
     }
 
     var firstPerson: Bool { view.mode == "first_person" }
+    var lookingAround: Bool { view.mode == "look_around" }
 
     // MARK: talk
 
@@ -65,6 +77,8 @@ final class AppState: ObservableObject {
         speaking = false
         transcript = ""
         voice = .listening
+        // The scripted stand-in says something that fits the screen it is on.
+        (pipeline as? ScriptedPipeline)?.screen = emergency != nil ? "emergency" : cameraOpen ? "camera" : "map"
         pipeline.startListening { [weak self] text, level in
             Task { @MainActor in
                 self?.transcript = text
@@ -77,7 +91,9 @@ final class AppState: ObservableObject {
         guard voice == .listening else { return }
         voice = .thinking
         Task {
-            let turn = await pipeline.finishListening()
+            var turn = await pipeline.finishListening()
+            // A fixed spoken command (north up, option two, close, call rescue ...) needs no model.
+            if let fixed = await bridge.match(turn.transcript) { turn.calls = [fixed] }
             transcript = turn.transcript
             await run(turn)
             voice = .idle
@@ -91,6 +107,9 @@ final class AppState: ObservableObject {
             last = await bridge.apply(call)
         }
         guard let result = last else { return }
+        let isAction = turn.calls.last?.name == "ui_action"
+        // A spoken button press with nothing to say leaves the answer card as it is.
+        if isAction && result.ok && result.say == nil && result.show == nil { return }
         said = turn.transcript
         isHint = false
         if result.ok {
@@ -102,7 +121,7 @@ final class AppState: ObservableObject {
         } else {
             answer = "That did not work (\(result.error ?? "unknown"))."
         }
-        let keepsSheet = ["get_avalanche_forecast", "trace_route", "show_route", "set_layer"]
+        let keepsSheet = ["get_avalanche_forecast", "trace_route", "show_route", "set_layer", "ui_action"]
         if let name = turn.calls.last?.name, !keepsSheet.contains(name) { detent = .peek }
     }
 
@@ -115,6 +134,8 @@ final class AppState: ObservableObject {
     func locate() { bridge.ui("home()") }
     func northUp() { bridge.ui("northUp()") }
     func zoom(_ factor: Double) { bridge.ui("zoom(f)", ["f": factor]) }
+
+    func toggleLookAround() { bridge.ui("look(on)", ["on": !lookingAround]) }
 
     func toggleFirstPerson() {
         if firstPerson { locate() } else { run(ToolCall(name: "set_view", arguments: ["mode": "first_person"])) }
@@ -159,6 +180,66 @@ final class AppState: ObservableObject {
         if detent == .peek { detent = .half }
     }
 
+    // MARK: spoken button presses
+
+    /// The page passes on a `ui_action` that belongs to a native screen (CONTRACT section 2, map-only mode).
+    func uiAction(_ action: String, option: Int?) {
+        switch action {
+        case "open_layers":
+            tab = .layers
+            if detent == .peek { detent = .half }
+        case "open_routes":
+            tab = .routes
+            if detent == .peek { detent = .half }
+        case "expand_panel":
+            detent = detent == .peek ? .half : .full
+        case "close":
+            // Whatever is on top goes away: a screen, then the panel, then the tapped point.
+            if emergency != nil { emergency = nil }
+            else if cameraOpen { cameraOpen = false }
+            else if detent != .peek { detent = .peek }
+            else { clearPicked() }
+        case "call_rescue":
+            let number = [144, 1414, 112].contains(option ?? 0) ? option! : 144
+            if let url = URL(string: "tel:\(number)") { UIApplication.shared.open(url) }
+        case "read_report":
+            if let report = emergency {
+                speaking = true
+                speaker.say(report.readout)
+            } else {
+                answer = "There is no emergency report open. Say what happened first."
+                isHint = false
+            }
+        case "text_report":
+            guard let report = emergency else { return }
+            let body = report.readout.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+            if let url = URL(string: "sms:?&body=\(body)") { UIApplication.shared.open(url) }
+        case "open_camera":
+            photo = nil
+            hazard = nil
+            cameraOpen = true
+        case "take_photo":
+            if !cameraOpen {
+                photo = nil
+                hazard = nil
+                cameraOpen = true
+            } else if let shutter {
+                shutter()
+            } else if photo == nil {
+                assess(photo: CameraCheckView.sample) // no camera (the Simulator)
+            }
+        case "retake_photo":
+            photo = nil
+            hazard = nil
+            if !cameraOpen { cameraOpen = true }
+        case "stop_speaking":
+            speaker.stop()
+            speaking = false
+        default:
+            break
+        }
+    }
+
     // MARK: camera hazard check
 
     func assess(photo: UIImage?) {
@@ -197,10 +278,17 @@ final class AppState: ObservableObject {
             case "layers":
                 tab = .layers
                 detent = .half
-            case "topo": await run(script[5])
+            case "topo": await run(ScriptedPipeline.topo)
             case "first-person": toggleFirstPerson()
+            case "look": toggleLookAround()
+            case "say-option-two":
+                await run(script[2])
+                await run(Turn(transcript: "Option two", calls: [ToolCall(name: "ui_action", arguments: ["action": "select_route", "option": 2])]))
+            case "say-show-more":
+                await run(script[1])
+                if let call = await bridge.match("Show more") { await run(Turn(transcript: "Show more", calls: [call])) }
             case "listening": talkDown()
-            case "emergency": await run(script[6])
+            case "emergency": await run(ScriptedPipeline.emergency)
             case "camera": cameraOpen = true
             case "camera-result":
                 cameraOpen = true
