@@ -44,4 +44,6 @@ Zermatt / Matterhorn / Monte Rosa hut, LV95 bbox E 2'614'000 to 2'632'000, N 1'0
 ## Links
 - distil labs docs: https://www.distillabs.ai/docs/getting-started/overview/ (demos: https://www.distillabs.ai/demos/)
 - Setup, status and Saturday steps: `context/SETUP.md` (read first)
+- Model training plan, end to end: `context/MODEL_TRAINING.md`
+- How hazard detection works (camera flow): `context/HAZARD_DETECTION.md`
 - Schedule: Sat 28 Nov 10:00 start, **Sun 29 Nov 14:00 submission**, 15:30 finalist pitches. Judging: confirm on site.
