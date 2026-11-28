@@ -64,4 +64,5 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Pitch: 3D preview pages (desktop done; mobile version in progress; renderer upgraded to 10 m bake + full imagery) | pitch | Nicholas + Claude | doing | `lane/pitch`; everything needed to rebuild it: `pitch/preview/README.md` |
 | Decide the uncovered use cases in `context/USE_CASES.md` (route progress, nearby huts, border-case rules) BEFORE the new root Dataset | model | Wiktor | todo | any tool change restarts the teacher check |
 | Confirm demo phone model (iPhone 16 Pro, 8 GB?) | ios | Nicholas | todo | phone only is decided (Wiktor, DECISIONS 28 Nov); ARCHITECTURE.md assumes iPhone 15 Pro or newer |
+| Real trees (237,530 from swisstopo lidar, at real positions and sizes) and the 10 cm aerial photo at Schwarzsee and the Hörnli hut | terrain | Wiktor + Claude | review | `claude/real-trees`; checks: `node data/check_trees.mjs` (needs playwright); handoff `context/handoffs/2026-11-29-0045-terrain-trees.md` |
 | Pitch: 2-min demo video + model-vs-base slide | pitch | | todo | numbers from `model/results.jsonl` only |
