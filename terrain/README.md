@@ -158,10 +158,12 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
   them off.
 - **Standing on the line** (`Summit.stand()`): a traced line starts exactly at the position, and when the position
   is within 60 m of the line being followed, look-around and first person stand on the line and face along it.
-- **Arrows** (`src/guide.js`): from the ground the line being followed is a band 1.4 m wide painted on the ground,
-  with arrows painted on it like road markings that point the way (within about 100 m; further off the plain
-  line). They are part of the band, so they lie on the ground wherever it does. `?arrows=0` switches them off. A
-  glow runs along them, so the map keeps drawing while standing with a route on; not with reduced motion.
+- **Arrows** (`src/guide.js`): from the ground the line being followed is a narrow band of dark glass on the ground
+  with a row of separate arrows on it that point the way (within about 100 m; further off the plain line). They are
+  drawn on the same strip of ground as the band, so they lie flat on it, and that strip is nearly level from side
+  to side, like a path. They move, so the map keeps drawing while standing with a route on; not with reduced
+  motion. `?arrowstyle=1..4` picks the look while one is chosen (1 chevron with a swell, 2 two slim chevrons
+  sliding, 3 road arrow sliding, 4 chevrons without the band); `?arrows=0` switches them off.
 
 ## The route search, live (`src/search.js`)
 

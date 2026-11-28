@@ -179,7 +179,7 @@ struct DangerSquare: View {
 
 // MARK: - instrument overlays
 
-/// One control: the dial (direction as a letter and in degrees) and under it the altitude. The altitude is the
+/// One control: the dial with the direction as letters, and under it the degrees and the altitude. The altitude is the
 /// position's, or the tapped point's while one is marked (orange dot); a tap then puts that point away.
 struct CompassButton: View {
     @EnvironmentObject var state: AppState
@@ -192,22 +192,23 @@ struct CompassButton: View {
     var body: some View {
         Button { if state.picked != nil { state.clearPicked() } else { state.northUp() } } label: {
             VStack(spacing: 0) {
+                // The dial: the letters alone in the middle, the north mark on the rim, clear of them.
                 ZStack {
                     Triangle()
                         .fill(Brand.orange)
-                        .frame(width: 8, height: 7)
-                        .offset(y: -23)
+                        .frame(width: 6, height: 5.5)
+                        .offset(y: -21.5)
                         .rotationEffect(.degrees(-state.view.bearing))
-                    VStack(spacing: 2) {
-                        Text(wind)
-                            .font(Brand.sans(13, .medium))
-                            .foregroundStyle(Brand.ink)
-                        Text(String(format: "%03d°", degrees))
-                            .font(Brand.mono(9.5))
-                            .foregroundStyle(Brand.ink2)
-                    }
+                    Text(wind)
+                        .font(Brand.sans(14, .medium))
+                        .foregroundStyle(Brand.ink)
                 }
                 .frame(width: Brand.tap, height: Brand.tap)
+                Text(String(format: "%03d°", degrees))
+                    .font(Brand.mono(10.5))
+                    .foregroundStyle(Brand.ink2)
+                    .padding(.top, -3)
+                    .padding(.bottom, altitude == nil ? 10 : 4)
                 if let altitude {
                     HStack(spacing: 3) {
                         if state.picked != nil { Circle().fill(Brand.orange).frame(width: 6, height: 6) }
@@ -217,8 +218,7 @@ struct CompassButton: View {
                             .lineLimit(1)
                             .fixedSize()
                     }
-                    .padding(.bottom, 9)
-                    .offset(y: -1)
+                    .padding(.bottom, 10)
                 }
             }
             .frame(width: Brand.tap)
