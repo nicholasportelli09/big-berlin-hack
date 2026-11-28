@@ -379,3 +379,9 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 - 2026-11-28 23:32: controller teacher jd-v3 (account 2, $2.28 x 2): run-1 0.989 (old 81/82, via_avoid 12/12),
   run-2 0.979 (old 80/82, via_avoid 12/12); v2 was 0.96 mean. v3 kept and frozen. Misses: one lookup row, two
   two_calls rows (none on via / avoid). Next: aimed smoke via-smoke-1 (TOPUP_VIA) on C4s.
+- 2026-11-28 23:54: controller via-smoke-1 (account 2, $2.51): 134 new rows, 50 with via, 45 with avoid, 0 schema errors,
+  0 avoid-on-slope/hazard collisions, 0 Italian 'la via' errors (samples right, also spoken self-corrections).
+  via-topup-1 (TOPUP_VIA, 300, $5.88): 318 new rows, via 105, avoid 97, 0 schema errors. C4 = C3 re-rendered with the
+  v3 schema + 26 new seeds + smoke + top-up (combine_rows.py): 2,667 train rows (trace_route 760, via 169, avoid 150),
+  test = the 94 rows; uploaded to account 2 as d3878a53-c6fe-4b7a-8761-69a1e745dd6a. Controller it3-2B training on C4
+  (account 2, $1.99). via/avoid spend so far: $12.95 + training.
