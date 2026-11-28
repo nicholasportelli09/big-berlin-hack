@@ -97,10 +97,24 @@ export function makeSheet({ summit, layers, on }) {
   head.addEventListener('pointercancel', end);
 
   // ---- panes ----
-  pane.addEventListener('click', (e) => {
+  const onAct = (e) => {
     const t = e.target.closest('[data-act]');
     if (!t) return;
     const [act, arg] = t.dataset.act.split(':');
+    if (act === 'line') {
+      // A numbered button on the map: its card comes up from the bottom; the same button again puts it away.
+      const o = route?.options?.[Number(arg)];
+      if (!o) return;
+      if (o.selected && cardOpen) cardOpen = false;
+      else { cardOpen = true; if (!o.selected) return route.onSelect(Number(arg)); }
+      return renderLines();
+    }
+    if (act === 'closeline') { cardOpen = false; return renderLines(); }
+    if (t.closest('#linecard')) {
+      cardOpen = false;
+      if (act === 'edit') { nav.editing = true; renderLines(); return open('routes', 'half'); }
+      renderLines();
+    }
     if (act === 'layer') on.apply({ name: 'set_layer', arguments: { layer: arg, visible: !layers.isOn(arg) } });
     else if (act === 'base') on.apply({ name: 'set_layer', arguments: { layer: arg, visible: true } });
     else if (act === 'contours') { layers.target.contours = layers.target.contours ? 0 : 1; on.invalidate(); render(); }
@@ -115,7 +129,49 @@ export function makeSheet({ summit, layers, on }) {
     else if (act === 'go') on.apply({ name: 'ui_action', arguments: { action: 'start_route' } });
     else if (act === 'edit') { nav.editing = true; render(); }
     else if (act === 'back') { nav.editing = false; render(); }
-  });
+  };
+  pane.addEventListener('click', onAct);
+
+  // ---- the traced lines as numbered buttons on the map, and the chosen line's card ----
+  // The buttons stand on the left edge so the map stays in view; a tap brings that line's card up from the bottom.
+  const lines = document.createElement('div');
+  lines.id = 'lines';
+  const card = document.createElement('div');
+  card.id = 'linecard';
+  card.setAttribute('role', 'dialog');
+  document.body.append(lines, card);
+  lines.addEventListener('click', onAct);
+  card.addEventListener('click', onAct);
+  let cardOpen = false;
+  function renderLines() {
+    const r = route?.kind === 'traced' ? route : null;
+    if (!r) cardOpen = false;
+    lines.hidden = !r;
+    lines.innerHTML = r ? r.options.map((o, i) => `<button data-act="line:${i}" class="${o.selected ? 'sel' : ''}" aria-pressed="${!!(o.selected && cardOpen)}" aria-label="Line ${i + 1}: ${esc(o.label)}" style="--c:${o.color}">${i + 1}</button>`).join('') : '';
+    const i = r ? r.options.findIndex((o) => o.selected) : -1;
+    const show = cardOpen && i >= 0;
+    card.classList.toggle('on', show);
+    card.setAttribute('aria-hidden', String(!show));
+    // The card is filled whenever there is a chosen line, shown or not: its height is always the same (the warning
+    // line keeps its row when it has nothing to say), so the buttons above it have one place and stay there.
+    if (i >= 0) {
+      const o = r.options[i];
+      card.setAttribute('aria-label', `Line ${i + 1}`);
+      card.innerHTML = `
+        <div class="lc-head"><span class="no" style="background:${o.color}">${i + 1}</span><span class="ttl">${esc(o.label)}<small>${esc(o.why)}</small></span><button class="x" data-act="closeline" aria-label="Close">${icon.close}</button></div>
+        <div class="stats">
+          <div><span class="num">${(o.length_m / 1000).toFixed(1)} km</span><span class="cap">Distance</span></div>
+          <div><span class="num">${thin(o.ascent_m)} m</span><span class="cap">Climb</span></div>
+          <div><span class="num">${hoursText(o.hours, true)}</span><span class="cap">Time</span></div>
+          <div><span class="num">${o.max_slope_deg}°</span><span class="cap">Steepest</span></div>
+        </div>
+        <div class="zone">${o.bulletin_zone_m >= 50 ? `▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names` : '&nbsp;'}</div>
+        <p class="note">Possible line, worked out from steepness only. It knows nothing about snow, ice, crevasses or closures. Check it yourself.</p>
+        <div class="lc-btns">${r.going ? '' : `<button class="btn pri" data-act="go">${icon.nav}Go</button>`}<button class="btn" data-act="edit">Change</button><button class="btn" data-act="clear">${icon.close}End</button></div>`;
+    }
+    document.body.dataset.line = show ? 'open' : '';
+    if (i >= 0) document.documentElement.style.setProperty('--linecard', `${card.offsetHeight}px`);
+  }
   // Navigation: where to, through where, what to keep away from, how steep at most.
   const nav = { to: '', via: '', avoid: '', max: 0, editing: false };
   pane.addEventListener('change', (e) => {
@@ -128,13 +184,12 @@ export function makeSheet({ summit, layers, on }) {
   function whereTo() {
     const names = summit.places.map((p) => p.name);
     const opts = (cur, none, skip = []) => `<option value="">${none}</option>` + names.filter((n) => !skip.includes(n)).map((n) => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
-    return `<h3>Where to?</h3>
+    return `<div class="navhead"><h3>Where to?</h3><button class="go" data-act="trace" aria-label="Show possible lines" ${nav.to ? '' : 'disabled'}>${icon.nav}</button></div>
       <div class="navform">
         <label class="navrow"><span class="cap">To</span><select data-nav="to" aria-label="Destination">${opts(nav.to, 'Choose a place')}</select></label>
         <label class="navrow"><span class="cap">Through</span><select data-nav="via" aria-label="Go through">${opts(nav.via, 'No stop on the way', [nav.to])}</select></label>
         <label class="navrow"><span class="cap">Keep away</span><select data-nav="avoid" aria-label="Keep away from">${opts(nav.avoid, 'From nothing', [nav.to, nav.via])}</select></label>
         <div class="navrow chips"><span class="cap">Steepest</span><div class="opts">${[0, 25, 30, 35].map((d) => `<button data-act="max:${d}" aria-pressed="${nav.max === d}">${d ? d + '°' : 'Any'}</button>`).join('')}</div></div>
-        <button class="btn wide pri" data-act="trace" ${nav.to ? '' : 'disabled'}>${icon.route}Show possible lines</button>
         ${route ? `<button class="btn wide" data-act="back">${icon.back}Back to the lines</button>` : ''}
       </div>
       <p class="note">Or say it: “Find a route to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”</p>`;
@@ -236,7 +291,8 @@ export function makeSheet({ summit, layers, on }) {
     open,
     place,
     refresh: render,
-    setRoute(r) { route = r; if (r) nav.editing = false; if (tab === 'routes') render(); },
+    get editing() { return nav.editing; },
+    setRoute(r) { route = r; if (r) nav.editing = false; if (tab === 'routes') render(); renderLines(); },
     setHere(h) { here = h; if (tab === 'bulletin') render(); },
     // { said?, text, call?, acts?, hint? }
     setAnswer(a) {

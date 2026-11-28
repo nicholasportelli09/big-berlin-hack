@@ -94,9 +94,6 @@ body[data-sheet="half"] #rail, body[data-sheet="full"] #rail, body[data-sheet="h
 
 #reticle { position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: grid; justify-items: center; }
 #reticle svg { width: 44px; height: 44px; }
-#readout { position: absolute; top: 48px; white-space: nowrap; text-align: center; font: 400 12px/1.35 var(--mono); color: #fff; text-shadow: 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
-#readout b { font: 500 12px/1.35 var(--sans); display: block; }
-#readout small { font-size: 10.5px; color: #dbe3ea; display: block; }
 
 #scale { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--dock) + var(--sab) + var(--peek, 84px) + 14px); pointer-events: none; font: 400 11px/1 var(--mono); color: #fff; text-shadow: 0 0 3px #000, 0 0 5px rgba(0, 0, 0, 0.9); transition: opacity 0.2s; }
 #scale .bar { height: 7px; margin-top: 4px; border: 2px solid #fff; border-top: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
@@ -270,8 +267,6 @@ body.reduced *, body.reduced *::before, body.reduced *::after { animation: none 
 
 /* ---------- additions ---------- */
 #reticle { top: calc(50% - var(--cy, 0px)); }
-#readout .l1 { font-size: 14px; }
-#readout .zone { color: #ffd28a; font: 500 10px/1.5 var(--sans); letter-spacing: 0.1em; }
 .call { font: 400 11.5px/1 var(--mono); color: var(--fg-2); }
 .call .fn { color: var(--accent); } .call .s { color: #a8e68a; } .call .n { color: #ffb86b; }
 .btn { height: var(--tap); padding: 0 18px; border-radius: var(--r-m); font-weight: 500; font-size: 15px; background: var(--panel-2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -362,7 +357,6 @@ body[data-voice="listening"] #talk { background: var(--accent); color: var(--acc
 #hazcam .frame.scan::after { height: 1px; box-shadow: 0 0 12px var(--accent); }
 #hc-back { font-weight: 500; }
 #legend .row b { font-weight: 500; letter-spacing: 0.12em; }
-#readout .l1 { font-size: 13.5px; }
 #busy { font-weight: 400; }
 /* first person: the scale bar means nothing in a ground-level view */
 body[data-view="fp"] #scale { display: none; }
@@ -397,8 +391,16 @@ body::before { display: none; }
 #sos { width: 56px; height: 56px; border-radius: var(--r-m); border: 0; font: 600 14px/1 var(--sans); letter-spacing: 0.1em; box-shadow: 0 6px 18px rgba(226, 35, 26, 0.35); }
 
 /* compass, right rail */
-#compass { width: 52px; height: 52px; top: calc(var(--sat) + 74px); right: 14px; }
-#compass .brg { font: 400 11px/1 var(--mono); color: var(--fg); text-shadow: none; }
+/* The compass is one control: the dial (direction as a letter and in degrees) and under it the altitude. */
+#compass { width: var(--tap); height: auto; top: calc(var(--sat) + 74px); right: 14px; padding: 0 0 9px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; }
+#compass .dial { position: relative; width: var(--tap); height: var(--tap); display: grid; place-items: center; }
+/* The dial fills its square exactly, so ring, north mark and letters share one centre. */
+#compass svg { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+#compass .brg { position: relative; display: grid; justify-items: center; gap: 2px; color: var(--fg); text-shadow: none; }
+#compass .brg b { font: 500 13px/1 var(--sans); letter-spacing: 0.02em; }
+#compass .brg .num { font: 400 9.5px/1 var(--mono); color: var(--fg-2); padding-left: 0.5ch; }
+#compass .alt { font: 400 10.5px/1 var(--mono); color: var(--fg); white-space: nowrap; margin-top: -1px; }
+#compass.pinned .alt::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 3px; vertical-align: 1px; }
 #rail { right: 14px; gap: 10px; bottom: calc(var(--base) + var(--peek, 84px) + 12px); }
 #rail > button { width: var(--tap); height: var(--tap); border-radius: 50%; }
 #rail .zoom { border-radius: 28px; }
@@ -406,16 +408,10 @@ body::before { display: none; }
 #rail .zoom button + button { border-top: 1px solid rgba(10, 10, 11, 0.12); }
 #rail svg, #dock svg { stroke-width: 1.5; }
 #nav[aria-pressed="true"], #look[aria-pressed="true"], #dock .side[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-body[data-view="look"] #scale, body[data-view="look"] #readout, body[data-view="look"] #rail .zoom { display: none; }
+body[data-view="look"] #scale, body[data-view="look"] #rail .zoom { display: none; }
 #scale { left: 16px; bottom: calc(var(--base) + var(--peek, 84px) + 14px); }
 #scale .bar { border-width: 1.5px; height: 6px; }
 
-/* the tapped point (there is no crosshair) */
-#readout { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--base) + var(--peek, 84px) + 50px); top: auto; padding: 8px 12px; border-radius: var(--r-s); text-align: left; white-space: nowrap; font: 400 13px/1.35 var(--mono); color: var(--fg); text-shadow: none; }
-#readout[hidden] { display: none; }
-#readout small { font-size: 10.5px; color: var(--fg-2); display: block; }
-#readout .zone { color: #8a4b00; display: block; }
-body[data-sheet="half"] #readout, body[data-sheet="full"] #readout, body[data-view="fp"] #readout { display: none; }
 
 /* legend */
 #legend { top: calc(var(--sat) + 76px); left: 14px; }
@@ -466,7 +462,7 @@ body[data-voice="listening"] #talk { background: var(--accent); color: #fff; }
 #hc-back { background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--glass-edge); color: #fff; }
 
 /* map-only mode (?chrome=0): the SwiftUI app draws every control; the page is just the map */
-body.bare > :not(#map):not(script) { display: none !important; }
+body.bare > :not(#map):not(#search):not(script) { display: none !important; }
 
 /* The talk button stays on the emergency and camera screens, so they can be worked by voice alone. */
 body[data-mode="emergency"] #dock, body[data-mode="camera"] #dock { z-index: 80; top: calc(var(--sat) + 78px); bottom: auto; left: auto; right: 14px; width: var(--tap); height: var(--tap); padding: 0; display: block; }
@@ -477,6 +473,12 @@ body[data-mode="emergency"] #talk[aria-pressed="true"], body[data-mode="camera"]
 body[data-mode="emergency"] #listen, body[data-mode="camera"] #listen { z-index: 75; padding-bottom: 40px; }
 
 /* Navigation: "Where to?" in the routes panel */
+.navhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+#pane .navhead h3 { margin: 0; }
+/* The orange navigator button: works out the possible lines to the chosen place. */
+.navhead .go { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 14px rgba(255, 90, 31, 0.35); }
+.navhead .go svg { width: 26px; height: 26px; }
+.navhead .go[disabled] { opacity: 0.4; box-shadow: none; }
 .navform { display: grid; gap: 8px; margin-bottom: 14px; }
 .navrow { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; min-height: var(--tap); padding: 0 6px 0 14px; border: 1px solid rgba(10, 10, 11, 0.14); border-radius: var(--r-m); background: rgba(255, 255, 255, 0.4); }
 .navrow .cap { color: var(--fg-3); }
@@ -490,3 +492,50 @@ body[data-mode="emergency"] #listen, body[data-mode="camera"] #listen { z-index:
 .btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .route .no { border: 1.5px solid rgba(10, 10, 11, 0.8); }
 .known-sw { display: inline-block; width: 22px; height: 6px; border-radius: 3px; margin-right: 8px; vertical-align: middle; border: 1px solid rgba(10, 10, 11, 0.7); }
+
+/* The route search readout (src/search.js): what the planner is doing, while it does it. Part of the map, so it
+   also shows in map-only mode. It takes no touches. */
+#search { position: fixed; z-index: 30; left: 14px; right: 84px; max-width: 330px; padding: 10px 12px 11px; border-radius: 14px; background: rgba(10, 12, 14, 0.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(76, 201, 255, 0.35); color: #e8f4fa; font: 400 10.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.01em; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity 0.25s, transform 0.25s; }
+#search.on { opacity: 1; transform: none; }
+#search .h { color: #4cc9ff; font-weight: 600; letter-spacing: 0.06em; }
+#search .call { color: #9fb4c0; margin: 2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#search .row { display: flex; flex-direction: column; margin-top: 3px; }
+#search .row b { font-weight: 600; color: #fff; }
+#search .row span { color: #b9cbd5; font-variant-numeric: tabular-nums; }
+#search .row.ok b::after { content: "  ✓"; color: #7df9c1; }
+#search .row.no b::after { content: "  ✕"; color: #ff6b5e; }
+#search .row.sum { color: #7df9c1; margin-top: 6px; }
+#search .bar { height: 3px; margin-top: 8px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+#search .bar i { display: block; height: 100%; width: 0; background: #4cc9ff; }
+@media (prefers-reduced-motion: reduce) { #search { transition: none; } }
+
+/* The traced lines as numbered buttons on the map's left edge, and the chosen line's card, which comes up from the
+   bottom over the answer card. The map stays in view; the full list is still under Routes. */
+#lines { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--base) + var(--linecard, 262px) + 12px); display: flex; flex-direction: column; gap: 10px; transition: bottom 0.32s var(--ease), opacity 0.2s; }
+#lines[hidden] { display: none; }
+#lines button { width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0a0a0b; font: 500 20px/1 var(--mono); border: 1.5px solid rgba(10, 10, 11, 0.8); box-shadow: 0 4px 14px rgba(10, 10, 11, 0.28); }
+#lines button.sel { box-shadow: 0 0 0 3px var(--accent), 0 4px 14px rgba(10, 10, 11, 0.28); }
+body[data-line="open"] #rail, body[data-line="open"] #scale { opacity: 0; pointer-events: none; }
+body[data-sheet="half"] #lines, body[data-sheet="full"] #lines, body[data-sheet="half"] #linecard, body[data-sheet="full"] #linecard,
+body[data-mode="emergency"] #lines, body[data-mode="camera"] #lines, body[data-mode="emergency"] #linecard, body[data-mode="camera"] #linecard,
+body[data-voice="listening"] #linecard, body[data-voice="thinking"] #linecard { opacity: 0; pointer-events: none; }
+#linecard { position: fixed; z-index: 45; left: 12px; right: 12px; bottom: var(--base); padding: 14px 14px 12px; border-radius: var(--r-l); background: var(--glass-strong); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: 0 10px 30px rgba(10, 10, 11, 0.18); transform: translateY(calc(100% + var(--base) + 24px)); transition: transform 0.32s var(--ease), opacity 0.2s; }
+#linecard.on { transform: none; }
+#linecard .lc-head { display: grid; grid-template-columns: 40px 1fr var(--tap); gap: 12px; align-items: center; margin: -6px -8px 2px 0; }
+#linecard .no { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 500 18px/1 var(--mono); color: #0a0a0b; border: 1.5px solid rgba(10, 10, 11, 0.8); }
+#linecard .ttl { font-weight: 500; }
+#linecard .ttl small { display: block; font-weight: 400; color: var(--fg-3); font-size: 12.5px; }
+#linecard .x { width: var(--tap); height: var(--tap); display: grid; place-items: center; color: var(--fg-2); }
+#linecard .x svg { width: 22px; height: 22px; }
+#linecard .zone { margin-top: 6px; font-size: 11.5px; line-height: 16px; height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #8a4b00; }
+#linecard .note { margin: 8px 0 10px; height: 3.9em; line-height: 1.3; overflow: hidden; }
+#linecard .lc-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+#linecard .lc-btns .btn { min-height: var(--tap); justify-content: center; }
+body.reduced #linecard, body.reduced #lines { transition: none; }
+
+/* While the route search plays on the map (src/search.js), nothing else is on the screen: only the map and the
+   search's own readout. Everything comes back as the lines draw. */
+body.searching > :not(#map):not(#search):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s !important; }
+body.searched > :not(#map):not(#search):not(script) { animation: search-back 0.35s ease-out; }
+@keyframes search-back { from { opacity: 0; } }
+body.reduced.searched > * { animation: none; }

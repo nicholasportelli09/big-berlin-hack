@@ -13,3 +13,13 @@ public struct MapTools: ToolHandler {
         ToolOutput(actions: [.map(call)])
     }
 }
+
+/// Tools the terrain page answers and speaks by itself (`get_terrain_info` reads the height grid under the map,
+/// `analyze_camera` opens the camera screen): passed through unchanged.
+public struct PageTools: ToolHandler {
+    public let toolNames: [String]
+    public init(_ toolNames: [String] = ["get_terrain_info", "analyze_camera"]) { self.toolNames = toolNames }
+    public func run(_ call: ToolCall, context: ToolContext) async throws -> ToolOutput {
+        ToolOutput(actions: [.map(call)])
+    }
+}

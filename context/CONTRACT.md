@@ -47,6 +47,30 @@ gives coordinates. `assess_hazards` (`hazard`, `level`, `action`, optional `rero
 card, marks the hazard ahead of the user, and on `go_around` / `turn_back` calls `trace_route` itself. Details:
 `context/ARCHITECTURE.md`. `analyze_camera` stays in the schema for older code; no specialist calls it.
 
+## 1b. Tool routing: model -> handler -> who speaks (added 28 Nov 19:50). Source of truth: `shared/tool-routing.json`
+
+Every tool's path end to end. `python3 scripts/check_routing.py` fails when `shared/tools.json`,
+`shared/specialists.json`, `terrain/src/summit.js` (`get tools()`) or the backend's ToolHandlers disagree with it.
+**Adding or renaming a tool or a page handler: update `shared/tool-routing.json` in the same commit and run the check.**
+
+| Tool | Chosen by | Runs on | Page (`summit.js`) | Backend (`SummitTools`) | Speaks |
+|---|---|---|---|---|---|
+| `fly_to`, `set_layer`, `set_view`, `show_route`, `trace_route` | controller | page | `flyTo`, `setLayer`, `setView`, `showRoute`, `traceRoute` | `MapTools` (pass-through) | page `say` |
+| `get_terrain_info` | knowledge | page | `terrainInfo` | `PageTools` (pass-through) | page `say` |
+| `get_avalanche_forecast` | knowledge | both | `avalancheForecast` (draws zones) | `AvalancheTools` (bulletin speech + card) | backend |
+| `get_hazard_advice`, `get_first_aid`, `get_gear_fix`, `get_alpine_info` | knowledge | backend | none | `KnowledgeTools` (`data/content`, card) | backend |
+| `get_my_position` | knowledge | backend | none | `PositionTools` (GPS, compass, LV95, card) | backend |
+| `create_emergency_report` | emergency | both | `emergencyReport` (screen) | `EmergencyTools` (report, section 4) | app |
+| `assess_hazards` | vision | both | `assessHazards` (mark + reroute) | `HazardTools` (card, `reroute_to`) | page |
+| `analyze_camera` | pipeline (router says vision, no photo yet) | page | `openCamera` | `PageTools` (pass-through) | none |
+
+Page-only commands (no model writes them; buttons and fixed phrases in `terrain/src/phrases.js`): `mark_hazard`,
+`clear_hazards`, `clear_route`, `select_route`, `ui_action`.
+
+Known gaps (listed in the JSON, printed by the check): `trace_route` `via` / `avoid` are used by the page and the app
+but not yet in `shared/tools.json` or the trained controller; the app still runs `ScriptedPipeline`, so
+`SummitPipeline` is not live on the phone until section 5.
+
 ## 2. Swift <-> terrain page bridge
 
 Swift -> page (map commands), after `window.summit` exists:
@@ -153,6 +177,8 @@ type PageEvent =
   // open_layers, open_routes, expand_panel, close, call_rescue, read_report, text_report, open_camera,
   // take_photo, retake_photo, stop_speaking
   | { type: "view"; bearing; scale_m; scale_px; mode: "map" | "first_person" | "look_around" }   // new mode value
+  // 28 Nov 21:30, optional: `view` also carries `altitude_m`, the position's altitude on the map in metres
+  // (the app shows it under the compass). Older pages leave it out.
 ```
 
 `call_rescue` opens the phone's call prompt; iOS still asks the user to confirm. Listening without pressing the
@@ -210,6 +236,13 @@ All in `terrain/public/data/` (bundled into the app, no network):
 | `slf_bulletin.geojson` | the bulletin on region polygons (with fill colour per danger level) |
 | `slf_zermatt.json` | `{ fetched_at, sector, bulletin }`: the bulletin covering the Matterhorn (sector 4222 Zermatt) |
 
+**Detail patch** `terrain/public/data/detail/` (2 m heights, 0.24-0.49 m photos as KTX2, baked ambient occlusion,
+1 km tiles over LV95 2616000,1090000 - 2622000,1095000 = Matterhorn, Hörnli hut, Schwarzsee). Optional layer on top
+of the files above for close-up and first-person views; format and loading rules in that folder's `README.md`.
+**Horizon ring** `terrain/public/data/horizon/` (100 x 100 km at 100 m, Copernicus GLO-30, painted colour as KTX2):
+the far skyline for first-person views. **Buildings** `terrain/public/data/buildings.json` (OSM, ODbL):
+`{ attribution, count, buildings: [{ ring: [[e,n],...] LV95, base_m, height_m, kind, name? }] }`, to extrude.
+
 ## 4. Emergency report (ios)
 
 ```ts
@@ -222,6 +255,30 @@ type RescueReport = {
   transcript: string;            // what the user said, verbatim
 };
 ```
+
+## 6. Online extras (backend, `ios/SummitCore`; only with signal, never needed offline)
+
+**Tavily pre-trip briefing** `SummitAssets/research/trip-briefing.json` (fetched on the Mac before departure with
+`summit-models research`; the phone can refresh it with signal into Application Support):
+
+```ts
+type TripBriefing = {
+  region: string; created_at: string /* ISO 8601 */; valid_hours: number /* at most 72 */;
+  items: { id: string; title: string; query: string; fetched_at?: string;
+           notes: { title: string; url: string; snippet: string; published?: string; score?: number }[] }[];
+  errors: { id: string; message: string }[];
+};
+```
+
+Snippets are quoted web text with their source, never a model-written answer; sentences with "safe"/all-clear
+wording or page boilerplate are dropped; results must mention the region (`region_terms`) and not another one
+(`exclude_terms`). Cards say "Web research from <date>, not checked by the team." and a briefing older than
+`valid_hours` is shown as out of date. Queries: `ios/SummitCore/Config/trip-research.json`.
+
+**Vonage report sharing**: after the user confirms, the app enqueues the `EmergencyReport` (section 4) for the
+trusted contacts (`Application Support/Summit/trusted-contacts.json`, `[{name, number}]`); the outbox
+(`report-outbox.json`) keeps it through restarts and sends its `sms` text by SMS when signal returns, once per
+number.
 
 ## 5. Environment variables
 

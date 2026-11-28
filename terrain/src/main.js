@@ -5,6 +5,12 @@ import * as THREE from 'three';
 import { loadTerrain } from './geo.js';
 import { buildTerrainMesh, Layers } from './terrain.js';
 import { CameraDirector } from './camera.js';
+import { Detail } from './detail.js';
+import { Horizon } from './horizon.js';
+import { loadGround } from './ground.js';
+import { Buildings } from './buildings.js';
+import { Scatter } from './scatter.js';
+import { SearchView } from './search.js';
 import { Markers } from './markers.js';
 import { Summit } from './summit.js';
 import { icon } from './ui/icons.js';
@@ -55,13 +61,16 @@ async function main() {
   const canvas = $('map');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
   // Full sharpness when still, fewer pixels while the map moves (the phone's own 3x is never needed).
-  const PR_STILL = Math.min(window.devicePixelRatio, 2);
+  // A still picture is drawn once, so it gets every pixel the screen has. Looking around is always in motion
+  // (the phone is never quite still) and close to the ground, so it keeps more than the map does.
+  const PR_STILL = Math.min(window.devicePixelRatio, 3);
   const PR_MOVING = Math.min(window.devicePixelRatio, 1.5);
+  const PR_LOOKING = Math.min(window.devicePixelRatio, 2);
   let pr = PR_STILL;
   renderer.setPixelRatio(pr);
   renderer.setClearColor(0xccdef0);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, 1, 20, 90000);
+  const camera = new THREE.PerspectiveCamera(50, 1, 20, 140000); // far enough for the horizon ring's corners
   let dirty = true;
   let wake = () => {}; // restarts the frame loop when it has gone to sleep (set below)
   const invalidate = () => { dirty = true; wake(); };
@@ -74,15 +83,34 @@ async function main() {
       fragmentShader: 'varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 2.5, 0.0, 1.0); gl_FragColor = vec4(mix(vec3(0.80,0.87,0.94), vec3(0.30,0.52,0.82), pow(h, 0.7)), 1.0); }',
     }),
   );
+  sky.renderOrder = -2; // first: it writes no depth, so ranges further away than its shell still draw over it
   scene.add(sky);
   const mesh = buildTerrainMesh(geo, 3); // 30 m mesh; the 10 m relief texture carries the detail
   scene.add(mesh);
   const layers = new Layers(mesh, geo, bulletin);
   await layers.init();
+  // Close up, 1 km tiles of 2 m heights and 0.5 m photos replace the 10 m map around the view (data/detail/).
+  const detail = new Detail({ geo, renderer, scene, base: mesh, invalidate });
+  if (params.get('detail') !== '0' && (await detail.init())) geo.fine = (x, z) => detail.heightAt(x, z);
+
+  // Beyond the map's edge: 100 x 100 km of coarse terrain for the skyline (data/horizon/). It arrives after the
+  // first frame; the fog reaches a little further so the far ranges are still there.
+  const horizon = new Horizon({ geo, renderer, scene, base: mesh, invalidate });
+  if (params.get('horizon') !== '0') {
+    mesh.material.uniforms.uFogFar.value = 60000;
+    horizon.init();
+  }
+
+  // Zermatt, the hamlets and the huts as boxes (data/buildings.json, OpenStreetMap). They arrive after the first frame.
+  const buildings = new Buildings({ geo, scene, base: mesh, invalidate });
+  const scatter = new Scatter({ geo, scene, base: mesh, invalidate }); // grass and stones around the user, from the ground
+  if (params.get('buildings') !== '0') buildings.init();
 
   const director = new CameraDirector(camera, canvas, geo);
   director.wake = () => wake();
   const markers = new Markers(scene, geo);
+  markers.arrows = params.get('arrows') !== '0'; // the band with arrowheads on the line being followed, from the ground
+  detail.onChange = () => { markers.reseat(); scatter.stale = true; }; // route lines, grass and stones sit on the fine ground
   markers.addPlaces(places);
   layers.sweepFrom = () => director.probe() || summit.meScene();
   const applyMotion = () => {
@@ -123,7 +151,9 @@ async function main() {
       if (bare) return tell('route', r);
       $('nav').setAttribute('aria-pressed', String(!!r));
       sheet.setRoute(r);
-      if (r && document.body.dataset.mode === 'map') sheet.open('routes', 'half');
+      // Traced lines show as numbered buttons on the map (the map stays in view); a stored route opens its notes.
+      if (r?.kind === 'traced') { if (sheet.state !== 'peek' && !sheet.editing) sheet.set('peek'); }
+      else if (r && document.body.dataset.mode === 'map') sheet.open('routes', 'half');
     },
     onBulletin: (h) => { if (bare) return tell('bulletin', { here: h, bulletin: summit.bulletinInfo() }); sheet.setHere(h); sheet.open('bulletin', 'half'); },
     onEmergency: (v) => (bare ? tell('emergency', v) : emergency.open(v)),
@@ -154,6 +184,11 @@ async function main() {
 
   const layerState = () => ({ satellite: layers.isOn('satellite'), topo: layers.isOn('topo'), slope: layers.isOn('slope'), routes: layers.isOn('routes'), avalanche: layers.isOn('avalanche'), contours: layers.target.contours > 0.5 });
   const summit = new Summit({ geo, layers, director, markers, places, routes, bulletin, ui });
+  // The route search, replayed on the map while it is worked out (src/search.js).
+  if (params.get('search') !== '0') {
+    summit.search = new SearchView({ uniforms: mesh.material.uniforms, invalidate, top: () => (bare ? director.cover.top + 10 : 142) });
+    summit.reduced = reduced;
+  }
 
   // Runs tool calls in order and reports each to the app; `said` is the transcript they answer.
   const apply = async (cmd) => {
@@ -209,7 +244,8 @@ async function main() {
       sheet.setAnswer({ text: 'Looking around from where you stand. Turn and tilt the phone. Possible view only: check the real terrain yourself.' });
       if (sheet.state !== 'peek') sheet.set('peek');
     }
-    return director.lookAround(summit.meScene(), summit.routeHeading() ?? summit.me.heading ?? 0);
+    const at = summit.stand(); // on the line being followed, facing along it, when the position is close to it
+    return director.lookAround(at, at.heading);
   };
   const RESCUE = { 144: 'rescue in Valais', 1414: 'Rega air rescue', 112: 'the emergency number' };
   async function uiAction(action, option) {
@@ -247,7 +283,7 @@ async function main() {
         if (emergency.isOpen) emergency.close();
         else if (hazcam.isOpen) hazcam.close();
         else if (sheet.state !== 'peek') sheet.set('peek');
-        else if (!$('readout').hidden) hud.pin(null);
+        else if (hud.pinned()) hud.pin(null);
         else if (director.looking || director.fp) goHome();
         return { ok: true };
       case 'call_rescue': {
@@ -291,6 +327,7 @@ async function main() {
 
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
+    _detail: detail, _horizon: horizon, _buildings: buildings, _scatter: scatter, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
@@ -379,10 +416,17 @@ async function main() {
     if (!director.touching && !director.lookLive && now - lastDraw < 30) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const moved = director.update(dt);
+    if (detail.ready && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
+    layers.standing = director.looking || director.fp;
+    // Photographed ground for the last metres: fetched the first time the view comes down to it.
+    if (params.get('ground') !== '0' && (layers.standing || director.detailOn())) loadGround(renderer, mesh.material.uniforms, invalidate);
     const fading = layers.tick(dt);
-    const drawing = markers.tick(dt);
+    markers.setStanding(layers.standing);
+    if (scatter.update(dt, layers.standing && params.get('scatter') !== '0', layers.standing ? director.detailFocus() : null)) dirty = true;
+    const drawing = markers.tick(dt); // also true while the arrowheads on the line being followed are moving
     if (moved) hudDue = true;
-    if (moved && pr !== PR_MOVING) renderer.setPixelRatio((pr = PR_MOVING));
+    const prMove = director.lookLive ? PR_LOOKING : PR_MOVING;
+    if (moved && pr !== prMove) renderer.setPixelRatio((pr = prMove));
     if (!moved && !director.touching && pr !== PR_STILL) { renderer.setPixelRatio((pr = PR_STILL)); dirty = true; }
     if (!(moved || fading || drawing || dirty) || hidden()) {
       // Nothing to draw: after a moment the loop stops completely, so a still map costs no CPU at all.
@@ -392,6 +436,7 @@ async function main() {
     idle = 0;
     dirty = false;
     lastDraw = now;
+    if (markers.me) markers.me.visible = !director.lookLive; // standing on it
     if (markers.me) markers.me.scale.setScalar(Math.max(4, camera.position.distanceTo(markers.me.position) * 0.012));
     sky.position.copy(camera.position);
     if (hudDue && now - hudAt > 90) {

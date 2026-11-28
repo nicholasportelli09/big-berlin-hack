@@ -55,18 +55,44 @@ public struct Position: Sendable, Equatable {
     }
 }
 
-/// The structured rescue report (`create_emergency_report` fields + where and when).
+/// The structured rescue report, as CONTRACT section 4 (`RescueReport`): what happened, where, when, and the
+/// user's own words. Built by the emergency tool from the model's `create_emergency_report` call and the GPS fix.
 public struct EmergencyReport: Sendable, Equatable {
     public let call: ToolCall
-    public let position: Position?
-    public let nearestPlace: String?
     public let createdAt: Date
-    /// The text read out on the phone to 144 / 1414 / 112, or sent by SMS when signal returns.
-    public let message: String
+    public let position: Position?
+    /// Swiss LV95 (E, N): what Rega asks for.
+    public let lv95: [Double]?
+    public let nearestPlace: String?
+    /// What the user said, verbatim.
+    public let transcript: String
+    /// The sentence to read out on the phone to 144 / 1414 / 112 (from the stored rescue call script).
+    public let readout: String
+    /// A text message with the same facts, sent when signal returns (Vonage, or the SMS app).
+    public let sms: String
+    /// First-aid / rescue card ids to show next (`data/content`), most relevant first.
+    public let cards: [String]
 
-    public init(call: ToolCall, position: Position?, nearestPlace: String?, createdAt: Date, message: String) {
-        self.call = call; self.position = position; self.nearestPlace = nearestPlace
-        self.createdAt = createdAt; self.message = message
+    public init(call: ToolCall, createdAt: Date, position: Position?, lv95: [Double]?, nearestPlace: String?,
+                transcript: String, readout: String, sms: String, cards: [String]) {
+        self.call = call; self.createdAt = createdAt; self.position = position; self.lv95 = lv95
+        self.nearestPlace = nearestPlace; self.transcript = transcript; self.readout = readout
+        self.sms = sms; self.cards = cards
+    }
+
+    /// The CONTRACT section 4 JSON (`RescueReport`), for the page, Vonage and logs.
+    public var json: JSONValue {
+        var m: [JSONMember] = [
+            JSONMember("created_at", .string(ISO8601DateFormatter().string(from: createdAt))),
+            JSONMember("lat", position.map { .double($0.latitude) } ?? .null),
+            JSONMember("lon", position.map { .double($0.longitude) } ?? .null),
+            JSONMember("elevation_m", position?.elevationM.map { .double($0) } ?? .null),
+            JSONMember("accuracy_m", position?.accuracyM.map { .double($0) } ?? .null),
+        ]
+        if let lv95, lv95.count == 2 { m.append(JSONMember("lv95", .array([.int(Int(lv95[0])), .int(Int(lv95[1]))]))) }
+        m += call.arguments
+        m.append(JSONMember("transcript", .string(transcript)))
+        return .object(m)
     }
 }
 

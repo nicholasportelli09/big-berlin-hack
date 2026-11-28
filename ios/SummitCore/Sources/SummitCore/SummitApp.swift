@@ -1,7 +1,9 @@
 import Foundation
+import SummitContract
 import SummitGradium
 import SummitInference
 import SummitPhonon
+import SummitTools
 import SummitVoice
 import SummitWhisper
 
@@ -40,7 +42,9 @@ public struct SummitApp: Sendable {
         let writable = writableModels
             ?? URL.applicationSupportDirectory.appending(path: "SummitModels", directoryHint: .isDirectory)
         let store = ModelStore(directory: writable, bundledDirectory: assets.appending(path: "models"), config: config)
-        return SummitApp(assets: assets, resources: SummitResources(root: assets), config: config, store: store,
+        let bulletins = writable.deletingLastPathComponent().appending(path: "SummitBulletins", directoryHint: .isDirectory)
+        return SummitApp(assets: assets, resources: SummitResources(root: assets, bulletinCache: bulletins),
+                         config: config, store: store,
                          secrets: SummitSecrets.load(bundledFile: assets.appending(path: AppAssets.secretsName),
                                                      environment: environment),
                          writableModels: writable)
@@ -80,6 +84,18 @@ public struct SummitApp: Sendable {
         guard let key = secrets.gradiumAPIKey, !key.isEmpty else { return offline }
         return FallbackSpeech(online: GradiumSpeech(apiKey: key, voiceID: secrets.gradiumVoiceID), offline: offline,
                               connectivity: connectivity)
+    }
+
+    /// The turn logic the app's `CommandPipeline` calls: router -> specialists -> local tools, on the shipped models.
+    /// Pass the app's one shared `CoreLocationProvider` (GPS + compass).
+    public func makePipeline(models: ModelManager, location: LocationProvider) throws -> SummitPipeline {
+        try SummitPipeline(models: models, resources: resources, location: location)
+    }
+
+    /// Keeps the SLF bulletin current by itself while the app is open (see `BulletinAutoRefresh`). Refreshed
+    /// bulletins go to `Application Support/SummitBulletins`; the pipeline and the map page read them from there.
+    public func makeBulletinAutoRefresh(connectivity: Connectivity = NetworkPathConnectivity()) -> BulletinAutoRefresh? {
+        BulletinRefresher(resources: resources, connectivity: connectivity).map { BulletinAutoRefresh(refresher: $0) }
     }
 
     /// "Matterhorn, Hörnli hut, Zermatt, ..." from `terrain/public/data/places.json`, for WhisperKit's prompt.

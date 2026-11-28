@@ -84,9 +84,24 @@ public struct ModelStore: Sendable {
     }
 
     /// Where a downloaded file goes: the artifact path itself for a single-file artifact, else inside it.
+    /// A repo folder shared by all files is dropped (`mlx/router/adapter_config.json` in a repo holding several
+    /// adapters lands as `<artifact>/adapter_config.json`, where the engine looks for it).
     static func destination(of file: ModelConfig.SourceFile, artifact: ModelConfig.Artifact, root: URL) -> URL {
         if artifact.source?.files.count == 1, root.pathExtension == "gguf" { return root }
-        return root.appending(path: file.path)
+        let prefix = commonFolder(artifact.source?.files.map(\.path) ?? [])
+        let relative = prefix.isEmpty ? file.path : String(file.path.dropFirst(prefix.count))
+        return root.appending(path: relative)
+    }
+
+    /// "mlx/router/" for ["mlx/router/a.json", "mlx/router/b.safetensors"]; "" when files share no folder.
+    static func commonFolder(_ paths: [String]) -> String {
+        guard let first = paths.first else { return "" }
+        var parts = first.split(separator: "/").dropLast().map(String.init)
+        for path in paths.dropFirst() {
+            let other = path.split(separator: "/").dropLast().map(String.init)
+            while !parts.isEmpty && !other.starts(with: parts) { parts.removeLast() }
+        }
+        return parts.isEmpty ? "" : parts.joined(separator: "/") + "/"
     }
 
     /// A hand-imported artifact is complete when its format's key files are there.
