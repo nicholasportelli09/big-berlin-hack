@@ -1,5 +1,6 @@
 import Foundation
 import SummitInference
+import SummitPartners
 import SummitTools
 import SummitVision
 import SummitVoice
@@ -27,6 +28,9 @@ public struct TurnPlan: Sendable {
     /// The fixed sentence when no tool fits ("I can help with ..."), or when the input was not understood.
     public let fallback: String?
     public let trace: [TraceStep]
+    /// Quotes from the Tavily trip briefing about the places this turn is about, dated and labelled "not checked by
+    /// the team". Shown under the answer, never spoken. Always empty in an emergency.
+    public var webCards: [InfoCard] = []
 
     /// The calls for the page, in order (what the app's `Turn.calls` holds).
     public var pageCalls: [ToolCall] { steps.filter(\.toPage).map(\.call) }
@@ -58,18 +62,21 @@ public actor SummitPipeline {
     let context: ToolContext
     let bulletin: BulletinStore
     let prompts: [RouteLabel: String]
+    let briefing: @Sendable () -> TripBriefing?
 
     /// With the app's models: `ModelManager` answers the router and specialists, and runs the photo describer.
     public init(models: ModelManager, resources: SummitResources, location: LocationProvider,
+                briefing: @escaping @Sendable () -> TripBriefing? = { nil },
                 now: @escaping @Sendable () -> Date = { Date() }) throws {
         let instruction = (try? resources.text("shared/prompts/vision_describer.txt")) ?? ""
         try self.init(model: models, describer: ManagerDescriber(manager: models, instruction: instruction),
-                      resources: resources, location: location, now: now)
+                      resources: resources, location: location, briefing: briefing, now: now)
     }
 
     /// With any model and describer (tests use `ScriptedModel` and a fake describer).
     public init(model: LanguageModel, describer: ImageDescriber, resources: SummitResources,
-                location: LocationProvider, now: @escaping @Sendable () -> Date = { Date() }) throws {
+                location: LocationProvider, briefing: @escaping @Sendable () -> TripBriefing? = { nil },
+                now: @escaping @Sendable () -> Date = { Date() }) throws {
         let schema = try resources.loadSchema()
         let catalog = try resources.loadCatalog()
         let data = RegionData(resources: resources)
@@ -89,6 +96,7 @@ public actor SummitPipeline {
             }
         }
         self.prompts = prompts
+        self.briefing = briefing
     }
 
     // MARK: Speech
@@ -120,7 +128,7 @@ public actor SummitPipeline {
         }
         // Two specialists that both found nothing for them: the fixed sentence, not silence.
         if turn.steps.isEmpty && turn.fallbackText == nil && turn.sentences.isEmpty { turn.fallback(catalog.noneReply) }
-        return turn.build()
+        return withWebCards(turn.build())
     }
 
     /// Speech audio in: speech recognition, then `handle(transcript:)`.
@@ -132,7 +140,8 @@ public actor SummitPipeline {
             plan = TurnPlan(transcript: plan.transcript, steps: plan.steps, spoken: plan.spoken,
                             fallback: plan.fallback,
                             trace: [TraceStep(stage: "asr", output: heard.text, milliseconds: millisecondsSince(start))]
-                                + plan.trace)
+                                + plan.trace,
+                            webCards: plan.webCards)
             return plan
         } catch {
             var turn = TurnBuilder(transcript: nil)
@@ -167,6 +176,20 @@ public actor SummitPipeline {
         await runSpecialist(.vision, input: input.rendered, alone: true, turn: &turn,
                             fillReroute: (goal: goal, cameFrom: cameFrom))
         return turn.build()
+    }
+
+    // MARK: Trip briefing
+
+    private static let placeArguments = ["place", "from", "to", "via", "route"]
+
+    /// Adds the stored web quotes about the places and routes in the turn's calls.
+    private func withWebCards(_ plan: TurnPlan) -> TurnPlan {
+        guard !plan.steps.contains(where: { $0.call.name == "create_emergency_report" }) else { return plan }
+        let places = plan.steps.flatMap { step in Self.placeArguments.compactMap { step.call[$0]?.stringValue } }
+        guard !places.isEmpty, let briefing = briefing() else { return plan }
+        var out = plan
+        out.webCards = briefing.cards(about: places, now: context.now())
+        return out
     }
 
     // MARK: Specialists and tools

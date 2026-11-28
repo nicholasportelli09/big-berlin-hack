@@ -1,4 +1,5 @@
 import Foundation
+import SummitContract
 import SummitVoice
 
 /// Online voice with the Gradium API (`wss://api.gradium.ai/api/speech/tts`), streaming 16-bit PCM over a
@@ -45,7 +46,7 @@ public struct GradiumSpeech: TextToSpeech {
         let start = ContinuousClock.now
         var request = URLRequest(url: endpoint, timeoutInterval: messageTimeout)
         request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
-        request.setValue("summit-ios", forHTTPHeaderField: "x-api-source")
+        request.setValue(WebIdentity.userAgent, forHTTPHeaderField: "User-Agent")
         let socket = session.webSocketTask(with: request)
         socket.resume()
         defer { socket.cancel(with: .normalClosure, reason: nil) }

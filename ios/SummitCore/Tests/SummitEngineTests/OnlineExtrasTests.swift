@@ -97,7 +97,8 @@ struct FakeInstall {
 
 /// Tavily through the functions the app calls.
 @Suite struct TripBriefingFromTheApp {
-    static let hits = #"{"results":[{"title":"Zermatt huts","url":"https://www.zermatt.ch/en/huts","content":"The Hörnli hut above Zermatt opens for the summer season in July and closes in September.","score":0.9}]}"#
+    /// Tavily's answer for the shipped config's pages, one of which has a sentence the config quotes.
+    static let hits = #"{"results":[{"url":"https://monterosahuette.ch/?lang=en","raw_content":"**The Monte Rosa Hut is closed.**"}]}"#
 
     @Test func noBriefingIsNil() throws {
         let install = try FakeInstall(); defer { install.remove() }
@@ -128,6 +129,35 @@ struct FakeInstall {
         #expect(!again.cards(now: Date()).isEmpty)
         // The key is in the request only, never in the saved file.
         #expect(!(try String(contentsOf: summit.refreshedBriefingFile, encoding: .utf8)).contains("test-tavily"))
+    }
+
+    @Test func theNewerOfTheTwoIsShown() throws {
+        let install = try FakeInstall(); defer { install.remove() }
+        let summit = try install.open()
+        func make(_ region: String, _ hoursOld: Double) -> TripBriefing {
+            TripBriefing(region: region, createdAt: Date().addingTimeInterval(-hoursOld * 3600), items: [])
+        }
+        try make("Refreshed", 24).save(to: summit.refreshedBriefingFile)
+        try make("Shipped", 2).save(to: summit.bundledBriefingFile)
+        #expect(summit.tripBriefing()?.region == "Shipped")
+        try make("Wrong clock", -48).save(to: summit.refreshedBriefingFile)
+        #expect(summit.tripBriefing()?.region == "Shipped")
+    }
+
+    @Test func aPartialFirstRefreshKeepsTheShippedTopics() async throws {
+        let install = try FakeInstall(); defer { install.remove() }
+        let summit = try install.open()
+        try TripBriefing(region: "Shipped", createdAt: Date().addingTimeInterval(-13 * 3600), items: [
+            .init(id: "trails", title: "Trails", query: "q", notes: [
+                .init(title: "", url: "https://zermatt.swiss/x", snippet: "Closed trail section: A to B", label: "Europaweg",
+                      places: ["Zermatt"])])]).save(to: summit.bundledBriefingFile)
+        let session = OnlineStub.session { request in
+            if request.body.contains("monterosahuette") { return (200, Self.hits) }
+            return (500, "{}")
+        }
+        _ = try await summit.refreshTripBriefing(connectivity: FixedConnectivity(online: true), session: session)
+        let cards = try #require(summit.tripBriefing()).cards(about: ["Zermatt"], now: Date())
+        #expect(cards.first?.summary.contains("Closed trail section: A to B") == true)
     }
 
     @Test func aDamagedRefreshedBriefingFallsBackToTheShippedOne() throws {
@@ -270,5 +300,45 @@ struct FakeInstall {
         try Data("{broken".utf8).write(to: cached)
         _ = try install.open()
         #expect(try Data(contentsOf: cached) == Data(contentsOf: install.data.appending(path: "slf_bulletin.json")))
+    }
+}
+
+/// The stored briefing shows up in normal turns: quotes about the places the turn is about.
+@Suite(.enabled(if: PipelinePaths.hasPacks)) struct WebCardsInATurn {
+    typealias K = ScriptedModel.Key
+    static let when = ISO8601DateFormatter().date(from: "2026-11-28T20:00:00Z")!
+    static let briefing = TripBriefing(region: "Zermatt", createdAt: when, items: [
+        .init(id: "huts", title: "Huts", query: "q", notes: [
+            .init(title: "", url: "https://monterosahuette.ch", snippet: "The Monte Rosa Hut is closed.",
+                  label: "Monte Rosa hut", places: ["Monte Rosa hut", "Monte Rosa hut trail"])])])
+
+    func plan(_ said: String, _ label: String, _ call: String, briefing: TripBriefing? = briefing) async throws -> TurnPlan {
+        let role: ModelRole = label == "emergency" ? .emergency : .controller
+        return try await SummitPipeline(model: ScriptedModel(answers: [K(.router, said): label, K(role, said): call]),
+                                        describer: FakeDescriber(text: ""), resources: PipelinePaths.resources,
+                                        location: FixedLocation.hornliHut, briefing: { briefing }, now: { Self.when })
+            .handle(transcript: said)
+    }
+
+    @Test func aTurnAboutThePlaceCarriesTheQuoteButDoesNotSpeakIt() async throws {
+        let plan = try await plan("fly to the monte rosa hut", "controller",
+                                  ScriptedModel.toolCall("fly_to", [("place", "Monte Rosa hut")]))
+        #expect(plan.webCards.map(\.summary) == ["Monte Rosa hut: The Monte Rosa Hut is closed. (monterosahuette.ch)"])
+        #expect(plan.webCards[0].steps[0].contains("not checked by the team"))
+        #expect(plan.sentence == nil && plan.cards.isEmpty)
+    }
+
+    @Test func routesCountToo() async throws {
+        let plan = try await plan("show the monte rosa trail", "controller",
+                                  ScriptedModel.toolCall("show_route", [("route", "Monte Rosa hut trail")]))
+        #expect(plan.webCards.count == 1)
+    }
+
+    @Test func otherPlacesNoBriefingAndEmergenciesShowNone() async throws {
+        let fly = { (place: String) in ScriptedModel.toolCall("fly_to", [("place", place)]) }
+        #expect(try await plan("a", "controller", fly("Furi")).webCards.isEmpty)
+        #expect(try await plan("b", "controller", fly("Monte Rosa hut"), briefing: nil).webCards.isEmpty)
+        let emergency = try await plan("help at the monte rosa hut", "emergency", "broken")
+        #expect(emergency.emergency != nil && emergency.webCards.isEmpty)
     }
 }

@@ -64,11 +64,14 @@ struct BriefingTests {
             #expect(Wording.violations(in: topic.title + " " + topic.query).isEmpty)
         }
         let ids = Set(config.topics.map(\.id))
-        #expect(ids.isSuperset(of: ["conditions", "huts", "hoernli-ridge", "glaciers", "lifts"]))
+        #expect(ids.isSuperset(of: ["huts", "hoernli-ridge", "glaciers", "lifts", "trails"]))
     }
 
     @Test func oneFailingTopicKeepsTheOthers() async throws {
-        let config = try TripResearchConfig.load(from: BriefingFixtures.configURL)
+        let shipped = try TripResearchConfig.load(from: BriefingFixtures.configURL)
+        let config = TripResearchConfig(region: shipped.region, topics: ["snow", "glaciers", "lifts"].map {
+            TripResearchTopic(id: $0, title: $0, query: "\($0) query")
+        }, regionTerms: shipped.regionTerms)
         let body = try JSONSerialization.data(withJSONObject: TavilyFixtures.response([
             TavilyFixtures.result("Zermatt", url: "https://www.zermatt.ch/en/conditions",
                                   content: "Fresh snow fell above 2500 m on Tuesday. Pistes are groomed."),

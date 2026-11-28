@@ -112,6 +112,7 @@ public struct VonageSMSSender: ReportSender, TextMessageSender, CustomStringConv
         var request = URLRequest(url: Self.endpoint, timeoutInterval: Self.requestTimeout)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.setValue(WebIdentity.userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.httpBody = Data(FormEncoding.encode(fields).utf8)
         return request

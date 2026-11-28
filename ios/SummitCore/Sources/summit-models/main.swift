@@ -14,6 +14,7 @@ import SummitTools
 //   swift run summit-models bundle llama.cpp|mlx --out <dir>   build <dir>/SummitAssets for the iPhone app
 //   swift run summit-models secrets --env <.env.local> --out <dir>/SummitAssets   API keys into the app
 //   swift run summit-models bulletin --out <dir>/SummitAssets   today's SLF avalanche bulletin into the app
+//   swift run summit-models check-keys --env <.env.local> | --out <dir>/SummitAssets   do the keys work? (names only)
 //   swift run summit-models research --env <.env.local> --out <dir>/SummitAssets  pre-trip Tavily briefing
 //
 // Options: --models <dir> (default $SUMMIT_MODELS_DIR or ~/summit-assets/models/summit),
@@ -154,6 +155,31 @@ do {
         case .unchanged: print("the SLF has nothing newer yet")
         case let other: fail("bulletin not refreshed: \(other)")
         }
+    case "check-keys":
+        let secrets: SummitSecrets
+        if let env = option("--env") {
+            let text = try String(contentsOf: URL(fileURLWithPath: env), encoding: .utf8)
+            secrets = SummitSecrets.from(variables: SummitSecrets.parseEnvFile(text))
+        } else if let out = option("--out") {
+            secrets = SummitSecrets.load(bundledFile: URL(fileURLWithPath: out).appending(path: AppAssets.secretsName),
+                                         environment: [:])
+        } else {
+            fail("check-keys --env <file> | --out <SummitAssets>")
+        }
+        let check = KeyCheck()
+        let results = [("TAVILY_API_KEY", await check.tavily(secrets.tavilyAPIKey)),
+                       ("GRADIUM_API_KEY", await check.gradium(secrets.gradiumAPIKey)),
+                       ("VONAGE_API_KEY + VONAGE_API_SECRET",
+                        await check.vonage(key: secrets.vonageAPIKey, secret: secrets.vonageAPISecret))]
+        for (name, status) in results {
+            switch status {
+            case .works(let detail): print("works       \(name)  \(detail)")
+            case .missing: print("MISSING     \(name)")
+            case .rejected: print("REJECTED    \(name)  (wrong, revoked or expired)")
+            case .unreachable(let why): print("UNREACHABLE \(name)  \(why)")
+            }
+        }
+        if results.contains(where: { $0.1.isProblem }) { exit(1) }
     case "sha256":
         guard positional.count >= 2 else { fail("sha256 <file>") }
         print(try ModelDownloader.sha256(of: URL(fileURLWithPath: positional[1])))

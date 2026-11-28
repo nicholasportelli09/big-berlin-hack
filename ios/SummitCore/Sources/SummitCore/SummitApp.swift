@@ -93,7 +93,7 @@ public struct SummitApp: Sendable {
     /// The turn logic the app's `CommandPipeline` calls: router -> specialists -> local tools, on the shipped models.
     /// Pass the app's one shared `CoreLocationProvider` (GPS + compass).
     public func makePipeline(models: ModelManager, location: LocationProvider) throws -> SummitPipeline {
-        try SummitPipeline(models: models, resources: resources, location: location)
+        try SummitPipeline(models: models, resources: resources, location: location, briefing: { tripBriefing() })
     }
 
     /// Keeps the SLF bulletin current by itself while the app is open (see `BulletinAutoRefresh`). Refreshed

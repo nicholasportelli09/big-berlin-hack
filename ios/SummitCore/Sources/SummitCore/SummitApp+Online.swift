@@ -16,10 +16,11 @@ extension SummitApp {
     /// The briefing to show: a refreshed one if present, else the one shipped in the app, else nil. Each card is
     /// labelled with its date and "not checked by the team"; a stale one says it is out of date.
     public func tripBriefing() -> TripBriefing? {
-        for url in [refreshedBriefingFile, bundledBriefingFile] {
-            if let briefing = try? TripBriefing.load(from: url) { return briefing }
-        }
-        return nil
+        let stored = [refreshedBriefingFile, bundledBriefingFile].compactMap { (try? TripBriefing.load(from: $0)) ?? nil }
+        // The newest one: an app update may ship a newer briefing than the phone refreshed. One dated in the future
+        // (a wrong clock) only when there is nothing else.
+        let past = stored.filter { $0.createdAt <= Date().addingTimeInterval(3600) }
+        return (past.isEmpty ? stored : past).max { $0.createdAt < $1.createdAt }
     }
 
     /// Re-runs the pre-trip research with the shipped Tavily key (only when online) and saves it in the app's
@@ -30,7 +31,15 @@ extension SummitApp {
         let config = try TripResearchConfig.load(from: assets.appending(path: "Config/trip-research.json"))
         try FileManager.default.createDirectory(at: appFiles, withIntermediateDirectories: true)
         return try await TripBriefingBuilder(searcher: TavilyClient(apiKey: key, session: session), config: config)
-            .refresh(saveTo: refreshedBriefingFile, connectivity: connectivity)
+            .refresh(saveTo: refreshedBriefingFile, connectivity: connectivity, previous: tripBriefing())
+    }
+
+    /// Refreshes the briefing by itself when signal returns and the stored one is older than 12 hours; nil without a
+    /// Tavily key. `await refresh.start(network: net)` once; keep it alive.
+    public func makeBriefingAutoRefresh(connectivity: Connectivity, session: URLSession = .shared) -> BriefingAutoRefresh? {
+        guard secrets.tavilyAPIKey?.isEmpty == false else { return nil }
+        return BriefingAutoRefresh(stored: { tripBriefing() },
+                                   refresh: { try await refreshTripBriefing(connectivity: connectivity, session: session) })
     }
 
     /// The emergency report outbox: reports wait on disk and go out by SMS (Vonage, shipped keys) to the trusted

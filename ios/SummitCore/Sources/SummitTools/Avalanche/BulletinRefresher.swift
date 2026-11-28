@@ -57,8 +57,13 @@ public actor BulletinRefresher {
         let state = storedState()
         if let next = state.nextCheck, moment < next, state.validNow(moment) { return .notDue(next: next) }
         if let last = lastAttempt, moment.timeIntervalSince(last) < Self.minimumInterval { return .tooSoon }
-        guard await connectivity.isOnline() else { return .offline }
+        // Set before the await, so the start and the network handler cannot both download.
+        let before = lastAttempt
         lastAttempt = moment
+        guard await connectivity.isOnline() else {
+            lastAttempt = before
+            return .offline
+        }
         do {
             return try await download(newerThan: state.published, at: moment)
         } catch {
@@ -180,7 +185,7 @@ public actor BulletinRefresher {
     /// One GET with a generic client name (no user data), 60 s timeout; anything but HTTP 200 is an error.
     public static let download: Fetch = { url in
         var request = URLRequest(url: url, timeoutInterval: 60)
-        request.setValue("summit-app", forHTTPHeaderField: "User-Agent")
+        request.setValue(WebIdentity.userAgent, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw ToolError.failed("SLF answered \((response as? HTTPURLResponse)?.statusCode ?? -1) for \(url.path)")

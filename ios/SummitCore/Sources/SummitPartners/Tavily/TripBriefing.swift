@@ -15,17 +15,23 @@ public struct TripResearchTopic: Codable, Sendable, Equatable {
     public let includeDomains: [String]?
     /// A quoted snippet must contain one of these, or it is dropped (ski lockers under "huts"). nil = any.
     public let requireTerms: [String]?
+    /// Official pages read for this topic (Tavily extract), quoted before any search result.
+    public let pages: [TripPage]?
+    /// false: the pages are enough, no web search.
+    public let search: Bool?
 
     public init(id: String, title: String, query: String, topic: TavilySearchOptions.Topic = .general,
                 timeRange: TavilySearchOptions.TimeRange? = nil, includeDomains: [String]? = nil,
-                requireTerms: [String]? = nil) {
+                requireTerms: [String]? = nil, pages: [TripPage]? = nil, search: Bool? = nil) {
         self.id = id; self.title = title; self.query = query; self.topic = topic
         self.timeRange = timeRange; self.includeDomains = includeDomains; self.requireTerms = requireTerms
+        self.pages = pages; self.search = search
     }
 
     enum CodingKeys: String, CodingKey {
         case id, title, query, topic
         case timeRange = "time_range", includeDomains = "include_domains", requireTerms = "require_terms"
+        case pages, search
     }
 }
 
@@ -85,8 +91,14 @@ public struct TripBriefing: Codable, Sendable, Equatable {
         public let snippet: String
         public let published: String?
         public let score: Double?
-        public init(title: String, url: String, snippet: String, published: String? = nil, score: Double? = nil) {
+        /// What the quote is about ("Monte Rosa hut"), shown before it. Only on quotes from official pages.
+        public let label: String?
+        /// Place and route names this quote is about.
+        public let places: [String]?
+        public init(title: String, url: String, snippet: String, published: String? = nil, score: Double? = nil,
+                    label: String? = nil, places: [String]? = nil) {
             self.title = title; self.url = url; self.snippet = snippet; self.published = published; self.score = score
+            self.label = label; self.places = places
         }
     }
 
@@ -98,12 +110,17 @@ public struct TripBriefing: Codable, Sendable, Equatable {
         /// Set only on an item kept from an earlier briefing because this topic failed on refresh: its own
         /// research date. nil = the briefing's `created_at`.
         public let fetchedAt: Date?
-        public init(id: String, title: String, query: String, notes: [Note], fetchedAt: Date? = nil) {
+        /// Official pages of this topic that could not be read this time; [] when all were read, nil for a topic
+        /// without pages. A page that was read replaces its old quotes even when it now has none.
+        public let unread: [String]?
+        public init(id: String, title: String, query: String, notes: [Note], fetchedAt: Date? = nil,
+                    unread: [String]? = nil) {
             self.id = id; self.title = title; self.query = query; self.notes = notes; self.fetchedAt = fetchedAt
+            self.unread = unread
         }
 
         enum CodingKeys: String, CodingKey {
-            case id, title, query, notes
+            case id, title, query, notes, unread
             case fetchedAt = "fetched_at"
         }
     }
@@ -207,22 +224,60 @@ extension TripBriefing {
     /// ending with its source domain; sources = the URLs. Every text is re-checked against the wording rules.
     /// Each card is labelled and aged by its own item's date (an item kept from an earlier refresh keeps its date).
     public func cards(now: Date) -> [InfoCard] {
-        items.map { item in
-            let itemDate = date(of: item)
-            let label = label(date: itemDate, now: now)
-            let stale = isStale(date: itemDate, now: now)
-            let quoted = item.notes.compactMap { note -> (text: String, url: String)? in
-                let snippet = BriefingText.clean(note.snippet)
-                let domain = BriefingText.domain(of: note.url)
-                guard !snippet.isEmpty, !domain.isEmpty, Wording.violations(in: note.url).isEmpty else { return nil }
-                return ("\(snippet) (\(domain))", note.url)
-            }
-            let title = Wording.check(stale ? "\(item.title) (out of date)" : item.title)
-            let summary = quoted.first?.text ?? "No usable web results for this topic."
-            return InfoCard(kind: "research", title: title, summary: summary,
-                            steps: [label] + quoted.dropFirst().map(\.text), sources: quoted.map(\.url),
-                            asOf: itemDate)
+        items.map { card(for: $0, notes: $0.notes, now: now) }
+    }
+
+    /// The cards with quotes about one of these places or routes (names of `shared/tools.json`), only those quotes.
+    /// Empty when the briefing has nothing about them.
+    public func cards(about places: [String], now: Date) -> [InfoCard] {
+        items.compactMap { item in
+            let notes = item.notes.filter { !Set($0.places ?? []).isDisjoint(with: places) }
+            let card = card(for: item, notes: notes, now: now)
+            return card.sources.isEmpty ? nil : card
         }
+    }
+
+    /// The briefing read aloud ("read my trip briefing"): the label, then the first quote about each subject.
+    /// nil when there is nothing to read.
+    public func spokenSummary(now: Date) -> String? {
+        // Per subject: every closure or warning, else the first quote.
+        let usable = items.flatMap(\.notes).filter { $0.label != nil && quote($0, now: now) != nil }
+        var labels: [String] = []
+        for note in usable { if let label = note.label, !labels.contains(label) { labels.append(label) } }
+        let quotes = labels.flatMap { label -> [String] in
+            let own = usable.filter { $0.label == label }
+            let warnings = own.filter { PageFacts.isWarning($0.snippet) }
+            return (warnings.isEmpty ? Array(own.prefix(1)) : warnings).compactMap { quote($0, now: now) }
+                .map { ".!?…".contains($0.last ?? " ") ? $0 : $0 + "." }
+        }
+        guard !quotes.isEmpty else { return nil }
+        let oldest = items.filter { !$0.notes.isEmpty }.map(date(of:)).min() ?? createdAt
+        return Wording.check(([label(date: oldest, now: now)] + quotes).joined(separator: " "))
+    }
+
+    private func card(for item: Item, notes: [Note], now: Date) -> InfoCard {
+        let itemDate = date(of: item)
+        let label = label(date: itemDate, now: now)
+        let stale = isStale(date: itemDate, now: now)
+        let ordered = notes.filter { PageFacts.isWarning($0.snippet) } + notes.filter { !PageFacts.isWarning($0.snippet) }
+        let quoted = ordered.compactMap { note -> (text: String, url: String)? in
+            guard let quote = quote(note, now: now) else { return nil }
+            return ("\(quote) (\(BriefingText.domain(of: note.url)))", note.url)
+        }
+        let title = Wording.check(stale ? "\(item.title) (out of date)" : item.title)
+        let summary = quoted.first?.text ?? "No usable web results for this topic."
+        var seen = Set<String>()
+        return InfoCard(kind: "research", title: title, summary: summary,
+                        steps: [label] + quoted.dropFirst().map(\.text),
+                        sources: quoted.map(\.url).filter { seen.insert($0).inserted }, asOf: itemDate)
+    }
+
+    /// The quote as shown, or nil when it breaks a rule or is a timetable row for other days.
+    private func quote(_ note: Note, now: Date) -> String? {
+        let snippet = BriefingText.clean(note.snippet)
+        guard !snippet.isEmpty, !BriefingText.domain(of: note.url).isEmpty, Wording.violations(in: note.url).isEmpty,
+              !DatedRow.isOutside(snippet, now: now) else { return nil }
+        return note.label.map { "\(Wording.check($0)): \(snippet)" } ?? snippet
     }
 
     static func dayText(_ date: Date) -> String {

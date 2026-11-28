@@ -27,6 +27,7 @@ cd ios/SummitCore
 swift run summit-models bundle llama.cpp --out ..              # -> ios/SummitAssets (APFS clones: no extra disk)
 swift run summit-models bulletin --out ../SummitAssets         # today's SLF bulletin (run after every bundle)
 swift run summit-models secrets --env ../../.env.local --out ../SummitAssets   # keys, names printed, never values
+swift run summit-models check-keys --out ../SummitAssets       # do they work?
 ```
 
 `ios/SummitAssets` stays outside `ios/Summit` on purpose: that folder is a synchronized group, and Xcode would
@@ -101,13 +102,26 @@ net.start(); net.flushOnReconnect(outbox)                             // sends w
 ```
 
 `net` is one `NetworkConnectivity` (NWPathMonitor). Tested live once (28 Nov): Tavily search parsed; one Vonage SMS
-accepted (status 0 means Vonage took it; arrival on the phone was not confirmed). The briefing is pre-trip context (huts, lifts, snow report, closures) with source links, not
-current conditions: web search cannot give today's crevasse or weather state (MeteoSwiss pages are interactive),
-and avalanche danger stays the SLF bulletin. A first live run returned forecasts for Texas and stock-photo pages;
-the region / exclude terms, blocked sites and boilerplate filters now drop those. A second one (28 Nov, 22:05) added:
-no avalanche wording from other sites, no "today" / "currently" from undated pages, snippets must be about the topic
-(`require_terms`), repeats once, and no weather topic (its forecasts were undated and days old). Often little is left
-(7 snippets on 28 Nov, huts empty): an empty topic is better than a wrong one.
+accepted (status 0 means Vonage took it; arrival on the phone was not confirmed). 
+**What Tavily does:** `extract` reads nine official pages (Hörnli and Monte Rosa huts, SAC route portal, Gornergrat
+Railway, zermatt.swiss; list and patterns in `Config/trip-research.json`), about 2-4 credits a run. Only sentences that match a
+page's patterns are quoted, word for word, with the subject, source and date, "not checked by the team". No weather,
+snow or news: what the web gives is undated, days old, or names victims. Avalanche danger stays the SLF bulletin.
+Safeguards: no "safe", all-clear, avalanche or "now/today" wording; lines linking to other sites are dropped; timetable
+rows show only on their days; closures come first; a closure that cannot be quoted becomes "This page has a closure or
+warning notice. Read it before you go."; an unread page keeps its old quotes under the old date, a read one never does.
+
+```swift
+let briefing = summit.tripBriefing()               // the newer of shipped and refreshed
+briefing?.cards(now: .now)                         // the briefing screen
+briefing?.spokenSummary(now: .now)                 // "read my trip briefing": label, closures, first quote per subject
+plan.webCards                                      // quotes about the places of a turn: show under the answer, never speak
+let refresh = summit.makeBriefingAutoRefresh(connectivity: net); await refresh?.start(network: net)  // keep alive
+```
+
+**Keys:** `summit-models check-keys --env ../../.env.local` (or `--out ../SummitAssets` for the packed app) asks each
+service with a free read-only request and prints works / MISSING / REJECTED, never a value. Requests carry a generic
+client name (`WebIdentity`).
 
 ## Two inference engines, one interface
 

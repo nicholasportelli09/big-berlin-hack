@@ -64,7 +64,7 @@ public struct TavilyClient: ResearchClient, TavilySearching {
     /// Tavily's allowed range for `max_results`; anything outside is held to it rather than rejected by the API.
     public static let resultRange = 1...20
 
-    private let apiKey: String
+    let apiKey: String
     private let session: URLSession
     private let endpoint: URL
     private let timeout: TimeInterval
@@ -109,14 +109,12 @@ public struct TavilyClient: ResearchClient, TavilySearching {
         }
         var request = URLRequest(url: endpoint, timeoutInterval: timeout)
         request.httpMethod = "POST"
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        setHeaders(on: &request)
         request.httpBody = try JSONEncoder().encode(TavilyRequestBody(query: trimmed, options: options))
         return request
     }
 
-    private func send(_ request: URLRequest) async throws -> (Data, URLResponse) {
+    func send(_ request: URLRequest) async throws -> (Data, URLResponse) {
         do {
             return try await session.data(for: request)
         } catch let error as URLError where error.code == .cancelled {
@@ -128,6 +126,13 @@ public struct TavilyClient: ResearchClient, TavilySearching {
         } catch {
             throw PartnerError.failed("Tavily request failed")
         }
+    }
+
+    func setHeaders(on request: inout URLRequest) {
+        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(WebIdentity.userAgent, forHTTPHeaderField: "User-Agent")
     }
 
     static func partnerError(for error: URLError, timeout: TimeInterval) -> PartnerError {

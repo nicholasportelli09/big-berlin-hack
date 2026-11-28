@@ -265,7 +265,9 @@ type RescueReport = {
 type TripBriefing = {
   region: string; created_at: string /* ISO 8601 */; valid_hours: number /* at most 72 */;
   items: { id: string; title: string; query: string; fetched_at?: string;
-           notes: { title: string; url: string; snippet: string; published?: string; score?: number }[] }[];
+           unread?: string[] /* official pages that could not be read */;
+           notes: { title: string; url: string; snippet: string; published?: string; score?: number;
+                    label?: string /* subject, shown before the quote */; places?: string[] /* tools.json names */ }[] }[];
   errors: { id: string; message: string }[];
 };
 ```

@@ -21,16 +21,19 @@ public struct TripBriefingBuilder: Sendable {
     /// Builds and saves only when there is signal and at least one new snippet came back, so a failed refresh
     /// never replaces an older usable briefing. A topic that fails or comes back empty this time keeps its item
     /// from the file at `url` while that item is still within `valid_hours`, with its own (older) date, so a partial
-    /// refresh loses nothing and never passes old research off as new.
+    /// refresh loses nothing and never passes old research off as new. A topic with official pages is merged page by
+    /// page: only a page that could not be read keeps its old quotes; one that was read replaces them, even with none.
+    /// `previous` is what to merge with (default: the file at `url`).
     /// Throws `.offline`; `.missingKey` when Tavily rejects the key; otherwise `.failed` when nothing came back.
     @discardableResult
-    public func refresh(saveTo url: URL, connectivity: any Connectivity) async throws -> TripBriefing {
+    public func refresh(saveTo url: URL, connectivity: any Connectivity, previous known: TripBriefing? = nil) async throws
+        -> TripBriefing {
         guard await connectivity.isOnline() else { throw PartnerError.offline }
         let (built, failures) = await run()
         try Task.checkCancellation()
         guard built.hasNotes else { throw Self.nothingSaved(built, failures: failures) }
         // A previous file that cannot be read is simply replaced.
-        let previous = (try? TripBriefing.load(from: url)) ?? nil
+        let previous = known ?? (try? TripBriefing.load(from: url)) ?? nil
         let briefing = previous.map { built.keepingUsable(from: $0, order: config.topics.map(\.id)) } ?? built
         try briefing.save(to: url)
         return briefing
@@ -38,17 +41,14 @@ public struct TripBriefingBuilder: Sendable {
 
     func run() async -> (briefing: TripBriefing, failures: [Error]) {
         let topics = config.topics
-        var outcomes = [Result<[TavilyResult], Error>?](repeating: nil, count: topics.count)
-        await withTaskGroup(of: (Int, Result<[TavilyResult], Error>).self) { group in
+        var outcomes = [TopicOutcome?](repeating: nil, count: topics.count)
+        await withTaskGroup(of: (Int, TopicOutcome).self) { group in
             var next = 0
             func start() {
                 guard next < topics.count else { return }
-                let index = next, topic = topics[index], options = config.options(for: topic), searcher = searcher
+                let index = next, topic = topics[index]
                 next += 1
-                group.addTask {
-                    do { return (index, .success(try await searcher.search(topic.query, options: options))) }
-                    catch { return (index, .failure(error)) }
-                }
+                group.addTask { (index, await research(topic)) }
             }
             for _ in 0..<maxConcurrent { start() }
             for await (index, outcome) in group {
@@ -60,25 +60,78 @@ public struct TripBriefingBuilder: Sendable {
         var errors: [TripBriefing.TopicError] = []
         var failures: [Error] = []
         for (topic, outcome) in zip(topics, outcomes) {
-            switch outcome {
-            case .success(let results)?:
-                items.append(.init(id: topic.id, title: topic.title, query: topic.query,
-                                   notes: Self.withoutRepeats(results.compactMap {
-                                       BriefingText.note(from: $0, regionTerms: config.regionTerms,
-                                                         excludeTerms: config.excludeTerms,
-                                                         requireTerms: topic.requireTerms)
-                                   })))
-            case .failure(let error)?:
-                failures.append(error)
-                errors.append(.init(id: topic.id, message: BriefingText.message(for: error)))
-            case nil:
+            guard let outcome else {
                 errors.append(.init(id: topic.id, message: "Search did not run"))
+                continue
+            }
+            failures += outcome.failures
+            if let first = outcome.failures.first {
+                errors.append(.init(id: topic.id, message: BriefingText.message(for: first)))
+            }
+            // A topic that failed completely has no item; one part failing keeps what the other part found.
+            if outcome.anyPartWorked {
+                items.append(.init(id: topic.id, title: topic.title, query: topic.query,
+                                   notes: Self.withoutRepeats(outcome.notes), unread: outcome.unread))
             }
         }
         let briefing = TripBriefing(region: config.region, createdAt: now(),
                                     validHours: min(config.validHours, TripBriefing.maxValidHours),
                                     items: items, errors: errors)
         return (briefing, failures)
+    }
+
+    struct TopicOutcome: Sendable {
+        var notes: [TripBriefing.Note] = []
+        var failures: [Error] = []
+        var anyPartWorked = false
+        var unread: [String]?
+    }
+
+    /// The topic's official pages first, then the web search (unless the topic turns it off).
+    private func research(_ topic: TripResearchTopic) async -> TopicOutcome {
+        var outcome = TopicOutcome()
+        if let pages = topic.pages, !pages.isEmpty, let reader = searcher as? any TavilyExtracting {
+            do {
+                let read = try await reader.extract(pages.map(\.url)).filter {
+                    !$0.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                }
+                var unread: [String] = []
+                for page in pages {
+                    if let answer = read.first(where: { Self.sameAddress($0.url, page.url) }) {
+                        outcome.notes += PageFacts.notes(from: answer.content, page: page)
+                    } else {
+                        unread.append(page.url)
+                    }
+                }
+                outcome.unread = unread
+                outcome.anyPartWorked = unread.count < pages.count
+                if !unread.isEmpty {
+                    outcome.failures.append(PartnerError.failed("\(unread.count) of \(pages.count) pages could not be read"))
+                }
+            } catch {
+                outcome.failures.append(error)
+                outcome.unread = pages.map(\.url)
+            }
+        }
+        if topic.search ?? true {
+            do {
+                let results = try await searcher.search(topic.query, options: config.options(for: topic))
+                outcome.notes += results.compactMap {
+                    BriefingText.note(from: $0, regionTerms: config.regionTerms, excludeTerms: config.excludeTerms,
+                                      requireTerms: topic.requireTerms)
+                }
+                outcome.anyPartWorked = true
+            } catch {
+                outcome.failures.append(error)
+            }
+        }
+        return outcome
+    }
+
+    /// Tavily may give the address back with or without a closing slash.
+    static func sameAddress(_ a: String, _ b: String) -> Bool {
+        func plain(_ s: String) -> String { s.hasSuffix("/") ? String(s.dropLast()) : s }
+        return plain(a) == plain(b)
     }
 
     /// The same text on several pages (zermatt.ch, zermatt.swiss, www.zermatt.swiss) is kept once.
@@ -112,6 +165,15 @@ extension TripBriefing {
                                   fetchedAt: date))
         }, uniquingKeysWith: { first, _ in first })
         let merged = order.compactMap { id -> Item? in
+            // Pages: add back the old quotes of the pages that could not be read, under the older date.
+            if let item = fresh[id], let unread = item.unread {
+                let old = (kept[id]?.notes ?? []).filter { note in
+                    unread.contains { TripBriefingBuilder.sameAddress($0, note.url) }
+                }
+                guard !old.isEmpty else { return item }
+                return Item(id: item.id, title: item.title, query: item.query, notes: item.notes + old,
+                            fetchedAt: kept[id]?.fetchedAt, unread: unread)
+            }
             if let item = fresh[id], !item.notes.isEmpty { return item }
             return kept[id] ?? fresh[id]
         }

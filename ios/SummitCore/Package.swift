@@ -59,7 +59,7 @@ let package = Package(
         // Speech out, offline: Gradium Phonon (Core ML on the Neural Engine).
         .target(name: "SummitPhonon", dependencies: ["SummitVoice", .product(name: "ptts", package: "xn-ptts")]),
         // Speech out, online: Gradium API over a WebSocket (no extra dependency).
-        .target(name: "SummitGradium", dependencies: ["SummitVoice"]),
+        .target(name: "SummitGradium", dependencies: ["SummitVoice", "SummitContract"]),
         // Local tools the models call: map, GPS, terrain, SLF bulletin, knowledge packs, emergency report.
         .target(name: "SummitTools", dependencies: ["SummitContract"]),
         // Photo -> description interface and the vision interpreter's input.

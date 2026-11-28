@@ -5,28 +5,6 @@
   "search_depth": "advanced",
   "topics": [
     {
-      "id": "conditions",
-      "title": "Mountain conditions and snow",
-      "query": "Zermatt Matterhorn current mountain conditions snow depth avalanche bulletin this week",
-      "topic": "general",
-      "time_range": "week",
-      "include_domains": [
-        "slf.ch",
-        "matterhornparadise.ch",
-        "zermatt.ch",
-        "zermatt.swiss",
-        "snow-online.com",
-        "bergfex.com",
-        "meteoswiss.admin.ch"
-      ],
-      "require_terms": [
-        " snow",
-        " wind",
-        " ice",
-        " cm"
-      ]
-    },
-    {
       "id": "huts",
       "title": "Hörnli hut and Monte Rosa hut this season",
       "query": "Hörnlihütte Hörnli hut and Monte Rosa hut Zermatt open or closed this season opening dates",
@@ -46,11 +24,153 @@
         "huette",
         " cabane",
         " rifugio"
+      ],
+      "search": false,
+      "pages": [
+        {
+          "name": "Hörnli hut",
+          "url": "https://hoernlihuette.ch/?lang=en",
+          "keep": [
+            "^open from .*\\d{4}",
+            "^reservation possible from"
+          ],
+          "max": 2,
+          "places": [
+            "Hörnli hut",
+            "Hörnli ridge",
+            "Matterhorn"
+          ]
+        },
+        {
+          "name": "Hörnli hut shelter",
+          "url": "https://hoernlihuette.ch/emergency-shelter/?lang=en",
+          "keep": [
+            "^the emergency shelter is",
+            "^it consists of \\d+ mattresses",
+            "^the emergency shelter cannot be reserved",
+            "^after use, a contribution"
+          ],
+          "max": 4,
+          "places": [
+            "Hörnli hut",
+            "Hörnli ridge",
+            "Matterhorn"
+          ],
+          "ignore": [
+            "when the hut is closed"
+          ]
+        },
+        {
+          "name": "Matterhorn area",
+          "url": "https://hoernlihuette.ch/qa/?lang=en",
+          "keep": [
+            "^no, wild camping and bivouacking is strictly forbidden"
+          ],
+          "max": 1,
+          "places": [
+            "Hörnli hut",
+            "Hörnli ridge",
+            "Matterhorn"
+          ],
+          "ignore": [
+            "when the hut is closed"
+          ]
+        },
+        {
+          "name": "Monte Rosa hut",
+          "url": "https://monterosahuette.ch/?lang=en",
+          "keep": [
+            "^the monte rosa hut is (closed|open)\\.$",
+            "^ski touring season: \\d",
+            "^summer season: \\d",
+            "^during the unattended period",
+            "^overnight stays in this room require",
+            "^reservations must be made"
+          ],
+          "max": 6,
+          "places": [
+            "Monte Rosa hut",
+            "Monte Rosa hut trail"
+          ],
+          "ignore": [
+            "^the hut is closed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lifts",
+      "title": "Gornergrat Railway timetable",
+      "query": "Zermatt lifts open today Matterhorn Glacier Paradise Gornergrat railway operating status",
+      "topic": "general",
+      "time_range": "week",
+      "include_domains": [
+        "zermatt.ch",
+        "zermatt.swiss",
+        "matterhornparadise.ch",
+        "gornergrat.ch",
+        "matterhornparadise.com"
+      ],
+      "require_terms": [
+        " open",
+        " clos",
+        " operat",
+        " revision",
+        " maintenance"
+      ],
+      "search": false,
+      "pages": [
+        {
+          "name": "Gornergrat Railway",
+          "url": "https://www.gornergrat.ch/en/pages/timetable-gornergrat-bahn",
+          "keep": [
+            "^\\d{1,2}\\.\\d{1,2}\\.\\d{4}"
+          ],
+          "max": 12,
+          "places": [
+            "Gornergrat",
+            "Rotenboden",
+            "Riffelberg",
+            "Riffelsee",
+            "Gornergrat to Riffelsee",
+            "Monte Rosa hut trail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trails",
+      "title": "Trail closures: Europaweg",
+      "query": "Zermatt hiking trail closures Europaweg",
+      "topic": "general",
+      "search": false,
+      "require_terms": [
+        " clos",
+        " detour",
+        " trail"
+      ],
+      "pages": [
+        {
+          "name": "Europaweg",
+          "url": "https://zermatt.swiss/en/p/europaweg-01tVj000005EufKIAS",
+          "keep": [
+            "^the europaweg .* (is|are) (partly|not) passable",
+            "^closed trail section",
+            "^detour: "
+          ],
+          "max": 4,
+          "places": [
+            "Zermatt"
+          ],
+          "ignore": [
+            "due to closures in certain sections"
+          ]
+        }
       ]
     },
     {
       "id": "hoernli-ridge",
-      "title": "Matterhorn Hörnli ridge route conditions",
+      "title": "Matterhorn and Hörnli ridge, what the hut says",
       "query": "Matterhorn Hörnli ridge conditions report recent ascent snow ice",
       "topic": "general",
       "time_range": "month",
@@ -69,11 +189,28 @@
         "hoernli",
         " ridge",
         " arête"
+      ],
+      "search": false,
+      "pages": [
+        {
+          "name": "Matterhorn",
+          "url": "https://hoernlihuette.ch/climb?lang=en",
+          "keep": [
+            "^good preparation through previous expeditions",
+            "^please bear in mind that the way down",
+            "^we always recommend using a mountain guide"
+          ],
+          "max": 4,
+          "places": [
+            "Matterhorn",
+            "Hörnli ridge"
+          ]
+        }
       ]
     },
     {
       "id": "glaciers",
-      "title": "Theodul and Gorner glacier, crevasses",
+      "title": "Glacier routes, what the Swiss Alpine Club says",
       "query": "Breithorn Pollux Theodul glacier crossing crevasses rope conditions Zermatt",
       "topic": "general",
       "include_domains": [
@@ -90,28 +227,55 @@
         " crevass",
         " rope",
         "gletscher"
-      ]
-    },
-    {
-      "id": "lifts",
-      "title": "Lifts open: Matterhorn Glacier Paradise, Gornergrat",
-      "query": "Zermatt lifts open today Matterhorn Glacier Paradise Gornergrat railway operating status",
-      "topic": "general",
-      "time_range": "week",
-      "include_domains": [
-        "zermatt.ch",
-        "zermatt.swiss",
-        "matterhornparadise.ch",
-        "gornergrat.ch",
-        "matterhornparadise.com"
       ],
-      "require_terms": [
-        " open",
-        " clos",
-        " operat",
-        " revision",
-        " maintenance"
-      ]
+      "pages": [
+        {
+          "name": "Monte Rosa hut approach",
+          "url": "https://www.sac-cas.ch/en/huts-and-tours/sac-route-portal/monte-rosa-huette-sac-2147000182/mountain-hiking/from-rotenboden-via-the-gornergletscher-554",
+          "keep": [
+            "is not a normal alpine hike, but a glacier tour",
+            "route over it varies from year to year",
+            "^in fresh snow or poor visibility, a rope must",
+            "^crampons are required"
+          ],
+          "max": 4,
+          "places": [
+            "Monte Rosa hut",
+            "Monte Rosa hut trail",
+            "Rotenboden"
+          ]
+        },
+        {
+          "name": "Breithorn",
+          "url": "https://www.sac-cas.ch/en/huts-and-tours/sac-route-portal/breithorn-zermatt-westgipfel-hauptgipfel-227/alpinism",
+          "keep": [
+            "^perfect roped guidance is required",
+            "^however, this mountain is often the scene",
+            "^\"easy\" means",
+            "^if the weather deteriorates"
+          ],
+          "max": 4,
+          "places": [
+            "Breithorn",
+            "Breithorn normal route",
+            "Klein Matterhorn"
+          ]
+        },
+        {
+          "name": "Pollux",
+          "url": "https://www.sac-cas.ch/en/huts-and-tours/sac-route-portal/pollux-1433/alpinism",
+          "keep": [
+            "notorious for sudden weather changes",
+            "dangerous crevasses often emerge",
+            "^this requires impeccable rope skills"
+          ],
+          "max": 3,
+          "places": [
+            "Kleiner Pollux"
+          ]
+        }
+      ],
+      "search": false
     }
   ],
   "region_terms": [
