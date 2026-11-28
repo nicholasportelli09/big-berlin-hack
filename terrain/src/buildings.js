@@ -79,19 +79,57 @@ export class Buildings {
     const info = [];
     const idx = [];
     const push = (x, y, z, nx, ny, nz, a, b, c) => { pos.push(x, y, z); nor.push(nx, ny, nz); info.push(a, b, c); return pos.length / 3 - 1; };
+    // Which outlines become houses. The outlines are real mapped buildings (OpenStreetMap), but the data also holds
+    // sheds, shelters, pylon bases and other small structures, and it has no measured heights. So: only buildings of
+    // 30 m2 or more that are not an outbuilding; a wall height that fits the footprint (no towers on a small
+    // base); and outlines that touch count as one building, with one wall height and one colour, not a stack of bits.
+    const SKIP = new Set(['roof', 'shed', 'garage', 'garages', 'carport', 'farm_auxiliary', 'greenhouse', 'ruins', 'construction', 'toilets', 'kiosk', 'hut_ruins', 'bunker', 'collapsed']);
+    const houses = [];
     for (const b of list) {
       let ring = b.ring.map(([e, n]) => geo.lv95ToScene(e, n));
       if (ring.length > 3 && ring[0].x === ring[ring.length - 1].x && ring[0].z === ring[ring.length - 1].z) ring = ring.slice(0, -1);
       if (ring.length < 3 || !ring.every((p) => geo.inside(p.x, p.z))) continue;
-      // Where the ground is: the height that came with the outline, checked against the map's own.
+      if (SKIP.has(b.kind)) continue;
+      const area = Math.abs(THREE.ShapeUtils.area(ring.map((p) => new THREE.Vector2(p.x, p.z))));
+      if (area < 30) continue;
       let lo = Infinity;
-      let sum = 0;
-      for (const p of ring) { const g = geo.heightAt(p.x, p.z); lo = Math.min(lo, g); sum += g; }
-      const mean = sum / ring.length;
-      const foot = Math.abs(b.base_m - mean) < 6 ? b.base_m : mean;
-      const top = foot + Math.max(2.5, b.height_m || 6);
-      const bottom = Math.min(foot, lo) - 3;
-      const tone = (Math.abs(Math.sin(ring[0].x * 12.9898 + ring[0].z * 78.233) * 43758.5453)) % 1;
+      let hi = -Infinity;
+      for (const p of ring) { const g = geo.heightAt(p.x, p.z); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+      // The height that came with the outline has the drop of the ground under it added in: take that out again.
+      const tagged = (b.height_m || 7) - (hi - lo);
+      const h = Math.max(3, Math.min(tagged, 2.2 + 0.55 * Math.sqrt(area)));
+      houses.push({ ring, area, lo, hi, h, group: houses.length });
+    }
+    // Outlines that share a corner (within a metre) are one building.
+    const find = (k) => { while (houses[k].group !== k) k = houses[k].group = houses[houses[k].group].group; return k; };
+    const corner = new Map();
+    houses.forEach((hs, k) => {
+      for (const p of hs.ring) {
+        const key = `${Math.round(p.x)}_${Math.round(p.z)}`;
+        const other = corner.get(key);
+        if (other == null) corner.set(key, k);
+        else if (find(other) !== find(k)) houses[find(k)].group = find(other);
+      }
+    });
+    const groups = new Map();
+    houses.forEach((hs, k) => {
+      const g = find(k);
+      const t = groups.get(g) || { area: 0, top: 0, lo: Infinity };
+      t.area += hs.area;
+      t.top += (hs.hi + hs.h) * hs.area;
+      t.lo = Math.min(t.lo, hs.lo);
+      groups.set(g, t);
+    });
+    for (let k = 0; k < houses.length; k++) {
+      const { ring, lo, hi, h } = houses[k];
+      const g = groups.get(find(k));
+      // One eave line for the whole building, unless the ground steps so much that a part would tower or drown.
+      const shared = g.top / g.area;
+      const top = shared - hi >= 3 && shared - lo <= 20 ? shared : hi + h;
+      const foot = lo;
+      const bottom = lo - 3;
+      const lead = houses[find(k)].ring[0];
+      const tone = (Math.abs(Math.sin(lead.x * 12.9898 + lead.z * 78.233) * 43758.5453)) % 1;
       // Roof: a ridge along the house's long side (taken from its longest wall) where the outline allows it, which
       // is nearly every house; wide halls and odd shapes keep a flat roof.
       let L = 0;

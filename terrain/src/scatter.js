@@ -231,7 +231,7 @@ export class Scatter {
       const lum = (col[0] + col[1] + col[2]) / 3;
       const chroma = Math.max(...col) - Math.min(...col);
       if (lum > 0.78 && chroma < 0.12) return { grass: 0, stone: 0 }; // snow
-      if (deg < 0.6 && lum < 0.3 && col[2] >= col[0]) return { grass: 0, stone: 0 }; // still water
+      if (deg < 1.2 && lum < 0.3) return { grass: 0, stone: 0 }; // dark and dead flat: still water
       const green = Math.max(0, Math.min(1, (col[1] - Math.max(col[0], col[2]) * 0.94) * 9 + 0.35));
       const steep = Math.max(0, Math.min(1, (deg - 32) / 14));
       return { grass: green * (1 - steep), stone: (1 - green * 0.75) * (1 - Math.max(0, (deg - 42) / 10)) };

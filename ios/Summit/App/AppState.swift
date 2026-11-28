@@ -40,6 +40,8 @@ final class AppState: ObservableObject {
     @Published var navAvoid = ""
     @Published var navMax = 0
     @Published var navEditing = false
+    /// The chosen traced line's card is up (opened from its numbered button on the map).
+    @Published var lineCard = false
 
     // the answer card
     @Published var said = ""
@@ -164,7 +166,7 @@ final class AppState: ObservableObject {
         if !navAvoid.isEmpty && navAvoid != navTo && navAvoid != navVia { arguments["avoid"] = navAvoid }
         if navMax > 0 { arguments["max_slope_deg"] = navMax }
         navEditing = false
-        detent = .half
+        detent = .peek // the lines come as numbered buttons on the map, which stays in view
         run(ToolCall(name: "trace_route", arguments: arguments))
     }
 
@@ -194,6 +196,14 @@ final class AppState: ObservableObject {
         Task { _ = await bridge.apply(ToolCall(name: "set_layer", arguments: ["layer": layer, "visible": visible])) }
     }
 
+    /// A numbered line button on the map: its card comes up from the bottom; the same button again puts it away.
+    func tapLine(_ index: Int) {
+        guard let options = route?.options, options.indices.contains(index) else { return }
+        if options[index].selected && lineCard { lineCard = false; return }
+        lineCard = true
+        if !options[index].selected { selectRoute(index) }
+    }
+
     func selectRoute(_ index: Int) {
         Task { _ = await bridge.apply(ToolCall(name: "select_route", arguments: ["option": index + 1])) }
     }
@@ -213,8 +223,11 @@ final class AppState: ObservableObject {
         if let payload {
             navEditing = false
             tab = .routes
-            if detent == .peek && payload.going != true { detent = .half }
+            // Traced lines show as numbered buttons on the map; a stored route opens its notes.
+            if payload.options != nil { detent = .peek }
+            else if detent == .peek { detent = .half }
         }
+        if payload?.options == nil { lineCard = false }
     }
 
     func showBulletin(_ payload: BulletinPayload?) {
