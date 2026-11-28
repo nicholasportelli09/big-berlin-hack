@@ -41,4 +41,6 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Refresh SLF bulletin Saturday morning and before the demo | data | | todo | `python3 data/fetch_slf.py` |
 | Content packs read aloud by lookup tools (hazards, first aid, gear fixes, avalanche levels, emergency signals), proposed tools `get_hazard_advice` / `get_first_aid` / `get_gear_fix`, SLF warning regions | data | Wiktor + Claude (cloud) | doing | branch `lane/content`, files in `data/content/`. New tools must be added to `shared/tools.json` + seed rows BEFORE the first distil upload (`python3 model/build_distil.py`) |
 | Pitch: 3D preview page (scripted voice on real terrain + SLF + measured scores) | pitch | Nicholas + Claude | review | `lane/pitch`, `pitch/preview/README.md`; rebuild after a `tuned-*` row lands |
+| Decide the uncovered use cases in `context/USE_CASES.md` (route progress, nearby huts, border-case rules) BEFORE the new root Dataset | model | Wiktor | todo | any tool change restarts the teacher check |
+| Confirm demo phone (iPhone 16 Pro, 8 GB?) and whether the 3D map runs on the laptop | ios | Nicholas | todo | decides 2B vs 0.8B on the phone and the phone-to-laptop relay |
 | Pitch: 2-min demo video + model-vs-base slide | pitch | | todo | numbers from `model/results.jsonl` only |
