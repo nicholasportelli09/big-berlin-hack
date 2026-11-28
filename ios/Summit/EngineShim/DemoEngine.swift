@@ -1,16 +1,12 @@
 import CoreGraphics
 import Foundation
 
-#if canImport(SummitEngine)
-import SummitEngine
-
-typealias MockEngine = SummitEngine.MockEngine
-#else
-
-struct MockEngine: AssistantEngine {
+/// Scripted replies for the Simulator and the stage demo: the launch film's commands and a fixed camera result.
+/// The app uses it when no on-device models are found, or with `-summit-scripted` (see EngineSelection).
+struct DemoEngine: AppEngine {
     func load() async throws {}
 
-    func handle(transcript: String) async throws -> EngineReply {
+    func handle(transcript: String) async throws -> EngineTurn {
         let text = transcript.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
         let places = ["Hörnli hut", "Monte Rosa hut", "Klein Matterhorn", "Matterhorn", "Zermatt", "Gornergrat",
                       "Breithorn", "Schwarzsee", "Theodul pass", "Riffelsee", "Trockener Steg", "Furi",
@@ -63,11 +59,10 @@ struct MockEngine: AssistantEngine {
         }
 
         let empty = labels.isEmpty
-        return EngineReply(
+        return EngineTurn(
             labels: empty ? ["none"] : labels,
             calls: calls,
-            text: empty ? "I can help with the map, the avalanche bulletin, terrain and emergencies." : nil,
-            latencyMs: 0
+            text: empty ? "I can help with the map, the avalanche bulletin, terrain and emergencies." : nil
         )
     }
 
@@ -80,4 +75,3 @@ struct MockEngine: AssistantEngine {
         )
     }
 }
-#endif

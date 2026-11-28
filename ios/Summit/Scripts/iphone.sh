@@ -6,12 +6,16 @@ set -eu
 #   iphone.sh install [device]            installs that build on the phone
 #   iphone.sh launch [device] [args...]   starts it, e.g. `iphone.sh launch "" -summit-demo` (empty device = default)
 #   iphone.sh run [device] [args...]      build, install and launch in one step
+#   iphone.sh models <folder> [device]    copies model-stacks.json and the GGUFs it names into the app's
+#                                         Documents/Models (only files whose size differs); needs the app installed
 #
 # Signing is automatic with the Apple Development identity already in this Mac's keychain; the team is read from
 # that certificate (override: SUMMIT_TEAM=XXXXXXXXXX). Nothing here signs in to an Apple ID. A free personal team's
 # profile lasts 7 days: run `build` again after it expires.
 # Device: a name, UDID or identifier from `xcrun devicectl list devices`; default: the only paired iPhone.
-# SUMMIT_MODEL_DIR=/path/to/models (with model-stacks.json) bundles the on-device models into the build.
+# SUMMIT_MODEL_DIR=/path/to/models (with model-stacks.json) bundles the models into the build instead; the app
+# looks in Documents/Models, then Documents/SummitBenchmark (the engine benchmark's files), then the bundle.
+# On-device models need the engine package: `xcodegen generate --spec project-engine.yml` before `build`.
 
 app=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 archive="$app/build/device/Summit.xcarchive"
@@ -71,5 +75,33 @@ case $command in
         build
         xcrun devicectl device install app --device "$target" "$bundle"
         xcrun devicectl device process launch --device "$target" --terminate-existing app.summit.alpine "$@" ;;
-    *) sed -n '4,15p' "$0"; exit 64 ;;
+    models)
+        folder=$(cd "${1:?usage: iphone.sh models <folder> [device]}" && pwd)
+        test -f "$folder/model-stacks.json" || { echo "iphone.sh: $folder has no model-stacks.json" >&2; exit 1; }
+        target=$(device "${2:-}")
+        remote=$(mktemp)
+        xcrun devicectl device info files --device "$target" --domain-type appDataContainer \
+            --domain-identifier app.summit.alpine --subdirectory Documents/Models \
+            --json-output "$remote" >/dev/null 2>&1 || echo '{}' > "$remote"
+        python3 -I - "$folder" "$remote" <<'EOF' | while IFS= read -r name; do
+import json, os, sys
+folder, remote_path = sys.argv[1:3]
+try:
+    files = json.load(open(remote_path))["result"]["files"]
+except (KeyError, ValueError):
+    files = []
+sizes = {(f.get("relativePath") or f.get("name") or "").split("/")[-1]: (f.get("metadata") or {}).get("size")
+         for f in files}
+for name in sorted(os.listdir(folder)):
+    path = os.path.join(folder, name)
+    if os.path.isfile(path) and not name.startswith(".") and sizes.get(name) != os.path.getsize(path):
+        print(name)
+EOF
+            echo "copying $name ($(du -h "$folder/$name" | cut -f1))"
+            xcrun devicectl device copy to --device "$target" --domain-type appDataContainer \
+                --domain-identifier app.summit.alpine --source "$folder/$name" \
+                --destination "Documents/Models/$name" >/dev/null
+        done
+        rm -f "$remote" ;;
+    *) sed -n '4,18p' "$0"; exit 64 ;;
 esac

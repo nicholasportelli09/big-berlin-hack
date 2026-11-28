@@ -72,3 +72,33 @@ public protocol AssistantEngine: Sendable {
     func assessHazard(image: CGImage) async throws -> HazardAssessment
 }
 #endif
+
+/// What the app runs: one turn's labels, calls and text. SummitEngine's `EngineReply` has no public initializer,
+/// so the app's own engines (DemoEngine) return this, and `EngineAdapter` wraps any `AssistantEngine`.
+struct EngineTurn: Sendable {
+    let labels: [String]
+    let calls: [ToolCall]
+    let text: String?
+}
+
+protocol AppEngine: Sendable {
+    func load() async throws
+    func handle(transcript: String) async throws -> EngineTurn
+    func assessHazard(image: CGImage) async throws -> HazardAssessment
+}
+
+/// The engine API as the engine lane ships it (`OnDeviceEngine`), seen as an `AppEngine`.
+struct EngineAdapter: AppEngine {
+    let engine: any AssistantEngine
+
+    func load() async throws { try await engine.load() }
+
+    func handle(transcript: String) async throws -> EngineTurn {
+        let reply = try await engine.handle(transcript: transcript)
+        return EngineTurn(labels: reply.labels, calls: reply.calls, text: reply.text)
+    }
+
+    func assessHazard(image: CGImage) async throws -> HazardAssessment {
+        try await engine.assessHazard(image: image)
+    }
+}

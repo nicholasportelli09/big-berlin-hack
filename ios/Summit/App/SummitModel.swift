@@ -2,38 +2,6 @@ import AVFoundation
 import Observation
 import UIKit
 
-#if canImport(SummitEngine)
-import SummitEngine
-#endif
-
-enum EngineSelection {
-    static let engine: any AssistantEngine = select()
-    static let simulated = engine is MockEngine
-
-    private static func select() -> any AssistantEngine {
-        #if canImport(SummitEngine)
-        if let directory = Bundle.main.resourceURL?.appendingPathComponent("Models") {
-            let configuration = directory.appendingPathComponent("model-stacks.json")
-            if FileManager.default.fileExists(atPath: configuration.path) {
-                do {
-                    let stacks = try JSONDecoder().decode([SummitModelStack].self, from: Data(contentsOf: configuration))
-                    return try OnDeviceEngine(modelDirectory: directory, stacks: stacks)
-                } catch {
-                    return ConfigurationErrorEngine()
-                }
-            }
-        }
-        #endif
-        return MockEngine()
-    }
-}
-
-private struct ConfigurationErrorEngine: AssistantEngine {
-    func load() async throws { throw ModelError.modelConfiguration }
-    func handle(transcript: String) async throws -> EngineReply { throw ModelError.modelConfiguration }
-    func assessHazard(image: CGImage) async throws -> HazardAssessment { throw ModelError.modelConfiguration }
-}
-
 struct CameraResult: Identifiable {
     let id = UUID()
     let assessment: HazardAssessment
@@ -91,13 +59,13 @@ final class SummitModel {
     var error: String?
     var layers: Set<String> = ["satellite"]
 
-    @ObservationIgnored private let engine: any AssistantEngine
+    @ObservationIgnored private let engine: any AppEngine
     @ObservationIgnored private let content = LocalContent()
     @ObservationIgnored private let speaker = AVSpeechSynthesizer()
     @ObservationIgnored private var loaded: Task<Void, any Error>?
     @ObservationIgnored private var goal: String?
 
-    init(engine: any AssistantEngine, demo: Bool, samplePhoto: Bool, simulatedEngine: Bool) {
+    init(engine: any AppEngine, demo: Bool, samplePhoto: Bool, simulatedEngine: Bool) {
         self.engine = engine
         self.isDemo = demo
         self.usesSamplePhoto = samplePhoto
@@ -415,7 +383,7 @@ enum ModelError: LocalizedError {
         case .positionNeeded: "The photo has no GPS fix and compass reading. Retake it after your position is available."
         case .positionOutsideTerrain: "Your position is outside the bundled Zermatt map."
         case .previewOnly: "Photo assessment is available in the scripted demo."
-        case .modelConfiguration: "The bundled model configuration could not be opened."
+        case .modelConfiguration: "The on-device model files could not be opened."
         }
     }
 }

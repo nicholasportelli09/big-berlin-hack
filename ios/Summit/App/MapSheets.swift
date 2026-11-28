@@ -104,6 +104,8 @@ struct LayersSheet: View {
                         Label("Sample camera photo", systemImage: "photo")
                     }
                     .accessibilityIdentifier("samplePhoto")
+                    LabeledContent("Engine", value: EngineSelection.current.summary)
+                        .accessibilityIdentifier("engineSummary")
                 } header: {
                     Text("Demo")
                 } footer: {

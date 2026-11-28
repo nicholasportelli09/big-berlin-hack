@@ -3,10 +3,10 @@ import SwiftUI
 @main
 struct SummitApp: App {
     @State private var model = SummitModel(
-        engine: EngineSelection.engine,
+        engine: EngineSelection.current.engine,
         demo: DemoSettings.position,
         samplePhoto: DemoSettings.photo,
-        simulatedEngine: EngineSelection.simulated
+        simulatedEngine: EngineSelection.current.simulated
     )
 
     var body: some Scene {
