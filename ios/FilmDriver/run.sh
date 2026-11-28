@@ -26,6 +26,11 @@ rm -f "$OUT"/*.request
             name=$(basename "$request" .request)
             case $name in
                 record-start)
+                    # Re-applied here: the app is up, so nothing resets it between the plates.
+                    xcrun simctl status_bar "$U" override --time 16:47 --dataNetwork hide --wifiMode failed \
+                        --wifiBars 0 --cellularMode failed --cellularBars 0 --operatorName "No Service" \
+                        --batteryState discharging --batteryLevel 100 >/dev/null 2>&1 || true
+                    sleep 1
                     xcrun simctl io "$U" recordVideo --codec=h264 --force "$OUT/hero.mp4" >/dev/null 2>&1 &
                     recorder=$!
                     sleep 1.5 ;;

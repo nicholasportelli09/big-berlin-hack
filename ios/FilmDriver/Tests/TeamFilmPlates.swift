@@ -21,7 +21,10 @@ final class TeamFilmPlates: XCTestCase {
         if allow.waitForExistence(timeout: 6) { allow.tap() }
 
         let camera = app.buttons["Camera hazard check"]
-        XCTAssertTrue(camera.waitForExistence(timeout: 30))
+        XCTAssertTrue(camera.waitForExistence(timeout: 60))
+        // The bulletin line arrives with the map page's "ready": wait for it, then let the terrain finish drawing.
+        let bulletin = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'level'")).firstMatch
+        XCTAssertTrue(bulletin.waitForExistence(timeout: 90), "The map page never sent its bulletin")
         settle(Double(environment["FILM_MAP_SECONDS"] ?? "9") ?? 9)
 
         ask("record-start")
@@ -50,19 +53,30 @@ final class TeamFilmPlates: XCTestCase {
         settle(2)
 
         showOnMap.tap()
-        settle(4)
+        // Under load the tap can land before the card settles: tap again until the camera screen has closed.
+        let again = app.buttons["Check again"]
+        for _ in 0..<4 where !waitUntilGone(again, timeout: 8) { if showOnMap.exists { showOnMap.tap() } }
+        XCTAssertFalse(again.exists, "The camera screen did not close")
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Possible crevasse ahead'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20))
+        settle(4.5)
         ask("05-detour")
         settle(1.5)
 
         // The team app's "suggested route": the traced lines in the answer sheet's Routes pane.
-        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Possible crevasse ahead'")).firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 5))
         card.tap()
-        settle(3)
+        XCTAssertTrue(app.staticTexts["You to Hörnli hut"].waitForExistence(timeout: 20), "The Routes pane did not open")
+        settle(2.5)
         ask("06-route-options")
         save(app.debugDescription, as: "tree-route-options.txt")
         settle(2)
         ask("record-stop")
+    }
+
+    private func waitUntilGone(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while element.exists, Date.now < deadline { settle(0.25) }
+        return !element.exists
     }
 
     private func settle(_ seconds: TimeInterval) {
