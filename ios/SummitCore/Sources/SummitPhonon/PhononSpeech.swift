@@ -16,6 +16,9 @@ public actor PhononSpeech: TextToSpeech {
     public let language: Language
     public let voice: String?
     private var phonon: Phonon?
+    /// The one load in flight: concurrent first calls share it (two loads would compile the models twice in the
+    /// same folder).
+    private var loading: Task<Phonon, Error>?
 
     /// - Parameters:
     ///   - language: text normalisation; English for the English model and voices.
@@ -35,7 +38,10 @@ public actor PhononSpeech: TextToSpeech {
         return true
     }
 
-    public func unload() { phonon = nil }
+    public func unload() {
+        phonon = nil
+        loading = nil
+    }
 
     public func speak(_ text: String, onAudio: @escaping @Sendable (AudioChunk) -> Void) async throws -> SpeechReport {
         let start = ContinuousClock.now
@@ -51,19 +57,35 @@ public actor PhononSpeech: TextToSpeech {
 
     private func instance() async throws -> Phonon {
         if let phonon { return phonon }
-        guard FileManager.default.fileExists(atPath: folder.appending(path: "bundle.json").path) else {
-            throw VoiceError.modelMissing(folder.appending(path: "bundle.json").path)
+        let task: Task<Phonon, Error>
+        if let loading {
+            task = loading
+        } else {
+            let bundle = folder.appending(path: "bundle.json")
+            guard FileManager.default.fileExists(atPath: bundle.path) else { throw VoiceError.modelMissing(bundle.path) }
+            let folder = folder, language = language, voice = voice
+            // Unstructured on purpose: a cancelled first caller must not cancel the load the others wait for.
+            task = Task {
+                do {
+                    let loaded = try await Phonon.load(models: folder, language: language)
+                    if let voice, voice != loaded.voice {
+                        guard loaded.voices.contains(voice) else { throw VoiceError.modelMissing("voice \(voice)") }
+                        try await loaded.setVoice(voice)
+                    }
+                    return loaded
+                } catch let error as PhononError {
+                    throw VoiceError.engineFailed("Phonon: \(error.description)")
+                }
+            }
+            loading = task
         }
         do {
-            let loaded = try await Phonon.load(models: folder, language: language)
-            if let voice, voice != loaded.voice {
-                guard loaded.voices.contains(voice) else { throw VoiceError.modelMissing("voice \(voice)") }
-                try await loaded.setVoice(voice)
-            }
-            phonon = loaded
+            let loaded = try await task.value
+            if loading == task { phonon = loaded; loading = nil }  // an unload() during the load wins
             return loaded
-        } catch let error as PhononError {
-            throw VoiceError.engineFailed("Phonon: \(error.description)")
+        } catch {
+            if loading == task { loading = nil }  // the next call retries
+            throw error
         }
     }
 
