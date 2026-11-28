@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-11-27T19:46:00+00:00",
+  "fetched_at": "2026-11-28T17:05:15+00:00",
   "sector": {
     "sector_id": "4222",
     "sector_name": "Zermatt",
@@ -12,13 +12,13 @@
     "warnregion_def_id": 21
   },
   "bulletin": {
-    "bulletinID": "a1d50909-6207-45a0-8e25-5cba05e9bbc2",
+    "bulletinID": "afa29ee6-d5cf-40cc-8615-7e72bd543cf0",
     "lang": "en",
     "validTime": {
-      "startTime": "2026-11-27T16:00:00Z",
-      "endTime": "2026-11-28T16:00:00Z"
+      "startTime": "2026-11-28T16:00:00Z",
+      "endTime": "2026-11-29T16:00:00Z"
     },
-    "nextUpdate": "2026-11-28T16:00:00Z",
+    "nextUpdate": "2026-11-29T16:00:00Z",
     "unscheduled": false,
     "regions": [
       {
@@ -28,23 +28,23 @@
     ],
     "dangerRatings": [
       {
-        "mainValue": "considerable",
+        "mainValue": "moderate",
         "validTimePeriod": "all_day",
         "customData": {
           "CH": {
-            "subdivision": "minus"
+            "subdivision": "plus"
           }
         }
       }
     ],
     "avalancheProblems": [
       {
-        "comment": "Avalanches can be released in near-ground layers, even by a single winter sport participant. This applies in particular on steep shady slopes. Avalanches can in isolated cases reach large size. <br/> In addition the wind slabs of the last few days are prone to triggering in some cases still. This applies in all aspects. <br/> Backcountry touring calls for experience in the assessment of avalanche danger.",
-        "dangerRatingValue": "considerable",
+        "comment": "In isolated cases avalanches can be released in the old snowpack and reach large size. This applies especially on shady slopes above approximately 2600 m in areas where the snow cover is rather shallow. <br/> In the last few days wind slabs formed in all aspects. These are to be evaluated with care and prudence in steep terrain. <br/> Defensive route selection is required.",
+        "dangerRatingValue": "moderate",
         "validTimePeriod": "all_day",
         "problemType": "wind_slab",
         "elevation": {
-          "lowerBound": "2400"
+          "lowerBound": "2200"
         },
         "aspects": [
           "N",
@@ -55,19 +55,19 @@
         ],
         "customData": {
           "CH": {
-            "subdivision": "minus",
-            "coreZoneText": "Danger level \"considerable\" (3-) in west to north to east facing aspects above 2400m.",
-            "problemID": "298"
+            "subdivision": "plus",
+            "coreZoneText": "Danger level \"moderate\" (2+) in west to north to east facing aspects above 2200m.",
+            "problemID": "124"
           }
         }
       },
       {
-        "comment": "Avalanches can be released in near-ground layers, even by a single winter sport participant. This applies in particular on steep shady slopes. Avalanches can in isolated cases reach large size. <br/> In addition the wind slabs of the last few days are prone to triggering in some cases still. This applies in all aspects. <br/> Backcountry touring calls for experience in the assessment of avalanche danger.",
-        "dangerRatingValue": "considerable",
+        "comment": "In isolated cases avalanches can be released in the old snowpack and reach large size. This applies especially on shady slopes above approximately 2600 m in areas where the snow cover is rather shallow. <br/> In the last few days wind slabs formed in all aspects. These are to be evaluated with care and prudence in steep terrain. <br/> Defensive route selection is required.",
+        "dangerRatingValue": "moderate",
         "validTimePeriod": "all_day",
         "problemType": "persistent_weak_layers",
         "elevation": {
-          "lowerBound": "2400"
+          "lowerBound": "2200"
         },
         "aspects": [
           "N",
@@ -78,9 +78,9 @@
         ],
         "customData": {
           "CH": {
-            "subdivision": "minus",
-            "coreZoneText": "Danger level \"considerable\" (3-) in west to north to east facing aspects above 2400m.",
-            "problemID": "299"
+            "subdivision": "plus",
+            "coreZoneText": "Danger level \"moderate\" (2+) in west to north to east facing aspects above 2200m.",
+            "problemID": "125"
           }
         }
       }
@@ -96,281 +96,15 @@
               "persistent_weak_layers"
             ],
             "problemIDs": [
-              "298",
-              "299"
+              "124",
+              "125"
             ]
           }
         ],
         "weather": [
           {
             "wind": {
-              "speedKmh": 33,
-              "direction": "N"
-            },
-            "period": {
-              "end": "2026-11-26T16:00:00.000Z",
-              "start": "2026-11-25T16:00:00.000Z"
-            },
-            "newSnow": [
-              {
-                "snowCm": 1,
-                "elevationM": 2000
-              },
-              {
-                "snowCm": 4,
-                "elevationM": 3000
-              }
-            ],
-            "timeSeries": {
-              "temperatures": [
-                {
-                  "valueC": -1.1,
-                  "timestamp": "2026-11-25T17:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -1.2,
-                  "timestamp": "2026-11-25T18:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -1.5,
-                  "timestamp": "2026-11-25T19:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -1.9,
-                  "timestamp": "2026-11-25T20:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -1.9,
-                  "timestamp": "2026-11-25T21:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -1.9,
-                  "timestamp": "2026-11-25T22:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.4,
-                  "timestamp": "2026-11-25T23:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.6,
-                  "timestamp": "2026-11-26T00:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.4,
-                  "timestamp": "2026-11-26T01:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.6,
-                  "timestamp": "2026-11-26T02:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.4,
-                  "timestamp": "2026-11-26T03:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.4,
-                  "timestamp": "2026-11-26T04:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.4,
-                  "timestamp": "2026-11-26T05:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.5,
-                  "timestamp": "2026-11-26T06:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.5,
-                  "timestamp": "2026-11-26T07:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.5,
-                  "timestamp": "2026-11-26T08:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.6,
-                  "timestamp": "2026-11-26T09:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.4,
-                  "timestamp": "2026-11-26T10:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.5,
-                  "timestamp": "2026-11-26T11:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.3,
-                  "timestamp": "2026-11-26T12:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2,
-                  "timestamp": "2026-11-26T13:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -1.7,
-                  "timestamp": "2026-11-26T14:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -1.8,
-                  "timestamp": "2026-11-26T15:00:00.000Z",
-                  "elevationM": 2000
-                },
-                {
-                  "valueC": -2.3,
-                  "timestamp": "2026-11-26T16:00:00.000Z",
-                  "elevationM": 2000
-                }
-              ],
-              "snowfallLimit": [
-                {
-                  "timestamp": "2026-11-25T17:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-25T18:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-25T19:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-25T20:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-25T21:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-25T22:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-25T23:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T00:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T01:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T02:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T03:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T04:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T05:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T06:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T07:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T08:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T09:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T10:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T11:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T12:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T13:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T14:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T15:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                },
-                {
-                  "timestamp": "2026-11-26T16:00:00.000Z",
-                  "elevationM": null,
-                  "reasonForNull": "BELOW_REGION"
-                }
-              ]
-            }
-          },
-          {
-            "wind": {
-              "speedKmh": 37,
+              "speedKmh": 42,
               "direction": "NW",
               "highlight": "medium"
             },
@@ -637,7 +371,7 @@
           },
           {
             "wind": {
-              "speedKmh": 37,
+              "speedKmh": 46,
               "direction": "NW",
               "highlight": "medium"
             },
@@ -663,117 +397,117 @@
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -2.1,
+                  "valueC": -2,
                   "timestamp": "2026-11-27T18:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -2.4,
+                  "valueC": -2.7,
                   "timestamp": "2026-11-27T19:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -2.6,
+                  "valueC": -3.1,
                   "timestamp": "2026-11-27T20:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -3,
+                  "valueC": -3.5,
                   "timestamp": "2026-11-27T21:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -3.7,
+                  "valueC": -4.3,
                   "timestamp": "2026-11-27T22:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -4.6,
+                  "valueC": -5.3,
                   "timestamp": "2026-11-27T23:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -5.1,
+                  "valueC": -5.7,
                   "timestamp": "2026-11-28T00:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -5.6,
+                  "valueC": -6.1,
                   "timestamp": "2026-11-28T01:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -5.7,
+                  "valueC": -6,
                   "timestamp": "2026-11-28T02:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -5.5,
+                  "valueC": -6,
                   "timestamp": "2026-11-28T03:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -5.4,
+                  "valueC": -5.6,
                   "timestamp": "2026-11-28T04:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -4.9,
+                  "valueC": -4.7,
                   "timestamp": "2026-11-28T05:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -4,
+                  "valueC": -3.6,
                   "timestamp": "2026-11-28T06:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -3.1,
+                  "valueC": -2.8,
                   "timestamp": "2026-11-28T07:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -2.3,
+                  "valueC": -1.9,
                   "timestamp": "2026-11-28T08:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -1.4,
+                  "valueC": -1.1,
                   "timestamp": "2026-11-28T09:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -0.9,
+                  "valueC": 0,
                   "timestamp": "2026-11-28T10:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": -0.3,
+                  "valueC": 0.9,
                   "timestamp": "2026-11-28T11:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": 0.3,
+                  "valueC": 1.6,
                   "timestamp": "2026-11-28T12:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": 0.9,
+                  "valueC": 1.9,
                   "timestamp": "2026-11-28T13:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": 1.1,
+                  "valueC": 2.3,
                   "timestamp": "2026-11-28T14:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": 1.3,
+                  "valueC": 2.1,
                   "timestamp": "2026-11-28T15:00:00.000Z",
                   "elevationM": 2000
                 },
                 {
-                  "valueC": 1.3,
+                  "valueC": 1.9,
                   "timestamp": "2026-11-28T16:00:00.000Z",
                   "elevationM": 2000
                 }
@@ -901,22 +635,299 @@
                 }
               ]
             }
+          },
+          {
+            "wind": {
+              "speedKmh": 23,
+              "direction": "N"
+            },
+            "period": {
+              "end": "2026-11-29T16:00:00.000Z",
+              "start": "2026-11-28T16:00:00.000Z"
+            },
+            "newSnow": [
+              {
+                "snowCm": 0,
+                "elevationM": 2000
+              },
+              {
+                "snowCm": 0,
+                "elevationM": 3000
+              }
+            ],
+            "timeSeries": {
+              "temperatures": [
+                {
+                  "valueC": 2.1,
+                  "timestamp": "2026-11-28T17:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.5,
+                  "timestamp": "2026-11-28T18:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.5,
+                  "timestamp": "2026-11-28T19:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.5,
+                  "timestamp": "2026-11-28T20:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.5,
+                  "timestamp": "2026-11-28T21:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.5,
+                  "timestamp": "2026-11-28T22:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.7,
+                  "timestamp": "2026-11-28T23:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.7,
+                  "timestamp": "2026-11-29T00:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.8,
+                  "timestamp": "2026-11-29T01:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.8,
+                  "timestamp": "2026-11-29T02:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.8,
+                  "timestamp": "2026-11-29T03:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.8,
+                  "timestamp": "2026-11-29T04:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.8,
+                  "timestamp": "2026-11-29T05:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.7,
+                  "timestamp": "2026-11-29T06:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.5,
+                  "timestamp": "2026-11-29T07:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.6,
+                  "timestamp": "2026-11-29T08:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.6,
+                  "timestamp": "2026-11-29T09:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.5,
+                  "timestamp": "2026-11-29T10:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2.4,
+                  "timestamp": "2026-11-29T11:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 1.9,
+                  "timestamp": "2026-11-29T12:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2,
+                  "timestamp": "2026-11-29T13:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 1.6,
+                  "timestamp": "2026-11-29T14:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 1.9,
+                  "timestamp": "2026-11-29T15:00:00.000Z",
+                  "elevationM": 2000
+                },
+                {
+                  "valueC": 2,
+                  "timestamp": "2026-11-29T16:00:00.000Z",
+                  "elevationM": 2000
+                }
+              ],
+              "snowfallLimit": [
+                {
+                  "timestamp": "2026-11-28T17:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-28T18:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-28T19:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-28T20:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-28T21:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-28T22:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-28T23:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T00:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T01:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T02:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T03:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T04:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T05:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T06:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T07:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T08:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T09:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T10:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T11:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T12:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T13:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T14:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T15:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                },
+                {
+                  "timestamp": "2026-11-29T16:00:00.000Z",
+                  "elevationM": null,
+                  "reasonForNull": "BELOW_REGION"
+                }
+              ]
+            }
           }
         ],
         "dangerRatingEvolution": [
           {
-            "date": "2026-11-28",
+            "date": "2026-11-29",
             "dangerRating": {
-              "mainValue": "considerable",
+              "mainValue": "moderate",
               "customData": {
                 "CH": {
-                  "subdivision": "minus"
+                  "subdivision": "plus"
                 }
               }
             }
           },
           {
-            "date": "2026-11-29",
+            "date": "2026-11-30",
+            "dangerRating": {
+              "mainValue": "moderate",
+              "customData": {
+                "CH": {
+                  "subdivision": "plus"
+                }
+              }
+            }
+          },
+          {
+            "date": "2026-11-28",
             "dangerRating": {
               "mainValue": "considerable",
               "customData": {
@@ -958,34 +969,23 @@
                 }
               }
             }
-          },
-          {
-            "date": "2026-11-24",
-            "dangerRating": {
-              "mainValue": "considerable",
-              "customData": {
-                "CH": {
-                  "subdivision": "neutral"
-                }
-              }
-            }
           }
         ]
       }
     },
-    "publicationTime": "2026-11-27T16:00:00Z",
+    "publicationTime": "2026-11-28T16:00:00Z",
     "weatherForecast": {
-      "comment": "<h2>27.11. 17:00 – 28.11. 17:00</h2><ul><li>Snowfall limit: Below 1560&nbsp;m</li><li>Maximum temperature at 2000&nbsp;m: 1.3&nbsp;°C</li><li>Fresh snow at 2000&nbsp;m: 0&nbsp;cm</li><li>Fresh snow at 3000&nbsp;m: 0&nbsp;cm</li><li>Wind speed: 37&nbsp;km/h</li><li>Wind direction: NW</li></ul>"
+      "comment": "<h2>28.11. 17:00 – 29.11. 17:00</h2><ul><li>Snowfall limit: Below 1560&nbsp;m</li><li>Maximum temperature at 2000&nbsp;m: 2.8&nbsp;°C</li><li>Fresh snow at 2000&nbsp;m: 0&nbsp;cm</li><li>Fresh snow at 3000&nbsp;m: 0&nbsp;cm</li><li>Wind speed: 23&nbsp;km/h</li><li>Wind direction: N</li></ul>"
     },
     "weatherReview": {
-      "comment": "<h2>25.11. 17:00 – 26.11. 17:00</h2><ul><li>Snowfall limit: Below 1560&nbsp;m</li><li>Maximum temperature at 2000&nbsp;m: -1.1&nbsp;°C</li><li>Fresh snow at 2000&nbsp;m: 1&nbsp;cm</li><li>Fresh snow at 3000&nbsp;m: 4&nbsp;cm</li><li>Wind speed: 33&nbsp;km/h</li><li>Wind direction: N</li></ul><h2>26.11. 17:00 – 27.11. 17:00</h2><ul><li>Snowfall limit: Below 1560&nbsp;m</li><li>Maximum temperature at 2000&nbsp;m: -0.7&nbsp;°C</li><li>Fresh snow at 2000&nbsp;m: 0&nbsp;cm</li><li>Fresh snow at 3000&nbsp;m: 0&nbsp;cm</li><li>Wind speed: 37&nbsp;km/h</li><li>Wind direction: NW</li></ul>"
+      "comment": "<h2>26.11. 17:00 – 27.11. 17:00</h2><ul><li>Snowfall limit: Below 1560&nbsp;m</li><li>Maximum temperature at 2000&nbsp;m: -0.7&nbsp;°C</li><li>Fresh snow at 2000&nbsp;m: 0&nbsp;cm</li><li>Fresh snow at 3000&nbsp;m: 0&nbsp;cm</li><li>Wind speed: 42&nbsp;km/h</li><li>Wind direction: NW</li></ul><h2>27.11. 17:00 – 28.11. 17:00</h2><ul><li>Snowfall limit: Below 1560&nbsp;m</li><li>Maximum temperature at 2000&nbsp;m: 2.3&nbsp;°C</li><li>Fresh snow at 2000&nbsp;m: 0&nbsp;cm</li><li>Fresh snow at 3000&nbsp;m: 0&nbsp;cm</li><li>Wind speed: 46&nbsp;km/h</li><li>Wind direction: NW</li></ul>"
     },
     "snowpackStructure": {
-      "comment": "Snow depths are average for the time of year. Snow sports in open terrain are quite possible where the underlying ground is smooth. More recent wind slabs at elevated altitudes are in some cases still prone to triggering.\nIn addition, especially on shady slopes above approximately 2600 m, a weak layer of faceted, coarse-grained snow lies at the snow base. This weak layer is not yet overlain by much snow, so avalanches can be triggered by people in this layer."
+      "comment": "The snow depths are average for the time of year. Snow sports in open terrain are readily possible on smooth ground. More recent wind slabs at elevated altitudes are in some cases still prone to triggering.\nIn addition, especially on shady slopes above around 2600 m, a weak layer of faceted, coarse-grained snow lies at the snow base. This weak layer is not yet covered by much overlying snow, so avalanches can be triggered in this layer by people."
     },
     "tendency": [
       {
-        "comment": "The avalanche situation remains delicate. Dry avalanches can be released by a single winter sport participant, including in deeper layers. Backcountry touring calls for experience in the assessment of avalanche danger."
+        "comment": "The danger of dry avalanches will not change significantly. Avalanches can be released in deeper layers. Careful route selection is required."
       }
     ]
   }
