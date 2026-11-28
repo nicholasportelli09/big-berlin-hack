@@ -57,7 +57,10 @@
     "max_calls": 1,
     "prompt": "shared/prompts/vision.txt",
     "adapter": "vision.gguf",
-    "base": "Qwen3.5-2B"
+    "base": "Qwen3.5-2B",
+    "describer_prompt": "shared/prompts/vision_describer.txt",
+    "input_format": "said: <transcript>\nphoto: <describer output, its lines joined with ' | '>\nnear: <place>; goal: <place or none>; came from: <place or none>\navalanche danger today: <1-5>",
+    "places": "canonical English names from assess_hazards.reroute_to"
   },
   "none": {
     "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."
