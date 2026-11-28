@@ -33,7 +33,7 @@ sys.path.insert(0, str(HERE))
 import eval_llama as E  # noqa: E402  (scoring, test sets, prompts, tool sets)
 
 import os
-BASE = Path(os.environ.get("MLX_BASE", str(Path.home() / "summit-assets/models/mlx/Qwen3.5-2B-4bit")))
+BASE = Path(os.environ.get("MLX_BASE", str(Path.home() / "summit-assets/models/mlx/Qwen3.5-2B-4bit-text")))
 USE_PREFIX_CACHE = os.environ.get("MLX_PREFIX_CACHE", "1") == "1"
 ADAPTER_DIR = Path.home() / "summit-assets/models/adapters"
 ADAPTERS = ["router-it3-2B", "controller-it2-2B", "emergency-it1-2B", "knowledge-it1-2B", "vision-it1-2B"]

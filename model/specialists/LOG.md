@@ -385,3 +385,8 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   v3 schema + 26 new seeds + smoke + top-up (combine_rows.py): 2,667 train rows (trace_route 760, via 169, avoid 150),
   test = the 94 rows; uploaded to account 2 as d3878a53-c6fe-4b7a-8761-69a1e745dd6a. Controller it3-2B training on C4
   (account 2, $1.99). via/avoid spend so far: $12.95 + training.
+- 2026-11-28 23:58: disk (coordinator: 21 GB free): deleted my superseded MLX copies in ~/summit-assets/models/mlx:
+  Qwen3.5-2B-mixed-4-6, -8bit (incomplete), -bf16, and the full -6bit and -4bit (MLX is not shipped; the app keeps its
+  own copies in ~/summit-assets/models/summit/mlx, separate files). Freed 9,131 MB (26 GB free after). Kept:
+  Qwen3.5-2B-4bit-text, -6bit-text, Qwen3.5-0.8B-4bit, every GGUF, adapter and the HF staging set. eval_mlx.py's
+  default base is now the 4-bit text-only folder (same scores as the full 4-bit: e2e 0.870).
