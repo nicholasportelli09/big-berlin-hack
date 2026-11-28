@@ -1,0 +1,200 @@
+// The 3D map: the bundled terrain page in a WKWebView, in map-only mode (?chrome=0).
+// Files are served from the app bundle through a custom scheme, so nothing touches the network.
+
+import SwiftUI
+import WebKit
+import UniformTypeIdentifiers
+
+/// Serves summit://app/<path> from the "web" folder in the app bundle (a copy of terrain/dist).
+final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
+    static let scheme = "summit"
+    private let root: URL? = Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
+
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        guard let url = task.request.url, let root else {
+            task.didFailWithError(URLError(.badURL))
+            return
+        }
+        var path = url.path
+        if path.isEmpty || path == "/" { path = "/index.html" }
+        let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
+        guard file.path.hasPrefix(root.standardizedFileURL.path),
+              let data = try? Data(contentsOf: file, options: .mappedIfSafe) else {
+            task.didFailWithError(URLError(.fileDoesNotExist))
+            return
+        }
+        let headers = [
+            "Content-Type": Self.mime(for: file.pathExtension),
+            "Content-Length": String(data.count),
+            "Cache-Control": "no-cache",
+            "Access-Control-Allow-Origin": "*",
+        ]
+        guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers) else {
+            task.didFailWithError(URLError(.cannotParseResponse))
+            return
+        }
+        task.didReceive(response)
+        task.didReceive(data)
+        task.didFinish()
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+
+    private static func mime(for ext: String) -> String {
+        switch ext.lowercased() {
+        case "html": return "text/html; charset=utf-8"
+        case "js", "mjs": return "text/javascript; charset=utf-8"
+        case "css": return "text/css; charset=utf-8"
+        case "json", "geojson": return "application/json; charset=utf-8"
+        case "jpg", "jpeg": return "image/jpeg"
+        case "png": return "image/png"
+        case "svg": return "image/svg+xml"
+        case "woff2": return "font/woff2"
+        default: return "application/octet-stream"
+        }
+    }
+}
+
+/// Owns the web view. Sends tool calls to the page and turns the page's events into app state.
+@MainActor
+final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate {
+    let webView: WKWebView
+    weak var state: AppState?
+    private var ready = false
+    private var queue: [() -> Void] = []
+
+    init(page: String = "index.html?chrome=0") {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: BundleSchemeHandler.scheme)
+        config.allowsInlineMediaPlayback = true
+        webView = WKWebView(frame: .zero, configuration: config)
+        super.init()
+        webView.configuration.userContentController.add(self, name: "summit")
+        webView.navigationDelegate = self
+        webView.isOpaque = true
+        webView.backgroundColor = UIColor(red: 0.8, green: 0.87, blue: 0.94, alpha: 1)
+        webView.scrollView.isScrollEnabled = false
+        webView.scrollView.bounces = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
+        #if DEBUG
+        if #available(iOS 16.4, *) { webView.isInspectable = true }
+        #endif
+        if let url = URL(string: "\(BundleSchemeHandler.scheme)://app/\(page)") {
+            webView.load(URLRequest(url: url))
+        }
+    }
+
+    // MARK: app -> page
+
+    /// Runs one tool call on the map. The result carries the sentence to speak (`say`) and the line to show (`show`).
+    func apply(_ call: ToolCall) async -> ToolResult {
+        let value = await run("return await window.summit.apply(cmd)", ["cmd": call.json])
+        return PageJSON.decode(ToolResult.self, from: value) ?? ToolResult(ok: false, error: "no answer from the map")
+    }
+
+    /// The fixed spoken commands: a transcript that is one of them comes back as its `ui_action` call.
+    func match(_ transcript: String) async -> ToolCall? {
+        guard !transcript.isEmpty,
+              let value = await run("return window.summit.match(text)", ["text": transcript]) as? [String: Any],
+              let name = value["name"] as? String else { return nil }
+        return ToolCall(name: name, arguments: value["arguments"] as? [String: Any] ?? [:])
+    }
+
+    /// Fire-and-forget page calls for the native map buttons (see "map-only mode" in CONTRACT section 2).
+    func ui(_ js: String, _ arguments: [String: Any] = [:]) {
+        whenReady { [weak self] in
+            self?.webView.callAsyncJavaScript("window.summit.ui.\(js)", arguments: arguments, in: nil, in: .page) { _ in }
+        }
+    }
+
+    func setPosition(lat: Double, lon: Double, heading: Double?, accuracy: Double?) {
+        var p: [String: Any] = ["lat": lat, "lon": lon]
+        if let heading { p["heading"] = heading }
+        if let accuracy { p["accuracy_m"] = accuracy }
+        whenReady { [weak self] in
+            self?.webView.callAsyncJavaScript("window.summit.setPosition(p)", arguments: ["p": p], in: nil, in: .page) { _ in }
+        }
+    }
+
+    private func run(_ body: String, _ arguments: [String: Any]) async -> Any? {
+        await withCheckedContinuation { (done: CheckedContinuation<Any?, Never>) in
+            whenReady { [weak self] in
+                guard let self else { return done.resume(returning: nil) }
+                self.webView.callAsyncJavaScript(body, arguments: arguments, in: nil, in: .page) { result in
+                    switch result {
+                    case .success(let value): done.resume(returning: value)
+                    case .failure(let error):
+                        print("[summit] page call failed: \(error)")
+                        done.resume(returning: nil)
+                    }
+                }
+            }
+        }
+    }
+
+    private func whenReady(_ work: @escaping () -> Void) {
+        if ready { work() } else { queue.append(work) }
+    }
+
+    // MARK: page -> app
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let msg = message.body as? [String: Any], let type = msg["type"] as? String else { return }
+        handle(type, msg)
+    }
+
+    private func handle(_ type: String, _ msg: [String: Any]) {
+        guard let state else { return }
+        switch type {
+        case "ready":
+            ready = true
+            if let r = PageJSON.decode(ReadyPayload.self, from: msg) {
+                if let b = r.bulletin { state.bulletin = b }
+                if let l = r.layers { state.layers = l }
+                if let p = r.places { state.places = p }
+                if let s = r.routes { state.storedRoutes = s }
+            }
+            state.mapReady = true
+            queue.forEach { $0() }
+            queue.removeAll()
+            #if DEBUG
+            state.walk()
+            #endif
+        case "view":
+            if let v = PageJSON.decode(ViewInfo.self, from: msg) { state.view = v }
+        case "picked":
+            state.picked = PageJSON.decode(PickedPoint.self, from: msg)
+        case "ui":
+            let data = msg["data"]
+            switch msg["what"] as? String {
+            case "layers": if let l = PageJSON.decode(LayerState.self, from: data) { state.layers = l }
+            case "route": state.showRoute(PageJSON.decode(RoutePayload.self, from: data))
+            case "bulletin": state.showBulletin(PageJSON.decode(BulletinPayload.self, from: data))
+            case "emergency": state.emergency = PageJSON.decode(EmergencyPayload.self, from: data)
+            case "hazard": state.hazard = PageJSON.decode(HazardPayload.self, from: data)
+            case "camera": state.cameraOpen = true
+            case "action":
+                if let d = data as? [String: Any], let action = d["action"] as? String {
+                    state.uiAction(action, option: (d["option"] as? NSNumber)?.intValue)
+                }
+            default: break
+            }
+        default:
+            break
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        print("[summit] map failed to load: \(error)")
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        print("[summit] map failed to load: \(error). Is the web folder in the app bundle? Run npm run build in terrain/.")
+    }
+}
+
+struct MapWebView: UIViewRepresentable {
+    let bridge: MapBridge
+    func makeUIView(context: Context) -> WKWebView { bridge.webView }
+    func updateUIView(_ view: WKWebView, context: Context) {}
+}
