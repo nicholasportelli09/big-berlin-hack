@@ -9,7 +9,7 @@ export const cues = () => [
   c('inhale', EV.contours - 6, 'dot to summit', { to: EV.contours + 26 }),
   c('riser', EV.contours + 30, 'riser to the burst', { to: EV.burst - GAP }),
   c('impact', EV.burst, 'title burst'),
-  c('swish', at('fly') - 6, 'phone rises'),
+  c('swish', at('fly') + 2, 'phone rises'),
   c('press', EV.press, 'talk button', { take: 0 }),
   c('press', EV.release, 'release', { take: 1 }),
   c('whip', EV.release + 16, 'phone drops, flight starts'),

@@ -13,7 +13,7 @@ export const pos = (f: number, k: "M" | "H" | "Z"): P => { const r = T[String(f)
 
 /** The captured map. A second, blurred copy on top is the light that bright lines and lit rock throw. */
 /** Frames where the replayed search starts its next wave: the old wave's light fades instead of snapping off. */
-const POPS = [1038, 1105];
+const POPS = [1105];
 export const MapLayer: React.FC<{ f: number; bloom?: number; style?: React.CSSProperties }> = ({ f, bloom = 0.34, style }) => {
   const src = `${FOOT}map/${pad(f)}.jpg`;
   const pop = POPS.find((p) => f >= p && f < p + 9);
@@ -30,11 +30,11 @@ export const Vignette: React.FC<{ o?: number }> = ({ o = 0.5 }) => <AbsoluteFill
 /** What was said, in quotes, with the app's orange dot. Leaves with its shot. */
 const Said: React.FC<{ f: number; a: number; b: number; text: string }> = ({ f, a, b, text }) => {
   if (f < a || f >= b) return null;
-  const t = f - a, go = expoIn(prog(f, b - 5, b));
+  const t = f - a, go = prog(f, b - 2, b);
   return (
-    <><AbsoluteFill style={{ opacity: (1 - go) * prog(t, 0, 8), background: "radial-gradient(72% 62% at 12% 100%, rgba(3,5,10,.82) 10%, rgba(3,5,10,.5) 45%, transparent 78%)" }} /><div style={{ position: "absolute", left: 112, bottom: 100, display: "flex", alignItems: "center", gap: 30, fontFamily: SANS, transform: `translateY(${-go * 60}px)`, opacity: 1 - go }}>
+    <><AbsoluteFill style={{ opacity: (1 - go) * prog(t, 0, 8), background: "radial-gradient(72% 62% at 12% 100%, rgba(3,5,10,.82) 10%, rgba(3,5,10,.5) 45%, transparent 78%)" }} /><div style={{ position: "absolute", left: 112, bottom: 100, display: "flex", alignItems: "center", gap: 30, fontFamily: SANS, transform: `translateY(${-go * 60}px)`, opacity: go > 0.02 ? 0 : 1 }}>
       <div style={{ width: 22, height: 22, borderRadius: 11, background: C.orange, transform: `scale(${1 + 0.5 * Math.exp(-t / 9) * Math.abs(Math.cos(t / 4))})`, boxShadow: "0 0 34px 5px rgba(255,90,31,.55)" }} />
-      <Rise f={t + 3} each={3} dur={14} text={text} style={{ fontSize: 96, fontWeight: 400, letterSpacing: -2.2, color: "#fff", textShadow: "0 2px 44px rgba(3,5,10,.75), 0 1px 6px rgba(3,5,10,.45)" }} />
+      <Rise f={t + 4} each={0} dur={14} text={text} style={{ fontSize: 96, fontWeight: 400, letterSpacing: -2.2, color: "#fff", textShadow: "0 2px 44px rgba(3,5,10,.75), 0 1px 6px rgba(3,5,10,.45)" }} />
     </div></>
   );
 };
@@ -58,7 +58,7 @@ export const Focus: React.FC<{ from: string; blur?: number; a?: number; b?: numb
 
 /** The phone comes up under the mountain, the thumb goes down on the talk button, the words appear as they are said. */
 const Talk: React.FC<{ f: number }> = ({ f }) => {
-  const a = at("fly") - 18, b = EV.release + 24;
+  const a = at("fly") - 8, b = EV.release + 24;
   if (f < a || f >= b) return null;
   const inT = expoOut(prog(f, a, a + 34)), drop = expoIn(prog(f, EV.release, b));
   const dip = f >= EV.press && f < EV.release ? 1 : 0;
@@ -71,7 +71,7 @@ const Talk: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ perspective: 2300, perspectiveOrigin: "50% 40%" }}>
       <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(3,5,10,.72), rgba(3,5,10,.25))", opacity: inT * (1 - drop) }} />
-      <div style={{ position: "absolute", left: 960 - W / 2 - 27, top: 0, transform: `translateY(${y + (1 - inT) * 1250 + drop * 1700}px) rotateX(${rx + drop * 22}deg) rotateZ(${rz}deg) scale(${1 - dip * 0.006})`, transformOrigin: "50% 80%", filter: drop > 0.02 ? `blur(${drop * 10}px)` : undefined }}>
+      <div style={{ position: "absolute", left: 960 - W / 2 - 27, top: 0, transform: `translateY(${y + (1 - inT) * 2300 + drop * 1700}px) rotateX(${rx + drop * 22}deg) rotateZ(${rz}deg) scale(${1 - dip * 0.006})`, transformOrigin: "50% 80%", filter: drop > 0.02 ? `blur(${drop * 10}px)` : undefined }}>
         <Phone w={W}>
           <Shot src={src} />
           {f >= EV.press && f < EV.press + 12 && <Shot src={`phone/${pad(EV.press - 1)}.jpg`} style={{ opacity: (1 - prog(f, EV.press - 1, EV.press + 12)) ** 1.5 }} />}
@@ -93,7 +93,7 @@ const Bulletin: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ perspective: 2000, perspectiveOrigin: "30% 50%" }}>
       <AbsoluteFill style={{ background: "linear-gradient(270deg, rgba(3,5,10,.5) 10%, transparent 62%)", opacity: i * (1 - o) }} />
-      <div style={{ position: "absolute", left: 1120, top: -330, transform: `translate3d(${(1 - i) * 1000 + o * 1150 - u * 46}px, ${lerp(60, -40, u)}px, 0) rotateY(${lerp(-34, -15, i) + u * 5 - o * 22}deg) rotateX(5deg) rotateZ(2deg)`, filter: i < 0.9 ? `blur(${(1 - i) * 14}px)` : o > 0.1 ? `blur(${o * 14}px)` : undefined }}>
+      <div style={{ position: "absolute", left: 1120, top: -330, transform: `translate3d(${(1 - i) * 1300 + o * 2000 - u * 46}px, ${lerp(60, -40, u)}px, 0) rotateY(${lerp(-34, -15, i) + u * 5 - o * 22}deg) rotateX(5deg) rotateZ(2deg)`, filter: i < 0.9 ? `blur(${(1 - i) * 14}px)` : o > 0.1 ? `blur(${o * 14}px)` : undefined }}>
         <Phone w={W}><Shot src="app/bulletin-2.png" /></Phone>
       </div>
     </AbsoluteFill>

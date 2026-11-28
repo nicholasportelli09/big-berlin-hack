@@ -12,9 +12,9 @@ const PLANE = "M21.5 15.4v-1.9l-7.7-4.8V3.4c0-.8-.7-1.4-1.5-1.4s-1.5.6-1.5 1.4v5
 export const End: React.FC<{ f: number }> = ({ f }) => {
   const a = at("end"), P0 = a, P1 = EV.phone;
   const t = inOut(prog(f, P0 + 2, P1 + 6)), settle = prog(f, P1 - 20, 1800) ** 0.8;
-  const W = Math.exp(lerp(Math.log(2500), Math.log(520), t)) * (1 + settle * 0.05);
+  const W = Math.exp(lerp(Math.log(2500), Math.log(520), t)) * (1 + settle * 0.06);
   const k = W / 402, H = 874 * k, fr = 10.7 * k;
-  const X = lerp(960, 1400, inOut(prog(f, P0 + 26, P1 + 12))), Y = lerp(540, 596, t) - settle * 10 ;
+  const X = lerp(960, 1400, inOut(prog(f, P0 + 26, P1 + 12))), Y = lerp(540, 606, t) - settle * 4 ;
   const img = lerp(1080, H, inOut(prog(f, P0 + 20, P1 + 6)));  // map height in px; ends as tall as the screen
   const ui = inOut(prog(f, P1 - 8, P1 + 14));
   const [mx, my] = pos(f, "M");
@@ -23,14 +23,21 @@ export const End: React.FC<{ f: number }> = ({ f }) => {
   const cx = W / 2 - 960 * s, cy = H / 2 - 540 * s;
   const dx = lerp(cx, APP_M.x * k - mx * s, ax), dy = lerp(cy, APP_M.y * k - my * s, ax);
   const dark = prog(f, P0, P1);
-  const ry = lerp(0, -9, inOut(prog(f, P1 - 34, P1 + 20))) + settle * 9;
+  const ry = lerp(0, -9, inOut(prog(f, P1 - 34, P1 + 20))) + settle * 14;
   const name = f - EV.mark;
   return (
     <AbsoluteFill style={{ background: "#06080c", perspective: 2400, perspectiveOrigin: "60% 50%" }}>
-      <AbsoluteFill style={{ opacity: 0.55 * inOut(dark), transform: `scale(${1.06 + settle * 0.14})` }}>
+      <AbsoluteFill style={{ opacity: 0.9 * inOut(dark), transform: `scale(${1.05 + settle * 0.34})` }}>
         <Img src={`${FOOT}map/00286.jpg`} style={{ width: 1920, height: 1080, filter: "blur(1.2px)" }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(46% 62% at 71% 52%, rgba(120,150,210,.20), transparent 72%), linear-gradient(90deg, rgba(6,8,12,.88) 8%, rgba(6,8,12,.15) 70%)" }} />
+      {/* one ring per two beats leaves the full stop and crosses the contours, like the layer sweep on the map */}
+      {f >= EV.mark + 16 && [0, 1, 2, 3].map((i) => {
+        const q = prog(f, EV.mark + 16 + i * 2 * 32.142857, EV.mark + 16 + i * 2 * 32.142857 + 150);
+        if (q <= 0 || q >= 1) return null;
+        const r = 20 + 1500 * q ** 0.8;
+        return <div key={i} style={{ position: "absolute", left: 1040 - r, top: 521 - r, width: 2 * r, height: 2 * r, borderRadius: "50%", boxShadow: `inset 0 0 0 ${2.5 * (1 - q) + 1}px rgba(255,90,31,${0.6 * (1 - q) ** 1.4}), inset 0 0 ${60 + 160 * q}px rgba(255,110,50,${0.22 * (1 - q)})` }} />;
+      })}
       <div style={{ position: "absolute", left: X - W / 2 - fr, top: Y - H / 2 - fr, transform: `rotateY(${ry}deg) rotateX(${lerp(0, 2, t)}deg)` }}>
         <Phone w={W}>
           <Img src={`${FOOT}map/${pad(Math.min(f, 1799))}.jpg`} style={{ position: "absolute", left: dx, top: dy, width: 1920 * s, height: 1080 * s, maxWidth: "none" }} />

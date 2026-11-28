@@ -38,8 +38,8 @@
     const cum = [0]; for (let i = 1; i < s.length; i++) cum.push(cum[i - 1] + Math.hypot(s[i].x - s[i - 1].x, s[i].z - s[i - 1].z));
     film.line = { pts: s, cum };
   };
-  const WALK0 = 2404, WALKV = 0.2; // metres in, metres per frame while standing
-  const eyeAt = (f) => { const m = WALK0 + (f - E.ground) * WALKV; const a = along(Math.max(0, m)); let y = 0; for (let k = -4; k <= 4; k++) y += along(Math.max(0, m + k * 3)).y; a.y = Math.max(a.y, y / 9) + 5.2; return { m, a }; };
+  const WALK0 = 2413, WALKV = 0.1; // metres in, metres per frame while standing
+  const eyeAt = (f) => { const m = WALK0 + (f - E.ground) * WALKV; const a = along(Math.max(0, m)); let y = 0; for (let k = -4; k <= 4; k++) y += along(Math.max(0, m + k * 3)).y; a.y = Math.max(a.y, y / 9) + 5.2 + 5 * Math.exp(-Math.max(0, f - E.ground) / 26); return { m, a }; };
   film.camera = (f) => {
     want.roll = f < b(36) ? track(rolls)(f).p.x : 0; want.ox = 0; want.oy = 0; want.near = 20;
     if (f >= E.pull - 1) { // the last shot: the page's own opening view
@@ -64,12 +64,12 @@
   film.title = null;
   film.drawTitle = (f) => {
     if (!film.title) return; const { group, total } = film.title, E9 = E.burst;
-    const on = f >= E9 - 2 && f < b(15.6);
+    const on = f >= E9 - 2 && f < b(14.7);
     const c = want.p, dir = new V(M.x - c.x, 0, M.z - c.z).normalize(), right = new V(-dir.z, 0, dir.x);
     const back = 1300, D = Math.hypot(M.x - c.x, M.z - c.z) + back, W = 2 * D * Math.tan(want.fov * Math.PI / 360) * (16 / 9) * 0.78, k = W / total;
     group.forEach((m, i) => {
       m.visible = on; if (!on) return;
-      const t = out((f - E9 - Math.abs(i - 2.5) * 2.2) / 46), base = lerp(M.y - 1450 - 900, M.y - 800, t), gone = clamp((f - b(14.4)) / 26, 0, 1);
+      const t = out((f - E9 - Math.abs(i - 2.5) * 2.2) / 46), base = lerp(M.y - 1450 - 900, M.y - 800, t), gone = clamp((f - b(14.0)) / 17, 0, 1);
       m.position.set(M.x + dir.x * back + right.x * m.userData.cx * k, base + gone * gone * 500, M.z + dir.z * back + right.z * m.userData.cx * k);
       m.scale.set(k, k, k); m.rotation.set(0, Math.atan2(-dir.x, -dir.z), 0); m.material.uniforms.o.value = clamp((f - E9) / 10, 0, 1) * (1 - gone);
     });

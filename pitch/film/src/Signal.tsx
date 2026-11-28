@@ -15,9 +15,9 @@ export const Signal: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ opacity: 1 - out, perspective: 1700, perspectiveOrigin: "52% 45%" }}>
       <AbsoluteFill style={{ background: "#05070b", opacity: 1 - inOut(prog(f, beat(6), beat(7.2))) }} />
-      <div style={{ position: "absolute", left: -330, top: -20, width: 2500, height: 1700, transform: `translate3d(${lerp(40, -70, u) - out * 300}px, ${lerp(24, -28, u) - out * 620}px, ${lerp(-60, 90, u) + out * 500}px) rotateY(${lerp(-19, -13, u)}deg) rotateX(${lerp(13, 9, u)}deg) rotateZ(-2.5deg)`, borderRadius: 260, background: "linear-gradient(160deg,#17191d 0%,#090a0d 30%,#050608 70%)", boxShadow: "inset 0 0 0 5px #34373d, inset 0 0 0 16px #0a0b0d, inset 0 0 0 18px rgba(255,255,255,.07), 0 0 140px rgba(90,120,200,.10)", opacity: open }}>
+      <div style={{ position: "absolute", left: -330, top: -20, width: 2500, height: 1700, transform: `translate3d(${lerp(70, -130, u) - out * 300}px, ${lerp(24, -28, u) - out * 620}px, ${lerp(-70, 150, u) + out * 500}px) rotateY(${lerp(-19, -13, u)}deg) rotateX(${lerp(13, 9, u)}deg) rotateZ(-2.5deg)`, borderRadius: 260, background: "linear-gradient(160deg,#17191d 0%,#090a0d 30%,#050608 70%)", boxShadow: "inset 0 0 0 5px #34373d, inset 0 0 0 16px #0a0b0d, inset 0 0 0 18px rgba(255,255,255,.07), 0 0 140px rgba(90,120,200,.10)", opacity: open }}>
         {/* the light along the glass edge */}
-        <div style={{ position: "absolute", inset: 0, borderRadius: 260, background: `linear-gradient(${lerp(96, 118, u)}deg, transparent ${lerp(24, 40, u)}%, rgba(170,195,255,.085) ${lerp(34, 52, u)}%, transparent ${lerp(46, 64, u)}%)` }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: 260, background: `linear-gradient(${lerp(96, 118, u)}deg, transparent ${lerp(6, 62, u)}%, rgba(170,195,255,.15) ${lerp(18, 74, u)}%, transparent ${lerp(32, 88, u)}%)` }} />
         <div style={{ position: "absolute", left: 860, top: 150, width: 760, height: 218, borderRadius: 109, background: "#000", boxShadow: "inset 0 0 0 2px rgba(255,255,255,.045)" }} />
         <div style={{ position: "absolute", left: 470, top: 190, fontFamily: SF, fontWeight: 600, fontSize: 118, color: "#fff", letterSpacing: -1 }}>9:41</div>
         <div style={{ position: "absolute", left: 1700, top: 182, width: 420, height: 160 }}>
