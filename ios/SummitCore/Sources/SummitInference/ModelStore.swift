@@ -3,13 +3,35 @@ import SummitContract
 
 /// The models on this device: where each artifact lives, whether it is complete, importing trained files, and
 /// whether an engine can run fully offline. Downloading is `ModelDownloader`; engines only ever read local files.
+///
+/// Two places, looked up in order: `directory` (writable: downloads, imports, Aristé's newer adapters) and
+/// `bundledDirectory` (read-only: the models shipped inside the app, `SummitAssets/models`). A file in the writable
+/// folder wins, so an adapter imported after shipping replaces the bundled one without a new build.
 public struct ModelStore: Sendable {
     public let directory: URL
+    public let bundledDirectory: URL?
     public let config: ModelConfig
 
-    public init(directory: URL, config: ModelConfig) {
+    public init(directory: URL, bundledDirectory: URL? = nil, config: ModelConfig) {
         self.directory = directory
+        self.bundledDirectory = bundledDirectory
         self.config = config
+    }
+
+    /// Where the artifact is present: the writable folder first, then the app bundle. nil when neither has it.
+    public func location(of artifactID: String) throws -> URL? {
+        for root in [directory] + [bundledDirectory].compactMap({ $0 }) {
+            if try status(of: artifactID, in: root) == .present {
+                return root.appending(path: try config.artifact(artifactID).path)
+            }
+        }
+        return nil
+    }
+
+    /// True when the artifact is served from the app bundle (read-only).
+    public func isBundled(_ artifactID: String) throws -> Bool {
+        guard let bundledDirectory, let url = try location(of: artifactID) else { return false }
+        return url.path.hasPrefix(bundledDirectory.path)
     }
 
     /// Creates the models folder and keeps it out of iCloud / Finder backups (gigabytes of re-downloadable files).
@@ -21,8 +43,10 @@ public struct ModelStore: Sendable {
         try url.setResourceValues(values)
     }
 
+    /// The artifact's file or folder: where it is present (writable folder first, then the app bundle), else
+    /// where it would be downloaded or imported to.
     public func url(of artifactID: String) throws -> URL {
-        directory.appending(path: try config.artifact(artifactID).path)
+        try location(of: artifactID) ?? directory.appending(path: try config.artifact(artifactID).path)
     }
 
     public enum Status: Sendable, Equatable {
@@ -32,9 +56,18 @@ public struct ModelStore: Sendable {
         case incomplete(String)
     }
 
+    /// Present if either place has it complete; otherwise the writable folder's status (missing / incomplete).
     public func status(of artifactID: String) throws -> Status {
+        if let bundledDirectory, try status(of: artifactID, in: bundledDirectory) == .present,
+           try status(of: artifactID, in: directory) != .present {
+            return .present
+        }
+        return try status(of: artifactID, in: directory)
+    }
+
+    func status(of artifactID: String, in base: URL) throws -> Status {
         let artifact = try config.artifact(artifactID)
-        let root = directory.appending(path: artifact.path)
+        let root = base.appending(path: artifact.path)
         let fm = FileManager.default
         guard fm.fileExists(atPath: root.path) else { return .missing }
         guard let files = artifact.source?.files else {
@@ -121,8 +154,9 @@ public struct ModelStore: Sendable {
         }
     }
 
+    /// Removes the writable copy only (the app bundle is read-only; the bundled copy then serves again).
     public func remove(_ artifactID: String) throws {
-        let target = try url(of: artifactID)
+        let target = directory.appending(path: try config.artifact(artifactID).path)
         if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
     }
 

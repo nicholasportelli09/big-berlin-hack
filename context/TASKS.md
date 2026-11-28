@@ -13,7 +13,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`.
 | ios | _name / agent_ | `lane/ios` | `ios/` except `ios/SummitCore/` (SwiftUI app, screens, mic + audio playback, JS bridge); imports `SummitCore` |
 | data | _name / agent_ | `lane/data` | `data/` (fetch + preprocess scripts; outputs go to `terrain/public/data/` via the script, see CONTRACT) |
 | pitch | _name / agent_ | `lane/pitch` | `pitch/` (slides, demo script, video) |
-| vision | _name / agent_ | `lane/vision` | `vision/` (crevasse photos + manifest with licences, distil vision config, eval vs base) |
+| vision | Wiktor + Claude (cloud) | `claude/project-thread-g2pxdq` | `vision/` (crevasse photos + manifest with licences, distil vision config, eval vs base) |
 | online | _name / agent_ | `lane/online` | `online/` (Tavily pre-trip research + cache format, Vonage incident sharing) |
 
 Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTRACT.md`, root config.
@@ -22,7 +22,7 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 
 | Task | Lane | Owner | Status | Notes |
 |---|---|---|---|---|
-| **New 28 Nov:** collect crevasse / no-hazard photos (open licence, credit per photo, test and train split by source) | vision | | todo | start now, it is the slow part; ~50-100 per class. 25 hazard photos already on `lane/content` (`data/content/hazard-photos/`) |
+| **New 28 Nov:** collect crevasse / no-hazard photos (open licence, credit per photo, test and train split by source) | vision | Wiktor + Claude | done | start now, it is the slow part; ~50-100 per class. 25 hazard photos already on `lane/content` (`data/content/hazard-photos/`) |
 | **New:** crevasse vision model on distil (`visual_task: true`, Qwen3.5 vision student, Kimi K3 teacher) + eval vs base | vision | | todo | distil-cli `references/visual-tasks.md`; label output, start `crevasse` vs `none` |
 | Decide the specialist models | all | Nicholas | done | 16:00: Controller, Emergency, Vision, Knowledge (`context/img/system-overview.png`) |
 | **New:** Tavily pre-trip research: fetch for the demo region, cache as a local file the Knowledge path can read offline | online | | todo | API key in `.env.local` as `TAVILY_API_KEY`; cache format goes in CONTRACT |
@@ -34,14 +34,15 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Gradium API key into `.env.local` | ios | Nicholas + Claude | done | in the main checkout's `.env.local`; tested 28 Nov (credits + one TTS call). Keys now start `gsk_` |
 | Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | Aristé | replaced | replaced by the router + specialists rows below (13:30); teacher check done (0.99, run log `model/summit-voice/log.md`), restart needed for the new tools; full plan in `context/MODEL-TRAINING.md` |
 | Import first trained model, `model/eval_local.py` vs base | model | Aristé | todo | Saturday evening; commands in SETUP.md |
-| Stage 1 on Wiktor's account: task router, emergency, controller (teacher check -> smoke -> 1,500 rows -> train) | model | Aristé (Claude Code) | doing | branch `lane/model`, `model/specialists/`; architecture in `context/ARCHITECTURE.md` |
-| Knowledge specialist on a second distil account (about $76) | model | Aristé (Claude Code) | todo | needs a teammate's distil sign-in in a profile on Wiktor's Mac (they approve a code on their phone) |
-| Vision interpreter: run the 0.8B describer on the hazard test photos, build the `assess_hazards` dataset | model | | todo | photos in `data/content/hazard-photos/` (`lane/content`); third account |
-| Test LoRA adapters for Qwen3.5 in llama.cpp (one base, adapter per model) | model | | todo | with the first trained adapter; fallback: one merged GGUF per model |
-| Import trained models, score each against its base model | model | | todo | per-model test sets in `model/specialists/<name>/upload/test.jsonl` |
+| Stage 1 on Wiktor's account: task router, emergency, controller (teacher check -> smoke -> 1,500 rows -> train) | model | Aristé (Claude Code) | done | branch `lane/model`, `model/specialists/`; architecture in `context/ARCHITECTURE.md` |
+| Knowledge specialist on a second distil account (about $76) | model | Aristé (Claude Code) | done | needs a teammate's distil sign-in in a profile on Wiktor's Mac (they approve a code on their phone) |
+| Vision interpreter: run the 0.8B describer on the hazard test photos, build the `assess_hazards` dataset | model | Aristé (Claude Code) | done | photos in `data/content/hazard-photos/` (`lane/content`); third account |
+| Test LoRA adapters for Qwen3.5 in llama.cpp (one base, adapter per model) | model | Aristé (Claude Code) | done | with the first trained adapter; fallback: one merged GGUF per model |
+| Import trained models, score each against its base model | model | Aristé (Claude Code) | done | per-model test sets in `model/specialists/<name>/upload/test.jsonl` |
 | Keep `shared/prompts/` equal to the frozen `TASK` prompts: `python3 scripts/sync_prompts.py` after every prompt change, push to main (synced 17:40 for router, controller, emergency, knowledge, vision v2) | model | Aristé | todo | see AGENTS.md section 2 and handoff 2026-11-28-1740-backend |
 | Backend 1: inference: llama.cpp + MLX engines behind one interface, model manager (adapter per role), router + specialist runner, model download/import (`summit-models`), tested on base models | backend | Nicholas + Claude Code | done | `ios/SummitCore/`; engine is config only (`Config/summit-models.json`, default llama.cpp); 34 tests incl. real models, offline |
-| Backend 2: voice: WhisperKit in, Phonon offline out, Gradium API online out with fallback | backend | Nicholas + Claude Code | review | `SummitWhisper`, `SummitPhonon`, `SummitGradium`, `FallbackSpeech`; offline round trip + live Gradium tested on the Mac; review pass running |
+| Backend 2: voice: WhisperKit in, Phonon offline out, Gradium API online out with fallback | backend | Nicholas + Claude Code | done | `SummitWhisper`, `SummitPhonon`, `SummitGradium`, `FallbackSpeech`; offline round trip + live Gradium tested on the Mac; review fixes in (short clips, shared loads, 24 kHz Gradium, fallback race, cooldown); 51 tests offline |
+| Backend: ship everything inside the app (`SummitAssets/`: models, WhisperKit, Phonon, data, API keys from `.env.local`), `SummitApp.fromBundle()` | backend | Nicholas + Claude Code | done | `summit-models bundle llama.cpp --out ios/App` + `summit-models secrets --env .env.local --out ios/App/SummitAssets`; tested read-only + offline; keys never in git |
 | Backend 3-5: local tools (GPS, terrain, SLF, knowledge, emergency, vision), Tavily + Vonage, integration | backend | Nicholas + Claude Code | todo | interfaces already in `SummitTools`, `SummitVision`, `SummitPartners` |
 | iOS pipeline: transcript -> router -> specialist(s) -> tool executor, adapters per request | ios | | todo | the backend pieces exist: `ModelManager`, `TaskRouter`, `SpecialistRunner`, `ToolRegistry` in `ios/SummitCore`; `shared/specialists.json`, `shared/prompts/`, CONTRACT section 1 |
 | Terrain: `trace_route` path planner on the height grid + hazard markers | terrain | Wiktor + Claude (cloud) | review | PR #6, branch `claude/project-thread-1ksvzn`; up to 3 lines, hazards from `assess_hazards` are routed around |

@@ -9,12 +9,46 @@ cd ios/SummitCore
 swift build                                   # Mac (needs the Metal toolchain once: xcodebuild -downloadComponent MetalToolchain)
 swift run summit-models status                # which model files are here, per engine
 swift run summit-models download llama.cpp    # or: download mlx  (sha256-checked, from Hugging Face)
-swift test --no-parallel                      # 48 tests; real-model and Gradium ones skip when files / key are missing
+swift test --no-parallel                      # 54 tests; real-model and Gradium ones skip when files / key are missing
 xcodebuild -scheme SummitCore -destination 'generic/platform=iOS' -derivedDataPath .build/xcode build   # iPhone
 ```
 
 Models live outside git in `$SUMMIT_MODELS_DIR` (Mac default `~/summit-assets/models/summit`; on the phone the
 app's Application Support folder).
+
+## Shipping to the iPhone: everything inside the app, nothing downloaded
+
+The app carries a `SummitAssets/` folder with every model, voice and data file (about 2.5 GB for llama.cpp:
+2B base, 0.8B vision + projector, WhisperKit, Phonon, any trained adapters, `shared/`, terrain data, knowledge
+packs) and the API keys. The phone never downloads anything.
+
+```sh
+cd ios/SummitCore
+swift run summit-models bundle llama.cpp --out ../App          # -> ios/App/SummitAssets (APFS clones: no extra disk)
+swift run summit-models secrets --env ../../.env.local --out ../App/SummitAssets   # keys, names printed, never values
+```
+
+In Xcode: drag `SummitAssets` into the app target as a **folder reference** (blue folder; set its Build Rules to
+"Apply Once to Folder" if Xcode shows it as a synchronized folder, so the `.mlpackage` files are copied as they are).
+Then in the app:
+
+```swift
+let summit = try SummitApp.fromBundle()                       // finds SummitAssets in the app
+let models = try summit.makeModels()                          // engine from the shipped config
+let ears = try summit.makeSpeechToText()                      // WhisperKit, primed with places.json names
+let voice = try summit.makeSpeech(connectivity: network)      // Gradium with the shipped key, Phonon offline
+```
+
+- Models are read straight from the read-only app bundle (llama.cpp and MLX map the files; WhisperKit's models are
+  already compiled). **Phonon** is copied once into `Application Support/SummitModels` on first launch, because
+  Core ML compiles next to it: a local copy (~160 MB, about 10 s on an iPhone 16 Pro the first time), no download.
+- Files imported later into `Application Support/SummitModels` (e.g. a newer adapter) win over the bundled ones.
+- **Keys** ship as `SummitAssets/secrets.json`, written from the build Mac's `.env.local`. Both `SummitAssets/` and
+  `secrets.json` are gitignored everywhere in the repo, so the keys and gigabytes never reach GitHub. Teammates
+  who build the app need their own `.env.local` (keys shared privately, not in git). Anyone with the app file can
+  read the keys out of it: rotate them after the event.
+- Tested: the bundle is built, made read-only, and the router, Phonon and WhisperKit run from it with the network
+  blocked (`AppBundleTests`).
 
 ## Two inference engines, one interface
 
@@ -75,8 +109,8 @@ tool's stored text -> FallbackSpeech -> GradiumSpeech (online)  or  PhononSpeech
 |---|---|---|
 | `SummitWhisper` | `WhisperSpeechToText(folder:settings:)`, `transcribe(AudioChunk) -> Transcript` (lowercased like the training data) | `voice/whisperkit` (`openai_whisper-base` + tokenizer), import from `~/summit-assets/ios/whisperkit` |
 | `SummitPhonon` | `PhononSpeech(folder:)`, Phonon 31M on the Neural Engine, 24 kHz chunks | `voice/phonon-31m-en`, import from `~/summit-assets/ios/Models` |
-| `SummitGradium` | `GradiumSpeech(apiKey:)`, Gradium API over a WebSocket, 48 kHz chunks | none; key from the app (Keychain) or `GRADIUM_API_KEY` |
-| `SummitVoice` | `FallbackSpeech(online:offline:connectivity:)`: Gradium when online, Phonon on no signal, an error, or no audio within 1.5 s; never repeats a half-spoken sentence; applies the no-"safe" rule | `AudioResampler` for any rate |
+| `SummitGradium` | `GradiumSpeech(apiKey:)`, Gradium API over a WebSocket; its 48 kHz is resampled, so chunks are 24 kHz like Phonon's | none; key from the app (Keychain) or `GRADIUM_API_KEY` |
+| `SummitVoice` | `FallbackSpeech(online:offline:connectivity:)`: Gradium when online, Phonon on no signal, an error, or no audio within 1.5 s; after an online failure Phonon for the next 45 s; never repeats a half-spoken sentence; applies the no-"safe" rule | `AudioResampler`, `StreamingResampler` |
 
 ```sh
 swift run summit-models import whisper-base-coreml ~/summit-assets/ios/whisperkit
@@ -84,8 +118,10 @@ swift run summit-models import phonon-31m-en ~/summit-assets/ios/Models
 ```
 
 Play the chunks with `PhononPlayer` (from the `ptts` package) or AVAudioEngine; each chunk carries its sample rate.
-WhisperKit is primed with place names (`Settings.vocabulary`), which makes it write "hörnli". It retries an empty
-result without the no-speech gate, then without the prompt (push-to-talk means the user did speak).
+WhisperKit is primed with place names (`Settings.vocabulary`), which makes it write "hörnli". Clips under 1.5 s are
+padded with silence (WhisperKit skips the last second of every clip, so "Zermatt" alone came back empty), and an
+empty result is retried once without the prompt (push-to-talk means the user did speak). Concurrent first calls
+share one model load (WhisperKit and Phonon).
 
 Measured on the MacBook Air M2 (not the iPhone): Phonon first audio 15-18 ms, about 20x real time; WhisperKit
 0.26-0.31 s per command after a one-time 10 s Core ML compile; Gradium first audio 0.4-1.9 s over Wi-Fi. Round trip

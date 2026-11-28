@@ -8,6 +8,8 @@ import SummitInference
 //   swift run summit-models download <artifact-id>      one artifact
 //   swift run summit-models import <artifact-id> <path> a trained adapter or model from Aristé
 //   swift run summit-models sha256 <file>
+//   swift run summit-models bundle llama.cpp|mlx --out <dir>   build <dir>/SummitAssets for the iPhone app
+//   swift run summit-models secrets --env <.env.local> --out <dir>/SummitAssets   API keys into the app
 //
 // Options: --models <dir> (default $SUMMIT_MODELS_DIR or ~/summit-assets/models/summit),
 //          --config <file> (default Config/summit-models.json). HF_TOKEN is used for private repos.
@@ -24,7 +26,7 @@ let positional: [String] = {
     var skip = false
     for a in arguments {
         if skip { skip = false; continue }
-        if a == "--models" || a == "--config" { skip = true; continue }
+        if ["--models", "--config", "--out", "--env", "--repo"].contains(a) { skip = true; continue }
         out.append(a)
     }
     return out
@@ -34,6 +36,16 @@ let environment = ProcessInfo.processInfo.environment
 let modelsDirectory = URL(fileURLWithPath: option("--models") ?? environment["SUMMIT_MODELS_DIR"]
     ?? NSHomeDirectory() + "/summit-assets/models/summit")
 let configURL = URL(fileURLWithPath: option("--config") ?? "Config/summit-models.json")
+
+/// The repo root: the first folder upwards from here with shared/tools.json.
+func findRepoRoot() -> String {
+    var url = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+    while url.path != "/" {
+        if FileManager.default.fileExists(atPath: url.appending(path: "shared/tools.json").path) { return url.path }
+        url = url.deletingLastPathComponent()
+    }
+    return FileManager.default.currentDirectoryPath
+}
 
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data("error: \(message)\n".utf8))
@@ -78,11 +90,36 @@ do {
         guard positional.count >= 3 else { fail("import <artifact-id> <path>") }
         try store.importArtifact(positional[1], from: URL(fileURLWithPath: positional[2]))
         print("imported \(positional[1]) -> \(try store.url(of: positional[1]).path)")
+    case "bundle":
+        guard positional.count >= 2, let engine = EngineKind(rawValue: positional[1]), let out = option("--out") else {
+            fail("bundle llama.cpp|mlx --out <dir>")
+        }
+        let repo = URL(fileURLWithPath: option("--repo") ?? findRepoRoot())
+        let manifest = try AppAssets.build(engine: engine, store: store, repoRoot: repo,
+                                           into: URL(fileURLWithPath: out))
+        print("\(out)/\(AppAssets.folderName): \(manifest.engine.rawValue), \(manifest.bytes / 1_048_576) MB")
+        print("  packed: \(manifest.artifacts.joined(separator: ", "))")
+        if !manifest.skippedAdapters.isEmpty {
+            print("  not trained yet (base model runs): \(manifest.skippedAdapters.joined(separator: ", "))")
+        }
+        print("  next: summit-models secrets --env <repo>/.env.local --out \(out)/\(AppAssets.folderName)")
+    case "secrets":
+        guard let env = option("--env"), let out = option("--out") else { fail("secrets --env <file> --out <SummitAssets>") }
+        let folder = URL(fileURLWithPath: out)
+        guard FileManager.default.fileExists(atPath: folder.appending(path: AppAssets.manifestName).path) else {
+            fail("\(out) is not a SummitAssets folder (run bundle first)")
+        }
+        let text = try String(contentsOf: URL(fileURLWithPath: env), encoding: .utf8)
+        let secrets = SummitSecrets.from(variables: SummitSecrets.parseEnvFile(text))
+        try secrets.write(to: folder.appending(path: AppAssets.secretsName))
+        // Names only, never values.
+        print("wrote \(AppAssets.secretsName) with: \(secrets.presentNames.isEmpty ? "no keys" : secrets.presentNames.joined(separator: ", "))")
     case "sha256":
         guard positional.count >= 2 else { fail("sha256 <file>") }
         print(try ModelDownloader.sha256(of: URL(fileURLWithPath: positional[1])))
     default:
-        print("usage: summit-models status | download <engine|artifact> | import <artifact> <path> | sha256 <file>")
+        print("usage: summit-models status | download <engine|artifact> | import <artifact> <path> | sha256 <file>"
+              + " | bundle <engine> --out <dir> | secrets --env <file> --out <SummitAssets>")
     }
 } catch {
     fail("\(error)")

@@ -124,19 +124,22 @@ public enum VoiceError: Error, Equatable, CustomStringConvertible {
 
 /// Online voice when there is signal, offline voice otherwise. Online is abandoned for this sentence, and the
 /// offline voice speaks it whole, when it fails or sends no audio within `firstAudioTimeout`. If the online voice
-/// fails after audio has started, the error is thrown (the app must not repeat half a sentence twice).
-/// Every sentence passes the wording rule (`Wording.check`) first.
+/// fails after audio has started, the error is thrown (the app must not repeat half a sentence twice). After an
+/// online failure the offline voice is used straight away for `onlineCooldown`, so weak signal does not cost
+/// `firstAudioTimeout` of silence on every sentence. Every sentence passes the wording rule (`Wording.check`).
 public struct FallbackSpeech: TextToSpeech {
     public let online: TextToSpeech
     public let offline: TextToSpeech
     public let connectivity: Connectivity
     public let firstAudioTimeout: Duration
+    public let onlineCooldown: Duration
+    let cooldown = OnlineCooldown()
     public var name: String { "\(online.name) / \(offline.name)" }
 
     public init(online: TextToSpeech, offline: TextToSpeech, connectivity: Connectivity,
-                firstAudioTimeout: Duration = .milliseconds(1500)) {
-        self.online = online; self.offline = offline
-        self.connectivity = connectivity; self.firstAudioTimeout = firstAudioTimeout
+                firstAudioTimeout: Duration = .milliseconds(1500), onlineCooldown: Duration = .seconds(45)) {
+        self.online = online; self.offline = offline; self.connectivity = connectivity
+        self.firstAudioTimeout = firstAudioTimeout; self.onlineCooldown = onlineCooldown
     }
 
     public func speak(_ text: String, onAudio: @escaping @Sendable (AudioChunk) -> Void) async throws -> SpeechReport {
@@ -144,15 +147,22 @@ public struct FallbackSpeech: TextToSpeech {
         guard await connectivity.isOnline() else {
             return try await offlineSpeak(checked, reason: "offline", onAudio: onAudio)
         }
-        let started = StartedFlag()
+        if cooldown.isCooling() {
+            return try await offlineSpeak(checked, reason: "online voice failed recently", onAudio: onAudio)
+        }
+        let gate = FirstAudioGate()
         do {
-            return try await withFirstAudioDeadline(started: started) {
-                try await online.speak(checked) { chunk in started.set(); onAudio(chunk) }
+            let report = try await withFirstAudioDeadline(gate: gate) {
+                try await online.speak(checked) { chunk in if gate.admit() { onAudio(chunk) } }
             }
+            cooldown.reset()
+            return report
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            if started.value { throw error }
+            if Task.isCancelled { throw CancellationError() }
+            cooldown.trip(for: onlineCooldown)
+            if gate.hasStarted { throw error }  // part of the sentence was played: do not say it twice
             return try await offlineSpeak(checked, reason: "\(online.name): \(error)", onAudio: onAudio)
         }
     }
@@ -165,15 +175,16 @@ public struct FallbackSpeech: TextToSpeech {
                             totalMilliseconds: r.totalMilliseconds, fallbackReason: reason)
     }
 
-    /// Runs `work`; if no audio has started after `firstAudioTimeout`, cancels it and throws `timedOut`.
-    private func withFirstAudioDeadline(started: StartedFlag,
+    /// Runs `work`; if no audio was admitted after `firstAudioTimeout`, closes the gate (no later chunk plays),
+    /// cancels it and throws `timedOut`.
+    private func withFirstAudioDeadline(gate: FirstAudioGate,
                                         _ work: @escaping @Sendable () async throws -> SpeechReport)
         async throws -> SpeechReport {
         try await withThrowingTaskGroup(of: SpeechReport?.self) { group in
             group.addTask { try await work() }
             group.addTask {
                 try await Task.sleep(for: firstAudioTimeout)
-                if !started.value { throw VoiceError.timedOut("first audio") }
+                if gate.abandon() { throw VoiceError.timedOut("first audio") }
                 return nil  // audio started in time: let the speech finish
             }
             while let next = try await group.next() {
@@ -184,11 +195,45 @@ public struct FallbackSpeech: TextToSpeech {
     }
 }
 
-final class StartedFlag: @unchecked Sendable {
+/// Decides, under one lock, whether online audio plays: the first chunk either gets in before the deadline or the
+/// deadline closes the gate first. Never both, so a fragment is never followed by the whole sentence offline.
+final class FirstAudioGate: @unchecked Sendable {
+    private enum State { case pending, started, abandoned }
     private let lock = NSLock()
-    private var started = false
-    func set() { lock.lock(); started = true; lock.unlock() }
-    var value: Bool { lock.lock(); defer { lock.unlock() }; return started }
+    private var state = State.pending
+
+    func admit() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        if state == .abandoned { return false }
+        state = .started
+        return true
+    }
+
+    func abandon() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard state == .pending else { return false }
+        state = .abandoned
+        return true
+    }
+
+    var hasStarted: Bool { lock.lock(); defer { lock.unlock() }; return state == .started }
+}
+
+/// Shared by every copy of a `FallbackSpeech` (it is a struct), so the cooldown survives being passed around.
+final class OnlineCooldown: @unchecked Sendable {
+    private let lock = NSLock()
+    private var until: ContinuousClock.Instant?
+
+    func isCooling() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard let until else { return false }
+        if ContinuousClock.now < until { return true }
+        self.until = nil
+        return false
+    }
+
+    func trip(for duration: Duration) { lock.lock(); until = .now + duration; lock.unlock() }
+    func reset() { lock.lock(); until = nil; lock.unlock() }
 }
 
 // MARK: - Placeholders and test doubles

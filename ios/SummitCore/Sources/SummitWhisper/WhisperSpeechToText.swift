@@ -26,6 +26,17 @@ public actor WhisperSpeechToText: SpeechToText {
     public let settings: Settings
     private var kit: WhisperKit?
     private var promptTokens: [Int]?
+    /// The one load in flight: concurrent first calls wait on it instead of each loading WhisperKit.
+    private var loading: Task<Loaded, Error>?
+
+    struct Loaded: @unchecked Sendable {
+        let kit: WhisperKit
+        let promptTokens: [Int]?
+    }
+
+    /// WhisperKit only decodes while more than its 1 s end clip (`windowClipTime`) is left, so a clip of 1 s or
+    /// less ("fly to zermatt") came back empty. Shorter recordings are padded with silence to this length.
+    static let minimumSamples = 24_000  // 1.5 s at 16 kHz
 
     public init(folder: URL, settings: Settings = Settings()) {
         self.folder = folder
@@ -43,6 +54,8 @@ public actor WhisperSpeechToText: SpeechToText {
     }
 
     public func unload() async {
+        loading?.cancel()
+        loading = nil
         await kit?.unloadModels()
         kit = nil
         promptTokens = nil
@@ -53,6 +66,9 @@ public actor WhisperSpeechToText: SpeechToText {
         let kit = try await instance()
         let input = try AudioResampler.resample(audio, to: 16_000)
         guard input.samples.count >= 1_600 else { throw VoiceError.noSpeech }  // under 0.1 s
+        let samples = input.samples.count < Self.minimumSamples
+            ? input.samples + [Float](repeating: 0, count: Self.minimumSamples - input.samples.count)
+            : input.samples
         // WhisperKit's own defaults (as whisperkit-cli) except language, prompt and special tokens: with
         // suppressBlank or withoutTimestamps forced on, the place-name prompt made it stop after the first word
         // on Gradium's voice ("fly").
@@ -60,16 +76,14 @@ public actor WhisperSpeechToText: SpeechToText {
             verbose: false, task: .transcribe, language: settings.language, temperature: 0,
             usePrefillPrompt: true, detectLanguage: settings.language == nil, skipSpecialTokens: true,
             promptTokens: promptTokens)
-        // Push-to-talk: the user meant to speak, so an empty answer is retried. Tested on Gradium's voice, Whisper
-        // base sometimes returns nothing: its no-speech gate drops the speech, or the place-name prompt makes it
-        // stop at once. Each step runs only when the one before came back empty.
-        var ungated = options
-        ungated.noSpeechThreshold = nil
+        // Push-to-talk: the user meant to speak, so an empty answer is retried once without the place-name
+        // prompt, which can make Whisper base stop at once on some voices. (WhisperKit 1.1.1 does not compute a
+        // no-speech probability, so a retry with the no-speech threshold off would change nothing.)
         var unprompted = options
         unprompted.promptTokens = nil
         var results: [TranscriptionResult] = []
-        for attempt in [options, ungated, unprompted] {
-            results = try await kit.transcribe(audioArray: input.samples, decodeOptions: attempt)
+        for attempt in promptTokens == nil ? [options] : [options, unprompted] {
+            results = try await kit.transcribe(audioArray: samples, decodeOptions: attempt)
             if !Self.text(of: results).isEmpty { break }
         }
         let raw = Self.text(of: results)
@@ -87,6 +101,29 @@ public actor WhisperSpeechToText: SpeechToText {
 
     private func instance() async throws -> WhisperKit {
         if let kit { return kit }
+        let task: Task<Loaded, Error>
+        if let loading {
+            task = loading
+        } else {
+            let folder = folder, vocabulary = settings.vocabulary
+            task = Task { try await Self.load(folder: folder, vocabulary: vocabulary) }
+            loading = task
+        }
+        do {
+            let loaded = try await task.value
+            if loading == task {  // still current: no unload() happened meanwhile
+                kit = loaded.kit
+                promptTokens = loaded.promptTokens
+                loading = nil
+            }
+            return loaded.kit
+        } catch {
+            if loading == task { loading = nil }  // a later call retries
+            throw error
+        }
+    }
+
+    private static func load(folder: URL, vocabulary: String?) async throws -> Loaded {
         let model = folder.appending(path: "openai_whisper-base")
         let tokenizers = folder.appending(path: "tokenizers")
         for required in [model.appending(path: "AudioEncoder.mlmodelc"),
@@ -96,13 +133,13 @@ public actor WhisperSpeechToText: SpeechToText {
         }
         let config = WhisperKitConfig(modelFolder: model.path, tokenizerFolder: tokenizers, verbose: false,
                                       logLevel: .error, prewarm: false, load: true, download: false)
-        let loaded = try await WhisperKit(config)
-        if let vocabulary = settings.vocabulary, !vocabulary.isEmpty, let tokenizer = loaded.tokenizer {
+        let kit = try await WhisperKit(config)
+        var prompt: [Int]?
+        if let vocabulary, !vocabulary.isEmpty, let tokenizer = kit.tokenizer {
             // Whisper's "initial prompt": earlier text the decoder conditions on, without special tokens.
-            promptTokens = tokenizer.encode(text: " " + vocabulary.trimmingCharacters(in: .whitespaces))
+            prompt = tokenizer.encode(text: " " + vocabulary.trimmingCharacters(in: .whitespaces))
                 .filter { $0 < tokenizer.specialTokens.specialTokenBegin }
         }
-        kit = loaded
-        return loaded
+        return Loaded(kit: kit, promptTokens: prompt)
     }
 }
