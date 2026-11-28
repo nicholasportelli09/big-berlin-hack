@@ -30,6 +30,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import build  # noqa: E402
 
+sys.path.insert(0, str(HERE / "vision"))
+import build_vision  # noqa: E402
+
+TASKS = dict(build.TASK, vision=build_vision.TASK)
+TOOLSETS = {**{k: [build.TOOLS[t] for t in v] for k, v in build.SPECIALIST_TOOLS.items()}, "vision": [build_vision.TOOL]}
+
 DEFAULTS = {name: {k: v["default"] for k, v in t["function"]["parameters"]["properties"].items() if "default" in v}
             for name, t in build.TOOLS.items()}
 
@@ -78,8 +84,8 @@ def norm(calls: list[dict]) -> list[dict]:
 
 
 def run_model(name: str, user: str, port: str, lora: int | None) -> tuple[str | list, dict, float]:
-    tools = None if name == "router" else [build.TOOLS[t] for t in build.SPECIALIST_TOOLS[name]]
-    msg, timings, secs = ask(port, build.TASK[name], user, tools, lora)
+    tools = None if name == "router" else TOOLSETS[name]
+    msg, timings, secs = ask(port, TASKS[name], user, tools, lora)
     if name == "router":
         return (msg.get("content") or "").strip(), timings, secs
     calls = norm([c["function"] for c in msg.get("tool_calls") or []])
@@ -111,7 +117,8 @@ def summary(label: str, model: str, rows_ok: list[tuple[str, bool]], timings: li
 
 
 def eval_model(name: str, a) -> dict:
-    rows = [json.loads(l) for l in (HERE / name / "upload" / "test.jsonl").open()]
+    test = HERE / name / "upload" / ("test_full.jsonl" if (HERE / name / "upload" / "test_full.jsonl").exists() else "test.jsonl")
+    rows = [json.loads(l) for l in test.open()]
     groups = json.loads((HERE / name / "test_groups.json").read_text())
     res, timings, secs = [], [], []
     for row, g in zip(rows, groups):
@@ -154,7 +161,7 @@ def eval_e2e(a) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("model", choices=["router", "controller", "emergency", "knowledge", "e2e"])
+    ap.add_argument("model", choices=["router", "controller", "emergency", "knowledge", "vision", "e2e"])
     ap.add_argument("--label", required=True)
     ap.add_argument("--port", default="8080")
     ap.add_argument("--lora", type=int, default=None, help="adapter id for this model (none = base)")
