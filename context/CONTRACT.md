@@ -41,8 +41,8 @@ Lookups read saved, sourced text from `data/content/` (on `lane/content`) and th
 `get_hazard_advice` (`hazard`), `get_first_aid` (`condition`), `get_gear_fix` (`item`, optional `problem`),
 `get_alpine_info` (`topic`); `get_my_position` (`info`: location, coordinates, heading) reads GPS and compass.
 
-`trace_route` (`to`, optional `from` default my_position, `avoid_marked_hazards` default false,
-`max_slope_deg` 25/30/35): the **terrain page** computes the walking path on the height grid; the model never
+`trace_route` (`to`, optional `from` default my_position, optional `via` and `avoid` (one place each, same
+enum as `to`: go through it, keep away from it), `avoid_marked_hazards` default false, `max_slope_deg` 25/30/35): the **terrain page** computes the walking path on the height grid; the model never
 gives coordinates. `assess_hazards` (`hazard`, `level`, `action`, optional `reroute_to`): the app reads the hazard
 card, marks the hazard ahead of the user, and on `go_around` / `turn_back` calls `trace_route` itself. Details:
 `context/ARCHITECTURE.md`. `analyze_camera` stays in the schema for older code; no specialist calls it.
@@ -175,10 +175,8 @@ request ends in. "Go" keeps the chosen line; it stays on the map in every view, 
 
 - `via`: a place from the place enum (or a list of them, in order) the line must pass. `avoid`: a place (or a
   list) the line keeps 400 m away from. Both optional. **The terrain page accepts them today** and the picker
-  sends them. They are **not in `shared/tools.json` yet**: Wiktor chose (28 Nov, 17:16) to teach them to the
-  Controller model, and that schema change lands in its own pull request together with the retrained Controller,
-  because the tool schema is part of the prompt the Controller was trained on. Until then a spoken request gets
-  `to` and `max_slope_deg` only.
+  sends them. In `shared/tools.json` they are one place each (Wiktor's decision, 28 Nov
+  17:16: the Controller model learns them); the page also takes a list.
 - New fixed spoken commands (`ui_action`, matched in the app like the others): `start_route` ("let's go",
   "start", "take this one"), `open_routes` also for "navigation" and "change destination", `clear_route` also for
   "end navigation". With no route on the map, `start_route` opens "Where to?".
