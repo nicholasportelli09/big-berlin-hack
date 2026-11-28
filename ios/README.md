@@ -3,8 +3,9 @@
 SwiftUI app. The 3D map is the bundled page from `terrain/`, shown in a web view in map-only mode; every button,
 card and screen on top of it is native SwiftUI in the brand kit's look (`brand/`). Works fully offline.
 
-> **Not built yet.** This code was written without Xcode at hand (28 Nov). It parses as Swift, but it has not been
-> compiled or run. Expect a few small compile fixes on the first build.
+> **Builds and launches.** First compile on 28 Nov, 16:31 (Xcode 27, iPhone 17 simulator, iOS 27): build succeeded
+> with no errors and the app started with the map and all controls. Not yet run on a real iPhone, and no screen
+> beyond the home map has been exercised in the simulator.
 
 ## Open and run
 
