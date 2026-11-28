@@ -6,9 +6,30 @@ public struct ToolContext: Sendable {
     public let resources: SummitResources
     public let location: LocationProvider
     public let now: @Sendable () -> Date
+    /// Places, height grid and knowledge packs, loaded once and shared.
+    public let data: RegionData
+    /// What the user said this turn, verbatim (the emergency report keeps it).
+    public let transcript: String?
 
-    public init(resources: SummitResources, location: LocationProvider, now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(resources: SummitResources, location: LocationProvider, now: @escaping @Sendable () -> Date = { Date() },
+                data: RegionData? = nil, transcript: String? = nil) {
         self.resources = resources; self.location = location; self.now = now
+        self.data = data ?? RegionData(resources: resources); self.transcript = transcript
+    }
+
+    /// The same context for another turn.
+    public func with(transcript: String?) -> ToolContext {
+        ToolContext(resources: resources, location: location, now: now, data: data, transcript: transcript)
+    }
+
+    /// The point a place argument names: the place's coordinates, or the GPS position for `my_position`.
+    public func point(for placeName: String) async throws -> (lat: Double, lon: Double, label: String) {
+        if placeName == PlaceIndex.myPosition {
+            let p = try await location.current()
+            return (p.latitude, p.longitude, "your position")
+        }
+        guard let place = try data.places().place(named: placeName) else { throw ToolError.failed("unknown place \(placeName)") }
+        return (place.lat, place.lon, place.name)
     }
 }
 

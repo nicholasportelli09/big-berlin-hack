@@ -76,6 +76,8 @@ let package = Package(
             dependencies: ["SummitContract", "SummitInference", "SummitTools"],
             resources: [.copy("Fixtures")]
         ),
+        // The local tools on the real region data (fast, no models).
+        .testTarget(name: "SummitToolsTests", dependencies: ["SummitTools", "SummitContract"]),
         // Real-model tests, one target per engine so each builds and runs on its own. They skip themselves when
         // the model files are not on the machine (SUMMIT_MODELS_DIR, default ~/summit-assets/models/summit).
         .testTarget(name: "SummitLlamaTests", dependencies: ["SummitLlama", "SummitInference", "SummitContract"]),

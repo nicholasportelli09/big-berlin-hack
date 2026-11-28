@@ -10,16 +10,22 @@ import Foundation
 public struct SummitResources: Sendable {
     public let root: URL
     public let modelsDirectory: URL
+    /// The knowledge packs. Default `root/data/content`; on the Mac it can point at a snapshot of `lane/content`
+    /// until the packs are merged into main (`SUMMIT_CONTENT_DIR`).
+    public let contentDirectory: URL?
 
-    public init(root: URL, modelsDirectory: URL? = nil) {
+    public init(root: URL, modelsDirectory: URL? = nil, contentDirectory: URL? = nil) {
         self.root = root
         self.modelsDirectory = modelsDirectory ?? root.appending(path: "models", directoryHint: .isDirectory)
+        self.contentDirectory = contentDirectory
     }
 
     public var toolsFile: URL { root.appending(path: "shared/tools.json") }
     public var specialistsFile: URL { root.appending(path: "shared/specialists.json") }
     public var terrainData: URL { root.appending(path: "terrain/public/data", directoryHint: .isDirectory) }
-    public var contentPacks: URL { root.appending(path: "data/content", directoryHint: .isDirectory) }
+    public var contentPacks: URL {
+        contentDirectory ?? root.appending(path: "data/content", directoryHint: .isDirectory)
+    }
 
     public func file(_ relativePath: String) -> URL { root.appending(path: relativePath) }
 
