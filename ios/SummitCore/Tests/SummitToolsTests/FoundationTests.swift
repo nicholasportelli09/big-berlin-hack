@@ -46,7 +46,8 @@ import Testing
     }
 
     @Test(.enabled(if: ToolPaths.hasContent)) func packsLoad() throws {
-        for pack in ContentPacks.Pack.allCases { _ = try ToolPaths.data.packs.pack(pack) }
+        // place_regions.json is optional: without it the bulletin region comes from slf_regions.geojson.
+        for pack in ContentPacks.Pack.allCases where pack != .placeRegions { _ = try ToolPaths.data.packs.pack(pack) }
         let crevasse = try #require(try ToolPaths.data.packs.entry(.hazards, id: "crevasse"))
         let card = ContentPacks.card(kind: "hazard", entry: crevasse)
         #expect(card.title == "Crevasses" && !card.summary.isEmpty && !card.sources.isEmpty)
