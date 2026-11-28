@@ -1,2 +1,6 @@
 xcuserdata/
 *.xcuserstate
+.device-engine.yml
+SummitDevice.xcodeproj/
+.engine-check.yml
+SummitEngineCheck.xcodeproj/

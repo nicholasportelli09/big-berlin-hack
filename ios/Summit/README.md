@@ -52,8 +52,10 @@ The app codes against the engine API in `EngineShim/AssistantEngine.swift` (the 
 
 On-device models (device builds only; llama.cpp ships no Simulator slice):
 
-1. Put the engine package at `ios/SummitEngine` (merge `ios-engine`) and run
-   `xcodegen generate --spec project-engine.yml`, then `sh Scripts/iphone.sh build`.
+1. Link the engine package into the device build:
+   `SUMMIT_ENGINE_PACKAGE=/path/to/ios/SummitEngine sh Scripts/iphone.sh build` (on this Mac:
+   `/Users/aristeguillochet/orca/workspaces/big-berlin-hack/ios-engine/ios/SummitEngine`). After the package is
+   merged to `ios/SummitEngine`, `xcodegen generate --spec project-engine.yml` links it permanently.
 2. Models: the app takes the first model list it finds: `Documents/Models/model-stacks.json`
    (`sh Scripts/iphone.sh models <folder>` copies a folder there), the engine benchmark's
    `Documents/SummitBenchmark/benchmark.json` (`stacks`), or `Models/` in the bundle

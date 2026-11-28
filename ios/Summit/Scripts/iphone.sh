@@ -15,7 +15,8 @@ set -eu
 # Device: a name, UDID or identifier from `xcrun devicectl list devices`; default: the only paired iPhone.
 # SUMMIT_MODEL_DIR=/path/to/models (with model-stacks.json) bundles the models into the build instead; the app
 # looks in Documents/Models, then Documents/SummitBenchmark (the engine benchmark's files), then the bundle.
-# On-device models need the engine package: `xcodegen generate --spec project-engine.yml` before `build`.
+# On-device models need the engine package: SUMMIT_ENGINE_PACKAGE=/path/to/SummitEngine links it into `build`
+# (e.g. the ios-engine worktree's ios/SummitEngine); without it the app runs the scripted DemoEngine.
 
 app=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 archive="$app/build/device/Summit.xcarchive"
@@ -51,12 +52,38 @@ build() {
     signing_team=$(team)
     test -n "$signing_team" || { echo "iphone.sh: no Apple Development certificate in the keychain" >&2; exit 1; }
     mkdir -p "$app/build/device"
+    project="$app/Summit.xcodeproj"
+    if [ -n "${SUMMIT_ENGINE_PACKAGE:-}" ]; then
+        package=$(cd "$SUMMIT_ENGINE_PACKAGE" && pwd)
+        test -f "$package/Package.swift" || { echo "iphone.sh: no Package.swift in $package" >&2; exit 1; }
+        # A throwaway spec (gitignored) so Summit.xcodeproj stays the Simulator project.
+        cat > "$app/.device-engine.yml" <<EOF
+include:
+  - project.yml
+name: SummitDevice
+packages:
+  SummitEngine:
+    path: $package
+targets:
+  Summit:
+    dependencies:
+      - package: SummitEngine
+        product: SummitEngine
+EOF
+        (cd "$app" && xcodegen generate --quiet --spec .device-engine.yml)
+        project="$app/SummitDevice.xcodeproj"
+        echo "Linking SummitEngine from $package"
+    fi
     echo "Signing with team $signing_team; log: build/device/archive.log"
-    xcodebuild archive -project "$app/Summit.xcodeproj" -scheme Summit -configuration Release \
+    xcodebuild archive -project "$project" -scheme Summit -configuration Release \
         -destination 'generic/platform=iOS' -archivePath "$archive" -derivedDataPath "$app/build/device/dd" \
         -allowProvisioningUpdates DEVELOPMENT_TEAM="$signing_team" CODE_SIGN_STYLE=Automatic \
         > "$app/build/device/archive.log" 2>&1 || { grep -E "error:" "$app/build/device/archive.log" >&2; exit 1; }
     codesign --verify --deep --strict "$bundle"
+    if [ -n "${SUMMIT_ENGINE_PACKAGE:-}" ]; then
+        test -d "$bundle/Frameworks/llama.framework" || {
+            echo "iphone.sh: the build has no llama.framework; is Vendor/llama.xcframework staged in the package?" >&2; exit 1; }
+    fi
     echo "Signed: $bundle"
 }
 
