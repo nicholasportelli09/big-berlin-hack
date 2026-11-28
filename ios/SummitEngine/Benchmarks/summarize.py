@@ -1,6 +1,6 @@
 """Print the key numbers of SUMMIT benchmark JSONL lines (stdlib only).
 
-  python3 -I Benchmarks/summarize.py results/iphone16pro-....jsonl [--requests]
+  python3 -I Benchmarks/summarize.py results/<file>.jsonl [--requests | --all-requests]
 """
 from __future__ import annotations
 
@@ -43,7 +43,10 @@ def show(report: dict, requests: bool) -> None:
         print(f"    {group}: {score}")
     if not requests:
         return
-    for request in report["requests"]:
+    shown = report["requests"] if requests == "all" else report["requests"][:40]
+    if len(shown) < len(report["requests"]):
+        print(f"  (first {len(shown)} of {len(report['requests'])} requests; --all-requests prints every one)")
+    for request in shown:
         stages = ", ".join(
             f"{s['role']}[{s['model_source']}] {s['prompt_tokens']}+{s['generated_tokens']} tok "
             f"{s['prefill_ms']:.0f}+{s['decode_ms']:.0f} ms" for s in request["stages"])
@@ -56,8 +59,8 @@ def show(report: dict, requests: bool) -> None:
 
 
 def main(paths: list[str]) -> int:
-    requests = "--requests" in paths
-    for path in [p for p in paths if p != "--requests"]:
+    requests = "all" if "--all-requests" in paths else "--requests" in paths
+    for path in [p for p in paths if not p.startswith("--")]:
         with open(path, encoding="utf-8") as handle:
             for line in handle:
                 if line.strip():

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Build the benchmark app, install it on the connected iPhone, copy the suite into the app's Documents,
-# run it in a fresh process, and copy the JSONL result back.
+# Build the benchmark app, install it on the connected iPhone, copy the suite into the app's Documents, run
+# each manifest in a fresh process, and copy the JSONL results back.
 #
-#   sh Benchmarks/run-iphone.sh <suite-dir> [manifest.json]
+#   sh Benchmarks/run-iphone.sh <suite-dir> [manifest.json ...]     (default benchmark.json)
 #
-# The suite directory holds benchmark.json (or the given manifest) and every file it names. Unchanged files
-# already on the phone are not copied again. Environment overrides: SUMMIT_DEVICE (devicectl identifier),
+# The suite directory holds the manifests and every file they name. Unchanged files already on the phone are
+# not copied again. Environment overrides: SUMMIT_DEVICE (devicectl identifier),
 # SUMMIT_TEAM (signing team, default Z9GMQ54D7R), SUMMIT_BUNDLE_ID, SUMMIT_SKIP_BUILD=1, SUMMIT_RESULTS.
 #
 # The bundle id defaults to the SUMMIT app's own (app.summit.alpine): a free team may have only three of its
@@ -13,8 +13,9 @@
 # replaces the benchmark app; copy the results off first (this script does).
 set -eu
 
-SUITE=$(cd "${1:?usage: run-iphone.sh <suite-dir> [manifest.json]}" && pwd)
-MANIFEST=${2:-benchmark.json}
+SUITE=$(cd "${1:?usage: run-iphone.sh <suite-dir> [manifest.json ...]}" && pwd)
+shift
+MANIFESTS=${*:-benchmark.json}
 PACKAGE=$(cd "$(dirname "$0")/.." && pwd)
 BUNDLE_ID=${SUMMIT_BUNDLE_ID:-app.summit.alpine}
 TEAM=${SUMMIT_TEAM:-Z9GMQ54D7R}
@@ -24,7 +25,9 @@ RESULTS=${SUMMIT_RESULTS:-$PACKAGE/Benchmarks/results}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/summit-iphone.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
-test -f "$SUITE/$MANIFEST" || { echo "missing $SUITE/$MANIFEST" >&2; exit 1; }
+for MANIFEST in $MANIFESTS; do
+    test -f "$SUITE/$MANIFEST" || { echo "missing $SUITE/$MANIFEST" >&2; exit 1; }
+done
 test -f "$PACKAGE/Vendor/llama.xcframework/Info.plist" || {
     echo "missing Vendor/llama.xcframework (see README: stage the b12359 XCFramework)" >&2; exit 1; }
 
@@ -109,30 +112,35 @@ except (OSError, ValueError):
 sent[name] = sha
 json.dump(sent, open(path, "w"), indent=1, sort_keys=True)' "$STATE" "$name" "$sha"
 done < "$WORK/to-copy.txt"
-# The manifest is small: always send the current one.
-xcrun devicectl device copy to --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
-    --domain-identifier "$BUNDLE_ID" --source "$SUITE/$MANIFEST" \
-    --destination "Documents/SummitBenchmark/$MANIFEST" >/dev/null
+# Manifests are small: always send the current ones.
+for MANIFEST in $MANIFESTS; do
+    xcrun devicectl device copy to --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
+        --domain-identifier "$BUNDLE_ID" --source "$SUITE/$MANIFEST" \
+        --destination "Documents/SummitBenchmark/$MANIFEST" >/dev/null
+done
 
-# 5. Run in a fresh process and wait for it to exit.
-STAMP=$(date +%Y%m%d-%H%M%S)
-OUTPUT="${MANIFEST%.json}-$STAMP.jsonl"
-echo "running $MANIFEST on the phone (output $OUTPUT)"
-# "--" keeps devicectl from reading the app's arguments as its own short options.
-xcrun devicectl device process launch --device "$SUMMIT_DEVICE" --terminate-existing --console \
-    "$BUNDLE_ID" -- -summit-benchmark -summit-manifest "$MANIFEST" -summit-output "$OUTPUT" || true
-
-# 6. Copy the result back and summarise it.
+# 5. Each manifest in a fresh process (a cold load each time); copy every result back and summarise it.
 mkdir -p "$RESULTS"
-xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
-    --domain-identifier "$BUNDLE_ID" --source "Documents/SummitBenchmark/$OUTPUT" \
-    --destination "$RESULTS/$OUTPUT" >/dev/null || {
-    echo "the app wrote no $OUTPUT: see its console output above (a crash, or iOS ending it for memory)" >&2
-    exit 1; }
-INFO="${OUTPUT%.jsonl}.run-info.json"
-xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
-    --domain-identifier "$BUNDLE_ID" --source "Documents/SummitBenchmark/$INFO" \
-    --destination "$RESULTS/$INFO" >/dev/null 2>&1 || true
-echo "result: $RESULTS/$OUTPUT"
-test -f "$RESULTS/$INFO" && cat "$RESULTS/$INFO"
-python3 -I "$PACKAGE/Benchmarks/summarize.py" "$RESULTS/$OUTPUT" --requests
+FAILED=""
+for MANIFEST in $MANIFESTS; do
+    OUTPUT="${MANIFEST%.json}-$(date +%Y%m%d-%H%M%S).jsonl"
+    echo "running $MANIFEST on the phone (output $OUTPUT)"
+    # "--" keeps devicectl from reading the app's arguments as its own short options.
+    xcrun devicectl device process launch --device "$SUMMIT_DEVICE" --terminate-existing --console \
+        "$BUNDLE_ID" -- -summit-benchmark -summit-manifest "$MANIFEST" -summit-output "$OUTPUT" || true
+    if ! xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
+        --domain-identifier "$BUNDLE_ID" --source "Documents/SummitBenchmark/$OUTPUT" \
+        --destination "$RESULTS/$OUTPUT" >/dev/null; then
+        echo "the app wrote no $OUTPUT: see its console output above (a crash, or iOS ending it for memory)" >&2
+        FAILED="$FAILED $MANIFEST"
+        continue
+    fi
+    INFO="${OUTPUT%.jsonl}.run-info.json"
+    xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
+        --domain-identifier "$BUNDLE_ID" --source "Documents/SummitBenchmark/$INFO" \
+        --destination "$RESULTS/$INFO" >/dev/null 2>&1 || true
+    echo "result: $RESULTS/$OUTPUT"
+    test -f "$RESULTS/$INFO" && cat "$RESULTS/$INFO" && echo
+    python3 -I "$PACKAGE/Benchmarks/summarize.py" "$RESULTS/$OUTPUT" --requests
+done
+test -z "$FAILED" || { echo "no result for:$FAILED" >&2; exit 1; }
