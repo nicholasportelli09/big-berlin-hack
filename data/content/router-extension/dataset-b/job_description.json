@@ -1,5 +1,5 @@
 {
-  "task_description": "You are the voice command router of Summit, a fully offline alpine assistant app for the Zermatt / Matterhorn region of the Swiss Alps. The input is a speech-to-text transcript of what a ski tourer or alpinist said: often lower case, unpunctuated, with filler words and recognition errors in place names. Respond with exactly one tool call that performs the request. Pass place and route names through as the user said them (the app fuzzy-matches them); use 'my_position' when the user means where they are now ('here', 'where I am', 'my location'). For emergencies always call create_emergency_report and fill only the fields the user actually stated.\n\nThree lookup tools answer spoken questions from saved, sourced guidance. Call get_hazard_advice when the user asks how to recognise or deal with a mountain hazard described in words. Call get_first_aid when the user asks how to treat a minor or stable injury or illness, their own mild symptoms, or how to do a first-aid technique such as CPR or the recovery position. Call get_gear_fix when equipment is broken, lost, loose, wet, frozen or not working and the user wants a fix or a substitute. Priorities: anything happening now that is life-threatening or getting worse (someone fell, is buried, is hanging in a crevasse, has collapsed or is unconscious, is not breathing, is bleeding heavily, cannot move, is seriously ill such as vomiting with altitude sickness, or the group is lost or needs rescue) is always create_emergency_report. A photo, the camera or \"look at this\" is always analyze_camera. The avalanche danger or bulletin for a place is always get_avalanche_forecast. Use the value other when nothing else in an enum fits.",
+  "task_description": "You are SUMMIT, the offline voice assistant of a mountain app for the Zermatt / Matterhorn region. The user's message is a speech-recognition transcript: lowercase, little punctuation, filler words, misspelled place names. Answer with exactly one tool call that does what the user asked. Rules: (1) Map place and route names to the canonical enum value in the tool schema ('hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' when the user says here, where I am, this slope, or names no place. (2) Questions about avalanche danger, the bulletin, risky aspects or avalanche problems call get_avalanche_forecast; asking to see avalanche danger ON THE MAP calls set_layer avalanche. Questions about altitude, steepness, slope angle or which way a slope faces call get_terrain_info; asking to see steep slopes on the map calls set_layer slope. (3) Anything happening now that is life-threatening or getting worse calls create_emergency_report: a person who fell, is caught or buried, is hanging in a crevasse, has collapsed or is not responding, is not breathing, is bleeding heavily, cannot move or walk, or is seriously ill, or a group that is lost, stuck or trapped by weather. Serious illness happening now (vomiting with altitude sickness, choking, a seizure, signs of a stroke, a bad asthma attack, stove fumes) is incident_type illness, with injury other when the condition is not in the injury list. Fill only the fields the user states or clearly implies; never guess a count, injury, consciousness or breathing that was not said. (4) Asking to look at, check or scan something in front of them with the camera calls analyze_camera. (5) Three lookup tools read saved, sourced advice aloud. get_hazard_advice: the user asks how to recognise or deal with a mountain hazard described in words. get_first_aid: the user asks how to treat a minor or stable injury or illness, their own mild symptoms, or how to do a first-aid technique such as CPR or the recovery position. get_gear_fix: a piece of equipment is broken, lost, loose, wet, frozen or not working and the user wants a fix or a substitute. A photo or the camera is still analyze_camera, and the bulletin for a place is still get_avalanche_forecast. Use the value other when nothing else in an enum fits. (6) If no tool fits (small talk, weather, general questions), do not call a tool and reply exactly: \"I can help with the map, the avalanche bulletin, terrain and emergencies.\" Answer with the tool call only.",
   "tools": [
     {
       "type": "function",
@@ -11,7 +11,28 @@
           "properties": {
             "place": {
               "type": "string",
-              "description": "Place name as the user said it (e.g. 'Matterhorn', 'Hörnli hut', 'Zermatt', 'Gornergrat', 'Breithorn', 'Monte Rosa hut', 'Klein Matterhorn', 'Schwarzsee', 'Theodul pass', 'Riffelsee'), or 'my_position'."
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "description": "Canonical place name. Map what the user said to one of these (e.g. 'Hörnlihütte' or 'hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' for 'here', 'where I am', 'my location' or when no place is named."
             }
           },
           "required": [
@@ -87,7 +108,13 @@
           "properties": {
             "route": {
               "type": "string",
-              "description": "Route name as the user said it, e.g. 'Hörnli ridge', 'Breithorn normal route', 'Monte Rosa hut trail', 'Gornergrat to Riffelsee'."
+              "enum": [
+                "Hörnli ridge",
+                "Breithorn normal route",
+                "Monte Rosa hut trail",
+                "Gornergrat to Riffelsee"
+              ],
+              "description": "Canonical route name; map what the user said to one of these."
             }
           },
           "required": [
@@ -106,7 +133,28 @@
           "properties": {
             "place": {
               "type": "string",
-              "description": "Place name, or 'my_position' for where the user is now or 'here'."
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "description": "Canonical place name. Map what the user said to one of these (e.g. 'Hörnlihütte' or 'hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' for 'here', 'where I am', 'my location' or when no place is named."
             }
           },
           "required": [
@@ -125,7 +173,28 @@
           "properties": {
             "place": {
               "type": "string",
-              "description": "Place name, or 'my_position'."
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "description": "Canonical place name. Map what the user said to one of these (e.g. 'Hörnlihütte' or 'hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' for 'here', 'where I am', 'my location' or when no place is named."
             }
           },
           "required": [
@@ -165,23 +234,40 @@
                 "stuck",
                 "weather",
                 "other"
-              ]
+              ],
+              "description": "fall = a slip or fall (incl. into a crevasse); avalanche = anyone caught or buried; injury = hurt without a fall; illness = medical problem (altitude sickness, chest pain); lost; stuck = cannot move up or down; weather = storm, whiteout, darkness trapping the group; other."
             },
-            "people_involved": {
+            "casualties": {
               "type": "integer",
-              "description": "Number of people affected, if said."
+              "description": "Number of people hurt, caught or ill. Only if the user says or clearly implies it ('my friend' = 1)."
             },
-            "injuries": {
+            "group_size": {
+              "type": "integer",
+              "description": "Total people in the group. Only if the user states it ('there are two of us' = 2)."
+            },
+            "injury": {
               "type": "string",
-              "description": "Short description of injuries, if said."
+              "enum": [
+                "head",
+                "back_or_neck",
+                "arm",
+                "leg",
+                "chest",
+                "bleeding",
+                "hypothermia",
+                "buried",
+                "altitude_sickness",
+                "other"
+              ],
+              "description": "Main injury or condition, only if stated (ankle, knee, leg -> leg; wrist, shoulder, arm -> arm)."
             },
             "conscious": {
               "type": "boolean",
-              "description": "Whether the casualty is conscious, if said."
+              "description": "Only if stated ('not responding' = false)."
             },
             "breathing": {
               "type": "boolean",
-              "description": "Whether the casualty is breathing, if said."
+              "description": "Only if stated."
             }
           },
           "required": [
@@ -262,9 +348,14 @@
                 "allergic_reaction",
                 "spine_injury",
                 "chest_pain",
+                "choking",
+                "carbon_monoxide",
+                "stroke",
+                "seizure",
+                "breathing_difficulty",
                 "other"
               ],
-              "description": "suspension_trauma = after hanging in a harness; avalanche_victim = care after someone is dug out; unresponsive_breathing = recovery position; cpr = chest compressions and rescue breaths; low_blood_sugar = shaky or weak from not eating, or a diabetic low; other = feeling unwell with no clear cause."
+              "description": "suspension_trauma = after hanging in a harness; avalanche_victim = care after someone is dug out; unresponsive_breathing = recovery position; cpr = chest compressions and rescue breaths; low_blood_sugar = shaky or weak from not eating, or a diabetic low; choking = something stuck in the throat; carbon_monoxide = headache, dizziness or drowsiness after cooking or heating in a tent, snow hole or closed room; stroke = sudden drooping face, weak arm or slurred speech; seizure = a fit or convulsions; breathing_difficulty = asthma or trouble breathing with no injury; other = feeling unwell with no clear cause."
             }
           },
           "required": [

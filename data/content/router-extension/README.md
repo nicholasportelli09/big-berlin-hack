@@ -1,6 +1,6 @@
-# Router extension: three lookup tools (proposal)
+# Router extension: three lookup tools (proposal, dataset B)
 
-Wiktor wants Summit to also answer hazard, first-aid and broken-gear questions by voice. The eight map tools in
+Wiktor wants Summit to also answer hazard, first-aid and broken-gear questions by voice. The eight tools in
 `shared/tools.json` can't route those, so this folder proposes three lookup tools and the rows to train them. The
 contract change is a separate commit in the same PR, so the team can take it or drop it.
 
@@ -12,55 +12,61 @@ contract change is a separate commit in the same PR, so the team can take it or 
 
 The enum values are the entry ids in those packs (see `data/content/SCHEMA.md`). Still one tool call per command.
 
-Routing rules, also appended to the distil task description (`task_description_addendum.txt`): anything
-life-threatening or getting worse right now goes to `create_emergency_report`, a photo or "look at this" goes to
-`analyze_camera`, and the bulletin for a place goes to `get_avalanche_forecast`. The lookup tools cover "how do I…"
-questions, minor or stable injuries, the user's own mild symptoms, and gear problems.
+## Dataset B, ready to upload
 
-## Ready to upload: `dataset-b/`
+`dataset-b/` is the team's seed set from `model/seed/` (100 train, 50 test, untouched) plus 356 rows for the
+lookup tools and their boundaries, in the same format as `model/distil/`:
 
-`dataset-b/` is the full 11-tool distil dataset: the team's base set from `model/distil/` (on `lane/prep`, commit
-`ff361fd`, already uploaded as `b01c48d5…`) plus the rows in this folder.
-
-| | Rows | Base | Extension |
+| | Rows | Team seed | This folder |
 | --- | --- | --- | --- |
-| train | 258 | 80 | 178 |
-| test | 178 | 30 | 148 |
+| train | 295 | 100 | 195 |
+| test | 211 | 50 | 161 |
 
 ```sh
-distil dataset create --data data/content/router-extension/dataset-b          # free; prints the dataset id
-distil dataset generate-synthetic-data-train <dataset id>                    # check the price it shows first
+python3 data/content/router-extension/build_dataset_b.py     # rebuild after any change to model/seed or shared/tools.json
 ```
 
-If `model/distil/` changes, rebuild it: `python3 merge_dataset.py <repo>/model/distil dataset-b`, then
-`python3 merge_dataset.py --check dataset-b`.
+Then upload `data/content/router-extension/dataset-b` instead of `model/distil` (same distil-cli steps as in
+`context/SETUP.md`). `config.yaml` is `model/distil/config.yaml` plus three tool-mutator values and two validation
+rules; the task description is `model/build_distil.py`'s with rule 3 narrowed to emergencies happening now and a new
+rule 5 for the lookup tools. `model/eval_local.py` reads `model/distil/`; to score B locally, point its `DATASET` at
+`data/content/router-extension/dataset-b`, and report the team's 50 test rows separately from the 161 new ones.
+
+## Routing rules (in the task description)
+
+- Anything happening now that is life-threatening or getting worse is `create_emergency_report`: someone fell, is
+  buried, is hanging in a crevasse, has collapsed, is not breathing, bleeds heavily, cannot walk, is seriously ill,
+  or the group is lost or stuck. Serious illness (choking, a seizure, stroke signs, a bad asthma attack, stove fumes)
+  is `incident_type` `illness` with `injury` `other`.
+- The lookup tools take "how do I…" questions, minor or stable injuries, the user's own mild symptoms, and gear
+  problems. "i twisted my ankle but i can still walk on it" is `get_first_aid` `sprain`; the team's "i twisted my
+  ankle and can't walk down" stays an emergency.
+- A photo or "look at this" is `analyze_camera`; the bulletin for a place is `get_avalanche_forecast`.
 
 ## How the rows were made and checked
 
-- `make_rows.py` writes `extra_train.jsonl` and `extra_test.jsonl` from two sources: the hand-written lists in the
-  script, and `generated_rows.json` (writer agents, one per tool group).
-- Every generated label was checked by an adversarial judge per batch, then a cross-batch auditor compared all rows
-  with the base set. The auditor also dropped 7 hand-written rows that paraphrased base rows.
-- Then two independent labellers per row labelled all 326 extension rows from the text alone, without seeing the
-  labels. Both matched the label exactly on 322 rows. On the other 4, both labellers agreed with each other; 3 were
-  relabelled and 1 kept with a clearer tool hint (a boot sole coming off is `damaged`, as in the gear pack).
-- Conventions match `model/distil/`: place and route names copied as spoken (lower case, recognition errors kept),
-  `my_position` for here, `people_involved` only when a number is said. About 1 row in 6 is written exactly as
-  whisper prints it (sentence case, digits), and real mis-hearings from the Mac test are used ("hunley heart",
-  "bright horn", "kravast", "i sent breathing").
-- `merge_dataset.py --check` validates every row: one call, known tool, required arguments, types, enum values, no
-  test text in train. A token-overlap scan found no test row that copies a train row.
+- Writer agents wrote rows per tool group; an adversarial judge checked every label per batch, then a cross-batch
+  auditor compared all rows with the base set and dropped 7 that paraphrased base rows.
+- Two independent labellers then labelled every row from the text alone, without the labels: 322 of 326 matched
+  exactly, and the 32 rows for the five new first-aid conditions matched 32 of 32.
+- On 28 Nov the rows moved to `main`'s conventions (Nicholas's commit of 27 Nov 23:31): canonical place and route
+  enums, and `casualties` ("my friend" = 1), `group_size` (only when the group is counted), `injury` (enum),
+  `conscious`, `breathing`. Two rows naming places outside the enum (Stockhorn, Riffelalp) were dropped.
+- About 1 row in 6 is written as whisper prints it (sentence case, digits), and real mis-hearings from the Mac test
+  are kept in the text ("hunley heart", "bright horn", "kravast", "i sent breathing").
+- `build_dataset_b.py` validates every call against the schema (tool, required fields, types, enums) and checks for
+  duplicate utterances across all four seed files. A token-overlap scan against `model/seed/` found five similar
+  pairs with different tools, all intended contrasts (sprain you can walk on vs can't walk down).
 
 ## Files
 
-- `tools_extension.json`: the three tool definitions, in the same format as `shared/tools.json`.
-- `task_description_addendum.txt`: routing rules appended to the distil task description.
-- `generated_rows.json`, `make_rows.py`, `extra_train.jsonl`, `extra_test.jsonl`: the extension rows.
-- `merge_dataset.py`: builds and checks an 11-tool dataset from the 8-tool one (standard library only).
+- `tools_extension.json`: the three tool definitions (also in `shared/tools.json` in this PR).
+- `seed_train.jsonl`, `seed_test.jsonl`: the rows, in `model/seed/` format (`utterance`, `call`).
+- `build_dataset_b.py`: builds and checks `dataset-b/` (standard library only; imports `model/build_distil.py`).
 - `dataset-b/`: the built dataset.
 
 ## Trade-off to check on Saturday
 
-Eleven tools and larger enums make the task harder for a 270M model. Compare tuned vs base on the test set, and
-look at the map-tool rows separately: if they get worse, ship the 8-tool model (`b01c48d5…`) and offer the lookups
-from a menu.
+Eleven tools and enums of up to 29 values make the task harder. Compare tuned vs base on the test set, and look at
+the team's 50 rows separately: if the eight map and emergency tools get worse, train on `model/distil/` and offer
+the lookups from a menu instead.
