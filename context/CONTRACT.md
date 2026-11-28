@@ -57,7 +57,7 @@ All in `terrain/public/data/` (bundled into the app, no network):
 | `trails.png` | RGBA overlay 4000x3111, swisstopo hiking trails (WMS `ch.swisstopo.swisstlm3d-wanderwege`) |
 | `skitouring.png` | RGBA overlay 4000x3111, swisstopo ski-touring routes (WMS `ch.swisstopo-karto.skitouren`) |
 | `places.json` | `[{ name, aliases: string[], lat, lon, elevation_m, kind: "peak"|"hut"|"village"|"lift"|"pass"|"lake" }]` |
-| `routes.geojson` | NOT MADE YET: LineStrings for the 4 enum routes, `properties: { name, length_km, ascent_m, difficulty }` |
+| `routes.geojson` | LineStrings of `[lon, lat, elevation_m]` for the 4 enum routes, `properties: { name, length_km, ascent_m, difficulty }` plus `descent_m`, `spoken_summary`, `time`, `requires`, `dangers`, `hazard_ids`, `from`, `to`, `sources` (built by `data/routes/build_routes.py`) |
 | `slf_bulletin.json` | raw SLF CAAML JSON as downloaded, plus `fetched_at` |
 | `slf_regions.geojson` | SLF warning regions (149 polygons, names in de/fr/it/en) |
 | `slf_bulletin.geojson` | the bulletin on region polygons (with fill colour per danger level) |
