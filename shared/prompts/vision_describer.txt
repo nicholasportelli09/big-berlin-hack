@@ -1,1 +1,4 @@
-Describe this mountain photo for a climber who cannot see it. Say what is on the ground and around: snow, ice, rock, cracks or holes, overhanging snow, piled-up snow or debris, how steep it looks, people, weather and light. Plain sentences, no advice, at most 80 words.
+Look only at what is clearly visible in this mountain photo and answer in three short lines.
+ground: what the ground is made of
+shapes: the shapes in the snow, ice or rock (for example a crack or slot, a wall or tower of ice, an overhanging lip of snow on a ridge, a pile of broken snow below a slope, fallen rocks), or none
+people: how many people, or none
