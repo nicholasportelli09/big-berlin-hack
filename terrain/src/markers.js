@@ -1,5 +1,8 @@
 // Things drawn on top of the terrain: place labels, my position, hazard markers, route lines.
 import * as THREE from 'three';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
 const SANS = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
@@ -75,8 +78,11 @@ function tag(text, { bg = '#0e1419', fg = '#fff', warn = false } = {}) {
   c.height = h + 20;
   ctx.fillStyle = bg;
   ctx.beginPath();
-  ctx.roundRect(0, 0, c.width, h, h / 2);
+  ctx.roundRect(3, 3, c.width - 6, h - 6, h / 2);
   ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(10,10,11,0.85)';
+  ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(c.width / 2 - 13, h - 1);
   ctx.lineTo(c.width / 2, h + 19);
@@ -193,6 +199,24 @@ export class Markers {
     this.me.userData.head.rotation.y = -((pos.heading ?? 0) * Math.PI) / 180;
   }
 
+  // The point the user tapped: a small ring on the ground (null removes it).
+  setPin(pos) {
+    if (this.pin) { this.scene.remove(this.pin); this.pin.material.map.dispose(); this.pin.material.dispose(); this.pin = null; }
+    if (!pos) return;
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(10,10,11,0.85)';
+    ctx.beginPath(); ctx.arc(32, 32, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 5; ctx.strokeStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(32, 32, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ff5a1f';
+    ctx.beginPath(); ctx.arc(32, 32, 7, 0, Math.PI * 2); ctx.fill();
+    this.pin = spriteFrom(c, 32, 32);
+    this.pin.position.set(pos.x, this.geo.heightAt(pos.x, pos.z) + 4, pos.z);
+    this.scene.add(this.pin);
+  }
+
   addHazard(pos, label) {
     const g = new THREE.Group();
     const y = this.geo.heightAt(pos.x, pos.z);
@@ -215,37 +239,57 @@ export class Markers {
     this.hazards.clear();
   }
 
-  // points: [{x, y?, z}] (y = elevation if known). A tube lifted above the ground that draws itself.
-  addRoute(points, { color = 0xffd60a, width = 14, id = 'route', opacity = 0.95, order = 8, tag: label = null, animate = true } = {}) {
+  // points: [{x, y?, z}] (y = elevation if known). A real 3D line that follows the ground and draws itself.
+  // main = the possible hike: solid, with a dark casing, and a faint ghost where a ridge hides it.
+  // Alternatives are thinner and dashed, so the two are told apart by more than colour.
+  addRoute(points, { color = 0xffffff, id = 'route', main = true, order = 8, tag: label = null, animate = true } = {}) {
     this.removeRoute(id);
-    const v = points.map((p) => new THREE.Vector3(p.x, Math.max(p.y ?? 0, this.geo.heightAt(p.x, p.z)) + 14, p.z));
+    const lift = (p) => Math.max(p.y ?? 0, this.geo.heightAt(p.x, p.z)) + 9;
+    const v = points.map((p) => new THREE.Vector3(p.x, lift(p), p.z));
     const curve = new THREE.CatmullRomCurve3(v, false, 'centripetal');
-    const seg = Math.min(2000, Math.max(64, v.length * 3));
-    const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, seg, width, 6, false),
-      new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity }),
-    );
-    tube.renderOrder = order;
+    const pts = curve.getPoints(Math.min(1500, Math.max(64, v.length * 2)));
+    const flat = new Float32Array(pts.length * 3);
+    pts.forEach((p, k) => { flat[k * 3] = p.x; flat[k * 3 + 1] = Math.max(p.y, this.geo.heightAt(p.x, p.z) + 9); flat[k * 3 + 2] = p.z; });
+    const geom = new LineGeometry();
+    geom.setPositions(flat);
     const g = new THREE.Group();
-    g.add(tube);
+    const line = (opts, o) => {
+      const l = new Line2(geom, new LineMaterial({ transparent: true, depthWrite: false, ...opts }));
+      l.computeLineDistances();
+      l.renderOrder = o;
+      l.frustumCulled = false;
+      g.add(l);
+    };
+    const dash = main ? {} : { dashed: true, dashSize: 80, gapSize: 55 };
+    const w = main ? 4.5 : 2.5;
+    line({ color, linewidth: w, opacity: main ? 0.3 : 0.16, depthTest: false, ...dash }, order - 1); // seen through the terrain
+    line({ color: 0x0a0a0b, linewidth: w + 2.5, opacity: main ? 0.9 : 0.6, ...dash }, order); // casing
+    line({ color, linewidth: w, opacity: 1, ...dash }, order + 0.5);
     if (label) {
       const mid = v[Math.floor(v.length * (0.35 + 0.15 * (Number(label) - 1)))];
-      const s = tag(label, { bg: '#' + new THREE.Color(color).getHexString(), fg: '#0b1117' });
+      const s = tag(label, { bg: '#' + new THREE.Color(color).getHexString(), fg: '#0a0a0b' });
       s.position.copy(mid).add(new THREE.Vector3(0, 10, 0));
       g.add(s);
     }
     g.name = id;
+    g.userData.geom = geom;
     this.routes.add(g);
+    const total = pts.length - 1;
+    geom.instanceCount = total;
     if (animate && !this.reduced) {
-      tube.geometry.setDrawRange(0, 0);
-      this.drawing.push({ tube, total: tube.geometry.index.count, t: 0 });
+      geom.instanceCount = 0;
+      this.drawing.push({ geom, total, t: 0 });
     }
     return new THREE.Box3().setFromPoints(v);
   }
 
   removeRoute(id) {
     const old = this.routes.getObjectByName(id);
-    if (old) this.routes.remove(old);
+    if (!old) return;
+    this.drawing = this.drawing.filter((d) => d.geom !== old.userData.geom);
+    old.traverse((o) => { o.material?.map?.dispose(); o.material?.dispose?.(); });
+    old.userData.geom?.dispose();
+    this.routes.remove(old);
   }
 
   // Advance the self-drawing route lines. Returns true while something is still moving.
@@ -253,8 +297,7 @@ export class Markers {
     if (!this.drawing.length) return false;
     for (const d of this.drawing) {
       d.t = Math.min(1, d.t + dt / 1.1);
-      const e = 1 - (1 - d.t) ** 3;
-      d.tube.geometry.setDrawRange(0, d.t >= 1 ? Infinity : Math.floor((d.total * e) / 36) * 36);
+      d.geom.instanceCount = d.t >= 1 ? d.total : Math.floor(d.total * (1 - (1 - d.t) ** 3));
     }
     this.drawing = this.drawing.filter((d) => d.t < 1);
     return true;

@@ -9,7 +9,7 @@ function loadTex(url) {
     loader.load(
       url,
       (t) => {
-        t.anisotropy = 4;
+        t.anisotropy = 8;
         t.generateMipmaps = true;
         t.minFilter = THREE.LinearMipmapLinearFilter;
         resolve(t);
@@ -18,6 +18,39 @@ function loadTex(url) {
       () => reject(new Error('could not load ' + url)),
     );
   });
+}
+
+// Relief texture from the full 10 m grid: rgb = surface normal, a = curvature (ridges above 0.5, gullies below).
+// The mesh itself is 20 m, so this is what gives rock bands, ridges and gullies their definition.
+export function buildReliefTexture(geo) {
+  const { w, hgt: H, h, cell } = geo;
+  const data = new Uint8Array(w * H * 4);
+  const at = (c, r) => h[Math.max(0, Math.min(H - 1, r)) * w + Math.max(0, Math.min(w - 1, c))];
+  for (let r = 0; r < H; r++) {
+    const o = (H - 1 - r) * w * 4; // texture row 0 is the south edge
+    for (let c = 0; c < w; c++) {
+      const e = h[r * w + c];
+      const dx = (at(c + 1, r) - at(c - 1, r)) / (2 * cell);
+      const dz = (at(c, r + 1) - at(c, r - 1)) / (2 * cell);
+      const inv = 1 / Math.hypot(dx, 1, dz);
+      // Two scales: 20 m picks out rock bands, 60 m the ridges and valleys.
+      const fine = e - (at(c - 2, r) + at(c + 2, r) + at(c, r - 2) + at(c, r + 2)) / 4;
+      const wide = e - (at(c - 6, r) + at(c + 6, r) + at(c, r - 6) + at(c, r + 6)) / 4;
+      const curv = Math.max(-1, Math.min(1, fine / 14 + wide / 55));
+      const i = o + c * 4;
+      data[i] = (-dx * inv * 0.5 + 0.5) * 255;
+      data[i + 1] = (inv * 0.5 + 0.5) * 255;
+      data[i + 2] = (-dz * inv * 0.5 + 0.5) * 255;
+      data[i + 3] = (curv * 0.5 + 0.5) * 255;
+    }
+  }
+  const t = new THREE.DataTexture(data, w, H, THREE.RGBAFormat);
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
 }
 
 const EMPTY = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
@@ -42,7 +75,7 @@ const vertexShader = /* glsl */ `
 
 // Textures are sampled and written as raw sRGB values (no colour-space chunks), which keeps the photo colours.
 const fragmentShader = /* glsl */ `
-  uniform sampler2D uSat, uTopo, uSlope, uTrails, uSki, uAval, uAvalCore;
+  uniform sampler2D uSat, uTopo, uSlope, uTrails, uSki, uAval, uAvalCore, uRelief;
   uniform float uTopoMix, uSlopeOp, uRoutesOp, uAvalOp, uContourOp;
   uniform vec2 uSweepC;
   uniform float uSlopeR, uRoutesR, uAvalR, uRingR, uRingOp;
@@ -70,14 +103,24 @@ const fragmentShader = /* glsl */ `
   float reveal(float r, float d) { return 1.0 - smoothstep(r - 260.0, r, d); }
 
   void main() {
-    vec3 n = normalize(vNormal);
+    vec4 rel = texture2D(uRelief, vUv);
+    vec3 n = normalize(rel.xyz * 2.0 - 1.0);
+    float curv = rel.a * 2.0 - 1.0;
     float sd = distance(vXZ, uSweepC);
-    vec3 sat = texture2D(uSat, vUv).rgb;
-    vec3 topo = texture2D(uTopo, vUv).rgb;
+    // Unsharp mask from the mip chain: the photo minus a blurred copy of itself, added back.
+    vec3 sat = texture2D(uSat, vUv, -0.5).rgb;
+    sat += (sat - texture2D(uSat, vUv, 2.0).rgb) * 0.55;
+    vec3 topo = texture2D(uTopo, vUv, -0.5).rgb;
     vec3 col = mix(sat, topo, uTopoMix);
-    // The orthophoto already has real shadows; add a soft hillshade so relief reads on the topo map too.
+    // The orthophoto has its own shadows; a hillshade from the 10 m normals makes the relief read at any zoom.
     float lambert = max(dot(n, normalize(uSun)), 0.0);
-    col *= mix(0.78 + 0.32 * lambert, 0.55 + 0.6 * lambert, uTopoMix);
+    col *= mix(0.66 + 0.5 * lambert, 0.5 + 0.68 * lambert, uTopoMix);
+    // Ridges a little lighter, gullies and the foot of rock bands darker.
+    col *= 1.0 + curv * mix(0.55, 0.3, uTopoMix);
+    // A touch more contrast and colour.
+    col = (col - 0.5) * 1.1 + 0.5;
+    col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.12);
+    col = clamp(col, 0.0, 1.0);
 
     vec4 aval = texture2D(uAval, vUv);
     float ra = reveal(uAvalR, sd);
@@ -90,15 +133,16 @@ const fragmentShader = /* glsl */ `
     col = over(col, texture2D(uSki, vUv), uRoutesOp * rr);
 
     // Contours: 100 m lines, heavier 500 m index lines. The topo map has its own, so they fade with it.
-    float c = max(contour(100.0, 0.45) * 0.42, contour(500.0, 0.75) * 0.85);
-    col = mix(col, vec3(0.05, 0.07, 0.09), c * uContourOp * (1.0 - 0.8 * uTopoMix) * 0.55);
+    // 20 m lines join in close up.
+    float c = max(max(contour(100.0, 0.45) * 0.5, contour(500.0, 0.8) * 0.9), contour(20.0, 0.35) * 0.22);
+    col = mix(col, vec3(0.03, 0.05, 0.07), c * uContourOp * (1.0 - 0.8 * uTopoMix) * 0.6);
 
-    // The sweep's leading edge: a thin ring in the accent colour, about two pixels wide at any zoom.
+    // The sweep's leading edge: a thin white ring, about two pixels wide at any zoom.
     float ring = 1.0 - smoothstep(0.7, 2.0, abs(sd - uRingR) / max(fwidth(sd), 1e-3));
-    col = mix(col, vec3(0.5, 0.89, 1.0), ring * uRingOp);
+    col = mix(col, vec3(1.0), ring * uRingOp);
 
     float f = smoothstep(uFogNear, uFogFar, vDist);
-    col = mix(col, uFog, f * 0.85);
+    col = mix(col, uFog, f * 0.8);
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -144,13 +188,13 @@ export function buildTerrainMesh(geo, stride = 2) {
 
   const uniforms = {
     uSat: { value: EMPTY }, uTopo: { value: EMPTY }, uSlope: { value: EMPTY }, uTrails: { value: EMPTY },
-    uSki: { value: EMPTY }, uAval: { value: EMPTY }, uAvalCore: { value: EMPTY },
+    uSki: { value: EMPTY }, uAval: { value: EMPTY }, uAvalCore: { value: EMPTY }, uRelief: { value: buildReliefTexture(geo) },
     uTopoMix: { value: 0 }, uSlopeOp: { value: 0 }, uRoutesOp: { value: 0 }, uAvalOp: { value: 0 }, uContourOp: { value: 0 },
     uSweepC: { value: new THREE.Vector2() }, uSlopeR: { value: 1e6 }, uRoutesR: { value: 1e6 }, uAvalR: { value: 1e6 },
     uRingR: { value: 0 }, uRingOp: { value: 0 },
-    uSun: { value: new THREE.Vector3(-0.5, 0.8, -0.35) },
-    uFog: { value: new THREE.Color(0xc9d6e3) },
-    uFogNear: { value: 9000 }, uFogFar: { value: 42000 },
+    uSun: { value: new THREE.Vector3(-0.55, 0.62, -0.45) },
+    uFog: { value: new THREE.Color(0xccdef0) },
+    uFogNear: { value: 12000 }, uFogFar: { value: 46000 },
   };
   const mat = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader });
   const mesh = new THREE.Mesh(g, mat);

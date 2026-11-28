@@ -7,7 +7,7 @@ import { LEVELS, coreZones } from './avalanche.js';
 import { Planner, corridor, overlap } from './planner.js';
 
 const DIST_BY_KIND = { peak: 2600, hut: 1500, village: 3800, lift: 1800, pass: 1700, lake: 1500 };
-export const ROUTE_COLORS = ['#7fe3ff', '#ffd60a', '#ff7ad9'];
+export const ROUTE_COLORS = ['#ffffff', '#4cc9ff', '#c86bff']; // brand/README.md: none clashes with danger colours or the orange accent
 const PROBLEMS = { wind_slab: 'wind slab', persistent_weak_layers: 'weak layers', new_snow: 'new snow', wet_snow: 'wet snow', gliding_snow: 'gliding snow', no_distinct_avalanche_problem: 'no distinct problem' };
 export const HAZARD_WORDS = {
   crevasse: 'crevasse', cornice: 'cornice', icefall_serac: 'icefall or serac', avalanche: 'avalanche signs', rockfall: 'rockfall',
@@ -229,7 +229,7 @@ export class Summit {
     await this.clearRoute();
     const p = f.properties;
     const pts = f.geometry.coordinates.map(([lon, lat, el]) => ({ ...this.geo.latLonToScene(lat, lon), y: el }));
-    const box = this.markers.addRoute(pts, { id: 'route', color: 0x7fe3ff, width: 11 });
+    const box = this.markers.addRoute(pts, { id: 'route', color: 0xffffff, main: true });
     this.ui?.onRoute?.({ kind: 'known', title: p.name, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
     this.director.fitBox(box);
     return { ok: true, say: p.spoken_summary || `Showing the ${p.name}.`, show: `${p.name}, ${p.length_km} km. Check conditions yourself.`, acts: ['Route shown'] };
@@ -304,7 +304,7 @@ export class Summit {
     if (!t) return;
     t.opts.forEach((o, i) => {
       const sel = i === t.selected;
-      o.box = this.markers.addRoute(o.points, { id: `trace${i}`, color: new THREE.Color(ROUTE_COLORS[i]).getHex(), width: sel ? 14 : 7, opacity: sel ? 0.98 : 0.75, order: sel ? 9 : 8, tag: String(i + 1), animate });
+      o.box = this.markers.addRoute(o.points, { id: `trace${i}`, color: new THREE.Color(ROUTE_COLORS[i]).getHex(), main: sel, order: sel ? 8.6 : 7, tag: String(i + 1), animate });
     });
     for (let i = t.opts.length; i < 3; i++) this.markers.removeRoute(`trace${i}`);
     this.ui?.onRoute?.({

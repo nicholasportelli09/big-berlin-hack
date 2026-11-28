@@ -19,7 +19,41 @@ export class CameraDirector {
     c.maxPolarAngle = Math.PI * 0.56;
     c.smoothTime = 0.35;
     c.dollyToCursor = true;
-    c.addEventListener('controlstart', () => this.cancel());
+    c.draggingSmoothTime = 0.06;
+    // Map-style navigation: one finger / left drag moves the map along the ground, two fingers pinch to zoom
+    // and turn or tilt, right drag (or Shift / Alt + drag) turns and tilts, wheel zooms toward the cursor.
+    const A = CameraControls.ACTION;
+    c.mouseButtons.left = A.SCREEN_PAN;
+    c.mouseButtons.right = A.ROTATE;
+    c.mouseButtons.middle = A.DOLLY;
+    c.mouseButtons.wheel = A.DOLLY;
+    c.touches.one = A.TOUCH_SCREEN_PAN;
+    c.touches.two = A.TOUCH_DOLLY_ROTATE;
+    c.touches.three = A.TOUCH_ROTATE;
+    dom.addEventListener('pointerdown', (e) => {
+      c.mouseButtons.left = this.fp || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey ? A.ROTATE : A.SCREEN_PAN;
+    }, { capture: true });
+    dom.addEventListener('contextmenu', (e) => e.preventDefault());
+    // Trackpad pinch arrives as ctrl + wheel; camera-controls would change the lens zoom. Move the camera instead.
+    dom.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (this.fp) return;
+      this.cancel();
+      this.anchor();
+      const { p, t } = this.pose();
+      c.dollyTo(clamp(p.distanceTo(t) * Math.exp(e.deltaY * 0.012), c.minDistance, c.maxDistance), true);
+    }, { capture: true, passive: false });
+    const half = new THREE.Vector3(geo.sizeX / 2, 0, geo.sizeZ / 2);
+    c.setBoundary(new THREE.Box3(new THREE.Vector3(-half.x, 0, -half.z), new THREE.Vector3(half.x, 6000, half.z)));
+    c.addEventListener('controlstart', () => { this.touching = true; this.cancel(); this.anchor(); });
+    c.addEventListener('control', () => this.wake?.());
+    c.addEventListener('controlend', () => { this.touching = false; });
+    dom.addEventListener('wheel', () => this.wake?.(), { passive: true });
+    c.addEventListener('sleep', () => this.anchor());
+    this.touching = false; // a finger (or the mouse) is moving the map right now
+    this.wake = null; // () => void: the page restarts its frame loop
     this.token = 0;
     this.follow = null; // function returning {x,z} to track, or null
     this.reduced = false; // prefers-reduced-motion: cut instead of fly
@@ -32,9 +66,21 @@ export class CameraDirector {
   }
 
   cancel() {
+    this.wake?.();
     this.token++;
     this.flying = false;
     this.follow = null;
+  }
+
+  // Keep the pivot on the ground: move the orbit point to the terrain under the crosshair without moving the
+  // view. Zooming and turning then always happen around what the user is looking at.
+  anchor() {
+    if (this.flying || this.fp || this.follow) return;
+    const hit = this.probe();
+    if (!hit || hit.dist < this.controls.minDistance || hit.dist > this.controls.maxDistance) return;
+    const { p, t } = this.pose();
+    if (Math.hypot(t.x - hit.x, t.y - hit.y, t.z - hit.z) < 8) return;
+    this.controls.setLookAt(p.x, p.y, p.z, hit.x, hit.y, hit.z, false);
   }
 
   pose() {
@@ -174,6 +220,7 @@ export class CameraDirector {
     c.minPolarAngle = Math.PI * 0.22;
     c.maxPolarAngle = Math.PI * 0.8; // may look up at the summits
     c.truckSpeed = 0;
+    c.touches.one = CameraControls.ACTION.TOUCH_ROTATE;
     c.azimuthRotateSpeed = c.polarRotateSpeed = -0.45; // drag pulls the view along with the finger, as in a panorama
     this.fp = true;
     this.onMode?.('fp');
@@ -191,6 +238,7 @@ export class CameraDirector {
     c.minPolarAngle = 0;
     c.maxPolarAngle = Math.PI * 0.56;
     c.truckSpeed = 2;
+    c.touches.one = CameraControls.ACTION.TOUCH_SCREEN_PAN;
     c.azimuthRotateSpeed = c.polarRotateSpeed = 1;
     this.onMode?.('map');
   }
@@ -232,6 +280,7 @@ export class CameraDirector {
   // Tell the camera what the UI covers; the optical centre moves to the middle of the free area.
   setCover(top, bottom) {
     this.cover = { top, bottom };
+    this.wake?.();
     this.insetTarget = bottom - top;
   }
 
