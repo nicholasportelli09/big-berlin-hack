@@ -8,6 +8,9 @@ Writes terrain/public/data/detail/ (format: see README.md there). The existing 1
 import json, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from detail_tiles import HI_TILES, TILES, bbox  # noqa: E402
+
 import numpy as np
 import rasterio
 from PIL import Image
@@ -18,12 +21,15 @@ BASE = ROOT / "terrain" / "public" / "data"
 OUT = BASE / "detail"
 PNG_TMP = ROOT / "data" / "raw" / "detail_png"  # full-size photo tiles, input to the KTX2 step
 
-E0, N0, E1, N1 = 2_616_000, 1_090_000, 2_622_000, 1_095_000
+# Work grid: the bounding box of all tiles; cells outside the tiles come from the 10 m map (only for AO and edges).
+E0 = min(bbox(t)[0] for t in TILES)
+N0 = min(bbox(t)[1] for t in TILES)
+E1 = max(bbox(t)[2] for t in TILES)
+N1 = max(bbox(t)[3] for t in TILES)
 TILE_M, CELL = 1000, 2
 N = TILE_M // CELL + 1  # 501 samples per tile side, edges shared with the neighbour
 PHOTO = 2048  # px per tile side for every tile (0.49 m)
 PHOTO_HI = 2048  # px per quarter tile (500 m) along the Hörnli trail (0.24 m); the KTX2 encoder caps at ~12 Mpx
-HI_TILES = {"2617_1091", "2618_1091", "2618_1092", "2619_1092", "2619_1093", "2620_1093"}
 
 
 def base_grid():
@@ -63,7 +69,11 @@ def mosaic():
     z[:, -1] = np.where(np.isnan(z[:, -1]), z[:, -2], z[:, -1])
     meta, z10 = base_grid()
     gap = np.isnan(z)
-    share = float(gap.mean())
+    inside = np.zeros_like(gap)
+    for t in TILES:
+        e, n, e2, n2 = bbox(t)
+        inside[(N1 - n2) // CELL : (N1 - n) // CELL + 1, (e - E0) // CELL : (e2 - E0) // CELL + 1] = True
+    share = float((gap & inside).sum() / inside.sum())
     if gap.any():
         rr, cc = np.nonzero(gap)
         z[gap] = sample_base(meta, z10, E0 + cc * CELL + 1.0, N1 - rr * CELL - 1.0)
@@ -116,30 +126,29 @@ def main():
     print(f"2 m grid {z.shape[1]}x{z.shape[0]}, {lo}-{top} m, {gap:.1%} filled from the 10 m grid")
     ao = ambient_occlusion(z)
     tiles = []
-    for e in range(E0, E1, TILE_M):
-        for n in range(N0, N1, TILE_M):
-            tid = f"{e // 1000}_{n // 1000}"
-            c, r = (e - E0) // CELL, (N1 - n - TILE_M) // CELL
-            sl = (slice(r, r + N), slice(c, c + N))
-            u16 = np.round((z[sl] - lo) / (top - lo) * 65535).astype("<u2")
-            u16.tofile(OUT / "height" / f"{tid}.bin")
-            Image.fromarray(np.round(ao[sl] * 255).astype(np.uint8), "L").save(OUT / "ao" / f"{tid}.png", optimize=True)
-            hi = tid in HI_TILES
-            dest = PNG_TMP / f"{tid}.png"
-            if not dest.exists() or (hi and not (PNG_TMP / "hi" / f"{tid}_1_1.png").exists()):
-                full = photo_tile(e // 1000, n // 1000)
-                full.resize((PHOTO, PHOTO), Image.LANCZOS).save(dest)
-                if hi:  # quarters: i east, j from the north, like the download pieces
-                    (PNG_TMP / "hi").mkdir(exist_ok=True)
-                    q = full.size[0] // 2
-                    for i in range(2):
-                        for j in range(2):
-                            part = full.crop((i * q, j * q, (i + 1) * q, (j + 1) * q))
-                            part.resize((PHOTO_HI, PHOTO_HI), Image.LANCZOS).save(PNG_TMP / "hi" / f"{tid}_{i}_{j}.png")
-            tiles.append({"id": tid, "bbox_lv95": [e, n, e + TILE_M, n + TILE_M], "hi": hi})
-            print("tile", tid, "hi" if hi else "")
+    for tid in TILES:
+        e, n, _, _ = bbox(tid)
+        c, r = (e - E0) // CELL, (N1 - n - TILE_M) // CELL
+        sl = (slice(r, r + N), slice(c, c + N))
+        u16 = np.round((z[sl] - lo) / (top - lo) * 65535).astype("<u2")
+        u16.tofile(OUT / "height" / f"{tid}.bin")
+        Image.fromarray(np.round(ao[sl] * 255).astype(np.uint8), "L").save(OUT / "ao" / f"{tid}.png", optimize=True)
+        hi = tid in HI_TILES
+        dest = PNG_TMP / f"{tid}.png"
+        if not dest.exists() or (hi and not (PNG_TMP / "hi" / f"{tid}_1_1.png").exists()):
+            full = photo_tile(e // 1000, n // 1000)
+            full.resize((PHOTO, PHOTO), Image.LANCZOS).save(dest)
+            if hi:  # quarters: i east, j from the north, like the download pieces
+                (PNG_TMP / "hi").mkdir(exist_ok=True)
+                q = full.size[0] // 2
+                for i in range(2):
+                    for j in range(2):
+                        part = full.crop((i * q, j * q, (i + 1) * q, (j + 1) * q))
+                        part.resize((PHOTO_HI, PHOTO_HI), Image.LANCZOS).save(PNG_TMP / "hi" / f"{tid}_{i}_{j}.png")
+        tiles.append({"id": tid, "bbox_lv95": [e, n, e + TILE_M, n + TILE_M], "hi": hi})
+        print("tile", tid, "hi" if hi else "")
     index = {
-        "bbox_lv95": [E0, N0, E1, N1], "tile_m": TILE_M, "grid": N, "cell_m": CELL, "min_m": lo, "max_m": top,
+        "bbox_lv95": [E0, N0, E1, N1], "tiles_sparse": True, "tile_m": TILE_M, "grid": N, "cell_m": CELL, "min_m": lo, "max_m": top,
         "height": "height/{id}.bin", "ao": "ao/{id}.png", "photo": "photo/{id}.ktx2", "photo_px": PHOTO,
         "photo_hi": "photo_hi/{id}_{i}_{j}.ktx2", "photo_hi_px": PHOTO_HI,
         "border_filled_share": round(gap, 4), "tiles": tiles,

@@ -1,15 +1,19 @@
 """Download the raw inputs for the sharp demo patch (Matterhorn / Hörnli hut / Schwarzsee). Stdlib only.
 
 Run:  python3 data/fetch_detail_raw.py [out_dir]      (default: data/raw/detail)
-Writes  alti3d/*.tif   swissALTI3D 2 m GeoTIFFs, one per 1 km tile
+Tiles: data/detail_tiles.py. Writes  alti3d/*.tif   swissALTI3D 2 m GeoTIFFs, one per 1 km tile
         img/E_N_i_j.jpg SWISSIMAGE via WMS at 0.25 m, each 1 km tile as 2 x 2 pieces of 2000 px
+        buildings.osm.json OSM building footprints (Overpass)
 data/build_detail.py turns these into terrain/public/data/detail/. Licence: swisstopo open data, "© swisstopo".
 """
 import json, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-E0, N0, E1, N1 = 2_616_000, 1_090_000, 2_622_000, 1_095_000  # LV95, 6 x 5 km
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from detail_tiles import TILES, bbox  # noqa: E402
+
+KEYS = {tuple(int(v) for v in t.split("_")) for t in TILES}
 PX = 0.25  # m per pixel of the photo download
 PIECE = 2  # each 1 km tile in PIECE x PIECE WMS requests
 STAC = "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissalti3d/items"
@@ -31,14 +35,14 @@ def fetch(url, attempts=6):
 
 def alti_hrefs():
     # bbox in WGS84, a little wider than the LV95 box; filter by tile key afterwards.
-    url = f"{STAC}?bbox=7.63,45.93,7.74,46.03&limit=100"
+    url = f"{STAC}?bbox=7.62,45.89,7.86,46.04&limit=100"
     best = {}
     while url:
         page = json.loads(fetch(url))
         for f in page["features"]:
             _, year, key = f["id"].split("_")
             e, n = (int(v) for v in key.split("-"))
-            if not (E0 // 1000 <= e < E1 // 1000 and N0 // 1000 <= n < N1 // 1000):
+            if (e, n) not in KEYS:
                 continue
             href = next((a["href"] for k, a in f["assets"].items() if "_2_2056" in k and k.endswith(".tif")), None)
             if href and int(year) >= best.get(key, (0, ""))[0]:
@@ -47,11 +51,17 @@ def alti_hrefs():
     return [h for _, h in best.values()]
 
 
+def overpass_url():
+    """OSM buildings (ODbL, "© OpenStreetMap contributors") over the detail tiles' bounding box, as JSON."""
+    q = "[out:json][timeout:120];(way[building](45.89,7.62,46.04,7.86););out geom;"
+    return "https://overpass-api.de/api/interpreter?data=" + urllib.parse.quote(q)
+
+
 def save(dest, url):
     if dest.exists() and dest.stat().st_size > 0:
         return
     data = fetch(url)
-    if not data[:3] in (b"\xff\xd8\xff", b"II*", b"MM\x00"):
+    if not data[:3] in (b"\xff\xd8\xff", b"II*", b"MM\x00") and not dest.suffix == ".json":
         raise RuntimeError(f"not an image from {url[:120]}: {data[:200]!r}")
     tmp = dest.with_suffix(".part")
     tmp.write_bytes(data)
@@ -74,12 +84,13 @@ def main():
         jobs.append((OUT / "alti3d" / Path(urllib.parse.urlparse(href).path).name, href))
     side = 1000 / PIECE
     px = round(side / PX)
-    for e in range(E0, E1, 1000):
-        for n in range(N0, N1, 1000):
-            for i in range(PIECE):  # i: column (east), j: row from the north
-                for j in range(PIECE):
-                    a, b = e + i * side, n + 1000 - (j + 1) * side
-                    jobs.append((OUT / "img" / f"{e // 1000}_{n // 1000}_{i}_{j}.jpg", wms_url(a, b, a + side, b + side, px, px)))
+    for tid in TILES:
+        e, n, _, _ = bbox(tid)
+        for i in range(PIECE):  # i: column (east), j: row from the north
+            for j in range(PIECE):
+                a, b = e + i * side, n + 1000 - (j + 1) * side
+                jobs.append((OUT / "img" / f"{e // 1000}_{n // 1000}_{i}_{j}.jpg", wms_url(a, b, a + side, b + side, px, px)))
+    jobs.append((OUT / "buildings.osm.json", overpass_url()))
     print(len(jobs), "files ->", OUT)
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda j: save(*j), jobs))

@@ -12,7 +12,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.resolve(here, '../raw/detail_png');
 const DETAIL = path.resolve(here, '../../terrain/public/data/detail');
 // data/raw/detail_png/X.png -> detail/photo/X.ktx2, data/raw/detail_png/hi/X.png -> detail/photo_hi/X.ktx2
-const outPath = (rel) => path.join(DETAIL, rel.startsWith('hi/') ? 'photo_hi' : 'photo', path.basename(rel, '.png') + '.ktx2');
+// data/raw/detail_png/horizon/horizon.png -> terrain/public/data/horizon/horizon.ktx2
+const outPath = (rel) => rel.startsWith('horizon/')
+  ? path.resolve(DETAIL, '../horizon', path.basename(rel, '.png') + '.ktx2')
+  : path.join(DETAIL, rel.startsWith('hi/') ? 'photo_hi' : 'photo', path.basename(rel, '.png') + '.ktx2');
 
 async function encodeOne(name) {
   const { encodeToKTX2 } = await import('ktx2-encoder');
@@ -30,7 +33,7 @@ async function encodeOne(name) {
 if (isMainThread) {
   for (const d of ['photo', 'photo_hi']) fs.mkdirSync(path.join(DETAIL, d), { recursive: true });
   const list = (d) => (fs.existsSync(path.join(SRC, d)) ? fs.readdirSync(path.join(SRC, d)) : []).filter((f) => f.endsWith('.png')).map((f) => path.join(d, f));
-  const todo = [...list(''), ...list('hi')]
+  const todo = [...list(''), ...list('hi'), ...list('horizon')]
     .filter((f) => !fs.existsSync(outPath(f)))
     .sort((a, b) => fs.statSync(path.join(SRC, b)).size - fs.statSync(path.join(SRC, a)).size); // big first
   const jobs = Math.min(+process.argv[2] || os.cpus().length, todo.length);
