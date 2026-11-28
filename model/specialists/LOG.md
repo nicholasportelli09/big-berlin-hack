@@ -142,3 +142,11 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   Hedge: Qwen3.5-0.8B versions of router / emergency / controller queued on R2 / E2 / C2 (`it1-0.8B`), the
   fallback if the 2B stack doesn't fit or is too slow on the phone. "iPhone aristé" (iPhone 16 Pro) is paired
   with this Mac (Xcode 26.6, iOS SDK 26.5) but was unavailable at 15:50.
+- 2026-11-28 16:05: Wiktor's account now accepts several jobs at once (the one-job limit lifted once the
+  credits landed). Knowledge teacher round 1 (v1): 0.943 / 0.958 (mean 0.95, noise ±0.01). Misses: get_gear_fix
+  with a problem the user never stated (3 rows per run); a bad feeling about the tour and a guard dog on the
+  path -> fixed sentence (label: hazard other); "where do we stand so stones don't hit us" -> get_my_position;
+  extra calls for a place named in passing; stove fumes in a tent -> hazard other (label: first aid carbon
+  monoxide); debatable: a sagging line in glacier snow as snow_bridge (label crevasse), a split bottle as damaged
+  (label broken). Job description v2 adds one rule set for these (no test row quoted); round 2 (2 runs,
+  $13.54) running in parallel.
