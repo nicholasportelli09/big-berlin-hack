@@ -17,6 +17,19 @@ Gemini, Copilot, whatever. `CLAUDE.md` and `GEMINI.md` just point here.
 3. You are working in a **worktree on your own branch** (`lane/<name>`), never directly on `main`.
    If you are on `main` in the main checkout, stop and run `sh scripts/new-lane.sh <name>`.
 
+## 1b. The team dashboard (MCP)
+The team's live board is https://big-berlin-hack.vercel.app: big decisions, tasks, notes, library, whiteboard.
+Agents reach it through the MCP server `hackathon`.
+- **Connect once per laptop:** in the dashboard click **Connect Claude -> Create my Claude link**, put the link in
+  `.env.local` as `HACKATHON_MCP_URL=...`, then run `sh scripts/connect-dashboard.sh` (Claude Code and Codex) and
+  restart the agent. The link is personal and secret: it acts as that teammate. **Never commit it** (this repo is
+  public) and never paste it into files, issues or chat.
+- **Use it:** `list_tasks` / `get_task` to find the next task, `update_task` to move it (`todo` -> `in_progress` -> `done`, or `blocked` with a reason),
+  `create_task` for new work, `comment_on_task` for progress, `list_notes` / `read_note` for decisions and research.
+- When you claim or finish a task, update it on the dashboard **and** your row in `context/TASKS.md`.
+- `delete_task`, `delete_note` and `delete_library_item` delete for everyone and can't be undone: only on your
+  human's explicit say-so.
+
 ## 2. While you work
 - Edit only the paths your lane owns (see `context/TASKS.md`). Shared files — `package.json`, lockfiles,
   `context/CONTRACT.md`, root config — change only in a small, separate commit that you push to `main` quickly,
