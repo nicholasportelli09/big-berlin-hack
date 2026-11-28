@@ -64,8 +64,8 @@ Built on main 5a32d9b by the cloud Claude for upgrades 1, 2 and 5. Not merged. I
   team's frozen 50 keep their own score next to the old base numbers.
 - `context/CONTRACT.md` and `context/DECISIONS.md` lines for 13 tools and two calls.
 
-**Upgrades 3 and 4 are done too, on branch `lane/model-lang`** (built on top of `lane/model-upgrade` by Claude on
-Wiktor's Mac, 28 Nov; not merged):
+**A head start for upgrades 3 and 4 is on branch `lane/model-lang`** (optional, like the one above: built on top of
+`lane/model-upgrade` by Claude on Wiktor's Mac, 28 Nov; not merged; check it, then use it or redo it):
 - `model/seed/lang_train.jsonl` / `lang_test.jsonl`: 49 / 33 rows (German 21/14, French 18/12, Italian 10/7; Wiktor
   asked for Italian too) covering all 13 tools, two-command sentences, emergencies and no-tool cases (group `lang`).
 - `TASK_DESCRIPTION` rule 1 made multilingual (enum values and the no-tool reply stay English); `config.yaml`
@@ -76,7 +76,7 @@ Wiktor's Mac, 28 Nov; not merged):
   protocol. A smoke test with macOS voices showed place names are where speech recognition breaks.
 - `build_distil.py` reads the `lang_` and `recorded_` files: 403 train / 282 test, builds clean.
 
-**Still yours:** port your v2 rules (`make_jd_v2.py`) into `TASK_DESCRIPTION` in `build_distil.py` (it starts from
+**Still yours (all of it is the model lane's job; Wiktor only approves the paid jobs):** port your v2 rules (`make_jd_v2.py`) into `TASK_DESCRIPTION` in `build_distil.py` (it starts from
 v1, plus the multilingual rule 1); read 20 rows of each new seed file before you trust them; get the recordings
 made. To use both: `git merge origin/lane/model-lang` into `lane/model` (it already contains `lane/model-upgrade`;
 conflicts in `context/*.md`: keep both sides). The "how" sections below for upgrades 3 and 4 describe what the
