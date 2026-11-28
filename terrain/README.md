@@ -168,7 +168,8 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 candidate line: most direct, gentlest, alternative) are replayed on the map in the order the cells were examined.
 Ground it reached lights up behind a bright front, ground it met and had to leave out (too steep, a marked hazard)
 turns red, and a small readout shows the tool call, the slope limit, cells examined and ruled out, and each line's
-length and climb. Nothing in it is made up; it is the real search slowed to about 2.5 s. The tool result arrives
+length and climb. Nothing in it is made up; it is the real search slowed to about 8 s, each
+search a wave of 1.5 to 2.6 s that rolls outward at an even pace. The tool result arrives
 after it. Reduced motion or `?search=0` skips it. It shows in map-only mode too (the page draws it).
 
 ## Honesty

@@ -5,6 +5,8 @@ import * as THREE from 'three';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const num = (n) => Math.round(n).toLocaleString('en-US');
+// How long the replay runs: all searches together, and the least and most one search (one wave) may take, in seconds.
+const TOTAL = 8, WAVE_MIN = 1.5, WAVE_MAX = 2.6;
 
 export class SearchView {
   constructor({ uniforms, invalidate, top = () => 0 }) {
@@ -25,7 +27,7 @@ export class SearchView {
   }
 
   // records: one per search (planner.plan with trace). planner: for the grid size. call: the tool call that asked.
-  // Resolves when the replay is over (about 2.5 s for three lines); with reduced motion it does not run at all.
+  // Resolves when the replay is over (about 8 s, three times the first version); with reduced motion it does not run at all.
   async play(records, planner, { call = '', reduced = false, found = 0 } = {}) {
     const run = ++this.run;
     if (reduced || !records.length) return;
@@ -67,7 +69,7 @@ export class SearchView {
       }
       this.tex.needsUpdate = true;
       this.u.uSearchCol.value.setHex(colors[k % colors.length]);
-      const secs = Math.min(1.1, Math.max(0.45, 2.6 * (r.examined / total)));
+      const secs = Math.min(WAVE_MAX, Math.max(WAVE_MIN, TOTAL * (r.examined / total)));
       const line = el('div', 'row');
       const name = el('b', null, `${k + 1}/${records.length} ${r.label}`);
       const stat = el('span');
@@ -79,9 +81,11 @@ export class SearchView {
         const step = (now) => {
           if (run !== this.run) return resolve();
           const p = Math.min(1, (now - t0) / (secs * 1000));
-          const e = p * p * (3 - 2 * p);
+          // The share of cells shown grows with the square of time, so the front rolls outward at an even, slow pace
+          // (ground covered grows with the square of the distance reached).
+          const e = p * p;
           this.u.uSearchT.value = e;
-          this.u.uSearchOp.value = Math.min(1, p * 8);
+          this.u.uSearchOp.value = Math.min(1, p * 12);
           stat.textContent = `≤ ${Math.round(r.limit)}° · examined ${num(r.examined * e)} · ruled out ${num(r.ruledOut * e)}`;
           this.fill.style.width = `${((done + r.examined * e) / total) * 100}%`;
           this.invalidate();
