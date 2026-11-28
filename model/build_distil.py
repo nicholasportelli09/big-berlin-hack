@@ -3,7 +3,8 @@
 Run: python3 model/build_distil.py
 Seed files per split (train, test), in this order: <split>.jsonl (the team's hand-written rows; test.jsonl is
 frozen), lookup_<split>.jsonl (the three lookup tools and their boundaries, from data/content/router-extension/),
-multi_<split>.jsonl (two commands in one sentence), info_<split>.jsonl (get_my_position and get_alpine_info). A seed row has "call" (one call, or null for the fixed reply)
+multi_<split>.jsonl (two commands in one sentence), info_<split>.jsonl (get_my_position and get_alpine_info),
+lang_<split>.jsonl (German, French and Italian commands) and recorded_test.jsonl (real recordings, test only). A seed row has "call" (one call, or null for the fixed reply)
 or "calls" (a list of two). Also writes model/test_groups.json: the group of each test row, for eval_local.py.
 Validates every seed call against the tool schema (names, enums, types, required) so uploads don't bounce.
 Format follows github.com/distil-labs/hackathon examples/tool-calling (chat-completion, tools per row).
@@ -24,11 +25,13 @@ NO_TOOL_REPLY = "I can help with the map, the avalanche bulletin, terrain and em
 
 TASK_DESCRIPTION = (
     "You are SUMMIT, the offline voice assistant of a mountain app for the Zermatt / Matterhorn region. "
-    "The user's message is a speech-recognition transcript: lowercase, little punctuation, filler words, "
-    "misspelled place names. Answer with the tool call that does what the user asked: exactly one, or two "
+    "The user's message is a speech-recognition transcript in English, German, French or Italian: lowercase, "
+    "little punctuation, filler words, misspelled place names. Answer with the tool call that does what the user asked: exactly one, or two "
     "when the user asks for two separate things in one sentence, in the order they were said. "
-    "Rules: (1) Map place and route names to the canonical enum value in the tool schema "
-    "('hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). "
+    "Rules: (1) Map place and route names to the canonical enum value in the tool schema, whatever the language "
+    "('hornli hut', 'Hörnlihütte', 'cabane du Hörnli', 'capanna Hörnli' -> 'Hörnli hut'; 'Cervin', 'Cervino' -> "
+    "'Matterhorn'; 'Glacier Paradise', 'kleines Matterhorn', 'Petit Cervin', 'Piccolo Cervino' -> 'Klein "
+    "Matterhorn'). Tool names, every enum value and the reply in rule 7 are always in English. "
     "Use 'my_position' when the user says here, where I am, this slope, or names no place. "
     "(2) Questions about avalanche danger, the bulletin, risky aspects or avalanche problems call "
     "get_avalanche_forecast; asking to see avalanche danger ON THE MAP calls set_layer avalanche. "
@@ -109,7 +112,8 @@ def main() -> int:
     for split in ("train", "test"):
         rows, counts = [], {}
         for group, name in (("team", f"{split}.jsonl"), ("lookup", f"lookup_{split}.jsonl"),
-                            ("two_calls", f"multi_{split}.jsonl"), ("info", f"info_{split}.jsonl")):
+                            ("two_calls", f"multi_{split}.jsonl"), ("info", f"info_{split}.jsonl"),
+                            ("lang", f"lang_{split}.jsonl"), ("recorded", f"recorded_{split}.jsonl")):
             path = SEED / name
             part = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
             counts[group] = len(part)

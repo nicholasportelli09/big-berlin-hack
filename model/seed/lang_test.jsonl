@@ -1,0 +1,33 @@
+{"utterance": "zeig die lawinengefahr auf der karte", "call": {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": true}}, "lang": "de"}
+{"utterance": "steile hänge aus", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": false}}, "lang": "de"}
+{"utterance": "flieg nach zermatt", "call": {"name": "fly_to", "arguments": {"place": "Zermatt"}}, "lang": "de"}
+{"utterance": "wie ist die lawinenlage am breithorn", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Breithorn"}}, "lang": "de"}
+{"utterance": "welche exposition hat dieser hang", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}, "lang": "de"}
+{"utterance": "zeig den hörnligrat", "call": {"name": "show_route", "arguments": {"route": "Hörnli ridge"}}, "lang": "de"}
+{"utterance": "folge mir", "call": {"name": "set_view", "arguments": {"mode": "follow_me"}}, "lang": "de"}
+{"utterance": "kannst du mit der kamera schauen ob das eine spalte ist", "call": {"name": "analyze_camera", "arguments": {}}, "lang": "de"}
+{"utterance": "hilfe wir haben uns verlaufen", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "lost"}}, "lang": "de"}
+{"utterance": "wer bist du", "call": null, "lang": "de", "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "affiche les pentes raides", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}, "lang": "fr"}
+{"utterance": "vole jusqu'à la cabane du mont rose", "call": {"name": "fly_to", "arguments": {"place": "Monte Rosa hut"}}, "lang": "fr"}
+{"utterance": "risque d'avalanche à zermatt", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Zermatt"}}, "lang": "fr"}
+{"utterance": "à quelle altitude est le petit cervin", "call": {"name": "get_terrain_info", "arguments": {"place": "Klein Matterhorn"}}, "lang": "fr"}
+{"utterance": "vue d'ensemble", "call": {"name": "set_view", "arguments": {"mode": "overview"}}, "lang": "fr"}
+{"utterance": "montre la voie normale du breithorn", "call": {"name": "show_route", "arguments": {"route": "Breithorn normal route"}}, "lang": "fr"}
+{"utterance": "urgence avalanche deux personnes ensevelies", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "avalanche", "casualties": 2, "injury": "buried"}}, "lang": "fr"}
+{"utterance": "merci c'est tout", "call": null, "lang": "fr", "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "vola sul cervino", "call": {"name": "fly_to", "arguments": {"place": "Matterhorn"}}, "lang": "it"}
+{"utterance": "mostra la mappa delle valanghe", "call": {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": true}}, "lang": "it"}
+{"utterance": "bollettino valanghe per il passo del teodulo", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Theodul pass"}}, "lang": "it"}
+{"utterance": "a che altitudine siamo", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}, "lang": "it"}
+{"utterance": "zoom indietro", "call": {"name": "set_view", "arguments": {"mode": "zoom_out"}}, "lang": "it"}
+{"utterance": "aiuto mio fratello è caduto e ha battuto la testa ma è cosciente", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "injury": "head", "conscious": true}}, "lang": "it"}
+{"utterance": "in welche richtung schaue ich", "lang": "de", "call": {"name": "get_my_position", "arguments": {"info": "heading"}}}
+{"utterance": "was ist ein triebschneeproblem", "lang": "de", "call": {"name": "get_alpine_info", "arguments": {"topic": "wind_slab"}}}
+{"utterance": "zoom rein und zeig die satellitenansicht", "lang": "de", "calls": [{"name": "set_view", "arguments": {"mode": "zoom_in"}}, {"name": "set_layer", "arguments": {"layer": "satellite", "visible": true}}]}
+{"utterance": "meine felle kleben nicht mehr", "lang": "de", "call": {"name": "get_gear_fix", "arguments": {"item": "skins", "problem": "not_working"}}}
+{"utterance": "quel est le numéro des secours", "lang": "fr", "call": {"name": "get_alpine_info", "arguments": {"topic": "rescue_numbers"}}}
+{"utterance": "comment traverser un glacier crevassé", "lang": "fr", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "crevasse"}}}
+{"utterance": "va à zermatt et affiche la carte topographique", "lang": "fr", "calls": [{"name": "fly_to", "arguments": {"place": "Zermatt"}}, {"name": "set_layer", "arguments": {"layer": "topo", "visible": true}}]}
+{"utterance": "comment soigner une ampoule au pied", "lang": "fr", "call": {"name": "get_first_aid", "arguments": {"condition": "blisters"}}}
+{"utterance": "in che direzione sto guardando", "lang": "it", "call": {"name": "get_my_position", "arguments": {"info": "heading"}}}

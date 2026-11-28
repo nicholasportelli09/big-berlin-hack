@@ -42,7 +42,15 @@ synthgen:
     - a transcript with filler words (um, uh, like, okay so) and no punctuation
     - a transcript with a misspelled or anglicised Swiss place name (hornli, zermat, gornegrat, teodul)
     - a short clipped command of one to four words, as said with gloves on in the wind
-    target_distribution: [2, 2, 2, 1]
+    - a transcript where speech recognition garbled a Swiss place name (hunley heart for Hörnli hut, bright or for Breithorn, horneux or orli for Hörnli)
+    target_distribution: [2, 2, 2, 1, 1]
+  - name: language
+    values:
+    - a message spoken in English
+    - a message spoken in German (place names as German speakers say them, such as Hörnlihütte, kleines Matterhorn)
+    - a message spoken in French (place names such as cabane du Hörnli, Cervin, Petit Cervin)
+    - a message spoken in Italian (place names such as capanna Hörnli, Cervino, Piccolo Cervino)
+    target_distribution: [5, 2, 2, 1]
   validation_instructions: >-
     Work out the correct tool call or calls for the user's message yourself from the task description and the tool
     schema, then compare it with the assistant turn. Reject the example if any of these holds:
@@ -61,4 +69,4 @@ synthgen:
     heading did not call get_my_position, or showing them on the map did not call fly_to my_position; (10) a
     question about what a danger level, avalanche problem, bulletin concept, signal, rescue number, transceiver or
     glacier gear means did not call get_alpine_info, or today's bulletin for a place did not call
-    get_avalanche_forecast. Otherwise accept.
+    get_avalanche_forecast; (11) the message is in German, French or Italian and a place, route, layer or other value is not the canonical English enum value, or the no-tool reply is not the exact English sentence. Otherwise accept.
