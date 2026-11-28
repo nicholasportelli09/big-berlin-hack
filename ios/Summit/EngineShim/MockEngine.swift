@@ -72,7 +72,7 @@ struct MockEngine: AssistantEngine {
     }
 
     func assessHazard(image: CGImage) async throws -> HazardAssessment {
-        try await Task.sleep(for: .milliseconds(1050))
+        try await Task.sleep(for: .milliseconds(2000))
         return HazardAssessment(
             hazard: "crevasse",
             confidence: "medium",

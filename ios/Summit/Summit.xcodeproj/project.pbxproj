@@ -17,6 +17,7 @@
 		788A7D7E44629416646AAB82 /* CameraCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904092F36CE91064F2A0E631 /* CameraCapture.swift */; };
 		81B3F8873FC1827AC1A92C90 /* AssistantEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883F1989B97C87BE85088FD1 /* AssistantEngine.swift */; };
 		8C0C44CC660E9B0714392BAB /* CameraFixture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 71AC3B7DABAC457A4C1D19FC /* CameraFixture.jpg */; };
+		92DAED62B43281A3C7F9E6C5 /* SummitFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6189339203D211451EFA6C7 /* SummitFlowTests.swift */; };
 		A5D9D766D5570D4FA85F3613 /* EmergencyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BBBF2891C1F119F1085885 /* EmergencyScreen.swift */; };
 		ADFAF8B09ECCE61D9D0607A6 /* NativeSummitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A2F9AAEF9C457C0D0797E9 /* NativeSummitApp.swift */; };
 		C8E3FDA2678380CAD3DA8F2B /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08406D8DC24FBB7EFCEF2A86 /* LocationService.swift */; };
@@ -25,6 +26,16 @@
 		DFCD78DAD1C8A52F65A1E099 /* MapSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB27F30C96CF78767CC7DA9 /* MapSheets.swift */; };
 		F2B1DDDDBB7BA602A529B3F1 /* SummitHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4FA681D6202ACF3C39A298 /* SummitHome.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		178AD3032062C8A2E0AD89DF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6510C8A6EF4312A2F2013012 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ABA958FA185265DCF2621F4E;
+			remoteInfo = Summit;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		08406D8DC24FBB7EFCEF2A86 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
@@ -41,7 +52,9 @@
 		71AC3B7DABAC457A4C1D19FC /* CameraFixture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = CameraFixture.jpg; sourceTree = "<group>"; };
 		79511CD4B191270B9CE8E2FD /* LocalContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalContent.swift; sourceTree = "<group>"; };
 		883F1989B97C87BE85088FD1 /* AssistantEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantEngine.swift; sourceTree = "<group>"; };
+		8A68E7F588F8201E07DBB339 /* SummitUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SummitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		904092F36CE91064F2A0E631 /* CameraCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCapture.swift; sourceTree = "<group>"; };
+		C6189339203D211451EFA6C7 /* SummitFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitFlowTests.swift; sourceTree = "<group>"; };
 		CEB27F30C96CF78767CC7DA9 /* MapSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapSheets.swift; sourceTree = "<group>"; };
 		D396622A1163A9A217587B10 /* CameraScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraScreen.swift; sourceTree = "<group>"; };
 		D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitStyle.swift; sourceTree = "<group>"; };
@@ -65,6 +78,7 @@
 				3FC5FF233585A29BF78253B8 /* App */,
 				105207372AE397D81CFBE2A5 /* EngineShim */,
 				76E189AA0BF407F2BDDAF1B3 /* Resources */,
+				D0F50497EFD3210E3A32AEAC /* UITests */,
 				83661FDFBF33D1DB3F71AA1D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -100,13 +114,40 @@
 			isa = PBXGroup;
 			children = (
 				0BAE871D50553D3FF30F87AD /* Summit.app */,
+				8A68E7F588F8201E07DBB339 /* SummitUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D0F50497EFD3210E3A32AEAC /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				C6189339203D211451EFA6C7 /* SummitFlowTests.swift */,
+			);
+			path = UITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3110010DD448BADDDCA744E9 /* SummitUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7F8D90C1307AB8A231E1D90F /* Build configuration list for PBXNativeTarget "SummitUITests" */;
+			buildPhases = (
+				4021C2D70E66EC70E8132BCC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E9195943928595F0B8ADBA6F /* PBXTargetDependency */,
+			);
+			name = SummitUITests;
+			packageProductDependencies = (
+			);
+			productName = SummitUITests;
+			productReference = 8A68E7F588F8201E07DBB339 /* SummitUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		ABA958FA185265DCF2621F4E /* Summit */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EB8A99BEE9416DD76E545213 /* Build configuration list for PBXNativeTarget "Summit" */;
@@ -135,6 +176,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					3110010DD448BADDDCA744E9 = {
+						TestTargetID = ABA958FA185265DCF2621F4E;
+					};
 				};
 			};
 			buildConfigurationList = 8DCA4189E11D58BED6F950F8 /* Build configuration list for PBXProject "Summit" */;
@@ -152,6 +196,7 @@
 			projectRoot = "";
 			targets = (
 				ABA958FA185265DCF2621F4E /* Summit */,
+				3110010DD448BADDDCA744E9 /* SummitUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -192,6 +237,14 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4021C2D70E66EC70E8132BCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				92DAED62B43281A3C7F9E6C5 /* SummitFlowTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C21C0E3E5615E7EF8622D13C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -214,6 +267,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E9195943928595F0B8ADBA6F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ABA958FA185265DCF2621F4E /* Summit */;
+			targetProxy = 178AD3032062C8A2E0AD89DF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		268401C1D0A5FDEDE64EB1AD /* Debug */ = {
@@ -278,6 +339,23 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		2E8287A9510DEA139DD67BF0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.summit.alpine.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Summit;
 			};
 			name = Debug;
 		};
@@ -363,6 +441,23 @@
 			};
 			name = Release;
 		};
+		E58A08B5BC56D784F3AB89B3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.summit.alpine.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Summit;
+			};
+			name = Release;
+		};
 		ECCAC48AD9CB2CD99A6EF52B /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -390,6 +485,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		7F8D90C1307AB8A231E1D90F /* Build configuration list for PBXNativeTarget "SummitUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2E8287A9510DEA139DD67BF0 /* Debug */,
+				E58A08B5BC56D784F3AB89B3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		8DCA4189E11D58BED6F950F8 /* Build configuration list for PBXProject "Summit" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
