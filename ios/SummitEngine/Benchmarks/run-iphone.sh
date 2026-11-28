@@ -126,7 +126,9 @@ xcrun devicectl device process launch --device "$SUMMIT_DEVICE" --terminate-exis
 mkdir -p "$RESULTS"
 xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
     --domain-identifier "$BUNDLE_ID" --source "Documents/SummitBenchmark/$OUTPUT" \
-    --destination "$RESULTS/$OUTPUT" >/dev/null
+    --destination "$RESULTS/$OUTPUT" >/dev/null || {
+    echo "the app wrote no $OUTPUT: see its console output above (a crash, or iOS ending it for memory)" >&2
+    exit 1; }
 INFO="${OUTPUT%.jsonl}.run-info.json"
 xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
     --domain-identifier "$BUNDLE_ID" --source "Documents/SummitBenchmark/$INFO" \

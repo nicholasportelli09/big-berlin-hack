@@ -194,6 +194,8 @@ struct SummitEngineTests {
         near: none; goal: none; came from: none
         avalanche danger today: 3
         """)
+        let decoded = try? JSONDecoder().decode(HazardContext.self, from: Data(#"{"near":"Furi","cameFrom":"Zermatt"}"#.utf8))
+        #expect(decoded == HazardContext(near: "Furi", cameFrom: "Zermatt"))
         let context = HazardContext(said: "is\nthis ok", near: "Furi", avalancheDanger: 9)
         #expect(context.message(photo: "p") == "said: is this ok\nphoto: p\nnear: Furi; goal: none; came from: none\navalanche danger today: 3")
     }

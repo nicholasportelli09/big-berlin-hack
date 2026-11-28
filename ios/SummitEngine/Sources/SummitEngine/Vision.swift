@@ -29,6 +29,19 @@ public struct HazardContext: Codable, Equatable, Sendable {
         self.avalancheDanger = avalancheDanger
     }
 
+    private enum CodingKeys: String, CodingKey { case said, near, goal, cameFrom, avalancheDanger }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            said: try container.decodeIfPresent(String.self, forKey: .said) ?? "check this",
+            near: try container.decodeIfPresent(String.self, forKey: .near),
+            goal: try container.decodeIfPresent(String.self, forKey: .goal),
+            cameFrom: try container.decodeIfPresent(String.self, forKey: .cameFrom),
+            avalancheDanger: try container.decodeIfPresent(Int.self, forKey: .avalancheDanger)
+        )
+    }
+
     func message(photo: String) -> String {
         func field(_ value: String?) -> String {
             let text = (value ?? "").split(whereSeparator: \.isNewline).joined(separator: " ")
