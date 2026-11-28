@@ -13,7 +13,8 @@
     "vision": "vision.gguf"
    },
    "vision": {
-    "projector": "mmproj-2b-F16.gguf"
+    "projector": "mmproj-0.8b-F16.gguf",
+    "model": "Qwen3.5-0.8B-Q8_0.gguf"
    }
   }
  ],
