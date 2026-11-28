@@ -328,3 +328,14 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   22/24, the rest long rambles of the untrained base); --save-preds writes per-row outputs; peak memory reported.
   Running: 6-bit tuned (all five + end to end), then the 4-bit misses for the grammar check. Bases: 4-bit 1,643 MB,
   6-bit 2,091 MB, 8-bit 2,540 MB of weights.
+- 2026-11-28 19:10: MLX 6-bit (mlx-community/Qwen3.5-2B-6bit, 2,091 MB weights) fine-tuned: router 0.976, controller
+  0.976, emergency 0.826, knowledge 0.917, vision 0.867, end to end 0.911 (team 49/50, lang 33/33): recovers and
+  slightly beats llama.cpp Q4_K_M (0.904). Schema-invalid misses: 4-bit 3 of 35 (two invented places/routes in the
+  controller, "fever" in knowledge), 6-bit 0 of 22 -> the 4-bit gap is precision, not the missing grammar.
+  Recommendation sent: MLX 6-bit if the engine never keeps the 2B and the describer resident together (4-bit
+  stack + describer peaked 2,880 of 3,364 MB on the phone; 6-bit adds ~450 MB); else 4-bit + a schema guard;
+  mixed 4/6-bit offered. 8-bit not measured (won't fit the phone; 6-bit already matches llama.cpp). Untrained
+  6-bit base being measured for the MLX lift headline.
+  Hugging Face publish (Wiktor, 18:50): staged at ~/summit-assets/hf-staging/summit-adapters with the licence files
+  and a model card; blocked on a Hugging Face login on this Mac; `publish_hf.py` ready. distil's R&D licence allows
+  public distribution for non-commercial R&D (2.3) if the base licence is passed on (2.5); territory US + EEA (2.2).
