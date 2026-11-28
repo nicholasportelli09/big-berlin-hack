@@ -4,3 +4,4 @@ Vendor/
 *.gguf
 *.jsonl
 Benchmarks/iOS/SummitEngineBench.xcodeproj/
+!Benchmarks/results/*.jsonl
