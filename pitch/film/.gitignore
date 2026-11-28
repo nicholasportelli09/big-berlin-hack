@@ -1,0 +1,8 @@
+node_modules
+footage/
+out/
+public/
+music/*.mp3
+music/*.wav
+bar/
+critic/

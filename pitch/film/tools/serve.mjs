@@ -1,0 +1,4 @@
+// Serves footage/ to the renderer on 127.0.0.1:4410. Stop it with the render (tools/render.sh does).
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../footage/', import.meta.url));
+http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '')); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404, { 'access-control-allow-origin': '*' }); return r.end(); } r.writeHead(200, { 'access-control-allow-origin': '*', 'content-type': f.endsWith('.png') ? 'image/png' : f.endsWith('.json') ? 'application/json' : 'image/jpeg', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r); }).listen(4410, '127.0.0.1');
