@@ -126,6 +126,12 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | router | it3 | R4 (3,027 rows: R3 + balancing top-up-2) | 3dd7fdfd-e0dc-4af9-be79-5816f4e18f36 | 0.521 | **0.976** (best, final) | 0.99 | 0.06 |
 | knowledge 0.8B | it1 | K2 | ac3fe6ca-3939-42ab-8003-c51bec5712ab | 0.229 | **0.813** | 0.974 | 1.03 |
 | emergency 0.8B | it1 | E2 | 4e45f7dc-a5c1-44ef-94b9-36c4105f34c6 | 0.087 | **0.739** | 0.83 | 0.13 |
+| controller 0.8B | it2 | C3 | f1aaf1eb-ba0b-4839-b08d-bf2159865d0b | 0.390 | **0.927** | 0.96 | 0.50 |
+| controller 0.8B | it1 | C2 | 2e4fc193-356d-4e20-9232-8b427abe3ee9 | 0.415 | 0.927 | 0.96 | 0.38 |
+| emergency | it2a (aimed-1) | 1,951 rows | 2d58349d-93c6-4132-b47c-6b77416955ee | 0.261 | 0.870 (= it1) | 0.83 | 0.43 |
+| emergency | it2b (more-1) | 2,425 rows | aff7ba0a-2303-4907-ad6c-102d5f09fc44 | 0.304 | 0.783 (worse: it1 stays) | 0.83 | 0.54 |
+| knowledge | it2 (aimed-1, acct 1) | K3 2,598 rows | 72ab352e-f78a-4ce0-8096-0028cc78e69c | 0.604 | 0.854 | 0.974 | 3.64 |
+| knowledge | it2b (more-1, acct 2) | 3,343 rows | b4365d51-bd92-4e60-913d-5b32fe5d57b4 | 0.542 | **0.885** (best) | 0.974 | 4.69 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -284,3 +290,7 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   Model-lane advice sent: keep the trained prompts and tool order exactly (cache them per role with the adapter
   applied), cap max_tokens per role, thinking off, temperature 0; next levers if decode stays slow: merged Q4_K_M
   GGUF per specialist (no runtime LoRA; LoRA costs 10-20% decode on the Mac), then the 0.8B students.
+- 2026-11-28 17:35: alternatives decided (distil's evaluation): knowledge B (more data, account 2) 0.885 beats it1
+  0.865 and A (aimed) 0.854 -> knowledge it2b is the knowledge model. Emergency A 0.870 (= it1) and B 0.783 (worse)
+  -> emergency it1 stays. Controller 0.8B: 0.927 on C2 and on C3. Knowledge it2b converted
+  (adapters-gguf/knowledge-it2b-2B-f16.gguf); llama.cpp lift and the final end to end re-measured with it.
