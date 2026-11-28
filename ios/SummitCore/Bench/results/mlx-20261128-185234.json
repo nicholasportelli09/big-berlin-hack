@@ -1,0 +1,751 @@
+{
+  "at" : "2026-11-28T17:54:56Z",
+  "available_memory_at_end_bytes" : 3033281496,
+  "available_memory_at_start_bytes" : 3527129368,
+  "config" : "bundled",
+  "engine" : "mlx",
+  "failures" : [
+
+  ],
+  "kind" : "summitcore_iphone_benchmark",
+  "loads" : [
+    {
+      "memory" : {
+        "engine_bytes" : 1059832008,
+        "engine_peak_bytes" : 1069306056,
+        "process_footprint" : 1218349928,
+        "process_peak_footprint" : 1396362064
+      },
+      "milliseconds" : 1060,
+      "model" : "Qwen3.5-2B-4bit"
+    },
+    {
+      "memory" : {
+        "engine_bytes" : 1826029648,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 2183089600,
+        "process_peak_footprint" : 2231045088
+      },
+      "milliseconds" : 804,
+      "model" : "Qwen3.5-0.8B-4bit"
+    }
+  ],
+  "machine" : "iPhone17,1",
+  "memory_after_unload" : {
+    "engine_bytes" : 56,
+    "engine_peak_bytes" : 2718694054,
+    "process_footprint" : 582405256,
+    "process_peak_footprint" : 3055980112
+  },
+  "memory_loaded" : {
+    "engine_bytes" : 2062703308,
+    "engine_peak_bytes" : 2718694054,
+    "process_footprint" : 2356383408,
+    "process_peak_footprint" : 3055980112
+  },
+  "model_files" : {
+    "eModels/gguf/Qwen3.5-0.8B-Q8_0.gguf" : 811843840,
+    "eModels/gguf/Qwen3.5-2B-Q4_K_M.gguf" : 1280835840,
+    "eModels/gguf/adapters/controller.gguf" : 87307264,
+    "eModels/gguf/adapters/emergency.gguf" : 87307264,
+    "eModels/gguf/adapters/knowledge.gguf" : 87307264,
+    "eModels/gguf/adapters/router.gguf" : 87307264,
+    "eModels/gguf/adapters/vision.gguf" : 87307264,
+    "eModels/gguf/mmproj-Qwen3.5-0.8B-F16.gguf" : 204987232,
+    "eModels/mlx/Qwen3.5-0.8B-4bit/model.safetensors" : 625229487,
+    "eModels/mlx/Qwen3.5-0.8B-4bit/tokenizer.json" : 19989343,
+    "eModels/mlx/Qwen3.5-0.8B-4bit/vocab.json" : 6722759,
+    "eModels/mlx/Qwen3.5-2B-4bit/model.safetensors" : 1722271785,
+    "eModels/mlx/Qwen3.5-2B-4bit/tokenizer.json" : 19989343,
+    "eModels/mlx/Qwen3.5-2B-4bit/vocab.json" : 6722759,
+    "eModels/mlx/adapters/controller/adapter_model.safetensors" : 174616272,
+    "eModels/mlx/adapters/controller/tokenizer.json" : 19989325,
+    "eModels/mlx/adapters/emergency/adapter_model.safetensors" : 174616272,
+    "eModels/mlx/adapters/emergency/tokenizer.json" : 19989325,
+    "eModels/mlx/adapters/knowledge/adapter_model.safetensors" : 174616272,
+    "eModels/mlx/adapters/knowledge/tokenizer.json" : 19989325,
+    "eModels/mlx/adapters/router/adapter_model.safetensors" : 174616272,
+    "eModels/mlx/adapters/router/tokenizer.json" : 19989325,
+    "eModels/mlx/adapters/vision/adapter_model.safetensors" : 174616272,
+    "eModels/mlx/adapters/vision/tokenizer.json" : 19989325
+  },
+  "network" : "satisfied: wifi,wifi,cellular",
+  "os" : "Version 27.0.1 (Build 24A446)",
+  "requests" : [
+    {
+      "available_memory_bytes" : 2002383856,
+      "end_to_end_milliseconds" : 24720,
+      "id" : "map",
+      "input" : "fly to the hornli hut and show the slopes",
+      "memory" : {
+        "engine_bytes" : 1308541244,
+        "engine_peak_bytes" : 1966369122,
+        "process_footprint" : 1537608720,
+        "process_peak_footprint" : 2115193872
+      },
+      "pass" : 1,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 39,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1263616316,
+              "engine_peak_bytes" : 1911478632,
+              "process_footprint" : 1440238440,
+              "process_peak_footprint" : 2095909736
+            },
+            "prefill_milliseconds" : 5137,
+            "prompt_tokens" : 598,
+            "reused_prompt_tokens" : 0
+          },
+          "raw" : "controller",
+          "result" : "controller",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 2910,
+            "engine" : "mlx",
+            "generated_tokens" : 67,
+            "memory" : {
+              "engine_bytes" : 1308541244,
+              "engine_peak_bytes" : 1966369122,
+              "process_footprint" : 1537608720,
+              "process_peak_footprint" : 2115193872
+            },
+            "prefill_milliseconds" : 15238,
+            "prompt_tokens" : 2038,
+            "reused_prompt_tokens" : 0
+          },
+          "raw" : "<tool_call>\n<function=fly_to>\n<parameter=place>\nHörnli hut\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n</parameter>\n<parameter=visible>\nTrue\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"fly_to\", \"arguments\": {\"place\": \"Hörnli hut\"}} {\"name\": \"set_layer\", \"arguments\": {\"layer\": \"slope\", \"visible\": true}}",
+          "role" : "controller",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 2031383560,
+      "end_to_end_milliseconds" : 3161,
+      "id" : "layer-de",
+      "input" : "zeig mir die lawinengefahr auf der karte",
+      "memory" : {
+        "engine_bytes" : 1308541244,
+        "engine_peak_bytes" : 1966369122,
+        "process_footprint" : 1508609016,
+        "process_peak_footprint" : 2115193872
+      },
+      "pass" : 1,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 43,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1308541244,
+              "engine_peak_bytes" : 1966369122,
+              "process_footprint" : 1487522832,
+              "process_peak_footprint" : 2115193872
+            },
+            "prefill_milliseconds" : 455,
+            "prompt_tokens" : 600,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "controller",
+          "result" : "controller",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 1834,
+            "engine" : "mlx",
+            "generated_tokens" : 38,
+            "memory" : {
+              "engine_bytes" : 1308541244,
+              "engine_peak_bytes" : 1966369122,
+              "process_footprint" : 1508609016,
+              "process_peak_footprint" : 2115193872
+            },
+            "prefill_milliseconds" : 483,
+            "prompt_tokens" : 2040,
+            "reused_prompt_tokens" : 2019
+          },
+          "raw" : "<tool_call>\n<function=set_layer>\n<parameter=layer>\navalanche\n</parameter>\n<parameter=visible>\nTrue\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"set_layer\", \"arguments\": {\"layer\": \"avalanche\", \"visible\": true}}",
+          "role" : "controller",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 2012394528,
+      "end_to_end_milliseconds" : 12054,
+      "id" : "emergency",
+      "input" : "my friend fell he is awake but his leg is broken there are two of us",
+      "memory" : {
+        "engine_bytes" : 1340883264,
+        "engine_peak_bytes" : 1989270974,
+        "process_footprint" : 1527598048,
+        "process_peak_footprint" : 2139687904
+      },
+      "pass" : 1,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 43,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1308541248,
+              "engine_peak_bytes" : 1966369122,
+              "process_footprint" : 1488227392,
+              "process_peak_footprint" : 2115193872
+            },
+            "prefill_milliseconds" : 453,
+            "prompt_tokens" : 604,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "emergency",
+          "result" : "emergency",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 3328,
+            "engine" : "mlx",
+            "generated_tokens" : 79,
+            "memory" : {
+              "engine_bytes" : 1340883264,
+              "engine_peak_bytes" : 1989270974,
+              "process_footprint" : 1527598048,
+              "process_peak_footprint" : 2139687904
+            },
+            "prefill_milliseconds" : 7954,
+            "prompt_tokens" : 1040,
+            "reused_prompt_tokens" : 0
+          },
+          "raw" : "<tool_call>\n<function=create_emergency_report>\n<parameter=incident_type>\nfall\n</parameter>\n<parameter=casualties>\n1\n</parameter>\n<parameter=group_size>\n2\n</parameter>\n<parameter=injury>\nleg\n</parameter>\n<parameter=conscious>\nTrue\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"create_emergency_report\", \"arguments\": {\"incident_type\": \"fall\", \"casualties\": 1, \"group_size\": 2, \"injury\": \"leg\", \"conscious\": true}}",
+          "role" : "emergency",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1922085920,
+      "end_to_end_milliseconds" : 26267,
+      "id" : "bulletin",
+      "input" : "whats the avalanche danger at the hornli hut",
+      "memory" : {
+        "engine_bytes" : 1401536832,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 1617906656,
+        "process_peak_footprint" : 2231045088
+      },
+      "pass" : 1,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 42,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1340883264,
+              "engine_peak_bytes" : 1989270974,
+              "process_footprint" : 1521536064,
+              "process_peak_footprint" : 2139687904
+            },
+            "prefill_milliseconds" : 451,
+            "prompt_tokens" : 598,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "knowledge",
+          "result" : "knowledge",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 1377,
+            "engine" : "mlx",
+            "generated_tokens" : 32,
+            "memory" : {
+              "engine_bytes" : 1401536832,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1617906656,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 24057,
+            "prompt_tokens" : 3256,
+            "reused_prompt_tokens" : 0
+          },
+          "raw" : "<tool_call>\n<function=get_avalanche_forecast>\n<parameter=place>\nHörnli hut\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"get_avalanche_forecast\", \"arguments\": {\"place\": \"Hörnli hut\"}}",
+          "role" : "knowledge",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1957049256,
+      "end_to_end_milliseconds" : 631,
+      "id" : "small-talk",
+      "input" : "tell me a joke",
+      "memory" : {
+        "engine_bytes" : 1401536836,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 1582943320,
+        "process_peak_footprint" : 2231045088
+      },
+      "pass" : 1,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 43,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1401536836,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1582943320,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 424,
+            "prompt_tokens" : 592,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "none",
+          "result" : "none",
+          "role" : "router",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1936094192,
+      "end_to_end_milliseconds" : 4372,
+      "id" : "map",
+      "input" : "fly to the hornli hut and show the slopes",
+      "memory" : {
+        "engine_bytes" : 1401536840,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 1603898384,
+        "process_peak_footprint" : 2231045088
+      },
+      "pass" : 2,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 37,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1583451224,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 406,
+            "prompt_tokens" : 598,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "controller",
+          "result" : "controller",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 3287,
+            "engine" : "mlx",
+            "generated_tokens" : 67,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1603898384,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 471,
+            "prompt_tokens" : 2038,
+            "reused_prompt_tokens" : 2019
+          },
+          "raw" : "<tool_call>\n<function=fly_to>\n<parameter=place>\nHörnli hut\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n</parameter>\n<parameter=visible>\nTrue\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"fly_to\", \"arguments\": {\"place\": \"Hörnli hut\"}} {\"name\": \"set_layer\", \"arguments\": {\"layer\": \"slope\", \"visible\": true}}",
+          "role" : "controller",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1935406040,
+      "end_to_end_milliseconds" : 3015,
+      "id" : "layer-de",
+      "input" : "zeig mir die lawinengefahr auf der karte",
+      "memory" : {
+        "engine_bytes" : 1401536840,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 1604586536,
+        "process_peak_footprint" : 2231045088
+      },
+      "pass" : 2,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 43,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1583565912,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 450,
+            "prompt_tokens" : 600,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "controller",
+          "result" : "controller",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 1866,
+            "engine" : "mlx",
+            "generated_tokens" : 38,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1604586536,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 479,
+            "prompt_tokens" : 2040,
+            "reused_prompt_tokens" : 2019
+          },
+          "raw" : "<tool_call>\n<function=set_layer>\n<parameter=layer>\navalanche\n</parameter>\n<parameter=visible>\nTrue\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"set_layer\", \"arguments\": {\"layer\": \"avalanche\", \"visible\": true}}",
+          "role" : "controller",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1949283312,
+      "end_to_end_milliseconds" : 4986,
+      "id" : "emergency",
+      "input" : "my friend fell he is awake but his leg is broken there are two of us",
+      "memory" : {
+        "engine_bytes" : 1401536840,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 1590709264,
+        "process_peak_footprint" : 2231045088
+      },
+      "pass" : 2,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 44,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1584270400,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 452,
+            "prompt_tokens" : 604,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "emergency",
+          "result" : "emergency",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 3777,
+            "engine" : "mlx",
+            "generated_tokens" : 79,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1590709264,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 460,
+            "prompt_tokens" : 1040,
+            "reused_prompt_tokens" : 1015
+          },
+          "raw" : "<tool_call>\n<function=create_emergency_report>\n<parameter=incident_type>\nfall\n</parameter>\n<parameter=casualties>\n1\n</parameter>\n<parameter=group_size>\n2\n</parameter>\n<parameter=injury>\nleg\n</parameter>\n<parameter=conscious>\nTrue\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"create_emergency_report\", \"arguments\": {\"incident_type\": \"fall\", \"casualties\": 1, \"group_size\": 2, \"injury\": \"leg\", \"conscious\": true}}",
+          "role" : "emergency",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1917137880,
+      "end_to_end_milliseconds" : 2836,
+      "id" : "bulletin",
+      "input" : "whats the avalanche danger at the hornli hut",
+      "memory" : {
+        "engine_bytes" : 1401536840,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 1622854696,
+        "process_peak_footprint" : 2231045088
+      },
+      "pass" : 2,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 43,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1584598080,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 441,
+            "prompt_tokens" : 598,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "knowledge",
+          "result" : "knowledge",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 1612,
+            "engine" : "mlx",
+            "generated_tokens" : 32,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1622854696,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 487,
+            "prompt_tokens" : 3256,
+            "reused_prompt_tokens" : 3237
+          },
+          "raw" : "<tool_call>\n<function=get_avalanche_forecast>\n<parameter=place>\nHörnli hut\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"get_avalanche_forecast\", \"arguments\": {\"place\": \"Hörnli hut\"}}",
+          "role" : "knowledge",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1954984920,
+      "end_to_end_milliseconds" : 552,
+      "id" : "small-talk",
+      "input" : "tell me a joke",
+      "memory" : {
+        "engine_bytes" : 1401536840,
+        "engine_peak_bytes" : 2077458790,
+        "process_footprint" : 1585007656,
+        "process_peak_footprint" : 2231045088
+      },
+      "pass" : 2,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 43,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1401536840,
+              "engine_peak_bytes" : 2077458790,
+              "process_footprint" : 1585007656,
+              "process_peak_footprint" : 2231045088
+            },
+            "prefill_milliseconds" : 421,
+            "prompt_tokens" : 592,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "none",
+          "result" : "none",
+          "role" : "router",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1180758400,
+      "end_to_end_milliseconds" : 18531,
+      "id" : "photo-crevasse",
+      "input" : "crevasse.jpg",
+      "memory" : {
+        "engine_bytes" : 2062703192,
+        "engine_peak_bytes" : 2718694054,
+        "process_footprint" : 2359234176,
+        "process_peak_footprint" : 3055980112
+      },
+      "pass" : 1,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 792,
+            "engine" : "mlx",
+            "generated_tokens" : 44,
+            "memory" : {
+              "engine_bytes" : 2027215484,
+              "engine_peak_bytes" : 2681048646,
+              "process_footprint" : 2331594320,
+              "process_peak_footprint" : 3055980112
+            },
+            "prefill_milliseconds" : 3976,
+            "prompt_tokens" : 678,
+            "reused_prompt_tokens" : 0
+          },
+          "raw" : "ground: snow\nshapes: a crack or slot, a wall or tower of ice, an overhanging lip of snow on a ridge, a pile of broken snow below a slope, fallen rocks\npeople: one",
+          "result" : "ground: snow | shapes: a crack or slot, a wall or tower of ice, an overhanging lip of snow on a ridge, a pile of broken snow below a slope, fallen rocks | people: one",
+          "role" : "vision_describer",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 3032,
+            "engine" : "mlx",
+            "generated_tokens" : 73,
+            "memory" : {
+              "engine_bytes" : 2062703192,
+              "engine_peak_bytes" : 2718694054,
+              "process_footprint" : 2359234176,
+              "process_peak_footprint" : 3055980112
+            },
+            "prefill_milliseconds" : 9750,
+            "prompt_tokens" : 1250,
+            "reused_prompt_tokens" : 0
+          },
+          "raw" : "<tool_call>\n<function=assess_hazards>\n<parameter=hazard>\ncrevasse\n</parameter>\n<parameter=level>\navoid\n</parameter>\n<parameter=action>\ngo_around\n</parameter>\n<parameter=reroute_to>\nBreithorn\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"assess_hazards\", \"arguments\": {\"hazard\": \"crevasse\", \"level\": \"avoid\", \"action\": \"go_around\", \"reroute_to\": \"Breithorn\"}}",
+          "role" : "vision",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1183609168,
+      "end_to_end_milliseconds" : 8272,
+      "id" : "photo-crevasse",
+      "input" : "crevasse.jpg",
+      "memory" : {
+        "engine_bytes" : 2062703308,
+        "engine_peak_bytes" : 2718694054,
+        "process_footprint" : 2356383408,
+        "process_peak_footprint" : 3055980112
+      },
+      "pass" : 2,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 791,
+            "engine" : "mlx",
+            "generated_tokens" : 44,
+            "memory" : {
+              "engine_bytes" : 2062703308,
+              "engine_peak_bytes" : 2718694054,
+              "process_footprint" : 2356399792,
+              "process_peak_footprint" : 3055980112
+            },
+            "prefill_milliseconds" : 3423,
+            "prompt_tokens" : 678,
+            "reused_prompt_tokens" : 0
+          },
+          "raw" : "ground: snow\nshapes: a crack or slot, a wall or tower of ice, an overhanging lip of snow on a ridge, a pile of broken snow below a slope, fallen rocks\npeople: one",
+          "result" : "ground: snow | shapes: a crack or slot, a wall or tower of ice, an overhanging lip of snow on a ridge, a pile of broken snow below a slope, fallen rocks | people: one",
+          "role" : "vision_describer",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 3031,
+            "engine" : "mlx",
+            "generated_tokens" : 73,
+            "memory" : {
+              "engine_bytes" : 2062703308,
+              "engine_peak_bytes" : 2718694054,
+              "process_footprint" : 2356383408,
+              "process_peak_footprint" : 3055980112
+            },
+            "prefill_milliseconds" : 1019,
+            "prompt_tokens" : 1250,
+            "reused_prompt_tokens" : 1158
+          },
+          "raw" : "<tool_call>\n<function=assess_hazards>\n<parameter=hazard>\ncrevasse\n</parameter>\n<parameter=level>\navoid\n</parameter>\n<parameter=action>\ngo_around\n</parameter>\n<parameter=reroute_to>\nBreithorn\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"assess_hazards\", \"arguments\": {\"hazard\": \"crevasse\", \"level\": \"avoid\", \"action\": \"go_around\", \"reroute_to\": \"Breithorn\"}}",
+          "role" : "vision",
+          "valid" : true
+        }
+      ]
+    },
+    {
+      "available_memory_bytes" : 1886040736,
+      "end_to_end_milliseconds" : 4560,
+      "id" : "map-after-vision-unloaded",
+      "input" : "fly to the hornli hut and show the slopes",
+      "memory" : {
+        "engine_bytes" : 1437024616,
+        "engine_peak_bytes" : 2718694054,
+        "process_footprint" : 1653951840,
+        "process_peak_footprint" : 3055980112
+      },
+      "pass" : 3,
+      "stages" : [
+        {
+          "metrics" : {
+            "decode_milliseconds" : 45,
+            "engine" : "mlx",
+            "generated_tokens" : 1,
+            "memory" : {
+              "engine_bytes" : 1437024612,
+              "engine_peak_bytes" : 2718694054,
+              "process_footprint" : 1719487768,
+              "process_peak_footprint" : 3055980112
+            },
+            "prefill_milliseconds" : 441,
+            "prompt_tokens" : 598,
+            "reused_prompt_tokens" : 579
+          },
+          "raw" : "controller",
+          "result" : "controller",
+          "role" : "router",
+          "valid" : true
+        },
+        {
+          "metrics" : {
+            "decode_milliseconds" : 3298,
+            "engine" : "mlx",
+            "generated_tokens" : 67,
+            "memory" : {
+              "engine_bytes" : 1437024616,
+              "engine_peak_bytes" : 2718694054,
+              "process_footprint" : 1653951840,
+              "process_peak_footprint" : 3055980112
+            },
+            "prefill_milliseconds" : 466,
+            "prompt_tokens" : 2038,
+            "reused_prompt_tokens" : 2019
+          },
+          "raw" : "<tool_call>\n<function=fly_to>\n<parameter=place>\nHörnli hut\n</parameter>\n</function>\n</tool_call>\n<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n</parameter>\n<parameter=visible>\nTrue\n</parameter>\n</function>\n</tool_call>",
+          "result" : "{\"name\": \"fly_to\", \"arguments\": {\"place\": \"Hörnli hut\"}} {\"name\": \"set_layer\", \"arguments\": {\"layer\": \"slope\", \"visible\": true}}",
+          "role" : "controller",
+          "valid" : true
+        }
+      ]
+    }
+  ]
+}
