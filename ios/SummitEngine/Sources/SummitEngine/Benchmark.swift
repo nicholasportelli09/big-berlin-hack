@@ -90,6 +90,8 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         public let physFootprintAfterLoadBytes: UInt64?
         public let peakPhysFootprintBytes: UInt64?
         public let processLifetimePeakPhysFootprintBytes: UInt64?
+        /// Memory held by the cached prompt-prefix states at the end of the run (part of the footprint).
+        public let cachedPrefixStateBytes: Int
         /// iOS only: os_proc_available_memory(), the headroom before the system ends the app.
         public let availableMemoryAtStartBytes: UInt64?
         public let availableMemoryAtEndBytes: UInt64?

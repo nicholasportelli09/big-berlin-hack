@@ -107,4 +107,10 @@ protocol SummitBackend: AnyObject {
     func load(includeVision: Bool) throws
     func generate(_ request: GenerationRequest) throws -> GenerationResult
     var runtime: String { get }
+    /// Bytes held by cached prompt-prefix states.
+    var cachedStateBytes: Int { get }
+}
+
+extension SummitBackend {
+    var cachedStateBytes: Int { 0 }
 }

@@ -119,6 +119,10 @@ final class LlamaBackend: SummitBackend {
         return result
     }
 
+    var cachedStateBytes: Int {
+        [base, merged?.model, describer].compactMap { $0 }.reduce(0) { $0 + $1.cachedPrefixBytes }
+    }
+
     private func mergedModel(for role: String) throws -> LlamaModel {
         guard let path = stack.merged?[role] else {
             throw SummitEngineError.modelLoad("no merged GGUF configured for \(role)")

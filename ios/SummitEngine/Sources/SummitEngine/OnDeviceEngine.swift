@@ -321,6 +321,7 @@ extension OnDeviceEngine {
             latencyMs: SummitClock.ms(since: runStart), physFootprintAfterLoadBytes: afterLoad,
             peakPhysFootprintBytes: timeline.finish(),
             processLifetimePeakPhysFootprintBytes: FootprintSampler.lifetimePeak,
+            cachedPrefixStateBytes: backend.cachedStateBytes,
             availableMemoryAtStartBytes: availableAtStart, availableMemoryAtEndBytes: BenchmarkMetrics.availableMemory,
             failedRequests: requests.count { $0.error != nil },
             requestsWithIssues: requests.count { $0.issues != nil },

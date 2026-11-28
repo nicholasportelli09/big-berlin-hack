@@ -1,102 +1,154 @@
 # SummitEngine
 
-SwiftPM library for SUMMIT on iOS 17+ and macOS 14+. The app-facing types live in `Sources/SummitEngine/SummitEngineAPI.swift`. Use `MockEngine()` for canned UI data, or create an `OnDeviceEngine` with an ordered list of local model stacks.
+SwiftPM library for SUMMIT on iOS 17+ and macOS 14+: the on-device model engine (llama.cpp b12359, Metal). The
+app-facing types live in `Sources/SummitEngine/SummitEngineAPI.swift`. Use `MockEngine()` for canned UI data, or
+create an `OnDeviceEngine` with an ordered list of local model stacks.
 
 ```swift
 import SummitEngine
 
-let engine: any AssistantEngine = try OnDeviceEngine(
+let engine = try OnDeviceEngine(
     modelDirectory: modelDirectory,
     stacks: [
         .init(
             mode: .shared2B,
             base: "Qwen3.5-2B-Q4_K_M.gguf",
-            adapters: ["router": "router.gguf", "controller": "controller.gguf", "emergency": "emergency.gguf"],
+            adapters: ["router": "router.gguf", "controller": "controller.gguf",
+                       "emergency": "emergency.gguf", "knowledge": "knowledge.gguf"],
             vision: .init(projector: "mmproj-2b-F16.gguf")
         )
     ]
 )
 try await engine.load()
+let reply = try await engine.handle(transcript: "zeig mir die lawinengefahr auf der karte")
+// reply.labels == ["controller"], reply.calls == [set_layer(layer: avalanche, visible: true)]
 ```
 
-The engine serializes requests so they cannot exchange KV cache or adapters. It loads the base and the configured adapters once, selects only the matching adapter for each pass, and runs roles missing an adapter on the plain base. The app receives validated calls in order. The app opens the camera when `reply.labels` contains `vision` and owns tool execution and rescue-report confirmation. Format validation checks types, enum values and call counts. Confirm facts such as injury, consciousness and counts with the user before using a rescue draft.
+`model-stacks.json` in the app decodes straight into `[SummitModelStack]` (keys `mode`, `base`, `adapters`,
+`merged`, `vision`, optional `prompts`).
 
-The photo describer applies the matching projector to a bounded image. Its three-line observation goes through the vision specialist. The returned `HazardAssessment` uses the contract's hazard ID, the observation in `seen`, and `low` confidence because the interpreter schema provides severity alone. Malformed output returns `other` with low confidence and is counted as a validation failure in the benchmark. The bundled preview interpreter prompt is used until the model lane supplies its exact prompt. Pass that prompt as `visionInterpreterPrompt` to the engine or name its file as `visionInterpreterPromptFile` in a benchmark manifest.
+## What the engine does
 
-## Local build and assets
+- **One base in memory.** The 2B base and every configured LoRA adapter load once. Each request sets only its
+  role's adapter (router, then each specialist the router picked); a role without an adapter runs on the plain
+  base with its prompt. Requests are serialized, so they never share cache state or adapters.
+- **The training prompts.** The adapters reach their measured lift only with the exact prompt they were trained
+  on. `Resources/Contract/{router,controller,emergency,knowledge,vision}.txt` are the model lane's task
+  descriptions (`TASK` in `model/specialists/build.py` and `vision/build_vision.py` on `lane/model`), which are
+  newer than `shared/prompts/` on main; `PROMPTS.json` records their commit and SHA-256. Refresh with
+  `python3 -I ios/SummitEngine/Scripts/sync_prompts.py lane/model`. A stack can instead name prompt files
+  (`prompts: {"router": "router.txt"}`) for adapters trained on another prompt. Every report records the SHA-256
+  of each prompt it sent.
+- **Requests as llama-server renders them.** `QwenPrompt` reproduces the Qwen3.5 template with
+  `enable_thinking=false` byte for byte: the test fixture `Tests/SummitEngineTests/Fixtures/rendered-prompts.json`
+  holds every role's request rendered by llama-server b12359 `--jinja` on the 2B GGUF
+  (`Scripts/render_fixture.py`), including the describer (prompt text, then the photo, no system turn, as
+  `model/specialists/vision/describe.py` sends it).
+- **Prompt-prefix cache.** Each role's system prompt and tools are the same for every request, so the backend
+  keeps the model state after them (computed with that role's adapter) and restores it, decoding only the
+  user's words. It is used only when the prompt's tokens start with the prefix's tokens. Outputs are identical
+  with and without it (19 of 19 smoke requests on Mac Metal); `cachePromptPrefixes: false` turns it off for an
+  A/B run.
+- **Tool calls as llama-server reads them.** Text before the first `<tool_call>` is the model's optional
+  reasoning, calls are `<function=…><parameter=…>` blocks, text after the last call is ignored. The app gets only
+  validated calls: known tools of the role, schema types and enums, `max_calls`, the emergency counts and the
+  `assess_hazards` rules. A specialist whose reply is invalid adds no call (the other specialist's calls still
+  run) and shows up as an issue in the benchmark. `none`, or no valid call at all, returns the fixed sentence.
+- **Vision.** `assessHazard(image:)` runs the describer (base + projector, `vision_describer.txt`) and then the
+  interpreter (`vision` role) on the four-line message the model lane trains it on:
+  `said: …` / `photo: ground: … | shapes: … | people: …` / `near: …; goal: …; came from: …` /
+  `avalanche danger today: N`. The app passes those facts with `setHazardContext(_:)` (unknown places are
+  `none`, an unknown danger level is 3). `interpretPhoto(_:context:)` returns the full validated
+  `assess_hazards` call (`level`, `action`, `reroute_to`) for the reroute; `reroute_to` must be a place given in
+  the message. `HazardAssessment.confidence` is always `low`: the interpreter gives a severity, not a confidence.
+- **Fallbacks.** List `shared_2b`, `merged_2b` and `student_0.8b` stacks in that order; a missing file or a
+  model, adapter or projector load error moves to the next stack and retries the whole request. A merged stack
+  maps roles to merged GGUFs and keeps one open at a time.
+
+## Build and test
 
 ```sh
 cd ios/SummitEngine
 swift test
 ```
 
-The test build has zero external dependencies. The tests cover contract validation, ordered dispatch, fallback, camera validation, reporting, and a byte-for-byte prompt fixture from llama-server b12359 with `enable_thinking=false`.
+20 tests with a mock backend, no model files needed. They cover the contract, routing order, partial results,
+fallback, the byte-exact prompt fixture, the prompt-prefix boundary, the photo path and context, prompt files,
+and scoring. The package builds without llama.cpp (the backend then reports `unavailableBackend`). For the real
+backend, stage the official b12359 Apple XCFramework (65,107,484 bytes, SHA-256
+`25eebedbbdef004c2da2bf4fd8daa77324d6db91bbff24d19d9da0942cbfd1b9`,
+[release](https://github.com/ggml-org/llama.cpp/releases/tag/b12359)) at `Vendor/llama.xcframework`. It has the
+iPhone and macOS slices with llama, Metal and mtmd. SwiftPM caches the manifest, so after staging it, build once
+with `swift build --manifest-cache none` (or `swift package purge-cache`), otherwise the cached manifest still
+builds without llama.cpp.
 
-Stage files after the owner's itemized approval. Use a single copy of the model assets shared with the model lane.
+## Models (model lane, read-only, `~/summit-assets/models/`)
 
-| Item | Location or size |
+| File | Bytes |
 | --- | --- |
-| llama.cpp b12359 Apple XCFramework ZIP | 65,107,484 bytes. Extract `llama.xcframework` to `Vendor/llama.xcframework` in this package. [Official release](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) |
-| Qwen3.5-2B Q4_K_M base | 1,280,835,840 bytes. [Unsloth file and checksum](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/Qwen3.5-2B-Q4_K_M.gguf) |
-| Matching 2B F16 projector | 668,227,264 bytes. The published name is `mmproj-F16.gguf`. Name it `mmproj-2b-F16.gguf` in the example suite. [Unsloth file and checksum](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/mmproj-F16.gguf) |
-| Tuned model-lane GGUFs | `router.gguf`, `controller.gguf`, `emergency.gguf`, `knowledge.gguf`, `vision.gguf` for this base. The observed 2B PEFT files are 174,616,272 bytes each, with about 87 MB expected per F16 GGUF. Check the exact GGUF sizes when the model lane exports them. |
-| Merged 2B fallback | One model-lane Q4_K_M GGUF per role, ~1.28 GB each before export. |
-| 0.8B fallback | This Mac has the Q8_0 base (811,843,840 bytes) and its F16 projector (204,987,232 bytes) in `~/summit-assets/models/vision/`. Student exports come from the model lane, with about 812 MB per merged Q8_0 GGUF or tens of MB per adapter estimated. |
+| `base-2B/Qwen3.5-2B-Q4_K_M.gguf` | 1,280,835,840 |
+| `base-2B/mmproj-F16.gguf` (2B projector) | 668,227,264 |
+| `adapters-gguf/{router-it3,controller-it2,emergency-it1,knowledge-it1}-2B-f16.gguf` (PEFT r64 → GGUF LoRA) | 87,307,264 each |
+| `vision/Qwen3.5-0.8B-Q8_0.gguf` + `vision/mmproj-F16.gguf` (0.8B describer, fallback) | 811,843,840 + 204,987,232 |
 
-Verify the b12359 ZIP before extraction. Its GitHub release asset SHA-256 is
-`25eebedbbdef004c2da2bf4fd8daa77324d6db91bbff24d19d9da0942cbfd1b9`.
-The XCFramework provides the llama, Metal and mtmd symbols for the iPhone. The package detects it on the next build. The bundled `Resources/Contract` snapshot comes from `shared/specialists.json`, `shared/tools.json` and `shared/prompts/`. When those files change, copy the updated files into the snapshot and regenerate the prompt hash against the team runtime.
+The vision interpreter adapter is still training; until it lands the `vision` role runs on the base.
 
-### Fallbacks
+## Benchmark on the iPhone 16 Pro: two commands
 
-List `shared_2b`, `merged_2b` and `student_0.8b` in that order to enable automatic stack selection after model or adapter load errors. A merged stack maps `merged` role names to files and keeps one merged GGUF open at a time. Supply a shared `base` for unmerged roles if needed and an explicit `vision.model` if the projector uses a separate unsubstituted base. A student stack can use its own base plus adapters or its own merged role files. Use the correct projector for each describer. If the OS terminates the process for memory pressure, relaunch with the smaller stack selected.
+```sh
+cd ios/SummitEngine
+sh Benchmarks/make-suite.sh ~/summit-bench/suites/accuracy-2b          # clones the models, builds the cases
+sh Benchmarks/run-iphone.sh ~/summit-bench/suites/accuracy-2b smoke.json
+```
 
-For each benchmark, put only the intended stack in `stacks` so a run reports that exact combination. Use the 2B base without an `adapters` map for the baseline. Use the same quantization, runtime, inputs and prompt for the paired tuned run. Each stage identifies whether it used the base, an adapter, a merged model, or the describer.
+`run-iphone.sh` builds the Release bench app (`Benchmarks/iOS`, xcodegen) with automatic signing for team
+`Z9GMQ54D7R`, installs it, sends the suite files whose SHA-256 changed to `Documents/SummitBenchmark`, runs the
+manifest in a fresh process (`devicectl … launch --console -- -summit-benchmark …`), copies the JSONL back to
+`Benchmarks/results/` and prints a summary (`Benchmarks/summarize.py`). Manifests (`Benchmarks/manifests/`):
+`smoke.json` (8 requests + 3 photos), `smoke-cache.json` (each request twice: first and cached),
+`smoke-nocache.json`, `accuracy-tuned.json` and `accuracy-base.json` (the model lane's held-out test sets, below).
 
-The backend applies sparse LoRA tensors through llama.cpp. A macOS Metal smoke used two zero-weight rank-4 fixtures on the Qwen3.5-0.8B hybrid base, targeting one full-attention projection and one MLP projection. It exercised switching between the fixtures and clearing them for an unadapted role while the projector was loaded. The 2B training exports require separate verification.
+Before a run: the phone is connected by USB, unlocked (Auto-Lock Never; a locked phone cannot mount the developer
+disk image), Developer Mode on. Airplane Mode with Wi-Fi off is fine, USB keeps working; each result has a
+`run-info.json` with the network interfaces the phone reported before the run. A free team may have three of
+its apps on a device; the bench app uses the SUMMIT app's bundle id `app.summit.alpine` so both share one slot
+(installing the SUMMIT app later replaces the bench app; the results are already on the Mac). DerivedData lives
+in `~/Library/Developer/Xcode/DerivedData/SummitEngineBench-cli`: Xcode cannot load a local package that
+contains its own DerivedData.
 
-## Benchmark the physical iPhone 16 Pro
+The report has, per request and per stage: model source (adapter, base, merged, describer), prompt tokens and
+how many came from the cache, prefill time, time to first token, decode tokens and tokens per second, end-to-end
+latency, the raw output, the validated calls and the score. In total: file bytes, cold load time with everything
+loaded together (base + adapters + projector), phys_footprint after load and its peak (sampled every 10 ms and
+the process lifetime peak), `os_proc_available_memory()` at start and end, the memory held by cached prefix
+states, median TTFT and latency, decode and prefill speed, failures, and exact match per model and test group.
+Use an `iphone16pro-` or `engine-` label for these rows in `model/results.jsonl`; the pitch reader's `base-` and
+`tuned-` accuracy rows have another schema.
 
-1. Stage `Vendor/llama.xcframework`. Create a local suite directory with a `benchmark.json` copied from [Benchmarks/benchmark.example.json](Benchmarks/benchmark.example.json). Copy the GGUFs and one test photo into the suite as regular files under the names in the manifest. Remove an adapter entry if its export is pending and label the run as a partial stack. Keep `preloadVision` true for the full-stack run.
-2. Connect and unlock the iPhone over USB. Trust the Mac and enable Developer Mode if prompted. Check that `xcrun devicectl list devices` shows the iPhone 16 Pro as connected. From the package directory, run `(cd Benchmarks/iOS && xcodegen generate)`. Open `Benchmarks/iOS/SummitEngineBench.xcodeproj`, select an available signing team, then build the **Release** scheme for the connected phone. The scheme builds a standalone bench app. Use its app path in the commands below.
-3. Install and transfer the suite over USB. Set `DEVICE` to the identifier from `devicectl`, and set `BENCH_APP` and `SUITE` to the built app and suite paths. The harness expects the directory contents at `Documents/SummitBenchmark`.
+### Accuracy on the device (criterion 1 on the runtime of criterion 2)
 
-   ```sh
-   BUNDLE_ID=app.summit.alpine.enginebench
-   xcrun devicectl device install app --device "$DEVICE" "$BENCH_APP"
-   xcrun devicectl device copy to --device "$DEVICE" --domain-type appDataContainer \
-     --domain-identifier "$BUNDLE_ID" --source "$SUITE" --destination Documents/SummitBenchmark
-   xcrun devicectl device info files --device "$DEVICE" --domain-type appDataContainer \
-     --domain-identifier "$BUNDLE_ID" --subdirectory Documents/SummitBenchmark
-   ```
+`Scripts/make_accuracy_suite.py` turns the model lane's held-out test sets into case files: per model
+(`model/specialists/<model>/upload/test.jsonl`, run with only that model) and end to end (every seed test row,
+router then specialists). Each case is scored from the raw outputs with `eval_llama.py`'s rules: the router's
+label text; a specialist's calls in order with arguments left at their schema default counted as given, or the
+fixed sentence; end to end the calls of every label in order with the camera as `analyze_camera`, and `none`
+alone for a row without calls. `accuracy-tuned.json` and `accuracy-base.json` use the same base GGUF, cases and
+runtime, with and without the adapters.
 
-4. On the iPhone enable Airplane Mode and explicitly switch Wi-Fi off in Settings. Leave USB connected. Launch the app and tap **Run benchmark**, or start a fresh process with:
+One difference remains: llama-server constrains decoding with a lazy grammar once the model writes
+`<tool_call>` (valid functions, parameter names, JSON-typed booleans and numbers). The engine decodes freely and
+validates afterwards, so a malformed call that the grammar would have prevented counts as wrong here.
 
-   ```sh
-   xcrun devicectl device process launch --device "$DEVICE" --terminate-existing \
-     "$BUNDLE_ID" -summit-benchmark
-   ```
+## Results
 
-5. Wait for **Saved … requests** before copying the output. Run each paired suite in a fresh process and use a different output filename on the Mac for each run. Verify `machine` is `iPhone17,1`, `mode` matches the run, and inspect each request and `model_files` before appending.
+See `Benchmarks/results/` (JSONL, one report per line).
 
-   ```sh
-   xcrun devicectl device copy from --device "$DEVICE" --domain-type appDataContainer \
-     --domain-identifier "$BUNDLE_ID" --source Documents/SummitBenchmark/summit-iphone-benchmark.jsonl \
-     --destination ./summit-iphone-benchmark.jsonl
-   jq '{label, machine, mode, runtime, projector_preloaded, all_configured_models_loaded_together, model_files, total}' \
-     ./summit-iphone-benchmark.jsonl
-   ```
+### macOS smoke with the Homebrew build
 
-The model lane can append the resulting JSONL line to `model/results.jsonl`. Use an `iphone16pro-` label for benchmark rows. The pitch reader uses `base-` and `tuned-` prefixes for accuracy rows, which have a different schema. The standalone app measures the engine stack. To capture the app's overall process footprint, call `SummitBenchmark.runSuite(in:)` from the SUMMIT app while the other app components are loaded, keeping its normal inference engine unloaded to avoid a second set of weights.
-
-The report includes file bytes, cold load time, per-request and per-stage time to first generated token, decode throughput, end-to-end latency, a sampled process `phys_footprint` peak at 10 ms intervals, and the process lifetime peak reported by Darwin. The total time to first token starts before loading. Decode throughput excludes first-token latency and is weighted by decoded tokens and time; it is absent for single-token output. In-process measurements include other allocations; the model sizes reflect file bytes.
-
-### macOS smoke with the existing installation
-
-If the XCFramework is unavailable and macOS already has the Homebrew build, opt into the local library and use the same file suite:
+If the XCFramework is unavailable and macOS already has the Homebrew llama.cpp (b12359):
 
 ```sh
 SUMMIT_USE_LOCAL_LLAMA=1 swift run -c release \
   -Xcc -I/opt/homebrew/opt/ggml/include -Xlinker -L/opt/homebrew/opt/ggml/lib \
-  SummitBench "$SUITE" > summit-mac-benchmark.jsonl
+  SummitBench "$SUITE" smoke.json > summit-mac-benchmark.jsonl
 ```

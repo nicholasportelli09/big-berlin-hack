@@ -26,7 +26,8 @@ def show(report: dict, requests: bool) -> None:
     print(f"  model bytes {total['model_bytes']:,} | cold load {ms(total['load_ms'])} | "
           f"footprint after load {mb(total.get('phys_footprint_after_load_bytes'))} | "
           f"peak footprint {mb(total.get('peak_phys_footprint_bytes'))} | "
-          f"lifetime peak {mb(total.get('process_lifetime_peak_phys_footprint_bytes'))}")
+          f"lifetime peak {mb(total.get('process_lifetime_peak_phys_footprint_bytes'))} | "
+          f"cached prefix states {mb(total.get('cached_prefix_state_bytes'))}")
     if total.get("available_memory_at_start_bytes") is not None:
         print(f"  available memory (os_proc_available_memory) at start {mb(total['available_memory_at_start_bytes'])}, "
               f"at end {mb(total.get('available_memory_at_end_bytes'))}")

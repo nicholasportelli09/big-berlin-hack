@@ -1,0 +1,6 @@
+{
+  "label": "engine-base-2b-q4km",
+  "preloadVision": true,
+  "stacks": [{"mode": "shared_2b", "base": "Qwen3.5-2B-Q4_K_M.gguf", "vision": {"projector": "mmproj-2b-F16.gguf"}}],
+  "caseFiles": ["cases-router.jsonl", "cases-controller.jsonl", "cases-emergency.jsonl", "cases-knowledge.jsonl", "cases-e2e.jsonl"]
+}
