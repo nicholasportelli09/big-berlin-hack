@@ -1,5 +1,9 @@
 # Camera hazard check: how Summit "detects" hazards
 
+> **Update 28 Nov (Nicholas, after talking to distil labs):** we now DO train a distil vision model for crevasse / glacier
+> hazard recognition, as one of 3-4 specialist models. See `context/BRIEF.md` (Models) and `context/DECISIONS.md`.
+> Where this file says otherwise, those win.
+
 Status: plan, stretch goal (after the voice model). Nothing here is built yet. The distil model's training plan is
 in `context/MODEL-TRAINING.md`.
 
