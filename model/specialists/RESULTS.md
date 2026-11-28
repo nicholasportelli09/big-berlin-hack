@@ -1,51 +1,55 @@
 # SUMMIT models: results (28 Nov)
 
-**Headline: our fine-tuned small models vs the same models untrained, on the phone's runtime.**
-Through the whole voice path (router, then the specialist), exact answers rise from **0.449 to 0.904**; on the
-team's 50 hand-written commands from **36/50 to 49/50**.
+**Headline: our fine-tuned small models vs the same models untrained, on the runtime the demo uses (MLX on the
+iPhone, Qwen3.5-2B at 6-bit).** Through the whole voice path (router, then the specialist), exact answers rise from
+**0.432 to 0.911**; on the team's 50 hand-written commands from **35/50 to 49/50**.
 
-## Lift per model (llama.cpp, the iPhone app's runtime)
+## Lift per model on MLX 6-bit (the demo's runtime)
+
+One shared base, mlx-community/Qwen3.5-2B-6bit (language weights 1,459 MB; a text-only copy without the unused
+vision tower is at `~/summit-assets/models/mlx/Qwen3.5-2B-6bit-text`), and one LoRA adapter per specialist, loaded
+as SummitCore's `PEFTRemap.swift` does and switched per request.
 
 | Model | What it does | Untrained base | **Fine-tuned** | Teacher (GLM-5.3) | Test rows | Median latency (Mac) |
 |---|---|---|---|---|---|---|
-| Router | picks the specialist(s) for a transcript | 0.654 | **0.976** | 0.99 | 292 | 0.05 s |
-| Controller | map actions: fly, layers, views, routes, new walking route | 0.683 | **0.976** | 0.96 | 82 | 0.32 s |
-| Emergency | structured rescue report, only stated facts | 0.348 | **0.826** | 0.83 | 23 | 0.62 s |
-| Knowledge | picks the stored answer: bulletin, terrain, hazards, first aid, gear, position, alpine terms | 0.589 | **0.906** | 0.97 | 192 | 0.69 s |
-| Vision interpreter | photo description -> hazard, level, action, reroute | 0.282 | **0.867** | 0.86 | 241 | 1.09 s |
-| **End to end** | transcript -> router -> specialist(s) -> app actions | **0.449** | **0.904** | | 292 | 1.03 s |
+| Router | picks the specialist(s) for a transcript | 0.630 | **0.976** | 0.99 | 292 | 0.67 s |
+| Controller | map actions: fly, layers, views, routes, new walking route | 0.707 | **0.976** | 0.96 | 82 | 0.29 s |
+| Emergency | structured rescue report, only stated facts | 0.261 | **0.826** | 0.83 | 23 | 0.50 s |
+| Knowledge | picks the stored answer: bulletin, terrain, hazards, first aid, gear, position, alpine terms | 0.625 | **0.917** | 0.97 | 192 | 0.32 s |
+| Vision interpreter | photo description -> hazard, level, action, reroute | 0.191 | **0.867** | 0.86 | 241 | 0.85 s |
+| **End to end** | transcript -> router -> specialist(s) -> app actions | **0.432** | **0.911** | | 292 | 0.42 s |
 
-End to end by group (untrained -> fine-tuned):
+End to end by group (untrained -> fine-tuned, MLX 6-bit):
 
 | Group | Untrained | Fine-tuned |
 |---|---|---|
-| Team's 50 hand-written commands | 36/50 | **49/50** |
-| Two commands in one sentence | 5/16 | **15/16** |
-| German, French, Italian | 18/33 | **32/33** |
+| Team's 50 hand-written commands | 35/50 | **49/50** |
+| Two commands in one sentence | 6/16 | **15/16** |
+| German, French, Italian | 19/33 | **33/33** |
 | Position and alpine knowledge | 12/20 | **19/20** |
-| New walking routes (trace_route) | 5/10 | **10/10** |
-| Lookups (hazards, first aid, gear) | 55/163 | **139/163** |
+| New walking routes (trace_route) | 2/10 | **10/10** |
+| Lookups (hazards, first aid, gear) | 52/163 | **140/163** |
 
-Vision interpreter by group (untrained -> fine-tuned): real hazard photos through the 0.8B describer **6/50 -> 21/50** (capped by the describer); generated photo descriptions **62/191 -> 188/191**.
+Vision interpreter by group (untrained -> fine-tuned): real hazard photos through the 0.8B describer **0/50 ->
+21/50** (capped by the describer); generated photo descriptions **46/191 -> 188/191**. Latencies are on a MacBook
+(system prompt cached per model); on the iPhone 16 Pro the ios-engine worker measures them.
 
-## The same models on MLX (the app's other runtime)
+## The same adapters on other runtimes (comparison)
 
-mlx-community/Qwen3.5-2B-4bit (1.6 GB) with the same five distil adapters loaded as-is, the way SummitCore's
-`PEFTRemap.swift` does (`eval_mlx.py`; same test sets, prompts and scoring, temperature 0, measured on the Mac).
-
-| Model | Untrained (MLX 4-bit) | **Fine-tuned (MLX)** | llama.cpp fine-tuned, for comparison |
+| Model | MLX 6-bit (demo) | MLX 4-bit | llama.cpp Q4_K_M |
 |---|---|---|---|
-| Router | 0.435 | **0.976** | 0.976 |
-| Controller | 0.549 | **0.939** | 0.976 |
-| Emergency | 0.174 | **0.783** | 0.826 |
-| Knowledge | 0.531 | **0.870** | 0.906 |
-| Vision interpreter | 0.212 | **0.880** | 0.867 |
-| **End to end** | **0.236** | **0.870** | 0.904 |
+| Router | 0.630 -> **0.976** | 0.435 -> 0.976 | 0.654 -> 0.976 |
+| Controller | 0.707 -> **0.976** | 0.549 -> 0.939 | 0.683 -> 0.976 |
+| Emergency | 0.261 -> **0.826** | 0.174 -> 0.783 | 0.348 -> 0.826 |
+| Knowledge | 0.625 -> **0.917** | 0.531 -> 0.870 | 0.589 -> 0.906 |
+| Vision interpreter | 0.191 -> **0.867** | 0.212 -> 0.880 | 0.282 -> 0.867 |
+| **End to end** | **0.432 -> 0.911** | 0.236 -> 0.870 | 0.449 -> 0.904 |
+| Base weights (language part) | 1,459 MB | 1,010 MB | 1,222 MB (GGUF, memory-mapped) |
 
-On MLX the team's 50 go from 20/50 to 47/50. The untrained MLX 4-bit base is weaker than llama.cpp's Q4_K_M, so the
-lift is larger on MLX; the fine-tuned scores are within a few rows of llama.cpp's (MLX's plain 4-bit keeps no
-weights at higher precision, Q4_K_M does). The 0.8B describer on MLX (4-bit, mlx-vlm) names the right hazard shape
-in 7/25 photos (llama.cpp 8-bit: 9/25).
+The adapters work on all three: fine-tuned scores agree within a few rows. MLX 4-bit loses a little (plain 4-bit;
+only 3 of its 35 misses are values outside the tool schema, so it is precision, not the missing grammar that
+llama.cpp adds); 6-bit recovers it. The 0.8B describer names the right hazard shape in 9/25 photos on llama.cpp
+(8-bit) and 7/25 on MLX (4-bit).
 
 ## How it was measured
 
