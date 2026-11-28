@@ -148,7 +148,9 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 
 - **Buildings** (`src/buildings.js`, data in `public/data/buildings.json`, OpenStreetMap, ODbL): 2,715 outlines
   pushed up into houses in one mesh (about 45,000 triangles). Most get a ridged roof along their long side; roofs
-  take the aerial photo's colour, walls are plaster and timber with windows. `?buildings=0` switches them off.
+  take the aerial photo's colour, walls are plaster and timber with windows. Only outlines of 30 m² or more that are not outbuildings are drawn
+  (2,384 of the 2,715); wall heights are fitted to the footprint because the data has none measured; outlines that
+  touch count as one building with one eave line. `?buildings=0` switches them off.
 - **Grass and stones** (`src/scatter.js`): in look-around and first person, up to 12,000 tufts of grass (within 34 m)
   and 600 stones (within 60 m) stand around the user as real shapes, two instanced meshes. Where they go follows the
   aerial photo's colour and the slope: green and gentle grows grass, grey and bare gets stones, snow, water and

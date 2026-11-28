@@ -480,6 +480,12 @@ body[data-mode="emergency"] #talk[aria-pressed="true"], body[data-mode="camera"]
 body[data-mode="emergency"] #listen, body[data-mode="camera"] #listen { z-index: 75; padding-bottom: 40px; }
 
 /* Navigation: "Where to?" in the routes panel */
+.navhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+#pane .navhead h3 { margin: 0; }
+/* The orange navigator button: works out the possible lines to the chosen place. */
+.navhead .go { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 14px rgba(255, 90, 31, 0.35); }
+.navhead .go svg { width: 26px; height: 26px; }
+.navhead .go[disabled] { opacity: 0.4; box-shadow: none; }
 .navform { display: grid; gap: 8px; margin-bottom: 14px; }
 .navrow { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; min-height: var(--tap); padding: 0 6px 0 14px; border: 1px solid rgba(10, 10, 11, 0.14); border-radius: var(--r-m); background: rgba(255, 255, 255, 0.4); }
 .navrow .cap { color: var(--fg-3); }

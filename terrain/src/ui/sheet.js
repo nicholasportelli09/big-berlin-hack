@@ -128,13 +128,12 @@ export function makeSheet({ summit, layers, on }) {
   function whereTo() {
     const names = summit.places.map((p) => p.name);
     const opts = (cur, none, skip = []) => `<option value="">${none}</option>` + names.filter((n) => !skip.includes(n)).map((n) => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
-    return `<h3>Where to?</h3>
+    return `<div class="navhead"><h3>Where to?</h3><button class="go" data-act="trace" aria-label="Show possible lines" ${nav.to ? '' : 'disabled'}>${icon.nav}</button></div>
       <div class="navform">
         <label class="navrow"><span class="cap">To</span><select data-nav="to" aria-label="Destination">${opts(nav.to, 'Choose a place')}</select></label>
         <label class="navrow"><span class="cap">Through</span><select data-nav="via" aria-label="Go through">${opts(nav.via, 'No stop on the way', [nav.to])}</select></label>
         <label class="navrow"><span class="cap">Keep away</span><select data-nav="avoid" aria-label="Keep away from">${opts(nav.avoid, 'From nothing', [nav.to, nav.via])}</select></label>
         <div class="navrow chips"><span class="cap">Steepest</span><div class="opts">${[0, 25, 30, 35].map((d) => `<button data-act="max:${d}" aria-pressed="${nav.max === d}">${d ? d + '°' : 'Any'}</button>`).join('')}</div></div>
-        <button class="btn wide pri" data-act="trace" ${nav.to ? '' : 'disabled'}>${icon.route}Show possible lines</button>
         ${route ? `<button class="btn wide" data-act="back">${icon.back}Back to the lines</button>` : ''}
       </div>
       <p class="note">Or say it: “Find a route to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”</p>`;

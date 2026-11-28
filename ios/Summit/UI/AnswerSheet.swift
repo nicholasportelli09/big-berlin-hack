@@ -282,7 +282,24 @@ struct WhereTo: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Where to?").font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
+            HStack {
+                Text("Where to?").font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
+                Spacer()
+                // The orange navigator button: works out the possible lines to the chosen place.
+                Button {
+                    state.traceNav()
+                } label: {
+                    Image(systemName: "arrow.triangle.turn.up.right.diamond")
+                        .font(.system(size: 24, weight: .medium)).foregroundStyle(Color.white)
+                        .frame(width: Brand.tap, height: Brand.tap)
+                        .background(Circle().fill(Brand.orange))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(state.navTo.isEmpty)
+                .opacity(state.navTo.isEmpty ? 0.45 : 1)
+                .accessibilityLabel("Show possible lines")
+            }
             place("To", $state.navTo, none: "Choose a place", skip: [])
             place("Through", $state.navVia, none: "No stop on the way", skip: [state.navTo])
             place("Keep away", $state.navAvoid, none: "From nothing", skip: [state.navTo, state.navVia])
@@ -305,9 +322,6 @@ struct WhereTo: View {
             }
             .padding(.leading, 14).padding(.trailing, 6)
             .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(Brand.hairline, lineWidth: 1))
-            WideButton(title: "Show possible lines", symbol: "point.topleft.down.to.point.bottomright.curvepath", primary: true) { state.traceNav() }
-                .disabled(state.navTo.isEmpty)
-                .opacity(state.navTo.isEmpty ? 0.45 : 1)
             if state.route != nil {
                 WideButton(title: "Back to the lines", symbol: "chevron.left") { state.navEditing = false }
             }
