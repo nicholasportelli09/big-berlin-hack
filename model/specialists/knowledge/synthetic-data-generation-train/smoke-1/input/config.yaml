@@ -1,0 +1,47 @@
+# distil labs config for SUMMIT's knowledge (context/ARCHITECTURE.md); built by model/specialists/build.py.
+# Values from hackathon.md 'Settings for the weekend'. Student: the one shared base on the phone.
+base:
+  task: chat-completion
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 128
+  max_tool_calls_per_turn: 2
+  mutators:
+  - name: tool
+    values:
+    - "a spoken question that calls get_avalanche_forecast"
+    - "a spoken question that calls get_terrain_info"
+    - "a spoken question about a mountain hazard that calls get_hazard_advice"
+    - "a spoken first-aid question or a minor injury that calls get_first_aid"
+    - "a spoken report of broken, lost or failing gear that calls get_gear_fix"
+    - "a spoken question about where the user is, their GPS coordinates or which way they face, that calls get_my_position"
+    - "a spoken question about what an avalanche term, danger level, signal, rescue number or piece of safety equipment means, that calls get_alpine_info"
+    - "one spoken sentence that asks two separate questions, so the assistant makes two calls in the order asked"
+    - "one spoken sentence with a question and a map action, so the assistant makes only the lookup call"
+    - "a spoken message no lookup answers, answered with the fixed sentence"
+    target_distribution: [3, 2, 3, 3, 3, 2, 2, 2, 1, 1]
+  - name: speech
+    values:
+    - "a clean transcript"
+    - "a transcript with filler words (um, uh, like, okay so) and no punctuation"
+    - "a transcript with a misspelled or anglicised Swiss place name (hornli, zermat, gornegrat, teodul)"
+    - "a short clipped command of one to four words, as said with gloves on in the wind"
+    - "a transcript where speech recognition garbled a Swiss place name (hunley heart for Hörnli hut, bright or for Breithorn, horneux or orli for Hörnli)"
+    target_distribution: [2, 2, 2, 1, 1]
+  - name: language
+    values:
+    - "a message spoken in English"
+    - "a message spoken in German (place names as German speakers say them, such as Hörnlihütte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du Hörnli, Cervin, Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna Hörnli, Cervino, Piccolo Cervino)"
+    target_distribution: [5, 2, 2, 1]
+  validation_instructions: "Work out the correct lookup calls for the user's message yourself from the task description and the tool schema, then compare them with the assistant turn. Reject the example if: (1) a tool differs from yours; (2) a place is not the canonical English enum value for what the user said, or a named place was replaced by my_position or the reverse; (3) avalanche danger and terrain questions are mixed up; (4) a hazard, condition, item, problem, info or topic value does not fit what the user said; (5) today's bulletin went to get_alpine_info or a general explanation to get_avalanche_forecast; (6) there are two calls for one question, one call for two, more than two, or a different order from the question; (7) a map action or an emergency in the message got a call instead of being left out; (8) a message no lookup answers got a call or anything but the exact fixed sentence; (9) there is any text next to the tool calls, or text instead of them (such as 'Here is the avalanche bulletin ...'). Otherwise accept."
