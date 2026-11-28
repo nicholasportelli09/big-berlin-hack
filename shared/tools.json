@@ -399,7 +399,7 @@
               "avalanche_gear",
               "other"
             ],
-            "description": "eyewear = sunglasses or goggles; shelter = no tent or bivvy bag for the night; water = frozen bottles or no water; avalanche_gear = transceiver, probe or shovel; other = any other equipment."
+            "description": "eyewear = sunglasses or goggles; ski_binding = a ski or its binding (a lost or snapped ski too); shelter = no tent or bivvy bag for the night; water = water bottles, bladder or filter, or no water; avalanche_gear = transceiver, probe, shovel or airbag; other = any other equipment."
           },
           "problem": {
             "type": "string",
