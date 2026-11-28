@@ -189,7 +189,7 @@ interfaces and `Package.swift` are shared: change them only through the integrat
 | `SummitMLX` | `MLXEngine`, PEFT adapter remap | Agent 1 | done, tested on base models |
 | `SummitVoice` | `SpeechToText`, `TextToSpeech`, `FallbackSpeech`, `AudioResampler` | Agent 2 | done |
 | `SummitWhisper` / `SummitPhonon` / `SummitGradium` | WhisperKit in, Phonon out offline, Gradium out online | Agent 2 | done, tested on the Mac |
-| `SummitTools` | `ToolRegistry.summit`, `PositionTools` + `CoreLocationProvider`, `KnowledgeTools`, `AvalancheTools` + `BulletinStore`, `EmergencyTools`, `HazardTools`, `MapTools` / `PageTools`; foundation: `PlaceIndex`, `Geo` (LV95), `TerrainGrid`, `ContentPacks` | Agents 3, 4, 5 | done, 63 tests |
+| `SummitTools` | `ToolRegistry.summit`, `PositionTools` + `CoreLocationProvider`, `KnowledgeTools`, `AvalancheTools` + `BulletinStore` + `BulletinRefresher` / `BulletinAutoRefresh` (the bulletin refreshes itself when online and due), `EmergencyTools`, `HazardTools`, `MapTools` / `PageTools`; foundation: `PlaceIndex`, `Geo` (LV95), `TerrainGrid`, `ContentPacks` | Agents 3, 4, 5 | done, 63 tests |
 | `SummitVision` | `ImageDescriber`, `InterpreterInput` (the `shared/specialists.json` input format) | Agent 5 | done; `ManagerDescriber` runs the describer on either engine |
 | `SummitPartners` | `ResearchClient` (Tavily), `ReportSender` (Vonage), `ReportOutbox` | Agent 6 | interfaces only |
 | `SummitCore` | `SummitApp` (from the app bundle), `SummitPipeline` (one turn), `SummitEngines` (engine from config) | integration | done |

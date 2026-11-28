@@ -7,17 +7,23 @@ import Foundation
 ///     root/terrain/public/data/ (terrain.json, heightmap_u16.bin, places.json, routes.geojson, slf_*.json)
 ///     root/data/content/ (knowledge packs, from lane/content)
 ///     models/ (GGUF base + adapters; large, never in git; on the phone in Application Support)
+///
+/// `bulletinCache` is a writable folder for SLF bulletins downloaded at run time (`BulletinRefresher`); when it
+/// holds a bulletin, it wins over the copy shipped in `terrainData`.
 public struct SummitResources: Sendable {
     public let root: URL
     public let modelsDirectory: URL
     /// The knowledge packs. Default `root/data/content`; on the Mac it can point at a snapshot of `lane/content`
     /// until the packs are merged into main (`SUMMIT_CONTENT_DIR`).
     public let contentDirectory: URL?
+    /// Writable folder of refreshed SLF bulletins (nil = only the shipped copy).
+    public let bulletinCache: URL?
 
-    public init(root: URL, modelsDirectory: URL? = nil, contentDirectory: URL? = nil) {
+    public init(root: URL, modelsDirectory: URL? = nil, contentDirectory: URL? = nil, bulletinCache: URL? = nil) {
         self.root = root
         self.modelsDirectory = modelsDirectory ?? root.appending(path: "models", directoryHint: .isDirectory)
         self.contentDirectory = contentDirectory
+        self.bulletinCache = bulletinCache
     }
 
     public var toolsFile: URL { root.appending(path: "shared/tools.json") }

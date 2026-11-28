@@ -89,7 +89,8 @@ public final class BulletinStore: @unchecked Sendable {
     /// Internal so the spoken summary (BulletinSpeech.swift) can read the packs.
     let data: RegionData
     private let lock = NSLock()
-    private var files: [String: CAAMLFile] = [:]
+    /// Parsed files, with the path and modification date they were read from: a refreshed file is read again.
+    private var files: [String: (file: CAAMLFile, url: URL, modified: Date?)] = [:]
     private var shapes: [RegionShape]?
 
     public init(data: RegionData) { self.data = data }
@@ -187,19 +188,29 @@ public final class BulletinStore: @unchecked Sendable {
         }
     }
 
+    /// The file to read: the refreshed copy in `bulletinCache` when there is one, else the shipped copy.
+    func bulletinURL(_ name: String) -> URL {
+        if let cache = data.resources.bulletinCache {
+            let refreshed = cache.appending(path: name)
+            if FileManager.default.fileExists(atPath: refreshed.path) { return refreshed }
+        }
+        return data.resources.terrainData.appending(path: name)
+    }
+
     private func caaml(_ name: String) throws -> CAAMLFile {
         lock.lock(); defer { lock.unlock() }
-        if let cached = files[name] { return cached }
-        let url = data.resources.terrainData.appending(path: name)
+        let url = bulletinURL(name)
         guard FileManager.default.fileExists(atPath: url.path) else {
             throw ToolError.dataMissing("terrain/public/data/\(name)")
         }
+        let modified = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+        if let cached = files[name], cached.url == url, cached.modified == modified { return cached.file }
         do {
             let file = try JSONDecoder().decode(CAAMLFile.self, from: Data(contentsOf: url))
-            files[name] = file
+            files[name] = (file, url, modified)
             return file
         } catch {
-            throw ToolError.failed("terrain/public/data/\(name) is not a readable SLF bulletin: \(error)")
+            throw ToolError.failed("\(url.lastPathComponent) is not a readable SLF bulletin: \(error)")
         }
     }
 

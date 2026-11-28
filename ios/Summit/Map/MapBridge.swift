@@ -9,6 +9,9 @@ import UniformTypeIdentifiers
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "summit"
     private let root: URL? = Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
+    /// SLF bulletins the backend downloaded at run time (SummitCore `BulletinRefresher`); they win over the bundled copy.
+    static let refreshedBulletins = URL.applicationSupportDirectory.appendingPathComponent("SummitBulletins", isDirectory: true)
+    static let refreshable: Set<String> = ["/data/slf_bulletin.geojson", "/data/slf_zermatt.json", "/data/slf_bulletin.json"]
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url, let root else {
@@ -17,8 +20,12 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
         }
         var path = url.path
         if path.isEmpty || path == "/" { path = "/index.html" }
-        let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
-        guard file.path.hasPrefix(root.standardizedFileURL.path),
+        var file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
+        if Self.refreshable.contains(path) {
+            let refreshed = Self.refreshedBulletins.appendingPathComponent(file.lastPathComponent)
+            if FileManager.default.fileExists(atPath: refreshed.path) { file = refreshed }
+        }
+        guard file.path.hasPrefix(root.standardizedFileURL.path) || file.path.hasPrefix(Self.refreshedBulletins.path),
               let data = try? Data(contentsOf: file, options: .mappedIfSafe) else {
             task.didFailWithError(URLError(.fileDoesNotExist))
             return
