@@ -86,6 +86,38 @@ type PageEvent =
   | { type: "speak"; text: string }                        // emergency screen: read the report aloud
 ```
 
+### Map-only mode for the SwiftUI app (added 28 Nov, 16:25, Wiktor's OK; nothing above is renamed)
+
+The iOS app loads `index.html?chrome=0`. The page then draws only the map and its markers; every button, card and
+screen is SwiftUI (`ios/`). The page does not speak and does not open its own emergency or camera screen.
+
+```js
+window.summit.ui.cover(top, bottom)   // px of the screen hidden by native controls: the map frames what is visible
+window.summit.ui.northUp()            // compass button
+window.summit.ui.home()               // locate button: fly to my position (also leaves first-person view)
+window.summit.ui.zoom(factor)         // 0.5 = closer, 2 = further
+window.summit.ui.pin(false)           // remove the tapped-point marker
+```
+
+Extra events in this mode, and extra fields on two existing ones:
+
+```ts
+type PageEvent =
+  | { type: "ready"; bulletin?: Bulletin; layers?: Layers }           // extra fields
+  | { type: "result"; ok: boolean; say?: string; show?: string; error?: string }   // `show` added
+  | { type: "picked"; lat; lon; elevation_m;                          // extra fields from here on
+      slope_deg: number; aspect: string; lv95: [number, number]; near: string | null; in_bulletin_zone: boolean }
+  | { type: "view"; bearing: number; scale_m: number; scale_px: number; mode: "map" | "first_person" }
+  | { type: "ui"; what: "layers"; data: Layers }                      // { satellite, topo, slope, routes, avalanche, contours }
+  | { type: "ui"; what: "route"; data: Route | null }                 // traced: { kind, title, options[] }; known: { kind, title, difficulty, time, ... }
+  | { type: "ui"; what: "bulletin"; data: { here: PointInfo; bulletin: Bulletin } }
+  | { type: "ui"; what: "emergency"; data: { report: RescueReport; incident; injury; near; positionSource; readout } }
+  | { type: "ui"; what: "hazard"; data: { none; level; hazard?; title; action?; rerouted?; say } }
+  | { type: "ui"; what: "camera"; data: null }                        // open_camera was called
+```
+
+The Swift side of these shapes is `ios/Summit/Map/Models.swift`; the page side is `terrain/src/main.js` (`tell`).
+
 The page must also work in a desktop browser (no `webkit` object): then it logs events to the console, the voice
 and the camera answer are scripted, and `terrain/public/simulator.html` (`npm run sim`) sends tool calls to it
 (Plan B demo, and how the terrain lane tests without Xcode).
