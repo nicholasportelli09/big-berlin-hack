@@ -1,0 +1,419 @@
+{"messages": [{"role": "user", "content": "show me the slopes steeper than thirty degrees"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "turn off the slope layer"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "can you put the avalanche map on"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "hide the avalanche colours please"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show the hiking routes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "switch to the satellite picture"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "i want the normal topo map back"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "where is it too steep around here"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "fly to the matterhorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "take me to the hörnli hut"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "go to zermatt"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "zoom over to gornergrat"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show me where i am"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "center the map on me"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "um can you go to the breithorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "fly over to the monte rosa hut"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "zoom in"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "zoom out a bit"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "look at it from above"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "give me the whole valley"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "follow me while i walk"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show it like i'm standing there"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show me the hörnli ridge route"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "how long is the normal route up the breithorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "what's the trail to the monte rosa hut like"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "route from gornergrat down to riffelsee"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "what's the avalanche danger here"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "avalanche forecast for zermatt"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "is the avalanche risk high on the breithorn today"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what level is the bulletin at for the matterhorn"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "which aspects are dangerous right now"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what does the slf say about the theodul pass"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how steep is it here"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what altitude am i at"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how high is the klein matterhorn"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "which way does the slope face at schwarzsee"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what's the slope angle at the furggsattel"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "look at this slope with the camera"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "open the camera and check what's in front of me"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "can you see any hazards over there"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "scan the terrain ahead"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "emergency my friend fell he's conscious but his leg is broken there are two of us"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "help there was an avalanche and someone is buried"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "we're lost and it's getting dark"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "my partner is not breathing please help"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "i twisted my ankle and can't walk down"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "we're stuck on a ledge and can't go up or down three people"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "a whiteout came in and we can't see anything we need rescue"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "my friend has a terrible headache and is vomiting at altitude"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "call for help someone fell into a crevasse he's unconscious"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "what's the weather going to be tomorrow"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "tell me a joke"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "how do i put on crampons"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "what is the capital of switzerland"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "thanks that's all"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "slope angle overlay on"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "uh can you hide the routes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show ski touring routes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "turn on the danger map for avalanches"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "switch off satellite"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "fly to the theodul pass"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show me zermat"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "take me to the gandegg hut"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "go to trockener steg station"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "where's the schwarzsee"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "fly me up to the furgsattel"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show me the little matterhorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "top view"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "zoom in on that"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "can you zoom out"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "3d view from the ground please"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show me the way from gornergrat to the riffelsee"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "the hornli route on the matterhorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "how hard is the breithorn climb"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "draw the monte rosa hut path"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "avalanche report"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what's the lawinen danger at the gornergrat"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "is there wind slab on the breithorn"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "slf bulletin for here"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "danger level at schwarzsee today"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how bad is the avalanche situation around the monte rosa hut"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "elevation here"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how steep is the slope below the hornli hut"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how high is the gornergrat"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what's the aspect of this slope"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "altitude of the theodul pass"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "check the snow with the camera"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "is that slope loaded can you look"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "camera hazard check"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "mayday mayday my partner slipped on ice and hurt her back"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "someone in our group collapsed and isn't breathing there are five of us"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "we got caught in an avalanche three of us are buried"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "my friend is shivering uncontrollably and confused i think hypothermia"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "he fell and is bleeding a lot but he's awake"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "we can't find the path back and the batteries are dying two of us"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "lightning storm we're pinned down on the summit ridge"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "i hurt my knee badly and can't walk"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "what's your name"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "how do i tie a figure eight knot"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "will it snow this weekend"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "how do we get across a snow bridge without falling in"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "theres cracks all over the glacier ahead how do we get around the crevasses"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "um how do you spot hidden crevices under fresh snow"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "were on the ridge and the snow sticks out over the edge what do we do about the cornish"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how far back from a cornice should i stay"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the snow just went whumpf under us and cracks shot out what does that mean"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "its getting warm and the snow is wet and slushy is that a problem"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "there are big glide cracks in the slope above the path"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "rocks keep coming down the couloir what should we do"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we have to walk under some sir racks how do we do it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the slope is bare ice how do i stop myself if i slip"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i self arrest with my axe"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "thunder in the distance and were still on the ridge"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my hair is standing up and my ice axe is buzzing"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the wind is so strong we can barely stand up"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "its minus twenty with the wind chill how do we cope with the cold"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the sun on the glacier is brutal and its boiling hot"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the rocks keep moving under my feet on the more rain"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we need to cross the meltwater stream how should we do it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "its getting dark and were still hours from the hut"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we might have to spend the night out here what do we do"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "is there anything dangerous i should watch out for around here"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i cut my hand on a rock how do i stop the bleeding"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i think i broke my finger"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i splint a broken wrist with what we have"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i twisted my ankle but i can still walk on it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "she banged her head on a rock and feels a bit dizzy"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my friend is shivering really hard and cant get warm"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "uh hypo thermia what are the signs"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my toes are white and numb"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "frost nip on my nose what do i do"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "pounding headache and i feel sick since we got up here"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i know if its altitude sickness"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "im completely exhausted and my legs are gone"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my eyes are burning and feel gritty after the glacier"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my face is badly sunburned"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i feel dizzy and i havent had anything to drink all day"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "its really hot and he feels faint and sick"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i have a huge blister on my heel"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i burned my hand on the stove"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we pulled him out after he was hanging in his harness what should we watch for"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what first aid do you give after a lightning strike"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do we look after someone after we dig them out of an avalanche"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i put someone in the recovery position"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do you do cpr"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how fast should the chest compressions be"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "im shaky and weak and havent eaten i think its my blood sugar"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "got stung by a bee and my hand is swelling up"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i tell if someone has hurt their spine"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what are the signs of a heart attack"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my friend feels unwell but i dont know whats wrong"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my crampon strap just snapped"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the crampon keeps coming off my boot"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my crampon fits really badly on these boots"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "snow keeps balling up under my cramp ons"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i dropped my ice axe down the slope"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my pole snapped in half"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i left my harness at the hut"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "theres a cut in the rope sheath"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i lost a carabiner"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my karabiner gate is iced up and wont close"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the ATC fell into the crevasse"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we dont have any prussik cord"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my sling looks really frayed"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the sole of my boot is coming off"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my boot lace snapped"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the wind took one of my gloves"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my gloves are soaked and freezing"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i sat on my sunglasses and broke them"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i lost my goggles"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my head torch died"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the hip belt buckle on my backpack broke"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "one of the tent poles snapped"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the stove wont light in this cold"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my skins arent sticking anymore"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the toe piece on my binding broke"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the zip on my jacket broke"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we have no tent or bivvy bag for tonight"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "our water bottles are frozen solid"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my phone battery is dying in the cold"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "a rock hit my helmet and now its cracked"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my avalanche transceiver wont turn on"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "something on my gear broke and i dont know how to fix it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "need some help with my harness"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "can you tell me what to do about my headlamp"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "theres something up with my tent"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my partner fell into a crevasse and isnt answering"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "she collapsed and isnt breathing"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "he fell and hit his head hes unconscious but breathing"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "a rock hit my friend and his leg is badly broken"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "were lost in the fog near the theodul pass"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "point the camera at this snow bridge and tell me what you see"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "whats the avalanche danger above schwarzsee today"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "is the avalanche risk high where we are"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we go on the glacier now how far apart we should walk on the rope because of crivast"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the only way over the cravas is a thin bridge of snow will it hold us"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "theres a long crack along the ridge a few steps back from the edge is the cornish about to break off"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "a slab just broke away on the slope right next to ours nobody got caught is it still ok to go on"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "it didnt freeze last night and im sinking in up to my knees should we still go up"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "uh ibex on the ridge above our road are sending stones down what do we do"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "do seracs fall less in the early morning when its still cold"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the snow is so hard i cant kick a step in should we put the crampons on now"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the cloud is coming down fast on the glacier should we keep going or stop and wait"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the clouds are building up into huge dark towers over the hornley hot and its not even noon should we turn back"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "on the col we have to shout to hear each other over the wind what should we do"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "Tomorrow morning is minus 15 at the start. How much layers I should wear?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "It's 30 degrees in the valley today. Is it better to start the climb to the hut really early?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "is it ok to take a shortcut straight down the more rain instead of following the path"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "theres a big ice cave where the meltwater pours out of the glacier can we walk inside it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "Can we still climb down to the Harnley Hot in the dark with our head torches?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "ok so theres a herd of cows with calves right on the path and the mothers look a bit angry how do we get past"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "quick my nose is bleeding in this dry air how do i stop it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "How can you tell if a bone is broken or just bruised?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i tape up a sprained ankle"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i whacked my head on the low beam at the hornley hot and now there's a lump"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i use a sleeping bag to warm up someone who is hypothermic"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "should i rub my frozen fingers or put them in warm water"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "ok so i slept badly at the hut and woke up with a dull headache and no appetite is that the altitude"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i am too much tired every step is hard what i should do now"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "since we did the bright horn yesterday my eyelids are puffy and light hurts my eyes"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "The back of my neck is red and stinging from the sun. What can I put on it?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "um my pee is really dark and ive got a bit of a headache am i dehydrated"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "im overheating on this climb sweating buckets and feeling a bit woozy"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "should i pop the blister on my little toe or leave it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "splashed boiling water from the pot on my wrist what do i do"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how long can someone hang in a harness before it gets dangerous"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "is a person still electric after a lightning strike or can i touch them"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "once you uncover the face of an avalanche victim what do you check first"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "in the recovery position which arm goes up and which knee do you bend"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "How many rescue breaths do I give after the 30 pushes?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "uh how many glucose tablets should i take if my sugar goes low"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "ate some trail mix and now theres an itchy rash all over my arms"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "can you move someone with a possible neck injury or should you wait"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "Should someone with chest pain take an aspirin?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "uh i only brought one crampon the other one is still at the apartment in zermatt"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "I just broke the pick on my ice axe."}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "um my pole keeps sliding shorter every time i lean on it coming down to schwarz see"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the belay loop on my harness is getting really fuzzy and worn"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "Our 30 meter rope got soaked and now it's frozen stiff."}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the groove on my ATC is worn really sharp"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my prussik loop is a solid block of ice"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "dropped my only long sling while i was racking up"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my boots froze rock hard overnight and i cant get my feet in"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my glove have a big hole in the hand"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "on the way up the bright horn my goggles fogged up and now theyre frozen on the inside"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my head torch slides down over my eyes all the time"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "so i put my pack down for a second to grab a snack and it rolled off down the more rain and now i cant find it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the wind tore our tent fly last night"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "ok so our stove pump doesnt build any pressure"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my skins are icing up and getting heavy with snow"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "Hey Summit, can you help me with my binding?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i ripped my pants open on my crampons"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "our tarp blew off the ridge above the hornley hot"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my water bottle slipped out of my hand and went down a crivast"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my phone wont charge anymore no matter what cable i use"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "helmet buckle broke"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "The handle of my avalanche shovel snapped."}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "is there a gear fix for snowshoes"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "help help my mate fell on the scramble his leg is bent the wrong way and he cant move"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "jammed my finger in a crack on the climb its sore and a bit swollen but i can still bend it"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "hold on im pointing the phone at the sir racks above the track what do you make of them"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "hey summit how do i spot wind loaded slopes before we ski into them"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "the cloud just came down on us and i can only see the next marker pole hows the best way to not lose the path"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "we climbed into a dead end above the icefall and cant get back down send a helicopter"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "A lightning bolt knocked my friend down. He's awake, but his arm is all burned."}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "there is thunderstorm coming over the valley we must crouch down or keep walking"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "slab let go and buried one of us we cant see him anywhere"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "ok so take the map over to rotten boden"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "get rid of the steepness colours"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "can you put the ski touring tracks on the map"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "lose the topo map for now"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show the map from directly overhead like a drone"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "please lock the map on me while i am skiing down"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "What's the difficulty of the Hunley ridge?"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "is the monte rosa hut trail too much for a beginner"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "Is the Harnley Hot above 3,000 meters?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i help someone who is choking"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what do you do when somebody chokes on their food"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "Where do I hit on the back if someone is choking?"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what are the signs of carbon monoxide poisoning"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "can the stove in the snow hole make us sick"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "i've had a pounding headache since we cooked in the tent"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what are the warning signs of a stroke"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do you do the fast test for a stroke"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what do i do if someone has a seizure"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my friend has epilepsy what should i do if he has a fit up here"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "should you put something in their mouth during a fit"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i help someone having an asthma attack"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "my chest is tight from my asthma in this cold air"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "I forgot my inhaler and I'm a bit wheezy."}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "help my friend is choking on food"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "she's having a fit and it won't stop"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "my dad's face is drooping and he can't lift his arm"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "carbon monoxide in the hut two people are drowsy and confused"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "my partner's asthma is really bad and the inhaler isn't working"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "which crampons should i buy for the breithorn"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "how do i tie a clove hitch"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "what should i pack for a glacier tour"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "is the gornergrat train running today"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "fly to the hornli hut and show me the steep slopes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "take me to zermatt and switch on the satellite view"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "um go to the breithorn and whats the avalanche danger there"}, {"role": "assistant", "content": "controller knowledge"}]}
+{"messages": [{"role": "user", "content": "show the avalanche map and zoom out"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "slopes on avalanche off"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "turn off the routes and turn on the topo map"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show me the hornli ridge from above"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "fly over to gornergrat and give me the overview"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "how steep is it here and show the slope colours"}, {"role": "assistant", "content": "knowledge controller"}]}
+{"messages": [{"role": "user", "content": "okay so show the monte rosa hut trail and then zoom in"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "whats the avalanche danger at schwarzsee and how steep is it there"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "go to the theodul pass and put the avalanche layer on"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "center on me and follow me"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show the topo map and the hiking routes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "fly to klein matterhorn then first person view"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "uh avalanche danger here and put the avalanche map on"}, {"role": "assistant", "content": "knowledge controller"}]}
+{"messages": [{"role": "user", "content": "hide the slope layer and show satellite"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "take me to riffelsee and show the gornergrat to riffelsee walk"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "zoom out and turn on the routes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "fly to the gandegg hut and tell me the altitude there"}, {"role": "assistant", "content": "controller knowledge"}]}
+{"messages": [{"role": "user", "content": "show the breithorn normal route and the avalanche layer"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "go to furi and look from the top"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "cervino please and the steep slopes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "glacier paradise and whats the avalanche bulletin there"}, {"role": "assistant", "content": "controller knowledge"}]}
+{"messages": [{"role": "user", "content": "where are we right now"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "um whats the nearest place to us"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "tell me where we are"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "are we close to the hornli hut or what where are we"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "read out our gps coordinates"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "whats our exact position for the rescue"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "coordinates"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "give me the lat long"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "which direction am i facing"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "am i looking north"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "compass"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what does danger level three mean"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "explain level four high"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what does moderate mean in the avalanche bulletin"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "whats level five"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what is a persistent weak layer"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "explain wind slab"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what are gliding snow avalanches"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what does new snow problem mean"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do the aspects and elevations in the bulletin work"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "why does slope angle matter for avalanches"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "when does the slf publish the bulletin"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what is remote triggering"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how big is a size three avalanche"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what is the alpine distress signal"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i signal a helicopter"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "whats the swiss mountain rescue number"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what number do i call for rega"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how does an avalanche transceiver work"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "how do i check my beacon before we go"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "what gear do i need for glacier travel"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "zeig mir die hänge steiler als dreissig grad"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "lawinenkarte ausblenden"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "ähm satellitenbild an bitte"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "flieg zur hörnlihütte"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "bring mich zum kleinen matterhorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "wie ist die lawinengefahr hier"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "lawinenbulletin für zermatt"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "wie steil ist es hier"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "wie hoch ist das breithorn"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "zeig die normalroute aufs breithorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "rauszoomen"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "von oben anschauen"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "schau dir mal den hang mit der kamera an"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "notfall mein freund ist gestürzt er ist bewusstlos wir sind zu dritt"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "wie wird das wetter morgen"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "montre les pentes de plus de trente degrés"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "affiche la carte topographique"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "vole vers la cabane du hörnli"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "va au cervin"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "quel est le danger d'avalanche ici"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "bulletin d'avalanche pour le gornergrat"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "quelle est l'altitude ici"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "montre le sentier de la cabane monte rosa"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "zoom avant"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "regarde cette pente avec la caméra"}, {"role": "assistant", "content": "vision"}]}
+{"messages": [{"role": "user", "content": "urgence mon ami est tombé il a la jambe cassée on est deux"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "raconte moi une blague"}, {"role": "assistant", "content": "none"}]}
+{"messages": [{"role": "user", "content": "mostra i pendii ripidi"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "nascondi i percorsi"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "vola alla capanna hörnli"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "andiamo al piccolo cervino"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "pericolo valanghe qui"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "quanto è ripido qui"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "vista dall'alto"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "emergenza valanga il mio compagno è sepolto"}, {"role": "assistant", "content": "emergency"}]}
+{"messages": [{"role": "user", "content": "wo sind wir genau"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "mein steigeisen ist gebrochen"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "was bedeutet lawinenstufe drei"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "wie überquere ich eine schneebrücke"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "ich habe mich an der hand geschnitten wie stoppe ich die blutung"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "flieg zum gornergrat und zeig die steilen hänge"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "donne moi nos coordonnées gps"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "que veut dire danger marqué"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "ma frontale ne marche plus"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "comment éviter les chutes de pierres"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "je crois que je me suis fait une entorse à la cheville"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "vole au gornergrat et montre la carte des avalanches"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "dove siamo"}, {"role": "assistant", "content": "knowledge"}]}
+{"messages": [{"role": "user", "content": "vola a zermatt e mostra i percorsi"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "find me a way down to schwarzsee"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "how do i walk to the gandegg hut from here"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "route to the hörnli hut but avoid the steep slopes"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "get me around that crevasse to the theodul pass"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "draw a path from trockener steg to the gandegg hut"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "um whats the way back to furi"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "route to riffelberg nothing steeper than twenty five degrees"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "find a way around the cornice to the breithorn"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "zeig mir einen weg zum schwarzsee ohne steile hänge"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "trace un itinéraire jusqu'à la cabane de gandegg"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "percorso fino a rotenboden evitando il pericolo"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "plan a walk to the riffelsee"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "new route to zermatt avoiding the danger we just saw"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "show me how to get from schwarzsee to the hörnli hut"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "way to kleiner pollux under thirty five degrees"}, {"role": "assistant", "content": "controller"}]}
+{"messages": [{"role": "user", "content": "find a way to furi and show the slope layer"}, {"role": "assistant", "content": "controller"}]}

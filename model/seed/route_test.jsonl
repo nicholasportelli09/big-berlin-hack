@@ -1,0 +1,10 @@
+{"utterance": "how do i get to the rotenboden station from here", "call": {"name": "trace_route", "arguments": {"to": "Rotenboden"}}}
+{"utterance": "find a route to the theodul pass that avoids steep ground", "call": {"name": "trace_route", "arguments": {"to": "Theodul pass", "max_slope_deg": 30}}}
+{"utterance": "take us around the crevasse to the monte rosa hut", "call": {"name": "trace_route", "arguments": {"to": "Monte Rosa hut", "avoid_marked_hazards": true}}}
+{"utterance": "draw a way from riffelberg to riffelsee", "call": {"name": "trace_route", "arguments": {"to": "Riffelsee", "from": "Riffelberg"}}}
+{"utterance": "uh path down to zermatt", "call": {"name": "trace_route", "arguments": {"to": "Zermatt"}}}
+{"utterance": "weg zur gandegghütte", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut"}}, "lang": "de"}
+{"utterance": "itinéraire vers le riffelsee en évitant les pentes raides", "call": {"name": "trace_route", "arguments": {"to": "Riffelsee", "max_slope_deg": 30}}, "lang": "fr"}
+{"utterance": "strada per furi", "call": {"name": "trace_route", "arguments": {"to": "Furi"}}, "lang": "it"}
+{"utterance": "get around the serac and go back to trockener steg", "call": {"name": "trace_route", "arguments": {"to": "Trockener Steg", "avoid_marked_hazards": true}}}
+{"utterance": "route to schwarzsee under twenty five degrees and zoom out", "calls": [{"name": "trace_route", "arguments": {"to": "Schwarzsee", "max_slope_deg": 25}}, {"name": "set_view", "arguments": {"mode": "zoom_out"}}]}

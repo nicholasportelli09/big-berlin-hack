@@ -1,0 +1,16 @@
+{"utterance": "find me a way down to schwarzsee", "call": {"name": "trace_route", "arguments": {"to": "Schwarzsee"}}}
+{"utterance": "how do i walk to the gandegg hut from here", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut"}}}
+{"utterance": "route to the hörnli hut but avoid the steep slopes", "call": {"name": "trace_route", "arguments": {"to": "Hörnli hut", "max_slope_deg": 30}}}
+{"utterance": "get me around that crevasse to the theodul pass", "call": {"name": "trace_route", "arguments": {"to": "Theodul pass", "avoid_marked_hazards": true}}}
+{"utterance": "draw a path from trockener steg to the gandegg hut", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut", "from": "Trockener Steg"}}}
+{"utterance": "um whats the way back to furi", "call": {"name": "trace_route", "arguments": {"to": "Furi"}}}
+{"utterance": "route to riffelberg nothing steeper than twenty five degrees", "call": {"name": "trace_route", "arguments": {"to": "Riffelberg", "max_slope_deg": 25}}}
+{"utterance": "find a way around the cornice to the breithorn", "call": {"name": "trace_route", "arguments": {"to": "Breithorn", "avoid_marked_hazards": true}}}
+{"utterance": "zeig mir einen weg zum schwarzsee ohne steile hänge", "call": {"name": "trace_route", "arguments": {"to": "Schwarzsee", "max_slope_deg": 30}}, "lang": "de"}
+{"utterance": "trace un itinéraire jusqu'à la cabane de gandegg", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut"}}, "lang": "fr"}
+{"utterance": "percorso fino a rotenboden evitando il pericolo", "call": {"name": "trace_route", "arguments": {"to": "Rotenboden", "avoid_marked_hazards": true}}, "lang": "it"}
+{"utterance": "plan a walk to the riffelsee", "call": {"name": "trace_route", "arguments": {"to": "Riffelsee"}}}
+{"utterance": "new route to zermatt avoiding the danger we just saw", "call": {"name": "trace_route", "arguments": {"to": "Zermatt", "avoid_marked_hazards": true}}}
+{"utterance": "show me how to get from schwarzsee to the hörnli hut", "call": {"name": "trace_route", "arguments": {"to": "Hörnli hut", "from": "Schwarzsee"}}}
+{"utterance": "way to kleiner pollux under thirty five degrees", "call": {"name": "trace_route", "arguments": {"to": "Kleiner Pollux", "max_slope_deg": 35}}}
+{"utterance": "find a way to furi and show the slope layer", "calls": [{"name": "trace_route", "arguments": {"to": "Furi"}}, {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}]}
