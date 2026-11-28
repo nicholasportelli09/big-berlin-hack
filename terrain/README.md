@@ -158,9 +158,10 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
   them off.
 - **Standing on the line** (`Summit.stand()`): a traced line starts exactly at the position, and when the position
   is within 60 m of the line being followed, look-around and first person stand on the line and face along it.
-- **Arrows** (`src/guide.js`): from the ground the line being followed is a band painted on the ground with a row
-  of arrows above it that point the way (within 200 m; further off the plain line). `?arrows=0` switches them off.
-  They move, so the map keeps drawing while standing with a route on; not with reduced motion.
+- **Arrows** (`src/guide.js`): from the ground the line being followed is a band 1.4 m wide painted on the ground,
+  with arrows painted on it like road markings that point the way (within about 100 m; further off the plain
+  line). They are part of the band, so they lie on the ground wherever it does. `?arrows=0` switches them off. A
+  glow runs along them, so the map keeps drawing while standing with a route on; not with reduced motion.
 
 ## The route search, live (`src/search.js`)
 
@@ -169,7 +170,8 @@ candidate line: most direct, gentlest, alternative) are replayed on the map in t
 Ground it reached lights up behind a bright front, ground it met and had to leave out (too steep, a marked hazard)
 turns red, and a small readout shows the tool call, the slope limit, cells examined and ruled out, and each line's
 length and climb. Nothing in it is made up; it is the real search slowed to about 8 s, each
-search a wave of 1.5 to 2.6 s that rolls outward at an even pace. The tool result arrives
+search a wave of 1.5 to 2.6 s that rolls outward at an even pace. The map shows that ground close up
+and from an angle (30° above the horizon, looking from the start towards the goal). The tool result arrives
 after it. Reduced motion or `?search=0` skips it. It shows in map-only mode too (the page draws it).
 
 ## Honesty

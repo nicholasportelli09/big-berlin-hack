@@ -1,11 +1,15 @@
 // The way to go, for the views from where the user stands (look-around, first person): the line being followed as a
-// band a metre wide painted on the ground, and above it a row of arrows that point where it goes. Far away, where a
-// metre is less than a pixel, the band keeps a few pixels' width. Two meshes in all.
+// band 1.4 m wide painted on the ground, with arrows painted on it that point where it goes, like the markings on a
+// road. The arrows are part of the band itself, so they lie exactly on the ground wherever the band does. Far away,
+// where a metre is less than a pixel, the band keeps a few pixels' width and is the plain line. One mesh in all.
 import * as THREE from 'three';
 
-const HALF = 0.4; // m: half the band's width on the ground
+const HALF = 0.7; // m: half the band's width on the ground
 const STEP = 2; // m between cross-sections
 const MAX = 8000; // cross-sections at most (a longer line gets longer steps)
+const GAP = 9; // m from one arrow to the next
+const LONG = 3.2; // m: how far an arrow's tip lies ahead of its two ends
+const THICK = 2.4; // m: an arrow's thickness along the line (long, because from eye height the ground is seen squeezed)
 
 const vertexShader = /* glsl */ `
   attribute vec2 aAcross; // unit vector across the line (x, z)
@@ -30,83 +34,32 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uColor;
-  uniform float uReach;
+  uniform float uReach, uTime;
   varying float vSide;
   varying float vAlong;
   varying float vDist;
   void main() {
     if (vAlong > uReach) discard; // the line is still drawing itself
     float a = abs(vSide);
-    // Close by: dark glass with the line's colour along both edges, so the arrows above it stand out. Further
-    // off: the plain line in its colour with a dark rim.
+    // Close by: dark glass with the line's colour along both edges and the arrows on it. Further off: the plain line
+    // in its colour with a dark rim.
     float near = 1.0 - smoothstep(60.0, 160.0, vDist);
-    float rail = smoothstep(0.76, 0.84, a);
+    float rail = smoothstep(0.84, 0.9, a);
     vec3 dark = vec3(0.04, 0.04, 0.045);
-    vec3 col = mix(mix(uColor, dark, rail), mix(dark, uColor, rail), near);
-    float alpha = mix(1.0, mix(0.46, 0.95, rail), near) * smoothstep(2.0, 9.0, vDist); // not across the lens at one's feet
+    // The arrows: a V across the band, its point on the middle of the line and ahead of its two ends. s is how many
+    // metres ahead of an arrow's rear edge this spot lies.
+    float s = mod(vAlong - (1.0 - a / 0.78) * ${LONG.toFixed(1)}, ${GAP.toFixed(1)});
+    float soft = max(fwidth(s), 0.02);
+    float arrow = smoothstep(0.0, soft, s) * (1.0 - smoothstep(${THICK.toFixed(1)} - soft, ${THICK.toFixed(1)}, s)) * (1.0 - smoothstep(0.72, 0.78, a));
+    arrow *= 1.0 - smoothstep(70.0, 130.0, vDist);
+    // A glow that runs forward along them, one every 120 m.
+    float glow = smoothstep(0.75, 1.0, fract(vAlong / 120.0 - uTime * 0.5));
+    vec3 ink = mix(uColor * 0.88, min(uColor * 1.2 + 0.1, vec3(1.0)), glow);
+    vec3 col = mix(mix(uColor, dark, rail), mix(mix(dark, ink, arrow), uColor, rail), near);
+    float alpha = mix(1.0, max(mix(0.46, 0.95, rail), arrow * 0.96), near) * smoothstep(2.0, 6.0, vDist); // not across the lens at one's feet
     gl_FragColor = vec4(col, alpha);
   }
 `;
-
-// The arrows: one every GAP metres, standing a metre above the line and leaning forward, tip towards where the line
-// goes. One instanced mesh; the shader keeps them a readable size further off, fades them out beyond 200 m, where the line alone shows the way, and lets
-// a swell run forward along them.
-const GAP = 10;
-const arrowVertex = /* glsl */ `
-  attribute float aAlong;
-  attribute float aInk; // 0 = dark rim, 1 = the line's colour
-  uniform float uTime, uReach, uPx;
-  varying float vInk;
-  varying float vFade;
-  void main() {
-    vec3 at = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-    float d = distance(cameraPosition, at);
-    float swell = smoothstep(0.8, 1.0, fract(aAlong / 120.0 - uTime * 0.5)) ;
-    float size = clamp(d * uPx * 5.0, 1.0, 1.7) * (1.0 + 0.22 * swell);
-    vec4 mv = viewMatrix * modelMatrix * instanceMatrix * vec4(position * size, 1.0);
-    vInk = aInk;
-    vFade = (1.0 - smoothstep(110.0, 210.0, d)) * smoothstep(2.5, 7.0, d) * (aAlong > uReach ? 0.0 : 1.0) * (0.82 + 0.18 * swell);
-    gl_Position = projectionMatrix * vec4(mv.xyz * 0.97, 1.0);
-  }
-`;
-const arrowFragment = /* glsl */ `
-  uniform vec3 uColor;
-  varying float vInk;
-  varying float vFade;
-  void main() {
-    if (vFade < 0.01) discard;
-    gl_FragColor = vec4(mix(vec3(0.04, 0.04, 0.045), uColor, step(0.5, vInk)), vFade);
-  }
-`;
-
-// A chevron pointing up, 1.5 m wide, with a dark rim behind it, leaning 50 degrees forward (towards +z).
-function arrowGeometry() {
-  const outline = (k, z, ink) => {
-    const pts = [[0, 0.55], [0.75, -0.1], [0.75, -0.5], [0, 0.12], [-0.75, -0.5], [-0.75, -0.1]].map(([x, y]) => new THREE.Vector2(x * k, (y - 0.02) * k + 0.02));
-    const g = new THREE.ShapeGeometry(new THREE.Shape(pts));
-    g.translate(0, 0, z);
-    g.setAttribute('aInk', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(ink), 1));
-    return g;
-  };
-  const parts = [outline(1.28, 0.02, 0), outline(1, 0, 1)]; // seen from behind (-z): the rim lies further away
-  const pos = [];
-  const ink = [];
-  const idx = [];
-  let base = 0;
-  for (const g of parts) {
-    pos.push(...g.attributes.position.array);
-    ink.push(...g.attributes.aInk.array);
-    idx.push(...Array.from(g.index.array, (i) => i + base));
-    base += g.attributes.position.count;
-    g.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  out.setAttribute('aInk', new THREE.Float32BufferAttribute(ink, 1));
-  out.setIndex(idx);
-  out.rotateX((50 * Math.PI) / 180);
-  return out;
-}
 
 export class Guide {
   constructor(scene, geo) {
@@ -122,13 +75,6 @@ export class Guide {
       // 0.0045 m per metre of distance is about three pixels either side on a phone held upright.
       uniforms: { uColor: { value: new THREE.Color(0xffffff) }, uTime: { value: 0 }, uReach: { value: 1e9 }, uPx: { value: 0.0045 } },
     });
-    const u = this.material.uniforms;
-    this.arrowMaterial = new THREE.ShaderMaterial({
-      vertexShader: arrowVertex, fragmentShader: arrowFragment, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      uniforms: { uColor: u.uColor, uTime: u.uTime, uReach: u.uReach, uPx: u.uPx },
-    });
-    this.arrowShape = arrowGeometry();
-    this.arrows = null;
   }
 
   // curve: the line, flat (y = 0). The band's two edges are seated on the ground one by one, so it lies on a slope.
@@ -172,25 +118,8 @@ export class Guide {
     this.material.uniforms.uReach.value = 1e9;
     this.id = id;
     this.length = length;
-    // The arrows: where each stands and which way the line runs there.
-    const m = Math.min(1500, Math.max(2, Math.round(length / GAP)));
-    const stops = curve.getSpacedPoints(m);
-    const shape = this.arrowShape.clone();
-    const along = new Float32Array(m);
-    this.posts = [];
-    for (let i = 1; i <= m; i++) {
-      const a = stops[i - 1];
-      const b = stops[Math.min(m, i + 1)];
-      this.posts.push({ x: stops[i].x, z: stops[i].z, yaw: Math.atan2(b.x - a.x, b.z - a.z) });
-      along[i - 1] = (i / m) * length;
-    }
-    shape.setAttribute('aAlong', new THREE.InstancedBufferAttribute(along, 1));
-    this.arrows = new THREE.InstancedMesh(shape, this.arrowMaterial, m);
-    this.arrows.frustumCulled = false;
-    this.arrows.renderOrder = 8.9;
-    this.arrows.visible = this.on;
     this.reseat();
-    this.scene.add(this.mesh, this.arrows);
+    this.scene.add(this.mesh);
   }
 
   // How much of the band is drawn yet (0 to 1), while the line draws itself.
@@ -208,32 +137,21 @@ export class Guide {
       a[k + 1] = fine != null ? fine + 0.3 : this.geo.meshAt(a[k], a[k + 2]) + 0.9;
     }
     p.needsUpdate = true;
-    const o = new THREE.Object3D();
-    this.posts.forEach((q, i) => {
-      o.position.set(q.x, (this.geo.fine?.(q.x, q.z) ?? this.geo.meshAt(q.x, q.z) + 0.6) + 1.15, q.z);
-      o.rotation.set(0, q.yaw, 0);
-      o.updateMatrix();
-      this.arrows.setMatrixAt(i, o.matrix);
-    });
-    this.arrows.instanceMatrix.needsUpdate = true;
   }
 
   clear() {
     if (!this.mesh) return;
-    this.scene.remove(this.mesh, this.arrows);
+    this.scene.remove(this.mesh);
     this.mesh.geometry.dispose();
-    this.arrows.geometry.dispose();
-    this.arrows.dispose();
-    this.arrows = null;
     this.mesh = null;
     this.id = null;
   }
 
-  // Returns true while the arrowheads are moving (so the map keeps drawing).
+  // Returns true while the glow runs along the arrows (so the map keeps drawing).
   tick(dt, standing, reduced) {
     this.on = standing;
     if (!this.mesh) return false;
-    if (this.mesh.visible !== standing) this.mesh.visible = this.arrows.visible = standing;
+    if (this.mesh.visible !== standing) this.mesh.visible = standing;
     if (!standing || reduced) return false;
     this.material.uniforms.uTime.value = (this.material.uniforms.uTime.value + dt) % 3600;
     return true;

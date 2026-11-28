@@ -191,10 +191,10 @@ export class CameraDirector {
     return false;
   }
 
-  // Azimuth with a clear view of the target, as close as possible to the current one.
-  clearAzimuth(target, distance, pitch) {
+  // Azimuth with a clear view of the target, as close as possible to the current one (or to the one asked for).
+  clearAzimuth(target, distance, pitch, want = null) {
     const { p, t } = this.pose();
-    const cur = (Math.atan2(p.x - t.x, p.z - t.z) * 180) / Math.PI;
+    const cur = want ?? (Math.atan2(p.x - t.x, p.z - t.z) * 180) / Math.PI;
     let best = null;
     for (let k = 0; k < 24; k++) {
       const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 15;
@@ -338,21 +338,37 @@ export class CameraDirector {
     this.onMode?.('map');
   }
 
-  fitBox(box) {
+  // Fits a box of ground on the screen. Default: steeply from above, in the part of the screen the top bar and the
+  // sheet leave free (portrait phones: often a wide strip). With { pitch, towards, full, max, ahead }: from that angle
+  // above the horizon, looking along the compass direction `towards` (deg, as near to it as the ground allows a
+  // clear view), using the whole screen, and never further away than max metres.
+  fitBox(box, opts = {}) {
     const c = new THREE.Vector3();
     const s = new THREE.Vector3();
     box.getCenter(c);
     box.getSize(s);
-    // Fit into the part of the screen the top bar and the sheet leave free (portrait phones: often a wide strip).
-    const pitch = 55;
+    const pitch = opts.pitch ?? 55;
     const { w, h } = this.size;
-    const free = clamp((h - this.cover.top - this.cover.bottom) / h, 0.2, 1);
+    const free = opts.full ? 1 : clamp((h - this.cover.top - this.cover.bottom) / h, 0.2, 1);
     const tanV = Math.tan((this.camera.fov * Math.PI) / 360);
     const tanH = tanV * (w / h);
-    const byWidth = Math.max(s.x, 600) / 2 / tanH;
-    const byHeight = (Math.max(s.z, 600) * Math.sin((pitch * Math.PI) / 180) + s.y * 0.6) / 2 / (tanV * free);
-    const dist = Math.max(byWidth, byHeight) * 1.12 + 250;
-    return this.flyToPoint(c, Math.min(dist, 28000), { pitch });
+    const rad = (pitch * Math.PI) / 180;
+    // How wide and how deep the box is as seen from that side.
+    const t = opts.towards == null ? 0 : (opts.towards * Math.PI) / 180;
+    const wide = Math.abs(s.x * Math.cos(t)) + Math.abs(s.z * Math.sin(t));
+    const deep = Math.abs(s.x * Math.sin(t)) + Math.abs(s.z * Math.cos(t));
+    // Seen from an angle the near edge is closer and so wider on screen: it has to fit too.
+    const near = opts.towards == null ? 0 : (deep / 2) * Math.cos(rad);
+    const byWidth = Math.max(wide, 600) / 2 / tanH + near;
+    const byHeight = (Math.max(deep, 600) * Math.sin(rad) + s.y * 0.6) / 2 / (tanV * free);
+    const dist = Math.min(Math.max(byWidth, byHeight) * 1.12 + 250, opts.max ?? 28000);
+    if (opts.towards == null) return this.flyToPoint(c, dist, { pitch });
+    // Aim a little beyond the middle: seen from an angle the far half takes less of the screen than the near half,
+    // and this brings the box down the screen, clear of what stands at the top.
+    c.x += Math.sin(t) * deep * (opts.ahead ?? 0);
+    c.z -= Math.cos(t) * deep * (opts.ahead ?? 0);
+    // The camera stands on the side the view comes from: opposite the direction it looks along.
+    return this.flyToPoint(c, dist, { pitch, azimuth: this.clearAzimuth(c, dist, pitch, -opts.towards) });
   }
 
   // Compass bearing the camera looks along (deg, 0 = north, clockwise).
