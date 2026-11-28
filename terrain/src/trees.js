@@ -60,12 +60,12 @@ function drawAtlas() {
     const mid = y0 + h * 0.5;
     const stem = (t) => [x0 + t * w * 0.97, mid + t * t * h * 0.06];
     const twigs = [];
-    for (let i = 0; i < 34; i++) {
-      const t = 0.04 + (i / 34) * 0.9;
+    for (let i = 0; i < 52; i++) {
+      const t = 0.04 + (i / 52) * 0.9 + (rand() - 0.5) * 0.02;
       const [sx, sy] = stem(t);
       const side = i % 2 ? -1 : 1;
-      const span = h * 0.5 * (1 - t * 0.6) * (0.8 + 0.25 * rand());
-      const ang = side * (0.75 + 0.2 * rand()) * (1 - 0.3 * t);
+      const span = h * 0.5 * (1 - t * 0.6) * (0.55 + 0.5 * rand());
+      const ang = side * (0.5 + 0.6 * rand()) * (1 - 0.3 * t) + 0.12; // twigs hang a little
       twigs.push([sx, sy, sx + Math.cos(ang) * span * 0.75, sy + Math.sin(ang) * span * 0.85]);
     }
     twigs.push([x0, mid, x0 + w * 0.97, mid + h * 0.06]);
@@ -81,7 +81,7 @@ function drawAtlas() {
           const nl = (9 + 6 * rand()) * k * (1 - f * 0.45);
           for (const sd of [-1, 1]) {
             const a = dir + sd * (0.7 + 0.5 * rand()) + (rand() - 0.5) * 0.3;
-            const shade = pass === 0 ? 55 + 35 * rand() : 140 + 100 * rand() * (1 - f * 0.3);
+            const shade = pass === 0 ? 45 + 35 * rand() : 110 + 110 * rand() * (1 - f * 0.3);
             needle(x, y, a, nl, (pass === 0 ? 3.2 : 2.0) * k * 1.6, shade);
           }
         }
@@ -106,21 +106,26 @@ function drawAtlas() {
     g.moveTo(x0, mid);
     g.quadraticCurveTo(x0 + w * 0.5, mid - h * 0.04, x0 + w * 0.98, mid + h * 0.1);
     g.stroke();
-    for (let i = 0; i < 16; i++) {
-      const t = 0.08 + 0.88 * (i / 16);
+    // Side twigs at irregular places and angles, some long, some stubs, bending at random.
+    for (let i = 0; i < 22; i++) {
+      const t = 0.06 + 0.9 * rand();
       const sx = x0 + t * w;
       const sy = mid + t * t * h * 0.1;
-      const side = i % 2 ? -1 : 1;
-      const ex = sx + w * 0.12 * (1 - t * 0.5);
-      const ey = sy + side * h * 0.32 * (1 - t * 0.5);
-      g.lineWidth = 1.6 * k;
-      g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke();
-      for (let j = 0; j < 4; j++) { const f = (j + 0.5) / 4; pts.push([sx + (ex - sx) * f, sy + (ey - sy) * f]); }
-      pts.push([sx, sy]);
+      const side = rand() < 0.5 ? -1 : 1;
+      const L = (0.25 + 0.75 * rand()) * (1 - t * 0.5);
+      const ang = side * (0.35 + 0.9 * rand());
+      const ex = sx + Math.cos(ang) * w * 0.16 * L;
+      const ey = sy + Math.sin(ang) * h * 0.45 * L;
+      g.lineWidth = 1.4 * k;
+      g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo((sx + ex) / 2 + (rand() - 0.5) * 10 * k, (sy + ey) / 2, ex, ey); g.stroke();
+      const knots = 1 + Math.floor(rand() * 4);
+      for (let j = 0; j < knots; j++) { const f = 0.3 + 0.7 * rand(); pts.push([sx + (ex - sx) * f, sy + (ey - sy) * f]); }
+      if (rand() < 0.5) pts.push([sx, sy]);
     }
     for (const [x, y] of pts) {
-      const n = 24 + 16 * rand();
-      for (let j = 0; j < n; j++) needle(x, y, rand() * Math.PI * 2, (9 + 9 * rand()) * k, 2.2 * k * 1.4, 125 + 120 * rand());
+      const n = 18 + 22 * rand();
+      const sz = 0.7 + 0.6 * rand();
+      for (let j = 0; j < n; j++) needle(x, y, rand() * Math.PI * 2, (8 + 9 * rand()) * k * sz, 2.2 * k * 1.4, 115 + 125 * rand());
     }
   };
 
