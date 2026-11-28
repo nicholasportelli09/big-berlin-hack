@@ -1,0 +1,98 @@
+{
+  "note": "Facts are paraphrased from the pages in each route's sources, all opened on 28 Nov 2026. Length, ascent, descent and heights are computed from the line itself (horizontal length; ascent and descent ignore wiggles under 3 m). Not reviewed by a mountain guide (reviewed_by_expert false). hazard_ids are ids in data/content/hazards/hazards.json (lane/content).",
+  "routes": {
+    "Hörnli ridge": {
+      "from": "Hörnli hut",
+      "to": "Matterhorn",
+      "difficulty": "AD III- (BMC), ZS+ (Zermatt Tourism): exposed rock climbing, fixed ropes high up",
+      "spoken_summary": "The Hörnli ridge is a long, exposed and demanding rock climb, about 1200 metres up from the Hörnli hut, usually eight to twelve hours up and down. A mountain guide is strongly recommended.",
+      "time": "8 to 12 hours up and down from the Hörnli hut",
+      "requires": [
+        "A mountain guide is strongly recommended, even for experienced mountaineers",
+        "Crampons and experience with them: the top third is often snow covered",
+        "Harness and rope (a 40 m single rope is enough)",
+        "Acclimatisation: about four or five days, with nights at altitude",
+        "Fitness for 8 to 12 hours on scrambling ground",
+        "Season usually early July to early September; snow puts the route out of condition"
+      ],
+      "dangers": [
+        "Rockfall, often set off by climbers above",
+        "Exposed sections with a risk of falling",
+        "Route finding is hard",
+        "Altitude"
+      ],
+      "hazard_ids": ["rockfall", "slip_hard_snow_ice"],
+      "aliases": ["Hörnli ridge", "Hornli ridge", "Hörnligrat", "Hornligrat", "Hornli route", "Matterhorn normal route", "Matterhorn Swiss route", "Cresta di Hörnli", "Hörnli arête"],
+      "sources": [
+        {"title": "Matterhorn Ascent", "publisher": "Zermatt Tourism", "url": "https://www.zermatt.ch/en/Media/Planning-hikes-tours/Matterhorn-Ascent", "accessed": "2026-11-28"},
+        {"title": "How to climb the Matterhorn", "publisher": "British Mountaineering Council (BMC)", "url": "https://thebmc.co.uk/how-to-climb-the-matterhorn", "accessed": "2026-11-28"}
+      ]
+    },
+    "Breithorn normal route": {
+      "from": "Klein Matterhorn",
+      "to": "Breithorn",
+      "difficulty": "F, I (SAC); F/PD (BMC): glacier with crevasses, can be icy",
+      "spoken_summary": "The Breithorn normal route is a short, popular glacier climb from the Klein Matterhorn station, about two hours and 370 metres up. Rope up for the crevasses, and put on crampons where it steepens or turns icy.",
+      "time": "1:45 to 2:15 h up from the Klein Matterhorn station",
+      "requires": [
+        "A glacier rope (30 m), crevasse rescue kit, and knowing how to rope up for glacier travel",
+        "Crampons where the slope steepens or turns icy"
+      ],
+      "dangers": [
+        "Crevasses: many parties walk unroped here",
+        "The summit slope above the bergschrund can be icy",
+        "Avalanches in deep winter and after a north-east storm"
+      ],
+      "hazard_ids": ["crevasse", "slip_hard_snow_ice", "avalanche"],
+      "aliases": ["Breithorn", "Breithorn route", "Breithorn normal route", "Breithorn Westgipfel route", "Breithorn from Klein Matterhorn", "Breithorn 4164", "Breithorn Occidentale normal route"],
+      "sources": [
+        {"title": "From the Station Klein Matterhorn (W-Summit) (Normal route) Breithorn (Zermatt), Westgipfel / Hauptgipfel 4164 m", "publisher": "Swiss Alpine Club SAC, route portal", "url": "https://sac-cas.ch/en/huts-and-tours/sac-route-portal/breithorn-zermatt-westgipfel-hauptgipfel-227/alpinism/from-the-station-klein-matterhorn-w-summit-582", "accessed": "2026-11-28"},
+        {"title": "How to climb the Breithorn", "publisher": "British Mountaineering Council (BMC)", "url": "https://www.thebmc.co.uk/how-to-climb-the-breithorn", "accessed": "2026-11-28"}
+      ]
+    },
+    "Monte Rosa hut trail": {
+      "from": "Rotenboden",
+      "to": "Monte Rosa hut",
+      "difficulty": "T4 alpine trail, white-blue-white; glacier crossing graded L, marked with poles",
+      "spoken_summary": "The Monte Rosa hut trail is a hard alpine trail across the Gorner glacier, about three and a half to four hours from Rotenboden. Crampons are essential, and take a rope if there is snow on the glacier.",
+      "time": "3:30 to 4 h one way from Rotenboden",
+      "requires": [
+        "Good boots and crampons",
+        "Glacier equipment and a rope if the glacier is not completely snow-free; always a rope in fresh snow or poor visibility",
+        "Experience on alpine trails: unsuitable for inexperienced hikers",
+        "A mountain guide is recommended for the glacier"
+      ],
+      "dangers": [
+        "Crevasses: the way runs between two crevasse zones",
+        "The way onto and across the glacier changes every year and can be tricky",
+        "Fresh snow or poor visibility on the glacier"
+      ],
+      "hazard_ids": ["crevasse", "whiteout_fog", "slip_hard_snow_ice"],
+      "aliases": ["Monte Rosa hut trail", "Monte Rosa Hütte Weg", "Monte Rosa hut route", "Weg zur Monte Rosa Hütte", "Monte Rosa hut approach", "Monte Rosa Hutte trail"],
+      "sources": [
+        {"title": "From Rotenboden via the Gornergletscher (Normal route) Monte-Rosa-Hütte SAC 2883 m", "publisher": "Swiss Alpine Club SAC, route portal", "url": "https://sac-cas.ch/en/huts-and-tours/sac-route-portal/monte-rosa-huette-sac-2147000182/mountain-hiking/from-rotenboden-via-the-gornergletscher-554", "accessed": "2026-11-28"},
+        {"title": "Glacier trek to the Monte Rosa Hut (Nr. 21a)", "publisher": "Zermatt Tourism", "url": "https://light.zermatt.ch/en/Media/Planning-hikes-tours/Glacier-trek-to-the-Monte-Rosa-Hut-Nr.-21a", "accessed": "2026-11-28"}
+      ]
+    },
+    "Gornergrat to Riffelsee": {
+      "from": "Gornergrat",
+      "to": "Riffelsee",
+      "difficulty": "T2 mountain path, white-red-white",
+      "spoken_summary": "From Gornergrat to the Riffelsee is a marked mountain path, about forty minutes and 330 metres down via Rotenboden. It is a summer path, and snow can block it in spring.",
+      "time": "About 40 min: 30 min to Rotenboden, then 10 min to the Riffelsee",
+      "requires": [
+        "Stay on the marked path; do not go onto glaciers without a mountain guide"
+      ],
+      "dangers": [
+        "Altitude: the walk starts above 3000 m",
+        "Snow can still block the path in spring; summer path, usually July to October"
+      ],
+      "hazard_ids": [],
+      "aliases": ["Gornergrat Riffelsee", "Gornergrat to Riffel lake", "Riffelseeweg", "Riffelsee trail", "Gornergrat Riffelsee walk", "Gornergrat Rotenboden Riffelsee"],
+      "sources": [
+        {"title": "Gornergrat (Zermatt) – Rotenboden – Riffelsee – Riffelberg", "publisher": "WegWandern.ch", "url": "https://wegwandern.ch/wanderung/wanderung-gornergrat-zermatt-rotenboden-riffelsee-riffelberg-wandern/", "accessed": "2026-11-28"},
+        {"title": "Riffelseeweg (No. 21)", "publisher": "Zermatt Tourism", "url": "https://zermatt.swiss/en/p/riffelseeweg-no-21-01tVj000005Ew9KIAS", "accessed": "2026-11-28"}
+      ]
+    }
+  }
+}
