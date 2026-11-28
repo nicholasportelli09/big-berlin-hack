@@ -102,7 +102,10 @@ final class ScriptedPipeline: CommandPipeline {
     }
 
     func assess(photo: UIImage?) async -> Turn {
-        try? await Task.sleep(nanoseconds: 900_000_000)
+        // FILM ONLY (local branch film-plates-glass): `-film-check-seconds <s>` holds the "Checking" beat longer.
+        let args = CommandLine.arguments
+        let seconds = args.firstIndex(of: "-film-check-seconds").flatMap { $0 + 1 < args.count ? Double(args[$0 + 1]) : nil } ?? 0.9
+        try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
         return Turn(transcript: "",
                     calls: [ToolCall(name: "assess_hazards",
                                      arguments: ["hazard": "crevasse", "level": "avoid", "action": "go_around", "reroute_to": "Hörnli hut"])])

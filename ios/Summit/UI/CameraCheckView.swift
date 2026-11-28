@@ -42,7 +42,7 @@ struct CameraCheckView: View {
                         .buttonStyle(.plain)
                         .glass(.button, in: Capsule())
                         Spacer()
-                        if state.photo == nil && !hasCamera {
+                        if state.photo == nil && !hasCamera && !Self.filmPhoto {
                             Text("Sample photo: Thomas Guthruf, CC BY-SA 4.0").font(Brand.sans(10.5)).foregroundStyle(.white.opacity(0.8))
                                 .multilineTextAlignment(.trailing).frame(maxWidth: 150, alignment: .trailing)
                         }
@@ -88,7 +88,14 @@ struct CameraCheckView: View {
             .ignoresSafeArea()
     }
 
+    // FILM ONLY (local branch film-plates-glass, never pushed): `-film-camera-photo <path>` shows the film's own
+    // camera frame instead of the bundled sample, and drops the sample's credit line.
+    static let filmPhoto = CommandLine.arguments.contains("-film-camera-photo")
+
     static let sample: UIImage? = {
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "-film-camera-photo"), i + 1 < args.count,
+           let image = UIImage(contentsOfFile: args[i + 1]) { return image }
         guard let url = Bundle.main.resourceURL?.appendingPathComponent("web/img/sample-crevasse.jpg") else { return nil }
         return UIImage(contentsOfFile: url.path)
     }()
