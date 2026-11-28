@@ -56,6 +56,20 @@ window.summit.apply({ name: "fly_to", arguments: { place: "Hörnli hut" } })   /
 // Result = { ok: true, say?: string } | { ok: false, error: string }
 ```
 
+Swift -> page, other calls (added 28 Nov, nothing above is renamed):
+
+```js
+window.summit.applyAll([cmd, cmd])        // a specialist's 1 or 2 calls, run in order; returns Promise<Result[]>
+window.summit.setPosition({ lat, lon, heading?, accuracy_m? })   // GPS + compass; until the first call: Schwarzsee
+window.summit.voice({ state?, transcript?, level? })             // drives the listening screen
+//   state: "listening" | "thinking" | "idle" · transcript: live text · level: microphone level 0 to 1
+window.summit.ui.photo(url)               // the camera frame to show on the camera screen
+window.summit.ui.reducedMotion(true)      // force reduced motion (the page also follows the system setting)
+```
+
+`say` is the full sentence for Phonon. A Result may also carry `show`, a shorter line the page puts on screen.
+The page shows the emergency screen on `create_emergency_report` and the camera result on `assess_hazards`.
+
 Page -> Swift (events), via `window.webkit.messageHandlers.summit.postMessage(msg)`:
 
 ```ts
@@ -63,10 +77,18 @@ type PageEvent =
   | { type: "ready" }
   | { type: "result"; ok: boolean; say?: string; error?: string }
   | { type: "picked"; lat: number; lon: number; elevation_m: number }   // user tapped the terrain
+  // added 28 Nov:
+  | { type: "talk"; state: "start" | "end" }               // talk button: start / stop the microphone
+  | { type: "sos" }                                        // SOS tapped; the page opens the report screen itself
+  | { type: "camera"; state: "open" | "shutter" | "close" } // camera screen; on "shutter" run the vision models
+  | { type: "call"; number: string }                       // emergency screen: 144, 1414 or 112
+  | { type: "sms"; body: string }                          // emergency screen: text message draft
+  | { type: "speak"; text: string }                        // emergency screen: read the report aloud
 ```
 
-The page must also work in a desktop browser (no `webkit` object): then it logs events to the console and a
-debug text box calls `summit.apply` (Plan B demo, and how the terrain lane tests without Xcode).
+The page must also work in a desktop browser (no `webkit` object): then it logs events to the console, the voice
+and the camera answer are scripted, and `terrain/public/simulator.html` (`npm run sim`) sends tool calls to it
+(Plan B demo, and how the terrain lane tests without Xcode).
 
 ## 3. Local data files (written by `data/`, read by `terrain/` and `ios/`)
 
