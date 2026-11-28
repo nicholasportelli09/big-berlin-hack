@@ -89,6 +89,10 @@ All in `terrain/public/data/` (bundled into the app, no network):
 | `slf_bulletin.geojson` | the bulletin on region polygons (with fill colour per danger level) |
 | `slf_zermatt.json` | `{ fetched_at, sector, bulletin }`: the bulletin covering the Matterhorn (sector 4222 Zermatt) |
 
+**Detail patch** `terrain/public/data/detail/` (2 m heights, 0.24-0.49 m photos as KTX2, baked ambient occlusion,
+1 km tiles over LV95 2616000,1090000 - 2622000,1095000 = Matterhorn, Hörnli hut, Schwarzsee). Optional layer on top
+of the files above for close-up and first-person views; format and loading rules in that folder's `README.md`.
+
 ## 4. Emergency report (ios)
 
 ```ts
