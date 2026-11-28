@@ -250,10 +250,12 @@ export class Markers {
     const v = points.map((p) => new THREE.Vector3(p.x, lift(p), p.z));
     const curve = new THREE.CatmullRomCurve3(v, false, 'centripetal');
     const pts = curve.getPoints(Math.min(1500, Math.max(64, v.length * 2)));
-    const flat = new Float32Array(pts.length * 3);
-    pts.forEach((p, k) => { flat[k * 3] = p.x; flat[k * 3 + 1] = Math.max(p.y, this.geo.heightAt(p.x, p.z) + 9); flat[k * 3 + 2] = p.z; });
+    // 9 m above the 10 m map keeps the line clear of the coarse mesh; `coarse` remembers that, and seat() brings
+    // the line down to just above the ground wherever a 2 m detail tile is drawn.
+    const coarse = new Float32Array(pts.length * 3);
+    pts.forEach((p, k) => { coarse[k * 3] = p.x; coarse[k * 3 + 1] = Math.max(p.y, this.geo.heightAt(p.x, p.z) + 9); coarse[k * 3 + 2] = p.z; });
     const geom = new LineGeometry();
-    geom.setPositions(flat);
+    geom.setPositions(this.seat(coarse));
     const g = new THREE.Group();
     const line = (opts, o) => {
       const l = new Line2(geom, new LineMaterial({ transparent: true, depthWrite: false, ...opts }));
@@ -275,6 +277,7 @@ export class Markers {
     }
     g.name = id;
     g.userData.geom = geom;
+    g.userData.coarse = coarse;
     this.routes.add(g);
     const total = pts.length - 1;
     geom.instanceCount = total;
@@ -283,6 +286,32 @@ export class Markers {
       this.drawing.push({ geom, total, t: 0 });
     }
     return new THREE.Box3().setFromPoints(v);
+  }
+
+  seat(coarse) {
+    const out = new Float32Array(coarse);
+    if (!this.geo.fine) return out;
+    for (let k = 0; k < out.length; k += 3) {
+      const fine = this.geo.fine(out[k], out[k + 2]);
+      if (fine != null) out[k + 1] = fine + 2.2;
+    }
+    return out;
+  }
+
+  // The set of detail tiles on screen changed: seat every route line again.
+  reseat() {
+    for (const g of this.routes.children) {
+      const { geom, coarse } = g.userData;
+      if (!geom || !coarse) continue;
+      // Only the heights change, so they are written into the line's own buffer (start, end per segment).
+      const y = this.seat(coarse);
+      const data = geom.attributes.instanceStart.data;
+      for (let i = 0, n = y.length / 3 - 1; i < n; i++) {
+        data.array[i * 6 + 1] = y[i * 3 + 1];
+        data.array[i * 6 + 4] = y[i * 3 + 4];
+      }
+      data.needsUpdate = true;
+    }
   }
 
   removeRoute(id) {

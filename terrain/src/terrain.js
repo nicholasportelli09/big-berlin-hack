@@ -56,25 +56,43 @@ export function buildReliefTexture(geo) {
 const EMPTY = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
 EMPTY.needsUpdate = true;
 
-const vertexShader = /* glsl */ `
+// DETAIL: a 1 km tile of the 2 m patch (src/detail.js). Its vertices are a shared grid (aGrid = column, row from the
+// north-west corner; aSkirt = 1 on the rim that hangs down to hide cracks) plus one height per vertex.
+export const vertexShader = /* glsl */ `
   varying vec2 vUv;
-  varying vec3 vNormal;
   varying float vDist;
   varying float vElev;
   varying vec2 vXZ;
+  #ifdef DETAIL
+    attribute vec2 aGrid;
+    attribute float aSkirt;
+    attribute float aH;
+    uniform vec4 uTile;    // x of the west edge, z of the north edge, metres per post, posts per side - 1
+    uniform vec2 uHRange;  // lowest height, span
+    uniform vec4 uMap;     // the whole map: half width, half depth, width, depth
+    varying vec2 vG;       // 0..1 across the tile, from its north-west corner
+  #endif
   void main() {
-    vUv = uv;
-    vXZ = position.xz;
-    vNormal = normal;
-    vElev = position.y;
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    #ifdef DETAIL
+      vec3 p = vec3(uTile.x + aGrid.x * uTile.z, uHRange.x + aH * uHRange.y, uTile.y + aGrid.y * uTile.z);
+      vG = aGrid / uTile.w;
+      vUv = vec2((p.x + uMap.x) / uMap.z, 1.0 - (p.z + uMap.y) / uMap.w);
+      vElev = p.y;
+      p.y -= aSkirt * 6.0;
+    #else
+      vec3 p = position;
+      vUv = uv;
+      vElev = p.y;
+    #endif
+    vXZ = p.xz;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
   }
 `;
 
 // Textures are sampled and written as raw sRGB values (no colour-space chunks), which keeps the photo colours.
-const fragmentShader = /* glsl */ `
+export const fragmentShader = /* glsl */ `
   uniform sampler2D uSat, uTopo, uSlope, uTrails, uSki, uAval, uAvalCore, uRelief;
   uniform float uTopoMix, uSlopeOp, uRoutesOp, uAvalOp, uContourOp;
   uniform vec2 uSweepC;
@@ -83,10 +101,20 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uFog;
   uniform float uFogNear, uFogFar;
   varying vec2 vUv;
-  varying vec3 vNormal;
   varying float vDist;
   varying float vElev;
   varying vec2 vXZ;
+  #ifdef DETAIL
+    uniform sampler2D uPhoto, uRel;  // the tile's 0.5 m photo; rgb = 2 m surface normal, a = baked ambient occlusion
+    uniform vec4 uPhotoST;           // scale and offset into the photo (a quarter tile for the 0.24 m photos)
+    uniform float uPosts;
+    varying vec2 vG;
+  #else
+    uniform sampler2D uHoleMask;     // one texel per detail tile: 1 where that tile is drawn instead of this mesh
+    uniform vec4 uHoleBox;           // the detail patch: x of the west edge, z of the north edge, width, depth
+    uniform float uHoleOn;
+    float holeAt(vec2 xz) { return texture2D(uHoleMask, (xz - uHoleBox.xy) / uHoleBox.zw).r; }
+  #endif
 
   vec3 over(vec3 c, vec4 o, float op) { return mix(c, o.rgb, clamp(o.a * op, 0.0, 1.0)); }
 
@@ -107,17 +135,39 @@ const fragmentShader = /* glsl */ `
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
   }
 
+  // Grain around zero that fades to nothing where one cell of it is smaller than about a pixel.
+  float fgrain(vec2 p) {
+    float w = max(length(dFdx(p)), length(dFdy(p)));
+    return (grain(p) - 0.5) * (1.0 - smoothstep(0.3, 0.9, w));
+  }
+
   // A layer that was just switched on spreads out from uSweepC: 1 inside its radius, 0 outside.
   float reveal(float r, float d) { return 1.0 - smoothstep(r - 260.0, r, d); }
 
   void main() {
     vec4 rel = texture2D(uRelief, vUv);
-    vec3 n = normalize(rel.xyz * 2.0 - 1.0);
     float curv = rel.a * 2.0 - 1.0;
     float sd = distance(vXZ, uSweepC);
-    // Unsharp mask from the mip chain: the photo minus a blurred copy of itself, added back.
-    vec3 sat = texture2D(uSat, vUv, -0.5).rgb;
-    sat += (sat - texture2D(uSat, vUv, 2.0).rgb) * 0.55;
+    #ifdef DETAIL
+      vec4 fine = texture2D(uRel, (vG * uPosts + 0.5) / (uPosts + 1.0));
+      vec3 n = normalize(fine.xyz * 2.0 - 1.0);
+      vec2 puv = vG * uPhotoST.xy + uPhotoST.zw;
+      vec3 sat = texture2D(uPhoto, puv, -0.5).rgb;
+      sat += (sat - texture2D(uPhoto, puv, 2.0).rgb) * 0.3;
+    #else
+      // Where a detail tile is drawn this mesh steps aside, except for a 4 m rim that closes the seam.
+      if (uHoleOn > 0.5) {
+        vec2 hb = (vXZ - uHoleBox.xy) / uHoleBox.zw;
+        if (hb.x > 0.0 && hb.x < 1.0 && hb.y > 0.0 && hb.y < 1.0) {
+          float m = min(min(holeAt(vXZ + vec2(4.0, 0.0)), holeAt(vXZ - vec2(4.0, 0.0))), min(holeAt(vXZ + vec2(0.0, 4.0)), holeAt(vXZ - vec2(0.0, 4.0))));
+          if (m > 0.5) discard;
+        }
+      }
+      vec3 n = normalize(rel.xyz * 2.0 - 1.0);
+      // Unsharp mask from the mip chain: the photo minus a blurred copy of itself, added back.
+      vec3 sat = texture2D(uSat, vUv, -0.5).rgb;
+      sat += (sat - texture2D(uSat, vUv, 2.0).rgb) * 0.55;
+    #endif
     vec3 topo = texture2D(uTopo, vUv, -0.5).rgb;
     vec3 col = mix(sat, topo, uTopoMix);
     // The orthophoto has its own shadows; a hillshade from the 10 m normals makes the relief read at any zoom.
@@ -128,14 +178,26 @@ const fragmentShader = /* glsl */ `
     // A touch more contrast and colour.
     col = (col - 0.5) * 1.1 + 0.5;
     col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.12);
+    #ifdef DETAIL
+      col *= mix(1.0, fine.a, 0.5 * (1.0 - uTopoMix));
+    #endif
     col = clamp(col, 0.0, 1.0);
 
-    // Close up the 4.5 m photo turns to mush: a little grain keeps the ground reading as ground.
-    float nearK = (1.0 - smoothstep(80.0, 800.0, vDist)) * (1.0 - uTopoMix);
-    if (nearK > 0.0) {
-      float g = grain(vXZ * 0.8) * 0.5 + grain(vXZ * 0.19) * 0.32 + grain(vXZ * 0.045) * 0.18;
-      col *= 1.0 + (g - 0.5) * 0.34 * nearK;
-    }
+    #ifdef DETAIL
+      // Right at the feet even the 0.25 m photo runs out. Grain in five sizes, from stones to grit; each size fades
+      // out by itself where it would be smaller than a pixel, so it never shimmers.
+      if (vDist < 400.0 && uTopoMix < 0.99) {
+        float g = fgrain(vXZ * 0.4) * 0.16 + fgrain(vXZ * 1.6) * 0.26 + fgrain(vXZ * 6.0) * 0.36 + fgrain(vXZ * 24.0) * 0.38 + fgrain(vXZ * 80.0) * 0.3;
+        col *= 1.0 + g * 0.34 * (1.0 - uTopoMix);
+      }
+    #else
+      // Close up the 4.5 m photo turns to mush: a little grain keeps the ground reading as ground.
+      float nearK = (1.0 - smoothstep(80.0, 800.0, vDist)) * (1.0 - uTopoMix);
+      if (nearK > 0.0) {
+        float g = grain(vXZ * 0.8) * 0.5 + grain(vXZ * 0.19) * 0.32 + grain(vXZ * 0.045) * 0.18;
+        col *= 1.0 + (g - 0.5) * 0.34 * nearK;
+      }
+    #endif
 
     vec4 aval = texture2D(uAval, vUv);
     float ra = reveal(uAvalR, sd);
@@ -198,7 +260,6 @@ export function buildTerrainMesh(geo, stride = 2) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
-  g.computeVertexNormals();
   g.computeBoundingSphere();
 
   const uniforms = {
@@ -210,6 +271,7 @@ export function buildTerrainMesh(geo, stride = 2) {
     uSun: { value: new THREE.Vector3(-0.55, 0.62, -0.45) },
     uFog: { value: new THREE.Color(0xccdef0) },
     uFogNear: { value: 12000 }, uFogFar: { value: 46000 },
+    uHoleMask: { value: EMPTY }, uHoleBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uHoleOn: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader });
   const mesh = new THREE.Mesh(g, mat);

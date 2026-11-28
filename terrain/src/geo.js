@@ -63,6 +63,11 @@ export class Geo {
     return top * (1 - fr) + bot * fr;
   }
 
+  // The ground as drawn: the 2 m detail grid where one of its tiles is on screen (set by main.js), else the 10 m grid.
+  groundAt(x, z) {
+    return this.fine?.(x, z) ?? this.heightAt(x, z);
+  }
+
   // Slope (deg) and aspect (deg, 0 = N, clockwise) from a central difference over `d` metres.
   slopeAspectAt(x, z, d = 30) {
     const dzdx = (this.heightAt(x + d, z) - this.heightAt(x - d, z)) / (2 * d); // east

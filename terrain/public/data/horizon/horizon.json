@@ -1,0 +1,15 @@
+{
+ "bbox_lv95": [
+  2573000,
+  1043000,
+  2673000,
+  1143000
+ ],
+ "width": 1000,
+ "height": 1000,
+ "cell_m": 100,
+ "min_m": 198.0,
+ "max_m": 4528.0,
+ "color": "horizon.ktx2",
+ "attribution": "Copernicus DEM GLO-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA"
+}

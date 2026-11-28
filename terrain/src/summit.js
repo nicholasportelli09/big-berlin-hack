@@ -65,8 +65,17 @@ export class Summit {
   constructor({ geo, layers, director, markers, places, routes, bulletin, ui }) {
     Object.assign(this, { geo, layers, director, markers, places, routes, bulletin, ui });
     // Default position until the app sends GPS (Schwarzsee, start of the Hörnli hut trail).
+    // The place itself is the middle of the lake, so the default stands on its shore, on the hut's side.
     const sw = places.find((p) => p.name === 'Schwarzsee');
-    this.me = { lat: sw.lat, lon: sw.lon, heading: 245, accuracy_m: null, source: 'default' };
+    const hut = places.find((p) => p.name === 'Hörnli hut');
+    const c = geo.latLonToScene(sw.lat, sw.lon);
+    const h = geo.latLonToScene(hut.lat, hut.lon);
+    const len = Math.hypot(h.x - c.x, h.z - c.z);
+    const water = geo.heightAt(c.x, c.z);
+    let d = 0;
+    while (d < 300 && geo.heightAt(c.x + ((h.x - c.x) / len) * d, c.z + ((h.z - c.z) / len) * d) < water + 2) d += 5;
+    const [lat, lon] = geo.sceneToLatLon(c.x + ((h.x - c.x) / len) * (d + 10), c.z + ((h.z - c.z) / len) * (d + 10));
+    this.me = { lat, lon, heading: 245, accuracy_m: null, source: 'default' };
     this.hazards = [];
     this.planner = null;
     this.setPosition(this.me);
