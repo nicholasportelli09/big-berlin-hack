@@ -6,7 +6,8 @@
 #   sh Bench/run-iphone.sh [llama.cpp] [mlx]          (default: both, llama.cpp first)
 #
 # Environment: SUMMIT_DEVICE, SUMMIT_TEAM (default Z9GMQ54D7R), SUMMIT_BUNDLE_ID (default app.summit.alpine, the
-# SUMMIT app's slot), SUMMIT_MODELS_DIR (default ~/summit-assets/models/summit), SUMMIT_SKIP_BUILD=1.
+# SUMMIT app's slot), SUMMIT_MODELS_DIR (default ~/summit-assets/models/summit), SUMMIT_SKIP_BUILD=1,
+# SUMMIT_SKIP_INSTALL=1, SUMMIT_CONFIG=<summit-models.json to use instead of the bundled one>.
 set -eu
 
 BENCH=$(cd "$(dirname "$0")" && pwd)
@@ -41,8 +42,12 @@ if [ "${SUMMIT_SKIP_BUILD:-0}" != 1 ]; then
 fi
 test -d "$APP/Frameworks/llama.framework" && test -f "$APP/mlx-swift_Cmlx.bundle/default.metallib" || {
     echo "the app lacks llama.framework or MLX's Metal library" >&2; exit 1; }
-xcrun devicectl device install app --device "$SUMMIT_DEVICE" "$APP" >/dev/null
-echo "installed $BUNDLE_ID"
+# A free team's app is verified online after each install: install while the phone has network, then run
+# offline with SUMMIT_SKIP_INSTALL=1.
+if [ "${SUMMIT_SKIP_INSTALL:-0}" != 1 ]; then
+    xcrun devicectl device install app --device "$SUMMIT_DEVICE" "$APP" >/dev/null
+    echo "installed $BUNDLE_ID"
+fi
 
 # Sends every model file of an engine's folder (gguf/ or mlx/) whose SHA-256 differs from what this Mac last
 # sent to this phone; the record is kept in Bench/results/.
@@ -83,6 +88,17 @@ json.dump(sent, open(path, "w"), indent=1, sort_keys=True)' "$state" "$relative"
     done < "$WORK/to-send.txt"
 }
 
+# SUMMIT_CONFIG=<summit-models.json> replaces the bundled config for this run (another MLX base, say).
+CONFIG_ARGS=""
+if [ -n "${SUMMIT_CONFIG:-}" ]; then
+    CONFIG_NAME="config-$(shasum -a 256 "$SUMMIT_CONFIG" | cut -c1-12).json"
+    xcrun devicectl device copy to --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
+        --domain-identifier "$BUNDLE_ID" --source "$SUMMIT_CONFIG" \
+        --destination "Documents/SummitCoreModels/$CONFIG_NAME" >/dev/null
+    CONFIG_ARGS="-config $CONFIG_NAME"
+    echo "config: $SUMMIT_CONFIG as $CONFIG_NAME"
+fi
+
 FAILED=""
 for ENGINE in $ENGINES; do
     case "$ENGINE" in
@@ -93,7 +109,7 @@ for ENGINE in $ENGINES; do
     OUTPUT="$ENGINE-$(date +%Y%m%d-%H%M%S).json"
     echo "running $ENGINE on the phone (report $OUTPUT)"
     xcrun devicectl device process launch --device "$SUMMIT_DEVICE" --terminate-existing --console \
-        "$BUNDLE_ID" -- -summit-core-bench -engine "$ENGINE" -output "$OUTPUT" || true
+        "$BUNDLE_ID" -- -summit-core-bench -engine "$ENGINE" -output "$OUTPUT" $CONFIG_ARGS || true
     if ! xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
         --domain-identifier "$BUNDLE_ID" --source "Documents/SummitCoreBench/$OUTPUT" \
         --destination "$RESULTS/$OUTPUT" >/dev/null; then

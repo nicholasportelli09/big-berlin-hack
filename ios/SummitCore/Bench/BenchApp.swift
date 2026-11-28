@@ -1,5 +1,5 @@
 // Local test harness, not part of SummitCore: measures one SummitCore engine on the iPhone with the trained
-// adapters. Launch arguments: -summit-core-bench -engine <llama.cpp|mlx> [-output <name>]. Models are read from
+// adapters. Launch arguments: -summit-core-bench -engine <llama.cpp|mlx> [-output <name>] [-config <file>]. Models are read from
 // Documents/SummitCoreModels (SummitCore's models layout), the repo files from the app bundle (Repo/).
 import Darwin
 import Foundation
@@ -25,8 +25,8 @@ private struct BenchView: View {
             Text("SummitCore Bench").font(.title.bold())
             Text(status)
             HStack {
-                Button("llama.cpp") { Task { await run(.llamaCpp, output: nil, exitWhenDone: false) } }
-                Button("MLX") { Task { await run(.mlx, output: nil, exitWhenDone: false) } }
+                Button("llama.cpp") { Task { await run(.llamaCpp, output: nil, config: nil, exitWhenDone: false) } }
+                Button("MLX") { Task { await run(.mlx, output: nil, config: nil, exitWhenDone: false) } }
             }
             .buttonStyle(.borderedProminent)
             .disabled(running)
@@ -40,17 +40,17 @@ private struct BenchView: View {
                 arguments.firstIndex(of: name).flatMap { $0 + 1 < arguments.count ? arguments[$0 + 1] : nil }
             }
             let engine = EngineKind(rawValue: value("-engine") ?? "llama.cpp") ?? .llamaCpp
-            await run(engine, output: value("-output"), exitWhenDone: true)
+            await run(engine, output: value("-output"), config: value("-config"), exitWhenDone: true)
         }
     }
 
     @MainActor
-    private func run(_ engine: EngineKind, output: String?, exitWhenDone: Bool) async {
+    private func run(_ engine: EngineKind, output: String?, config: String?, exitWhenDone: Bool) async {
         running = true
         status = "Running \(engine.rawValue)…"
         var code: Int32 = 0
         do {
-            let file = try await CoreBench.run(engine: engine, output: output)
+            let file = try await CoreBench.run(engine: engine, output: output, configName: config)
             status = "Saved \(file.lastPathComponent)"
         } catch {
             status = "Failed: \(error)"
@@ -94,6 +94,7 @@ enum CoreBench {
         let os: String
         let at: Date
         let network: String
+        let config: String
         let modelFiles: [String: Int]
         let loads: [Load]
         let requests: [Request]
@@ -114,13 +115,16 @@ enum CoreBench {
         ("small-talk", "tell me a joke"),
     ]
 
-    static func run(engine kind: EngineKind, output: String?) async throws -> URL {
+    static func run(engine kind: EngineKind, output: String?, configName: String?) async throws -> URL {
         let availableAtStart = Int(os_proc_available_memory())
         let documents = URL.documentsDirectory
         let models = documents.appending(path: "SummitCoreModels", directoryHint: .isDirectory)
         let repo = Bundle.main.resourceURL!.appending(path: "Repo", directoryHint: .isDirectory)
         let resources = SummitResources(root: repo, modelsDirectory: models)
-        let config = try ModelConfig.load(from: repo.appending(path: "Config/summit-models.json"))
+        // -config <file in the models folder> (sent by run-iphone.sh) replaces the bundled config, so another
+        // base (6-bit, 8-bit) can be measured without rebuilding the app.
+        let configFile = configName.map { models.appending(path: $0) } ?? repo.appending(path: "Config/summit-models.json")
+        let config = try ModelConfig.load(from: configFile)
         let manager = try SummitEngines.makeManager(config: config, modelsDirectory: models, engine: kind)
         let schema = try resources.loadSchema()
         let catalog = try resources.loadCatalog()
@@ -201,13 +205,32 @@ enum CoreBench {
                                     availableMemoryBytes: Int(os_proc_available_memory())))
         }
 
+        // Text only again: the describer unloaded after the photos, as the app does when the camera closes.
         let loaded = await manager.status().memory
+        await manager.unloadVision()
+        do {
+            let start = ContinuousClock.now
+            let decision = try await router.route(transcripts[0].text)
+            var stages = [Stage(role: "router", raw: decision.raw, result: decision.labels.map(\.rawValue).joined(separator: " "),
+                                valid: !decision.labels.isEmpty, metrics: decision.metrics)]
+            if let spec = catalog.specialists[.controller] {
+                stages.append(stage(.controller, try await runner.run(
+                    spec, systemPrompt: try resources.text(spec.promptPath), input: transcripts[0].text)))
+            }
+            requests.append(Request(id: "map-after-vision-unloaded", pass: 3, input: transcripts[0].text, stages: stages,
+                                    endToEndMilliseconds: millisecondsSince(start),
+                                    memory: await manager.status().memory,
+                                    availableMemoryBytes: Int(os_proc_available_memory())))
+        } catch {
+            failures.append("map after vision unloaded: \(error)")
+        }
         let loads = await manager.loads.map { Load(model: $0.model, milliseconds: $0.milliseconds, memory: $0.memory) }
         await manager.unloadAll()
         let afterUnload = await manager.status().memory
         let report = Report(
             kind: "summitcore_iphone_benchmark", engine: kind.rawValue, machine: machine(),
             os: ProcessInfo.processInfo.operatingSystemVersionString, at: Date(), network: network,
+            config: configName ?? "bundled",
             modelFiles: fileSizes(models), loads: loads, requests: requests, memoryLoaded: loaded,
             memoryAfterUnload: afterUnload, availableMemoryAtStartBytes: availableAtStart,
             availableMemoryAtEndBytes: Int(os_proc_available_memory()), failures: failures
