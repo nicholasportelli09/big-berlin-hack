@@ -110,6 +110,7 @@ async function main() {
   director.wake = () => wake();
   const markers = new Markers(scene, geo);
   markers.arrows = params.get('arrows') !== '0'; // the band with arrowheads on the line being followed, from the ground
+  markers.guide.setStyle(+params.get('arrowstyle') || 1); // which arrows, while the look is being chosen
   detail.onChange = () => { markers.reseat(); scatter.stale = true; }; // route lines, grass and stones sit on the fine ground
   markers.addPlaces(places);
   layers.sweepFrom = () => director.probe() || summit.meScene();
