@@ -265,3 +265,12 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   names in the context lines (some rows used Petit Cervin / Hörnlihütte); filter_rows knows the vision model.
   Vision full-1 (1,500, about $12) queued on account 2, then 2B and 0.8B. Knowledge it1 adapter converted; a second
   lift batch measures knowledge and end to end with all four adapters.
+- 2026-11-28 17:10: emergency it2a (aimed-1, 500 rows on E2 -> 1,951 kept, $2.92): 0.870, same as it1 (base 0.261
+  this run): no gain on 23 test rows. Emergency it2b (more-1, 1,000 rows -> 2,425 kept, $5.83) training.
+  Knowledge A (aimed-1, account 1) -> K3 2,598 rows, it2-2B ($3.64) + it2-0.8B ($1.46) training. Knowledge B
+  (more-1, account 2, $55.99) -> 3,343 kept of 3,347, it2b-2B ($4.69) + it2b-0.8B ($1.88) training. Vision full-1
+  (account 2, about $12) -> 1,621 kept of 1,621, it1-2B ($0.52) + it1-0.8B ($0.21) training.
+- 2026-11-28 17:05: the llama-server for the second lift batch was stopped from outside mid-run (two interrupts,
+  then a Metal assert during shutdown; not a model problem). End to end so far, llama.cpp Q4: every model base 0.449
+  (team 36/50) -> router + controller + emergency tuned, knowledge base 0.719 (team 45/50, two-call 12/16, lang
+  27/33, route 10/10). Knowledge base 0.589 on its 192 rows. Rerun on port 8093 with all four adapters running.
