@@ -1,0 +1,47 @@
+# distil labs config for SUMMIT's voice-command model (chat-completion = tool calling).
+# Values from github.com/distil-labs/hackathon hackathon.md "Settings for the weekend" (tool calls row).
+# Train two students at once on the same Dataset: Qwen3.5-2B (accuracy) and Qwen3.5-0.8B (phone-sized).
+base:
+  task: chat-completion
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 1500
+  max_tool_calls_per_turn: 1
+  mutators:
+  - name: tool
+    values:
+    - a spoken request that calls set_layer
+    - a spoken request that calls fly_to
+    - a spoken request that calls set_view
+    - a spoken request that calls show_route
+    - a spoken question that calls get_avalanche_forecast
+    - a spoken question that calls get_terrain_info
+    - a spoken request that calls analyze_camera
+    - a panicked spoken emergency that calls create_emergency_report
+    - a spoken message where no tool fits and the assistant replies with the fixed sentence
+    target_distribution: [3, 3, 2, 2, 3, 2, 1, 4, 1]
+  - name: speech
+    values:
+    - a clean transcript
+    - a transcript with filler words (um, uh, like, okay so) and no punctuation
+    - a transcript with a misspelled or anglicised Swiss place name (hornli, zermat, gornegrat, teodul)
+    - a short clipped command of one to four words, as said with gloves on in the wind
+    target_distribution: [2, 2, 2, 1]
+  validation_instructions: >-
+    Work out the correct tool call for the user's message yourself from the task description and the tool
+    schema, then compare it with the assistant turn. Reject the example if any of these holds:
+    (1) the tool name differs from yours; (2) a place or route is not the canonical enum value for what the
+    user said, or a named place was replaced by my_position or the reverse; (3) create_emergency_report has a
+    casualties, group_size, injury, conscious or breathing value the user did not state or clearly imply;
+    (4) avalanche danger questions were sent to set_layer, or map display requests to get_avalanche_forecast;
+    (5) a message where no tool fits was answered with a tool call, or with anything other than the exact
+    fixed sentence; (6) there is more than one tool call or any text next to the tool call. Otherwise accept.
