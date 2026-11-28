@@ -76,7 +76,7 @@ except (KeyError, ValueError):
 remote = {}
 for item in files:
     path = item.get("relativePath") or item.get("name") or ""
-    remote[path.split("/")[-1]] = item.get("size")
+    remote[path.split("/")[-1]] = (item.get("metadata") or {}).get("size")
 try:
     sent = json.load(open(state_path))
 except (OSError, ValueError):
@@ -118,8 +118,9 @@ xcrun devicectl device copy to --device "$SUMMIT_DEVICE" --domain-type appDataCo
 STAMP=$(date +%Y%m%d-%H%M%S)
 OUTPUT="${MANIFEST%.json}-$STAMP.jsonl"
 echo "running $MANIFEST on the phone (output $OUTPUT)"
+# "--" keeps devicectl from reading the app's arguments as its own short options.
 xcrun devicectl device process launch --device "$SUMMIT_DEVICE" --terminate-existing --console \
-    "$BUNDLE_ID" -summit-benchmark -summit-manifest "$MANIFEST" -summit-output "$OUTPUT" || true
+    "$BUNDLE_ID" -- -summit-benchmark -summit-manifest "$MANIFEST" -summit-output "$OUTPUT" || true
 
 # 6. Copy the result back and summarise it.
 mkdir -p "$RESULTS"

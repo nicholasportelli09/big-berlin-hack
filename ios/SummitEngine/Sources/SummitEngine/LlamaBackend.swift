@@ -22,11 +22,13 @@ final class LlamaBackend: SummitBackend {
     private var adapters: [String: OpaquePointer] = [:]
     private var projector: OpaquePointer?
     private var loaded = false
+    private let cachePrefixes: Bool
     let runtime = "llama.cpp / Metal"
 
-    init(directory: URL, stack: SummitModelStack) {
+    init(directory: URL, stack: SummitModelStack, cachePrefixes: Bool = true) {
         self.directory = directory
         self.stack = stack
+        self.cachePrefixes = cachePrefixes
     }
 
     deinit {
@@ -95,18 +97,24 @@ final class LlamaBackend: SummitBackend {
         )
         let prefillStart = SummitClock.now
         let position: llama_pos
+        var reused = 0
         if let image = request.image, let activeProjector, marker != nil {
             position = try model.prefill(prompt, image: image, projector: activeProjector, reserve: request.maxTokens)
         } else if request.image != nil {
             throw SummitEngineError.projectionLoad("missing image marker")
         } else {
-            position = try model.prefill(prompt, reserve: request.maxTokens)
+            // Each role keeps one adapter and one system prompt, so its prompt prefix can be reused.
+            let prefix = cachePrefixes ? QwenPrompt.prefix(system: request.system, tools: request.tools) : nil
+            (position, reused) = try model.prefill(
+                prompt, prefix: prefix, cacheKey: "\(source):\(request.role)", reserve: request.maxTokens
+            )
         }
         let prefillMs = SummitClock.ms(since: prefillStart)
         var result = try model.complete(
             from: position, limit: request.maxTokens, startedAt: start, loadMs: loadMs, source: source
         )
         result.promptTokens = Int(position)
+        result.reusedPromptTokens = reused
         result.prefillMs = prefillMs
         return result
     }
@@ -217,33 +225,80 @@ private final class LlamaModel {
         guard status == 0 else { throw SummitEngineError.adapterLoad(role) }
     }
 
-    func prefill(_ prompt: String, reserve: Int) throws -> llama_pos {
-        guard let length = Int32(exactly: prompt.utf8.count), length > 0, length <= 1_000_000 else {
+    private struct CachedPrefix {
+        let tokens: [llama_token]
+        let state: [UInt8]
+    }
+
+    /// Model state after a role's system turn, by role: restoring it skips most of every prompt.
+    private var prefixes: [String: CachedPrefix] = [:]
+
+    /// Fills the context with the prompt and returns its length and how many leading tokens came from the
+    /// cache. The cache is used only when the prompt's tokens start with the prefix's own tokens, so the
+    /// model reads the same tokens either way.
+    func prefill(_ prompt: String, prefix: String?, cacheKey: String, reserve: Int) throws -> (llama_pos, Int) {
+        let tokens = try tokenize(prompt)
+        guard tokens.count + reserve <= Int(llama_n_ctx(context)) else {
+            throw SummitEngineError.inference("prompt exceeds the context window")
+        }
+        let memory = llama_get_memory(context)
+        if let prefix {
+            let head = try tokenize(prefix)
+            if head.count < tokens.count, tokens.starts(with: head) {
+                if let cached = prefixes[cacheKey], cached.tokens == head {
+                    llama_memory_clear(memory, true)
+                    let read = cached.state.withUnsafeBufferPointer { buffer in
+                        llama_state_seq_set_data(context, buffer.baseAddress, buffer.count, 0)
+                    }
+                    if read == cached.state.count {
+                        try decode(tokens, from: head.count)
+                        return (llama_pos(tokens.count), head.count)
+                    }
+                    prefixes[cacheKey] = nil
+                }
+                llama_memory_clear(memory, true)
+                try decode(head, from: 0)
+                let size = llama_state_seq_get_size(context, 0)
+                var state = [UInt8](repeating: 0, count: size)
+                let written = state.withUnsafeMutableBufferPointer { buffer in
+                    llama_state_seq_get_data(context, buffer.baseAddress, size, 0)
+                }
+                if size > 0, written == size { prefixes[cacheKey] = CachedPrefix(tokens: head, state: state) }
+                try decode(tokens, from: head.count)
+                return (llama_pos(tokens.count), 0)
+            }
+        }
+        llama_memory_clear(memory, true)
+        try decode(tokens, from: 0)
+        return (llama_pos(tokens.count), 0)
+    }
+
+    var cachedPrefixBytes: Int { prefixes.values.reduce(0) { $0 + $1.state.count } }
+
+    private func tokenize(_ text: String) throws -> [llama_token] {
+        guard let length = Int32(exactly: text.utf8.count), length > 0, length <= 1_000_000 else {
             throw SummitEngineError.inference("prompt length is out of range")
         }
-        return try prompt.withCString { text in
-            let needed = llama_tokenize(vocab, text, length, nil, 0, true, true)
-            guard needed < 0, needed != .min else {
-                throw SummitEngineError.inference("could not tokenize prompt")
-            }
-
-            let capacity = -needed
-            guard Int(capacity) + reserve <= Int(llama_n_ctx(context)) else {
-                throw SummitEngineError.inference("prompt exceeds the context window")
-            }
-            var tokens = [llama_token](repeating: 0, count: Int(capacity))
-            let count = llama_tokenize(vocab, text, length, &tokens, capacity, true, true)
+        return try text.withCString { pointer in
+            let needed = llama_tokenize(vocab, pointer, length, nil, 0, true, true)
+            guard needed < 0, needed != .min else { throw SummitEngineError.inference("could not tokenize prompt") }
+            var tokens = [llama_token](repeating: 0, count: Int(-needed))
+            let count = llama_tokenize(vocab, pointer, length, &tokens, -needed, true, true)
             guard count > 0 else { throw SummitEngineError.inference("could not tokenize prompt") }
+            return Array(tokens.prefix(Int(count)))
+        }
+    }
 
-            try tokens.withUnsafeMutableBufferPointer { buffer in
-                guard let start = buffer.baseAddress else { throw SummitEngineError.inference("empty prompt") }
-                for offset in stride(from: 0, to: Int(count), by: Int(Self.batchSize)) {
-                    try Task.checkCancellation()
-                    let batch = llama_batch_get_one(start.advanced(by: offset), min(Self.batchSize, count - Int32(offset)))
-                    try decode(batch)
-                }
+    /// Decodes tokens[start...] after what the context already holds, in batches.
+    private func decode(_ tokens: [llama_token], from start: Int) throws {
+        var pending = Array(tokens[start...])
+        try pending.withUnsafeMutableBufferPointer { buffer in
+            guard let base = buffer.baseAddress else { throw SummitEngineError.inference("empty prompt") }
+            for offset in stride(from: 0, to: buffer.count, by: Int(Self.batchSize)) {
+                try Task.checkCancellation()
+                let count = Int32(min(Int(Self.batchSize), buffer.count - offset))
+                try decode(llama_batch_get_one(base.advanced(by: offset), count))
             }
-            return count
         }
     }
 

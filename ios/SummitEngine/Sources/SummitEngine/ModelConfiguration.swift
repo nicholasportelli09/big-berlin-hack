@@ -96,6 +96,7 @@ struct GenerationResult {
     let modelSource: String
     let loadMs: Double
     var promptTokens = 0
+    var reusedPromptTokens = 0
     var prefillMs: Double = 0
     let firstTokenMs: Double?
     let generatedTokens: Int

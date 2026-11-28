@@ -19,6 +19,8 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         public let modelSource: String
         public let loadMs: Double
         public let promptTokens: Int
+        /// Prompt tokens restored from the role's cached prefix instead of decoded.
+        public let reusedPromptTokens: Int
         public let prefillMs: Double
         public let firstTokenMs: Double?
         public let generatedTokens: Int
@@ -34,6 +36,7 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
             try container.encode(modelSource, forKey: .modelSource)
             try container.encode(loadMs, forKey: .loadMs)
             try container.encode(promptTokens, forKey: .promptTokens)
+            try container.encode(reusedPromptTokens, forKey: .reusedPromptTokens)
             try container.encode(prefillMs, forKey: .prefillMs)
             try container.encode(firstTokenMs, forKey: .firstTokenMs)
             try container.encode(generatedTokens, forKey: .generatedTokens)
@@ -43,7 +46,8 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         }
 
         enum CodingKeys: String, CodingKey {
-            case role, modelSource, loadMs, promptTokens, prefillMs, firstTokenMs, generatedTokens, decodeMs
+            case role, modelSource, loadMs, promptTokens, reusedPromptTokens, prefillMs, firstTokenMs
+            case generatedTokens, decodeMs
             case tokensPerSecond, output
         }
     }
@@ -67,6 +71,8 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         public let describerFormatOk: Bool?
         /// Exact match against the case's expected answer, scored like model/specialists/eval_llama.py.
         public let correct: Bool?
+        /// Specialist replies dropped as invalid while the request went on.
+        public let issues: [String]?
         public let error: String?
     }
 
@@ -88,6 +94,7 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         public let availableMemoryAtStartBytes: UInt64?
         public let availableMemoryAtEndBytes: UInt64?
         public let failedRequests: Int
+        public let requestsWithIssues: Int
         public let scoredRequests: Int
         public let correctRequests: Int
         public let exactMatch: Double?
@@ -106,6 +113,7 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
     public let modelFiles: [ModelFileMeasurement]
     /// SHA-256 of the prompt each role sent (bundled training prompts or the stack's prompt files).
     public let prompts: [String: String]
+    public let cachePromptPrefixes: Bool
     public let total: Total
     public let requests: [Request]
 
@@ -217,6 +225,7 @@ public enum SummitBenchmark {
             let caseFiles: [String]?
             let preloadVision: Bool?
             let visionInterpreterPromptFile: String?
+            let cachePromptPrefixes: Bool?
         }
         let suite = try JSONDecoder().decode(Suite.self, from: Data(
             contentsOf: try suiteFile(manifest, in: directory)
@@ -245,7 +254,10 @@ public enum SummitBenchmark {
                 throw SummitEngineError.invalidConfiguration("benchmark case \(item.id) requires one input")
             }
         }
-        let engine = try OnDeviceEngine(modelDirectory: directory, stacks: suite.stacks, visionInterpreterPrompt: prompt)
+        let engine = try OnDeviceEngine(
+            modelDirectory: directory, stacks: suite.stacks, visionInterpreterPrompt: prompt,
+            cachePromptPrefixes: suite.cachePromptPrefixes ?? true
+        )
         return try await engine.benchmark(label: suite.label, inputs: inputs, preloadVision: suite.preloadVision ?? true)
     }
 
@@ -271,40 +283,56 @@ public enum SummitBenchmark {
 }
 
 enum BenchmarkScoring {
-    /// Exact match as model/specialists/eval_llama.py scores it: the router's labels; a specialist's calls in
-    /// order, where an argument left at its schema default counts as given, or the fixed sentence; end to end,
-    /// every call in label order with the camera as analyze_camera, and "none" alone for a row with no call.
+    /// Exact match as model/specialists/eval_llama.py scores llama-server's replies, read from each stage's raw
+    /// output: the router's label text; a specialist's calls in order, where an argument left at its schema
+    /// default counts as given, or else the fixed sentence; end to end, the calls of every label in order,
+    /// the camera as analyze_camera, and "none" alone for a row with no call. Photo cases compare the
+    /// validated assess_hazards call.
     static func score(
-        _ expected: SummitBenchmarkExpectation, role: String?, reply: EngineReply?, photo: PhotoInterpretation?,
-        contract: SummitContract
+        _ expected: SummitBenchmarkExpectation, role: String?, stages: [SummitBenchmarkReport.Stage],
+        photo: PhotoInterpretation?, contract: SummitContract
     ) -> Bool {
         if let photo {
             guard let call = photo.call, let calls = expected.calls else { return false }
             return contract.normalized([call]) == contract.normalized(calls)
         }
-        guard let reply else { return false }
+        func output(_ role: String) -> String? {
+            stages.first { $0.role == role }?.output.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        func calls(_ role: String) -> [ToolCall]? {
+            output(role).flatMap { ToolCallParser.extract($0, tools: contract.definitions(for: role)) }
+        }
+        let wanted = contract.normalized(expected.calls ?? [])
         switch role {
         case "router":
-            return reply.labels == expected.labels
-        case .some:
-            if let calls = expected.calls, !calls.isEmpty {
-                return contract.normalized(reply.calls) == contract.normalized(calls)
-            }
-            return reply.calls.isEmpty && reply.text == (expected.text ?? SummitContract.noneReply)
+            return output("router") == expected.labels?.joined(separator: " ")
+        case .some(let role):
+            if let got = calls(role) { return !wanted.isEmpty && contract.normalized(got) == wanted }
+            return wanted.isEmpty && output(role) == (expected.text ?? SummitContract.noneReply)
         case nil:
-            if let labels = expected.labels, labels != reply.labels { return false }
-            guard let calls = expected.calls, !calls.isEmpty else { return reply.labels == ["none"] }
-            return contract.normalized(contract.endToEndCalls(reply)) == contract.normalized(calls)
+            let labels = (output("router") ?? "").split(whereSeparator: \.isWhitespace).map(String.init)
+            if wanted.isEmpty { return labels == ["none"] }
+            if labels == ["none"] { return false }
+            var got: [ToolCall] = []
+            for label in labels {
+                if label == "vision" { got.append(ToolCall(name: "analyze_camera", arguments: [:])) }
+                else if contract.isSpecialist(label) { got += calls(label) ?? [] }
+            }
+            return contract.normalized(got) == wanted
         }
     }
 
+    /// Correct/total per kind (for example transcript:router) and per kind and test group.
     static func perGroup(_ requests: [SummitBenchmarkReport.Request]) -> [String: String] {
         var groups: [String: (correct: Int, total: Int)] = [:]
         for request in requests {
             guard let correct = request.correct else { continue }
-            let key = [request.kind, request.group].compactMap { $0 }.joined(separator: "/")
-            groups[key, default: (0, 0)].correct += correct ? 1 : 0
-            groups[key, default: (0, 0)].total += 1
+            var keys = [request.kind]
+            if let group = request.group { keys.append("\(request.kind)/\(group)") }
+            for key in keys {
+                groups[key, default: (0, 0)].correct += correct ? 1 : 0
+                groups[key, default: (0, 0)].total += 1
+            }
         }
         return groups.mapValues { "\($0.correct)/\($0.total)" }
     }
@@ -319,7 +347,7 @@ enum BenchmarkMetrics {
 
     static func prefillTokensPerSecond(_ stages: [SummitBenchmarkReport.Stage]) -> Double? {
         let ms = stages.reduce(0) { $0 + $1.prefillMs }
-        let tokens = stages.reduce(0) { $0 + $1.promptTokens }
+        let tokens = stages.reduce(0) { $0 + $1.promptTokens - $1.reusedPromptTokens }
         return ms > 0 ? Double(tokens) * 1000 / ms : nil
     }
 

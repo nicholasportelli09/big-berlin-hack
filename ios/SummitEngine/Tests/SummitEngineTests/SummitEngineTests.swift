@@ -41,7 +41,7 @@ struct SummitEngineTests {
                     """
                 case "knowledge":
                     #expect(request.tools.count == 7)
-                    return #"[{"type":"function","function":{"name":"get_terrain_info","arguments":"{\"place\":\"my_position\"}"}}]"#
+                    return "Reasoning first is allowed.\n\n" + xmlCall("get_terrain_info", [("place", "my_position")])
                 default:
                     Issue.record("Unexpected role \(request.role)")
                     return ""
@@ -88,13 +88,44 @@ struct SummitEngineTests {
         #"[{"name":"set_view","arguments":{"mode":"overview"}},{"name":"set_view","arguments":{"mode":"zoom_out"}},{"name":"fly_to","arguments":{"place":"Zermatt"}}]"#,
         "<tool_call><function=fly_to><parameter=place>Zermatt</parameter><parameter=place>Matterhorn</parameter></function></tool_call>",
         "<tool_call><function=fly_to><parameter=place>Zermatt</parameter></function>",
-        "<tool_call><function=fly_to><parameter=place>Zermatt</parameter></function></tool_call> trailing prose"
+        "<tool_call><function=fly_to><parameter=place>Matterhorn</parameter></function></tool_call>" + String(repeating: "<tool_call><function=set_view><parameter=mode>overview</parameter></function></tool_call>", count: 2),
+        "Sure, flying there now."
     ])
     func rejectsInvalidControllerOutputs(output: String) throws {
         let contract = try SummitContract()
         #expect(throws: SummitEngineError.self) {
             try ToolCallParser.parse(output, role: "controller", contract: contract)
         }
+    }
+
+    @Test func callsAfterReasoningCountAndTrailingTextIsIgnored() throws {
+        let contract = try SummitContract()
+        let output = "The user wants the slope layer.\n\n" + xmlCall("set_layer", [("layer", "slope"), ("visible", "true")])
+            + "\n" + xmlCall("fly_to", [("place", "Furi")]) + "\nDone."
+        let calls = try ToolCallParser.parse(output, role: "controller", contract: contract)
+        #expect(calls == [
+            ToolCall(name: "set_layer", arguments: ["layer": .string("slope"), "visible": .bool(true)]),
+            ToolCall(name: "fly_to", arguments: ["place": .string("Furi")])
+        ])
+        #expect(ToolCallParser.extract("no call here", tools: [:]) == nil)
+    }
+
+    @Test func oneInvalidSpecialistKeepsTheOtherCalls() async throws {
+        let engine = try OnDeviceEngine {
+            MockBackend { request in
+                switch request.role {
+                case "router": "controller knowledge"
+                case "controller": xmlCall("set_layer", [("layer", "slope"), ("visible", "true")])
+                default: xmlCall("get_terrain_info", [("place", "the moon")])
+                }
+            }
+        }
+        let reply = try await engine.handle(transcript: "show the slope and how steep is it")
+        #expect(reply.calls.map(\.name) == ["set_layer"])
+        let report = try await engine.benchmark(label: "partial", inputs: [.transcript(id: "partial", text: "x")])
+        #expect(report.requests.first?.issues == [SummitEngineError.invalidToolReply("knowledge").localizedDescription])
+        #expect(report.total.requestsWithIssues == 1)
+        #expect(report.total.failedRequests == 0)
     }
 
     @Test func emergencyDoesNotInventOmittedFields() throws {
@@ -136,7 +167,7 @@ struct SummitEngineTests {
                     avalanche danger today: 3
                     """)
                     #expect(request.tools.count == 1)
-                    return #"{"name":"assess_hazards","arguments":{"hazard":"crevasse","level":"avoid","action":"go_around","reroute_to":"Breithorn"}}"#
+                    return xmlCall("assess_hazards", [("hazard", "crevasse"), ("level", "avoid"), ("action", "go_around"), ("reroute_to", "Breithorn")])
                 default:
                     Issue.record("Unexpected role \(request.role)")
                     return ""
@@ -172,7 +203,7 @@ struct SummitEngineTests {
             MockBackend { request in
                 request.role == "vision_describer"
                     ? "ground: ice\nshapes: a wall of ice blocks\npeople: none"
-                    : #"{"name":"assess_hazards","arguments":{"hazard":"icefall_serac","level":"avoid","action":"turn_back","reroute_to":"Zermatt"}}"#
+                    : xmlCall("assess_hazards", [("hazard", "icefall_serac"), ("level", "avoid"), ("action", "turn_back"), ("reroute_to", "Zermatt")])
             }
         }
         let result = try await engine.interpretPhoto(image(), context: HazardContext(near: "Monte Rosa hut", cameFrom: "Rotenboden"))
@@ -202,7 +233,7 @@ struct SummitEngineTests {
             MockBackend { request in
                 request.role == "vision_describer"
                     ? "A snowy slope with a big crack."
-                    : #"{"name":"assess_hazards","arguments":{"hazard":"crevasse","level":"avoid","action":"turn_back"}}"#
+                    : xmlCall("assess_hazards", [("hazard", "crevasse"), ("level", "avoid"), ("action", "turn_back")])
             }
         }
         let proseReport = try await prose.benchmark(label: "photo-prose", inputs: [.photo(id: "prose", image: image())])
@@ -300,33 +331,49 @@ struct SummitEngineTests {
         }
     }
 
+    /// The prompt cache keeps everything before the user's text, which must be the same for every request.
+    @Test func cachedPrefixIsTheRenderedPromptUpToTheUserText() throws {
+        let contract = try SummitContract()
+        for role in ["router", "controller", "emergency", "knowledge", "vision"] {
+            let system = try contract.systemPrompt(for: role)
+            let tools = try contract.toolSchemas(for: role)
+            let prefix = QwenPrompt.prefix(system: system, tools: tools)
+            let rendered = QwenPrompt.render(system: system, user: "  zeig mir furi ", tools: tools, mediaMarker: nil)
+            #expect(rendered.hasPrefix(prefix))
+            #expect(rendered.dropFirst(prefix.count).hasPrefix("zeig mir furi<|im_end|>"))
+        }
+        #expect(QwenPrompt.prefix(system: "", tools: []) == "<|im_start|>user\n")
+    }
+
     @Test func scoringFollowsTheModelLaneEvaluator() throws {
         let contract = try SummitContract()
-        func reply(_ labels: [String], _ calls: [ToolCall], _ text: String? = nil) -> EngineReply {
-            EngineReply(labels: labels, calls: calls, text: text, latencyMs: 0)
+        func score(_ expected: SummitBenchmarkExpectation, _ role: String?, _ outputs: [(String, String)]) -> Bool {
+            BenchmarkScoring.score(expected, role: role, stages: outputs.map { stage($0.0, $0.1) }, photo: nil, contract: contract)
         }
-        let traced = ToolCall(name: "trace_route", arguments: [
-            "to": .string("Zermatt"), "from": .string("my_position"), "avoid_marked_hazards": .bool(false)
-        ])
+        // An argument left at its schema default counts as given.
+        let traced = xmlCall("trace_route", [("to", "Zermatt"), ("from", "my_position"), ("avoid_marked_hazards", "false")])
         let expected = SummitBenchmarkExpectation(calls: [ToolCall(name: "trace_route", arguments: ["to": .string("Zermatt")])])
-        #expect(BenchmarkScoring.score(expected, role: "controller", reply: reply(["controller"], [traced]), photo: nil, contract: contract))
+        #expect(score(expected, "controller", [("controller", traced)]))
+        #expect(score(expected, "controller", [("controller", "Let me trace it.\n" + traced)]))
 
         let camera = SummitBenchmarkExpectation(calls: [
             ToolCall(name: "fly_to", arguments: ["place": .string("Furi")]), ToolCall(name: "analyze_camera", arguments: [:])
         ])
-        let got = reply(["controller", "vision"], [ToolCall(name: "fly_to", arguments: ["place": .string("Furi")])])
-        #expect(BenchmarkScoring.score(camera, role: nil, reply: got, photo: nil, contract: contract))
-        #expect(!BenchmarkScoring.score(camera, role: nil, reply: reply(["vision", "controller"], got.calls), photo: nil, contract: contract))
+        let fly = xmlCall("fly_to", [("place", "Furi")])
+        #expect(score(camera, nil, [("router", "controller vision"), ("controller", fly)]))
+        #expect(!score(camera, nil, [("router", "vision controller"), ("controller", fly)]))
 
         // End to end, a row without calls counts only when the router itself answered "none".
         let noCall = SummitBenchmarkExpectation(text: SummitContract.noneReply)
-        #expect(BenchmarkScoring.score(noCall, role: nil, reply: reply(["none"], [], SummitContract.noneReply), photo: nil, contract: contract))
-        #expect(!BenchmarkScoring.score(noCall, role: nil, reply: reply(["controller"], [], SummitContract.noneReply), photo: nil, contract: contract))
-        #expect(BenchmarkScoring.score(noCall, role: "knowledge", reply: reply(["knowledge"], [], SummitContract.noneReply), photo: nil, contract: contract))
-        #expect(BenchmarkScoring.score(
-            SummitBenchmarkExpectation(labels: ["knowledge", "controller"]), role: "router",
-            reply: reply(["knowledge", "controller"], []), photo: nil, contract: contract
-        ))
+        #expect(score(noCall, nil, [("router", "none")]))
+        #expect(!score(noCall, nil, [("router", "controller"), ("controller", SummitContract.noneReply)]))
+        #expect(score(noCall, "knowledge", [("knowledge", SummitContract.noneReply)]))
+        #expect(!score(noCall, "knowledge", [("knowledge", "I am not sure.")]))
+        // Prose from one specialist adds nothing, as when llama-server finds no tool call.
+        #expect(score(SummitBenchmarkExpectation(calls: [ToolCall(name: "fly_to", arguments: ["place": .string("Furi")])]),
+                      nil, [("router", "controller knowledge"), ("controller", fly), ("knowledge", "No idea.")]))
+        #expect(score(SummitBenchmarkExpectation(labels: ["knowledge", "controller"]), "router", [("router", "knowledge controller\n")]))
+        #expect(!score(SummitBenchmarkExpectation(labels: ["knowledge"]), "router", [("router", "knowledge.")]))
     }
 
     @Test func benchmarkContainsMeasurementsScoresAndFailures() async throws {
@@ -334,7 +381,7 @@ struct SummitEngineTests {
             MockBackend { request in
                 switch request.role {
                 case "router": return request.user == "bad" ? "oops" : (request.user == "map" ? "controller" : "none")
-                case "controller": return #"{"name":"set_view","arguments":{"mode":"overview"}}"#
+                case "controller": return xmlCall("set_view", [("mode", "overview")])
                 default: return ""
                 }
             }
@@ -402,4 +449,17 @@ private final class MockBackend: SummitBackend {
             firstTokenMs: 0.01, generatedTokens: 3, decodeMs: 10
         )
     }
+}
+
+private func xmlCall(_ name: String, _ parameters: [(String, String)]) -> String {
+    "<tool_call>\n<function=\(name)>\n"
+        + parameters.map { "<parameter=\($0.0)>\n\($0.1)\n</parameter>\n" }.joined()
+        + "</function>\n</tool_call>"
+}
+
+private func stage(_ role: String, _ output: String) -> SummitBenchmarkReport.Stage {
+    SummitBenchmarkReport.Stage(
+        role: role, modelSource: "mock", loadMs: 0, promptTokens: 0, reusedPromptTokens: 0, prefillMs: 0,
+        firstTokenMs: nil, generatedTokens: 1, decodeMs: 0, output: output
+    )
 }

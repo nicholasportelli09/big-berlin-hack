@@ -172,6 +172,17 @@ struct SummitContract {
         return (definitions, limit)
     }
 
+    /// The tool definitions a role may call (none for the router).
+    func definitions(for role: String) -> [String: ToolDefinition] {
+        let names = Set(roles[role]?.tools ?? [])
+        return tools.filter { names.contains($0.key) }
+    }
+
+    /// The specialists whose calls end-to-end scoring collects (eval_llama.py's SPECIALIST_TOOLS).
+    func isSpecialist(_ label: String) -> Bool {
+        ["controller", "emergency", "knowledge"].contains(label)
+    }
+
     /// Calls without the arguments left at their schema default, so "from: my_position" equals no "from".
     func normalized(_ calls: [ToolCall]) -> [ToolCall] {
         calls.map { call in

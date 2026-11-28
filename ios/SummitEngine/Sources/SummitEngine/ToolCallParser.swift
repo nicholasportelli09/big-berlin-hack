@@ -1,20 +1,35 @@
 import Foundation
 
+/// Reads Qwen3.5 tool calls the way llama-server b12359 does (common/parsers/qwen3-coder.cpp): any text before
+/// the first `<tool_call>` is the model's optional reasoning, the calls are `<function=…>` blocks with
+/// `<parameter=…>` values, and nothing after the last call counts. Only the app-facing `parse` validates.
 enum ToolCallParser {
+    /// Validated calls for the app: known tools of the role, schema types and enums, the call limit, and the
+    /// contract's cross-field rules. The fixed sentence means no call for the controller and knowledge.
     static func parse(_ output: String, role: String, contract: SummitContract) throws -> [ToolCall] {
         let text = output.trimmingCharacters(in: .whitespacesAndNewlines)
         if text == SummitContract.noneReply && (role == "controller" || role == "knowledge") { return [] }
         let allowed = try contract.allowedTools(for: role)
-        let calls: [ToolCall]?
-        if text.hasPrefix("<tool_call>") {
-            calls = taggedCalls(text, tools: allowed.definitions)
-        } else {
-            calls = jsonCalls(text)
-        }
-        guard let calls, !calls.isEmpty, calls.count <= allowed.limit,
+        guard let calls = extract(text, tools: allowed.definitions), !calls.isEmpty, calls.count <= allowed.limit,
               calls.allSatisfy({ validate($0, tools: allowed.definitions) })
         else { throw SummitEngineError.invalidToolReply(role) }
         return calls
+    }
+
+    /// Every call the model wrote, unvalidated, like llama-server's tool_calls: nil when there is no call.
+    /// Values are typed by the role's schema where it names the parameter (booleans and numbers).
+    static func extract(_ output: String, tools: [String: ToolDefinition]) -> [ToolCall]? {
+        guard let start = output.range(of: "<tool_call>") else { return nil }
+        var text = Substring(output[start.lowerBound...])
+        var calls: [ToolCall] = []
+        while let block = text.prefixMatch(of: #/<tool_call>\s*<function=([A-Za-z0-9_.-]+)>\s*([\s\S]*?)\s*</function>\s*</tool_call>/#) {
+            let name = String(block.1)
+            guard let arguments = arguments(String(block.2), properties: tools[name]?.function.parameters.properties)
+            else { return calls.isEmpty ? nil : calls }
+            calls.append(ToolCall(name: name, arguments: arguments))
+            text = text[block.range.upperBound...].drop { $0.isWhitespace }
+        }
+        return calls.isEmpty ? nil : calls
     }
 
     private static func validate(_ call: ToolCall, tools: [String: ToolDefinition]) -> Bool {
@@ -45,72 +60,21 @@ enum ToolCallParser {
         return Int(exactly: number)
     }
 
-    private static func taggedCalls(_ output: String, tools: [String: ToolDefinition]) -> [ToolCall]? {
-        var text = output
-        var calls: [ToolCall] = []
-        while !text.isEmpty {
-            guard let block = text.prefixMatch(of: #/<tool_call>\s*([\s\S]*?)\s*</tool_call>/#) else { return nil }
-            if let function = block.1.wholeMatch(of: #/<function=([a-z_]+)>\s*([\s\S]*?)\s*</function>/#) {
-                let name = String(function.1)
-                guard let properties = tools[name]?.function.parameters.properties,
-                      let arguments = taggedArguments(String(function.2), properties: properties)
-                else { return nil }
-                calls.append(ToolCall(name: name, arguments: arguments))
-            } else {
-                guard let json = jsonCalls(String(block.1)), json.count == 1 else { return nil }
-                calls.append(contentsOf: json)
-            }
-            text = text.dropFirst(block.0.count).trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return calls
-    }
-
-    private static func taggedArguments(
-        _ body: String, properties: [String: ToolDefinition.Property]
+    /// The `<parameter=name>value</parameter>` list of one call. A repeated parameter makes the call unreadable.
+    private static func arguments(
+        _ body: String, properties: [String: ToolDefinition.Property]?
     ) -> [String: JSONValue]? {
-        var text = body
+        var text = Substring(body)
         var arguments: [String: JSONValue] = [:]
         while !text.isEmpty {
-            guard let field = text.prefixMatch(of: #/<parameter=([a-z_]+)>\s*([\s\S]*?)\s*</parameter>/#)
+            guard let field = text.prefixMatch(of: #/<parameter=([A-Za-z0-9_.-]+)>\s*([\s\S]*?)\s*</parameter>/#)
             else { return nil }
             let key = String(field.1)
-            guard arguments[key] == nil,
-                  let value = properties[key]?.decodeParameter(String(field.2))
-            else { return nil }
-            arguments[key] = value
-            text = text.dropFirst(field.0.count).trimmingCharacters(in: .whitespacesAndNewlines)
+            let raw = String(field.2)
+            guard arguments[key] == nil else { return nil }
+            arguments[key] = properties?[key]?.decodeParameter(raw) ?? .string(raw)
+            text = text[field.range.upperBound...].drop { $0.isWhitespace }
         }
         return arguments
-    }
-
-    private static func jsonCalls(_ text: String) -> [ToolCall]? {
-        guard let value = try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) else { return nil }
-        let values: [JSONValue]
-        switch value {
-        case .array(let list): values = list
-        case .object(let wrapper) where wrapper["tool_calls"] != nil:
-            guard case .array(let list) = wrapper["tool_calls"] else { return nil }
-            values = list
-        default: values = [value]
-        }
-        var calls: [ToolCall] = []
-        for element in values {
-            guard case .object(let envelope) = element else { return nil }
-            let call: [String: JSONValue]
-            if let wrapped = envelope["function"] {
-                guard case .object(let function) = wrapped else { return nil }
-                call = function
-            } else {
-                call = envelope
-            }
-            guard case .string(let name) = call["name"], var arguments = call["arguments"] else { return nil }
-            if case .string(let raw) = arguments {
-                guard let object = try? JSONDecoder().decode(JSONValue.self, from: Data(raw.utf8)) else { return nil }
-                arguments = object
-            }
-            guard case .object(let object) = arguments else { return nil }
-            calls.append(ToolCall(name: name, arguments: object))
-        }
-        return calls
     }
 }

@@ -9,15 +9,25 @@ public actor OnDeviceEngine: AssistantEngine {
     private var activeBackend: (index: Int, backend: any SummitBackend)?
     private var activePrompts: [String: String]?
     private var hazardContext = HazardContext()
+    /// Specialist replies the last request dropped because they were invalid.
+    private var issues: [String] = []
 
-    public init(modelDirectory: URL, stacks: [SummitModelStack], visionInterpreterPrompt: String? = nil) throws {
+    private var cachePromptPrefixes = true
+
+    /// - Parameter cachePromptPrefixes: keep each role's state after its system prompt and tools, so a request
+    ///   decodes only the user's text. Turn it off only to measure the uncached cost.
+    public init(
+        modelDirectory: URL, stacks: [SummitModelStack], visionInterpreterPrompt: String? = nil,
+        cachePromptPrefixes: Bool = true
+    ) throws {
         guard !stacks.isEmpty else { throw SummitEngineError.invalidConfiguration("no model stacks") }
         let candidates = try stacks.map { try $0.validated() }
         makeBackends = candidates.map { stack in
-            (stack, { LlamaBackend(directory: modelDirectory, stack: stack) })
+            (stack, { LlamaBackend(directory: modelDirectory, stack: stack, cachePrefixes: cachePromptPrefixes) })
         }
         contract = try SummitContract(visionPrompt: visionInterpreterPrompt)
         directory = modelDirectory
+        self.cachePromptPrefixes = cachePromptPrefixes
     }
 
     init(backend: sending @escaping () -> any SummitBackend) throws {
@@ -125,10 +135,16 @@ public actor OnDeviceEngine: AssistantEngine {
             return EngineReply(labels: labels, calls: [], text: SummitContract.noneReply, latencyMs: SummitClock.ms(since: start))
         }
 
+        // A specialist whose reply is invalid adds no call; the other specialist's calls still run.
         var calls: [ToolCall] = []
         for label in labels where label != "vision" {
             let output = try generate(label, user: transcript, backend: backend, record: record)
-            calls.append(contentsOf: try ToolCallParser.parse(output, role: label, contract: contract))
+            do {
+                calls.append(contentsOf: try ToolCallParser.parse(output, role: label, contract: contract))
+            } catch let error as SummitEngineError {
+                guard case .invalidToolReply = error else { throw error }
+                issues.append(error.localizedDescription)
+            }
         }
         let text = calls.isEmpty && !labels.contains("vision") ? SummitContract.noneReply : nil
         return EngineReply(labels: labels, calls: calls, text: text, latencyMs: SummitClock.ms(since: start))
@@ -195,7 +211,8 @@ public actor OnDeviceEngine: AssistantEngine {
         let request = try GenerationRequest(
             role: role, system: system ?? prompt(for: role), user: user,
             tools: contract.toolSchemas(for: role), image: image,
-            maxTokens: role == "router" ? 16 : (role == "vision_describer" ? 128 : 256)
+            // Router answers are 1-3 tokens and specialist calls 15-70 (model lane): the caps stop a runaway reply.
+            maxTokens: role == "router" ? 8 : 128
         )
         let start = SummitClock.now
         let result = try backend.generate(request)
@@ -244,12 +261,14 @@ extension OnDeviceEngine {
                 }
                 stages.append(.init(
                     role: role, modelSource: result.modelSource, loadMs: result.loadMs,
-                    promptTokens: result.promptTokens, prefillMs: result.prefillMs,
+                    promptTokens: result.promptTokens, reusedPromptTokens: result.reusedPromptTokens,
+                    prefillMs: result.prefillMs,
                     firstTokenMs: result.firstTokenMs, generatedTokens: result.generatedTokens,
                     decodeMs: result.decodeMs, output: result.text
                 ))
             }
 
+            issues = []
             var reply: EngineReply?
             var photo: PhotoInterpretation?
             var failure: String?
@@ -276,7 +295,7 @@ extension OnDeviceEngine {
             }
             let latencyMs = SummitClock.ms(since: requestStart)
             let score = input.expected.map { expected in
-                BenchmarkScoring.score(expected, role: input.role, reply: reply, photo: photo, contract: contract)
+                BenchmarkScoring.score(expected, role: input.role, stages: stages, photo: photo, contract: contract)
             }
             requests.append(.init(
                 id: input.id, kind: input.kind, group: input.group, loadMs: stages.reduce(0) { $0 + $1.loadMs },
@@ -285,7 +304,8 @@ extension OnDeviceEngine {
                 generatedTokens: stages.reduce(0) { $0 + $1.generatedTokens }, latencyMs: latencyMs,
                 peakPhysFootprintBytes: footprint.finish(), stages: stages, labels: reply?.labels,
                 calls: reply?.calls ?? photo?.call.map { [$0] }, text: reply?.text, hazard: photo?.assessment,
-                describerFormatOk: describerFormatOK, correct: score, error: failure
+                describerFormatOk: describerFormatOK, correct: score, issues: issues.isEmpty ? nil : issues,
+                error: failure
             ))
         }
 
@@ -303,6 +323,7 @@ extension OnDeviceEngine {
             processLifetimePeakPhysFootprintBytes: FootprintSampler.lifetimePeak,
             availableMemoryAtStartBytes: availableAtStart, availableMemoryAtEndBytes: BenchmarkMetrics.availableMemory,
             failedRequests: requests.count { $0.error != nil },
+            requestsWithIssues: requests.count { $0.issues != nil },
             scoredRequests: scored.count, correctRequests: scored.count { $0 },
             exactMatch: scored.isEmpty ? nil : Double(scored.count { $0 }) / Double(scored.count),
             perGroup: BenchmarkScoring.perGroup(requests)
@@ -313,7 +334,8 @@ extension OnDeviceEngine {
             runtime: backend.runtime, mode: stack?.mode.rawValue ?? "mock", projectorPreloaded: projectorPreloaded,
             allConfiguredModelsLoadedTogether: stack != nil && stack?.merged?.isEmpty != false
                 && (stack?.vision == nil || projectorPreloaded),
-            modelFiles: files, prompts: try promptDigests(), total: total, requests: requests
+            modelFiles: files, prompts: try promptDigests(), cachePromptPrefixes: cachePromptPrefixes,
+            total: total, requests: requests
         )
     }
 }
