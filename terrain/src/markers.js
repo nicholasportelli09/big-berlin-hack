@@ -108,6 +108,23 @@ function tag(text, { bg = '#0e1419', fg = '#fff', warn = false } = {}) {
   return spriteFrom(c, c.width / 2, c.height);
 }
 
+// A soft round light, shared by every comet (64 px, white; each sprite tints it).
+let glowTex = null;
+function glow() {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.18, 'rgba(255,255,255,0.9)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0.25)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return (glowTex = new THREE.CanvasTexture(c));
+}
+
 export class Markers {
   constructor(scene, geo) {
     this.scene = scene;
@@ -118,6 +135,7 @@ export class Markers {
     scene.add(this.places, this.hazards, this.routes);
     this.me = null;
     this.drawing = []; // route tubes that are still drawing themselves
+    this.comets = []; // lights running once along a line that has just finished drawing
     this.reduced = false;
     this.guide = new Guide(scene, geo); // the band with arrowheads along the main line, seen from the ground
     this.standing = false; // look-around or first person
@@ -296,7 +314,7 @@ export class Markers {
       const secs = Math.min(3.2, Math.max(1.4, flat.getLength() / 2600));
       const tags = g.children.filter((o) => o.userData.at != null);
       tags.forEach((o) => { o.visible = false; });
-      this.drawing.push({ geom, total, t: 0, secs, tags, guide: main && this.arrows });
+      this.drawing.push({ geom, total, t: 0, secs, tags, guide: main && this.arrows, comet: { coarse, color, id, delay: label ? (Number(label) - 1) * 0.35 : 0 } });
       if (main && this.arrows) this.guide.reach(0);
     }
     return new THREE.Box3().setFromPoints(v);
@@ -348,12 +366,65 @@ export class Markers {
     old.userData.geom?.dispose();
     this.routes.remove(old);
     if (this.guide.id === id) this.guide.clear();
+    for (const c of this.comets.filter((q) => q.id === id)) this.scene.remove(c.group);
+    this.comets = this.comets.filter((q) => q.id !== id);
+  }
+
+  // Once a line has drawn itself, a light runs along it from start to finish with a short tail, and flares at the
+  // goal: the eye follows the way the line goes. A few sprites, no new geometry.
+  comet({ coarse, color, id, delay }) {
+    const pos = this.seat(coarse);
+    const group = new THREE.Group();
+    const tint = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.35);
+    const sprites = [0.042, 0.03, 0.024, 0.018, 0.013].map((size, k) => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: k ? tint : 0xffffff, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: false }));
+      s.scale.setScalar(size);
+      s.renderOrder = 12;
+      s.userData.size = size;
+      group.add(s);
+      return s;
+    });
+    group.visible = false;
+    this.scene.add(group);
+    const n = pos.length / 3;
+    const len = Math.hypot(pos[0] - pos[pos.length - 3], pos[2] - pos[pos.length - 1]);
+    this.comets.push({ id, group, sprites, pos, n, t: -delay, secs: Math.min(2.4, Math.max(1.3, len / 3000)) });
+  }
+
+  tickComets(dt) {
+    if (!this.comets.length) return false;
+    for (const c of this.comets) {
+      c.t += dt / c.secs;
+      if (c.t < 0) continue;
+      c.group.visible = !this.standing;
+      const p = Math.min(1, c.t);
+      const head = p < 1 ? 1 - (1 - p) ** 2 : 1;
+      c.sprites.forEach((s, k) => {
+        const f = Math.max(0, head - k * 0.012);
+        const i = Math.min(c.n - 1, Math.round(f * (c.n - 1))) * 3;
+        s.position.set(c.pos[i], c.pos[i + 1], c.pos[i + 2]);
+        s.material.opacity = Math.min(1, c.t * 8) * (k ? 0.8 - k * 0.12 : 1);
+      });
+      // At the goal the head flares and fades.
+      if (c.t > 1) {
+        const q = Math.min(1, (c.t - 1) / 0.35);
+        const s = c.sprites[0];
+        s.scale.setScalar(s.userData.size * (1 + q * 2.2));
+        for (const o of c.sprites) o.material.opacity = (1 - q) * (o === s ? 1 : 0.5);
+      }
+    }
+    for (const c of this.comets.filter((q) => q.t >= 1.35)) {
+      this.scene.remove(c.group);
+      c.sprites.forEach((s) => s.material.dispose());
+    }
+    this.comets = this.comets.filter((q) => q.t < 1.35);
+    return true;
   }
 
   // Advance the self-drawing route lines. Returns true while something is still moving.
   tick(dt) {
-    const flowing = this.guide.tick(dt, this.standing, this.reduced);
-    if (!this.drawing.length) return flowing;
+    const flowing = this.tickComets(dt) | this.guide.tick(dt, this.standing, this.reduced);
+    if (!this.drawing.length) return !!flowing;
     for (const d of this.drawing) {
       d.t = Math.min(1, d.t + dt / (d.secs || 1.1));
       const k = d.t * d.t * (3 - 2 * d.t); // eases away from the start and into the finish
@@ -361,6 +432,7 @@ export class Markers {
       if (d.guide) this.guide.reach(k);
       d.tags?.forEach((o) => { if (k >= o.userData.at) o.visible = true; });
     }
+    for (const d of this.drawing) if (d.t >= 1 && d.comet && !this.reduced) this.comet(d.comet);
     this.drawing = this.drawing.filter((d) => d.t < 1);
     return true;
   }
