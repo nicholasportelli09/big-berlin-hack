@@ -40,7 +40,7 @@ struct SummitHome: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: model.route == nil)
         .fullScreenCover(isPresented: $model.showsCamera) { CameraScreen(model: model) }
         .fullScreenCover(item: $model.report) { EmergencyScreen(report: $0, model: model) }
-        .sheet(isPresented: $model.showsBulletin) { BulletinSheet(bulletin: model.bulletin, areaAnswer: model.answer) }
+        .sheet(isPresented: $model.showsBulletin) { BulletinSheet(bulletin: model.bulletin, here: model.bulletinHere) }
         .sheet(isPresented: $model.showsLayers) { LayersSheet(model: model) }
         .task { await model.preload() }
         .task { startLoadingTimeout() }
@@ -131,12 +131,13 @@ struct SummitHome: View {
             } else if let route = model.route, model.cameraResult != nil {
                 suggestedRoute(route)
             } else if let notice = model.terrainNotice ?? model.error {
-                feedbackCard(ContentAnswer("SUMMIT", notice), dismiss: {
+                feedbackCard(ContentAnswer("SUMMIT", notice), heard: model.error == nil ? nil : model.heard, dismiss: {
                     model.terrainNotice = nil
                     model.error = nil
+                    model.heard = nil
                 })
             } else if let answer = model.answer {
-                feedbackCard(answer, dismiss: { model.answer = nil })
+                feedbackCard(answer, heard: model.heard, dismiss: { model.dismissAnswer() })
             }
 
             if !writingCommand && model.cameraResult == nil {
@@ -385,9 +386,18 @@ struct SummitHome: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func feedbackCard(_ answer: ContentAnswer, dismiss: @escaping () -> Void) -> some View {
+    private func feedbackCard(_ answer: ContentAnswer, heard: String?, dismiss: @escaping () -> Void) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 5) {
+                if let heard = AppCopy.approved(heard) {
+                    Text("“\(heard)”")
+                        .font(.caption)
+                        .italic()
+                        .foregroundStyle(SummitStyle.muted)
+                        .lineLimit(2)
+                        .accessibilityLabel("You said: \(heard)")
+                        .accessibilityIdentifier("heardTranscript")
+                }
                 Text(answer.title).font(.headline)
                 ScrollView {
                     Text(answer.text)

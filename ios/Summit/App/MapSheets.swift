@@ -3,7 +3,7 @@ import SwiftUI
 struct BulletinSheet: View {
     @Environment(\.dismiss) private var dismiss
     let bulletin: AvalancheBulletin?
-    let areaAnswer: ContentAnswer?
+    let here: String?
 
     var body: some View {
         NavigationStack {
@@ -26,8 +26,13 @@ struct BulletinSheet: View {
                                 .font(.headline).foregroundStyle(SummitStyle.amber)
                         }
                         Text(bulletin.validityLine).font(.subheadline).foregroundStyle(SummitStyle.muted)
-                        if let areaAnswer, areaAnswer.title == "Avalanche bulletin" {
-                            Text(areaAnswer.text).font(.body)
+                        if let here = AppCopy.approved(here) {
+                            Text(here)
+                                .font(.body)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(16)
+                                .instrumentPanel(radius: 16)
+                                .accessibilityIdentifier("bulletinHere")
                         }
                         ForEach(Array(bulletin.avalancheProblems.enumerated()), id: \.offset) { _, problem in
                             VStack(alignment: .leading, spacing: 8) {

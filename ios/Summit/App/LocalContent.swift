@@ -150,6 +150,20 @@ struct AvalancheBulletin: Decodable {
     var expired: Bool { validTime.endTime < .now }
 
     var issueLine: String { "SLF · Issued \(Self.swissDate(publicationTime))" }
+
+    /// Used when the map page cannot answer: level, problems, elevations and aspects, with the issue time.
+    var spokenSummary: String {
+        var parts = ["Avalanche danger \(level.map(String.init) ?? "unknown"), \(levelName.lowercased())."]
+        parts.append("SLF bulletin issued \(Self.swissDate(publicationTime)).")
+        for problem in avalancheProblems {
+            var line = problem.problemType.replacingOccurrences(of: "_", with: " ").capitalized
+            if let lower = problem.elevation?.lowerBound { line += " above \(lower) metres" }
+            if let aspects = problem.aspects, !aspects.isEmpty { line += " on \(aspects.joined(separator: ", ")) slopes" }
+            parts.append(line + ".")
+        }
+        if expired { parts.append("This bulletin is out of date.") }
+        return parts.joined(separator: " ")
+    }
     var validityLine: String { "Valid until \(Self.swissDate(validTime.endTime))" }
 
     static func swissDate(_ date: Date) -> String {

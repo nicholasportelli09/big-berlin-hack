@@ -77,6 +77,10 @@ final class SummitModel {
     var showsLayers = false
     var report: RescueReport?
     var answer: ContentAnswer?
+    /// What the last command said, shown above its answer so the transcript can be checked.
+    var heard: String?
+    /// The page's reading of the bulletin for the place asked about, shown in the bulletin sheet.
+    var bulletinHere: String?
     var cameraResult: CameraResult?
     var commandBusy = false
     var routing = false
@@ -172,28 +176,46 @@ final class SummitModel {
         _ = try? await terrain.apply(ToolCall(name: "clear_hazards", arguments: [:]))
     }
 
+    /// One turn: the engine's calls run in order; their answers are shown together and spoken once at the end.
     func submit(_ transcript: String) async {
         let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !commandBusy else { return }
         commandBusy = true
         error = nil
         answer = nil
+        heard = text
+        stopSpeaking()
         defer { commandBusy = false }
+        var outcomes: [Outcome] = []
         do {
             try await loadEngine()
             let reply = try await engine.handle(transcript: text)
             for call in reply.calls {
                 try Task.checkCancellation()
-                try await execute(call, transcript: text)
+                if let outcome = try await execute(call, transcript: text) { outcomes.append(outcome) }
             }
-            if reply.labels.contains("vision") { openCamera() }
             if reply.calls.isEmpty && !reply.labels.contains("vision") {
-                answer = ContentAnswer("SUMMIT", AppCopy.approved(reply.text) ?? AppCopy.fallback)
+                let line = AppCopy.approved(reply.text) ?? AppCopy.fallback
+                outcomes.append(Outcome(title: "SUMMIT", shown: line, spoken: line))
+            }
+            if let last = outcomes.last {
+                answer = ContentAnswer(last.title, outcomes.map(\.shown).joined(separator: "\n"), source: last.source)
+            }
+            let spoken = outcomes.compactMap(\.spoken).joined(separator: " ")
+            if !spoken.isEmpty { readAloud(spoken) }
+            if reply.labels.contains("vision") && !reply.calls.contains(where: { $0.name == "analyze_camera" }) {
+                openCamera()
             }
         } catch is CancellationError {
         } catch {
             self.error = AppCopy.approved(error.localizedDescription) ?? "The command could not be completed."
         }
+    }
+
+    func dismissAnswer() {
+        answer = nil
+        heard = nil
+        stopSpeaking()
     }
 
     func setLayer(_ layer: String, visible: Bool) async {
@@ -212,11 +234,13 @@ final class SummitModel {
         report = RescueReport(arguments: ["incident_type": .string("other")], transcript: "")
     }
 
-    func readAloud(_ text: String) {
+    /// System voice, offline. `slow` is for coordinates read to a dispatcher.
+    func readAloud(_ text: String, slow: Bool = false) {
         guard let text = AppCopy.approved(text) else { return }
         speaker.stopSpeaking(at: .immediate)
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-GB")
+        if slow { utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85 }
         speaker.speak(utterance)
     }
 
@@ -243,7 +267,15 @@ final class SummitModel {
         ]))
     }
 
-    private func execute(_ call: ToolCall, transcript: String) async throws {
+    /// What one call adds to the turn's answer card and to the spoken reply.
+    private struct Outcome {
+        let title: String
+        let shown: String
+        let spoken: String?
+        var source: URL?
+    }
+
+    private func execute(_ call: ToolCall, transcript: String) async throws -> Outcome? {
         switch call.name {
         case "fly_to", "set_layer", "set_view", "show_route", "trace_route", "get_terrain_info":
             let result = try await mapCall(call)
@@ -252,37 +284,81 @@ final class SummitModel {
             if call.name == "set_layer", let layer = call.arguments["layer"]?.string {
                 setLayerState(layer, visible: call.arguments["visible"]?.bool ?? true)
             }
-            if let text = AppCopy.approved(result.show) ?? AppCopy.approved(result.say) { answer = ContentAnswer("Terrain", text) }
+            let spoken = AppCopy.approved(result.say)
+            guard let shown = AppCopy.approved(result.show) ?? spoken else { return nil }
+            return Outcome(title: Self.title(for: call), shown: shown, spoken: spoken ?? shown)
         case "get_avalanche_forecast":
-            if let place = call.arguments["place"]?.string, place != "my_position", terrain.ready {
-                let result = try await mapCall(call)
-                if let response = AppCopy.approved(result.say) {
-                    answer = ContentAnswer("Avalanche bulletin", response)
-                }
-            }
+            var spoken = bulletin?.spokenSummary
+            if terrain.ready, let result = try? await mapCall(call), let say = AppCopy.approved(result.say) { spoken = say }
+            bulletinHere = spoken
             showsBulletin = true
+            let line = spoken ?? "No avalanche bulletin is stored on this phone. Check the SLF bulletin when you have signal."
+            return Outcome(title: "Avalanche bulletin", shown: line, spoken: line)
         case "get_hazard_advice", "get_first_aid", "get_gear_fix", "get_alpine_info":
-            answer = content.lookup(call) ?? ContentAnswer("Offline reference", "No matching entry in the bundled reference.")
-            if let answer { readAloud(answer.text) }
+            let found = content.lookup(call) ?? ContentAnswer("Offline reference", "No matching entry in the bundled reference.")
+            return Outcome(title: found.title, shown: found.text, spoken: found.text, source: found.source)
         case "get_my_position":
-            answer = ContentAnswer("Position", positionText(call.arguments["info"]?.string))
+            return positionAnswer(call.arguments["info"]?.string)
         case "analyze_camera":
             openCamera()
+            return nil
         case "create_emergency_report":
             if !isDemo { location.start() }
             report = RescueReport(arguments: call.arguments, transcript: transcript)
+            return Outcome(title: "Rescue report", shown: "Rescue report ready.",
+                           spoken: "Rescue report ready. Call Rega on 1 4 1 4 or 1 1 2.")
         default:
-            answer = ContentAnswer("SUMMIT", AppCopy.fallback)
+            return Outcome(title: "SUMMIT", shown: AppCopy.fallback, spoken: AppCopy.fallback)
         }
     }
 
-    private func positionText(_ info: String?) -> String {
-        guard let position else { return "Waiting for a GPS fix. Use the location button to enable positioning." }
-        if info == "heading" {
-            return position.heading.map { "Heading \(Int($0.rounded()))°" } ?? "Waiting for a compass reading."
+    private static func title(for call: ToolCall) -> String {
+        let place = call.arguments["place"]?.string
+        switch call.name {
+        case "fly_to": return place == "my_position" ? "Your position" : place ?? "Map"
+        case "set_layer": return "Map layers"
+        case "set_view": return "Map view"
+        case "show_route": return call.arguments["route"]?.string ?? "Route"
+        case "trace_route": return call.arguments["to"]?.string.map { "Route to \($0)" } ?? "Route"
+        default: return "Terrain"
         }
-        if isDemo, info == "location" { return "Demo position near Schwarzsee." }
-        return String(format: "%.5f°, %.5f°", position.lat, position.lon)
+    }
+
+    private func positionAnswer(_ info: String?) -> Outcome {
+        guard let position else {
+            if !isDemo { location.start() }
+            let line = "Waiting for a GPS fix."
+            return Outcome(title: "Position", shown: line, spoken: line)
+        }
+        switch info {
+        case "heading":
+            guard let heading = position.heading else {
+                return Outcome(title: "Heading", shown: "Waiting for a compass reading.", spoken: "Waiting for a compass reading.")
+            }
+            let degrees = Int(heading.rounded()) % 360
+            let word = Spoken.compassWord(heading)
+            return Outcome(title: "Heading", shown: "\(degrees)° · \(word)", spoken: "Heading \(degrees) degrees, \(word).")
+        case "coordinates":
+            let gps = String(format: "%.5f", position.lat) + " N, " + String(format: "%.5f", position.lon) + " E"
+            guard let grid = position.lv95 else {
+                return Outcome(title: "Coordinates", shown: "GPS \(gps)", spoken: "Latitude \(Spoken.digits(String(format: "%.5f", position.lat))) north, longitude \(Spoken.digits(String(format: "%.5f", position.lon))) east.")
+            }
+            let east = Spoken.grid(grid[0])
+            let north = Spoken.grid(grid[1])
+            return Outcome(title: "Coordinates", shown: "LV95 E \(east) · N \(north)\nGPS \(gps)",
+                           spoken: "Swiss grid east \(Spoken.digits(east)). North \(Spoken.digits(north)).")
+        default:
+            let elevation = position.elevation.map { "\(Int($0.rounded()).formatted()) m" }
+            guard let near = Place.nearest(to: position) else {
+                let shown = [isDemo ? "Demo position" : "Your position", elevation].compactMap { $0 }.joined(separator: " · ")
+                return Outcome(title: "Position", shown: shown, spoken: shown)
+            }
+            let distance = near.metres < 150 ? "at \(near.place.name)" : "\(Int((near.metres / 50).rounded() * 50)) m from \(near.place.name)"
+            let lead = isDemo ? "Demo position" : "You are"
+            let shown = [lead + " " + distance, elevation].compactMap { $0 }.joined(separator: " · ")
+            let spoken = "\(lead) \(distance)" + (position.elevation.map { ", at \(Int($0.rounded())) metres." } ?? ".")
+            return Outcome(title: "Position", shown: shown, spoken: spoken)
+        }
     }
 
     private func setLayerState(_ layer: String, visible: Bool) {
@@ -294,8 +370,11 @@ final class SummitModel {
     }
 
     private func mapCall(_ call: ToolCall) async throws -> TerrainResult {
-        let asksForPosition = call.arguments["place"]?.string == "my_position"
+        let defaultsToMe = ["get_terrain_info", "get_avalanche_forecast"].contains(call.name)
+        let place = call.arguments["place"]?.string ?? (defaultsToMe ? "my_position" : nil)
+        let asksForPosition = place == "my_position"
             || (call.name == "trace_route" && (call.arguments["from"]?.string ?? "my_position") == "my_position")
+            || (call.name == "set_view" && ["first_person", "follow_me"].contains(call.arguments["mode"]?.string ?? ""))
         if asksForPosition {
             guard let position else {
                 if !isDemo { location.start() }

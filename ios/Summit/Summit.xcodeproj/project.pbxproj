@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		017D84C307E776E83B04D91F /* EmergencyGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6CB408E153946683F700D9 /* EmergencyGuide.swift */; };
 		0CE0EB4768C1C9CB3137E30B /* MockEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BCB997D2CF3F5F804FD2D3B /* MockEngine.swift */; };
 		1C5DC5FCB8DBCB47A5C2E669 /* VoiceInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF57467F5F784F1A6A796BE /* VoiceInput.swift */; };
 		274D3E04351A05B9B4292EDA /* SummitStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */; };
@@ -58,6 +59,7 @@
 		CEB27F30C96CF78767CC7DA9 /* MapSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapSheets.swift; sourceTree = "<group>"; };
 		D396622A1163A9A217587B10 /* CameraScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraScreen.swift; sourceTree = "<group>"; };
 		D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitStyle.swift; sourceTree = "<group>"; };
+		DB6CB408E153946683F700D9 /* EmergencyGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyGuide.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -88,6 +90,7 @@
 			children = (
 				904092F36CE91064F2A0E631 /* CameraCapture.swift */,
 				D396622A1163A9A217587B10 /* CameraScreen.swift */,
+				DB6CB408E153946683F700D9 /* EmergencyGuide.swift */,
 				55BBBF2891C1F119F1085885 /* EmergencyScreen.swift */,
 				79511CD4B191270B9CE8E2FD /* LocalContent.swift */,
 				08406D8DC24FBB7EFCEF2A86 /* LocationService.swift */,
@@ -252,6 +255,7 @@
 				81B3F8873FC1827AC1A92C90 /* AssistantEngine.swift in Sources */,
 				788A7D7E44629416646AAB82 /* CameraCapture.swift in Sources */,
 				657F9122EFC73D9832536737 /* CameraScreen.swift in Sources */,
+				017D84C307E776E83B04D91F /* EmergencyGuide.swift in Sources */,
 				A5D9D766D5570D4FA85F3613 /* EmergencyScreen.swift in Sources */,
 				443F3604171594302A926508 /* LocalContent.swift in Sources */,
 				C8E3FDA2678380CAD3DA8F2B /* LocationService.swift in Sources */,

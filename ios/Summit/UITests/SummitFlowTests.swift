@@ -45,17 +45,25 @@ final class SummitFlowTests: XCTestCase {
 
         send(app, "Show me the slopes steeper than thirty degrees")
         XCTAssertTrue(app.buttons["Dismiss answer"].waitForExistence(timeout: 15))
+        XCTAssertEqual(app.staticTexts["heardTranscript"].label, "You said: Show me the slopes steeper than thirty degrees")
         settle(3)
         snap(app, "06-slope-layer")
 
         send(app, "Fly to the Hornli hut")
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Hörnli hut'")).firstMatch
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Hörnli hut, '")).firstMatch
             .waitForExistence(timeout: 15))
         settle(4)
         snap(app, "07-fly-to")
 
+        send(app, "Where am I?")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Demo position '")).firstMatch
+            .waitForExistence(timeout: 10))
+
         send(app, "What's the avalanche danger here?")
         XCTAssertTrue(app.navigationBars["Zermatt avalanche bulletin"].waitForExistence(timeout: 10))
+        let here = app.staticTexts["bulletinHere"]
+        XCTAssertTrue(here.waitForExistence(timeout: 5))
+        XCTAssertTrue(here.label.hasPrefix("Avalanche danger 3, considerable. SLF bulletin from"), here.label)
         settle(1)
         snap(app, "08-bulletin")
         app.navigationBars["Zermatt avalanche bulletin"].buttons["Done"].tap()
@@ -63,15 +71,37 @@ final class SummitFlowTests: XCTestCase {
         send(app, "Emergency. My friend fell, he's conscious but his leg is broken, we're two people")
         XCTAssertTrue(app.staticTexts["Rescue report"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["swissGrid"].exists)
-        XCTAssertTrue(app.staticTexts["Fall"].exists)
-        XCTAssertTrue(app.staticTexts["Leg"].exists)
+        XCTAssertEqual(app.buttons["incidentField"].value as? String, "Fall")
+        XCTAssertEqual(app.buttons["injuryField"].value as? String, "Leg")
+        XCTAssertEqual(app.buttons["casualtiesField"].value as? String, "1")
+        XCTAssertEqual(app.buttons["groupField"].value as? String, "2")
+        XCTAssertEqual(app.buttons["consciousField"].value as? String, "Yes")
+        XCTAssertEqual(app.buttons["breathingField"].value as? String, "Not stated")
+        XCTAssertTrue(app.staticTexts["reportSaved"].waitForExistence(timeout: 5))
         settle(1)
         snap(app, "09-rescue-report")
 
+        // Correct a field the model left out: breathing.
+        app.buttons["breathingField"].tap()
+        app.buttons["Yes"].firstMatch.tap()
+        waitUntil("breathing shows Yes") { (app.buttons["breathingField"].value as? String) == "Yes" }
+
+        let script = app.staticTexts["callScript"]
+        app.swipeUp()
+        XCTAssertTrue(script.waitForExistence(timeout: 5))
+        XCTAssertTrue(script.label.contains("Swiss grid east 2 620 781, north 1 093 284."), script.label)
+        XCTAssertTrue(script.label.contains("Breathing: yes."), script.label)
+        XCTAssertFalse(script.label.contains("{"), script.label)
+        settle(1)
+        snap(app, "10-what-to-say")
+        app.swipeDown()
+        app.swipeDown()
+
         app.buttons["Prepare SMS to 112"].tap()
         XCTAssertTrue(app.navigationBars["SMS draft"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'LV95: E 2'")).firstMatch.exists)
-        snap(app, "10-sms-draft")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'LV95: E 2 620 781, N 1 093 284'")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Breathing: Yes'")).firstMatch.exists)
+        snap(app, "11-sms-draft")
     }
 
     // MARK: - Helpers
