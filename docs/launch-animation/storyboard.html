@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUMMIT · Launch storyboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142634;
+      --dim: #4b626e;
+      --paper: #f1f2ee;
+      --line: #cfd9d8;
+      --teal: #184458;
+      --orange: #ffba83;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 system-ui, sans-serif; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    section + section { margin-top: 4rem; }
+    a { color: #22596c; text-underline-offset: .22em; }
+    a:hover { color: #86452e; }
+    a:focus-visible { outline: 3px solid #b76a39; outline-offset: 4px; }
+    strong { color: inherit; }
+    code { font-size: .9em; }
+    .frame-assets { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .wrap { width: min(1240px, 100% - clamp(28px, 8vw, 108px)); margin-inline: auto; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      color: #f7f4e8;
+      background: linear-gradient(145deg, #0e2333 10%, #1c3a4e 68%, #345361);
+      border-bottom: 1px solid #577a85;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: repeating-radial-gradient(ellipse at 83% 122%, transparent 0 21px, #a3b6ab23 22px 23px, transparent 24px 32px);
+      mask-image: linear-gradient(100deg, transparent 12%, #000 90%);
+    }
+    .hero .wrap { padding-block: clamp(2.7rem, 8vw, 6rem) 3.25rem; }
+    .eyebrow, .time, .frame-meta, .index, .duration, .timeline b, .timeline span {
+      font: 650 .75rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .045em;
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: .13em; color: var(--orange); }
+    h1 { margin: .45rem 0 .65rem; line-height: .99; font-size: clamp(3rem, 10vw, 8.1rem); font-weight: 800; letter-spacing: -.075em; }
+    .logline { max-width: 48rem; color: #e0e9e9; font-size: clamp(1rem, 2vw, 1.16rem); }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin-top: 1.4rem; color: #cee0e5; font-size: .82rem; }
+    .hero-meta strong { color: #fff1dc; }
+    main { padding-block: 2.2rem 4rem; }
+    h2 { margin-bottom: .75rem; font-size: clamp(1.55rem, 3.5vw, 2.3rem); line-height: 1.12; letter-spacing: -.036em; }
+    .timeline { margin-bottom: 2rem; }
+    .timeline header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+    .timeline .time { color: var(--dim); }
+    .timeline ol { margin: 0; padding: 0; list-style: none; display: flex; gap: 3px; }
+    .timeline li { display: contents; }
+    .timeline a {
+      flex: var(--slots) 1 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-width: 0;
+      padding: .6rem clamp(.25rem, 1vw, .8rem);
+      text-decoration: none;
+      color: #f3f5ec;
+      background: #2b4e60;
+      border-radius: 4px;
+    }
+    .timeline li:nth-child(n+3):nth-child(-n+5) a { background: #194c57; }
+    .timeline li:nth-child(n+6) a { background: #744a44; }
+    .timeline li a:hover { background: #173242; }
+    .timeline span { color: #e7dfd4; }
+    .references { margin-bottom: 1.7rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: #e7eeeb; }
+    .references h2 { margin-bottom: .25rem; font-size: 1rem; letter-spacing: 0; }
+    .references p { color: #344d58; font-size: .9rem; max-width: 95ch; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; align-items: stretch; }
+    .shot { scroll-margin-top: 1rem; overflow: hidden; background: #fdfcf7; border-radius: 13px; border: 1px solid var(--line); box-shadow: 0 3px 14px #1a30410a; }
+    .shot:target { outline: 2px solid #287088; outline-offset: 3px; }
+    .shot-header { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; }
+    .index { color: #8a4832; }
+    .shot h3 { flex: 1; font-size: clamp(1rem, 2.1vw, 1.35rem); line-height: 1.15; letter-spacing: -.025em; }
+    .duration { color: var(--dim); flex: none; }
+    figure { background: #203c50; }
+    figure svg { display: block; width: 100%; height: auto; aspect-ratio: 16/9; font-family: system-ui, sans-serif; }
+    .frame-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem 1rem; border-bottom: 1px solid #e0e6e2; color: #435d69; }
+    .panel-status { color: #714531; background: #f5e7db; padding: .1rem .3rem; border-radius: 4px; }
+    dl { display: grid; gap: .48rem; padding: .85rem 1rem 1rem; }
+    dl div { display: grid; grid-template-columns: 6.6rem 1fr; gap: .6rem; }
+    dt { font-size: .77rem; font-weight: 750; color: #285069; }
+    dd { font-size: .88rem; color: #273f4c; line-height: 1.45; }
+    .bottom { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2.2rem; margin-top: 3rem; }
+    .bottom section { margin-top: 0; }
+    .bottom p + p { margin-top: 1rem; }
+    .bottom p, .bottom li { color: #314b57; font-size: .94rem; }
+    .bottom ul { margin: 0; padding-left: 1.2rem; }
+    .bottom li + li { margin-top: .82rem; }
+    .owner { padding: 1.05rem 1.2rem 1.2rem; background: #e7eeeb; border: 1px solid var(--line); border-radius: 12px; align-self: start; }
+    .owner h2 { font-size: 1.48rem; }
+    @media (min-width: 801px) {
+      .shot:last-child {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto 1fr;
+      }
+      .shot:last-child figure { grid-column: 1; grid-row: 1 / -1; }
+      .shot:last-child .shot-header, .shot:last-child .frame-meta, .shot:last-child dl { grid-column: 2; }
+      .shot:last-child dl { align-content: start; }
+    }
+    @media (max-width: 800px) {
+      .grid, .bottom { grid-template-columns: 1fr; }
+      .bottom { gap: 1.45rem; }
+    }
+    @media (max-width: 500px) {
+      .timeline span { display: none; }
+      .timeline a { justify-content: center; }
+      .timeline h2 { font-size: 1.4rem; }
+      dl div { grid-template-columns: 1fr; gap: .06rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      @page { margin: .48in; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .wrap { width: 100%; }
+      .hero .wrap, main { padding-block: 1rem; }
+      h1 { font-size: 2.8rem; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .shot, .references, .bottom section { break-inside: avoid; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="frame-assets" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#172e42"/><stop offset=".69" stop-color="#5e8796"/><stop offset="1" stop-color="#e8ad84"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".8" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#eff2e7"/><stop offset=".45" stop-color="#afcdd0"/><stop offset="1" stop-color="#517b92"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f4eade"/><stop offset=".55" stop-color="#bdcbd1"/><stop offset="1" stop-color="#738fa4"/>
+    </linearGradient>
+    <linearGradient id="phone-bg" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#27475c"/><stop offset="1" stop-color="#7895a2"/>
+    </linearGradient>
+    <pattern id="grain" width="34" height="20" patternUnits="userSpaceOnUse">
+      <path d="M1 16l9-3m12-10 5-2m-9 17 4-2" stroke="#eff7ef" stroke-width=".65" opacity=".35"/>
+    </pattern>
+    <g id="horns" fill="#4b3a36" stroke="#242833" stroke-width="2">
+      <path d="M-2-89C-8-109-24-110-24-129c8 15 26 14 30 33Z"/>
+      <path d="M10-91c2-18-7-21-3-35 7 14 15 12 15 34Z"/>
+      <path d="M-14-112l5-3m-1 9 5-2m23-2-5 2" fill="none" stroke="#b1846e" stroke-width="1.3"/>
+    </g>
+    <g id="head">
+      <use href="#horns"/>
+      <path d="M-4-76l-14-7-8-10 21 4 11-7 11 4 9 13 10 6-4 9-19 3-8 13-4-10-10-9Z" fill="#e9dbbc" stroke="#282933" stroke-width="2"/>
+      <path d="M26-79l10 6-4 6-7-4Z" fill="#323642"/>
+      <circle cx="16" cy="-83" r="2.1" fill="#1d2832"/>
+      <path d="M20-71q5 5 10 1" fill="none" stroke="#5b4140" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <g id="kit">
+      <path d="M-15-68q-14-4-19 8l-3 24q4 9 22 5l5-31Z" fill="#314653" stroke="#252c35" stroke-width="2"/>
+      <path d="M-17-69l20-2 14 15-1 22-8 6-26-4-7-16Z" fill="#d4744b" stroke="#322d38" stroke-width="2.5"/>
+      <path d="M-15-67l14 33m18-6-33 1m16-27 8 11-3 23" fill="none" stroke="#603e3e" stroke-width="3"/>
+      <path d="M5-65l10 8-3 8-9-10Z" fill="#efa571"/>
+      <rect x="-4" y="-41" width="8" height="5" rx="1" fill="#e1c5a6"/>
+    </g>
+    <g id="goat-hike">
+      <path d="M-13-32l-9 15-11 9 4 5 16-7L0-27M6-32l13 13-1 13 10 2 3-19-14-17" fill="#76504b" stroke="#282b36" stroke-width="2.5"/>
+      <path d="M-36-8l11-5 2 5-10 9-9-1Zm52 1 11 1 8 6-1 3-17-1Z" fill="#283949" stroke="#1e2631" stroke-width="2"/>
+      <path d="M-35 1l-1 3m6-7-1 5m48 0v3m9-2v3m5-3v3" stroke="#ccd6cd" stroke-width="1.3"/>
+      <use href="#kit"/>
+      <path d="M6-59l15 10 13-11 5 7-15 17L4-45" fill="#d4744b" stroke="#332e38" stroke-width="2"/>
+      <path d="M32-61l7-5 6 3-4 8-5 4Z" fill="#3a4653"/>
+      <use href="#head"/>
+    </g>
+    <g id="goat-up">
+      <path d="M-13-33l-2 15-5 16h12l8-18 3-8m1-5 7 17 2 14h12l-2-20-8-14" fill="#76504b" stroke="#272b36" stroke-width="2.5"/>
+      <path d="M-20-6h10l4 7h-18Zm33 0h11l5 7H12Z" fill="#273a49"/>
+      <use href="#kit"/>
+      <path d="M5-60l15 6 19-11 5 8-23 17-19-7" fill="#dd8050" stroke="#362f38" stroke-width="2"/>
+      <path d="M37-65l3-4 8 1 1 7-6 5Z" fill="#344658"/>
+      <use href="#head" transform="rotate(-12 2 -66)"/>
+    </g>
+    <g id="flag">
+      <path d="M0 0L4-106" stroke="#263b48" stroke-width="4" stroke-linecap="round"/>
+      <path d="M4-103c14-5 27 12 45 7l-9 15 10 9C29-67 20-82 3-78Z" fill="#cf6948"/>
+      <path d="M11-94c9 2 14 9 24 9" fill="none" stroke="#f5b288" stroke-width="1.5"/>
+    </g>
+    <g id="distant">
+      <path d="M0 213L56 168l48 10 61-64 41 18 60-89 30 47 32-14 60 46 66-25 49 43 50-30 87 54v109H0Z" fill="#4f727e"/>
+      <path d="M86 222l80-108 41 18 59-89 30 47 32-14 46 35-44-12-25 18-23-20-38 55-25-6-38 45-11-24Z" fill="#c4cfcb"/>
+      <path d="M266 43l7 45 26 34 29-46-32 14ZM165 114l-5 42 46-24Z" fill="#7d9aa3"/>
+      <path d="M366 210l88-113 49 43 50-30 87 54v20l-88-46-50 35-45-41-43 60Z" fill="#91a6ab"/>
+    </g>
+    <g id="crevasse">
+      <path d="M0 82l117-37 81 15 86-38 57 12 83-33 45 8 53-9-21 16-69 4-76 38-62-8-77 45-92-18L23 117Z" fill="#305d77"/>
+      <path d="M3 83l114-38 81 15 86-38 57 12 83-33 45 8 53-9-23 11-69 5-80 28-62-9-88 41-78-14L10 101Z" fill="#0c2439"/>
+      <path d="M30 104l92-39 83 14 84-40 63 10 80-30m-295 49 9 12m126-31 10 10m69-10 9 9" fill="none" stroke="#8db4c3" stroke-width="2.6"/>
+    </g>
+    <g id="cloudbank">
+      <path d="M0 73q32-29 69-20 39-25 91-8 32-24 83-17 60-33 111-8 49-18 95 9 45-15 95 0 42-18 96 10v167H0Z" fill="url(#cloud)"/>
+      <path d="M0 100q37-19 87-8 55-38 124-12 60-25 122-5 82-29 136-3 60-25 171 0v134H0Z" fill="#d9dddd" opacity=".72"/>
+      <path d="M0 152q71-33 126-17 64-33 141-6 74-38 159-17 55-24 112-5 51-21 102-9v108H0Z" fill="#a3b8c5" opacity=".6"/>
+      <path d="M0 172q66-16 115-8 45-19 92-10m75 16q47-18 86-12m69-28q76-12 152-10M54 99q52-13 78-10m278 2 54-12" fill="none" stroke="#eef0ea" stroke-width="2" opacity=".55"/>
+    </g>
+    <g id="glacier">
+      <rect width="640" height="360" fill="url(#sky)"/>
+      <circle cx="530" cy="76" r="42" fill="#f6c898" opacity=".82"/>
+      <use href="#distant"/>
+      <path d="M0 237l127-10 103-34 101 16 142-33 167 15v169H0Z" fill="url(#ice)"/>
+      <path d="M0 269l127-29 101-21 42 4 122-16 82-21 166 9-149 13-200 54-100-9L0 324Z" fill="#dde5df" opacity=".76"/>
+      <path d="M0 314l117-20 101 10 146-44 165-29 111-8-103 24-151 37-105 48-82 5-99-13-100 26Z" fill="#719bab" opacity=".63"/>
+      <path d="M0 246l121-12 108-32m74 105 78-24 191-39M19 333l94-18 79 11m177 4 80-33 91-29" stroke="#f0eee3" opacity=".65" stroke-width="2.4" fill="none"/>
+      <path d="M0 242l127-16 103-33 101 16 142-33 167 15v169H0Z" fill="url(#grain)"/>
+    </g>
+    <g id="phone-shell">
+      <rect x="221" y="22" width="198" height="320" rx="28" fill="#142331" stroke="#cfbba9" stroke-width="2.6"/>
+      <rect x="229" y="30" width="182" height="304" rx="22" fill="url(#phone-bg)"/>
+    </g>
+    <clipPath id="screen"><rect x="229" y="30" width="182" height="304" rx="22"/></clipPath>
+    <g id="map-art">
+      <rect x="229" y="30" width="182" height="304" fill="#597280"/>
+      <path d="M207 151l81-49 43 37 87-67 89 55-25 93-94 151-177-38Z" fill="#758f97"/>
+      <path d="M231 228l27-94 29-31 41 66-2-23 89-71-20 36 20 47-42 37-41 78-31-18-24 47Z" fill="#a5b4b3"/>
+      <path d="M238 178l20-44 29-31 4 36 23 19-24-11-19 16Zm84 23 18-65 75-61-22 44 13 24-30 19 1 27-34 20-10 30Z" fill="#d3d9d3"/>
+      <path d="M228 248l41-67 29-26 24 38-16 42 17 38-45 56m-21-37 32-50-4-36 20-32m30 123 15-60 33-38 20-49m-51 124 39-61 20-8" fill="none" stroke="#516f79" stroke-width="1.4" opacity=".8"/>
+      <path d="M234 321l38-26 31-22 30-68 37-25 34-30" fill="none" stroke="#dfe4dc" stroke-width="1.4" stroke-dasharray="3 4" opacity=".8"/>
+      <circle cx="295" cy="271" r="6" fill="#3999f8" stroke="#dceef8" stroke-width="2"/>
+    </g>
+    <g id="phone-chrome" fill="#f4f7fa">
+      <rect x="297" y="35" width="46" height="12" rx="6" fill="#142331"/>
+      <text x="242" y="50" font-size="10" font-weight="700">9:41</text>
+      <path d="M387 42l3 4 9-1v2l-9 2-3 4h-2l1-4-4-1v-2l4 1-1-5Z"/>
+      <rect x="291" y="324" width="58" height="2.6" rx="1.3" opacity=".9"/>
+    </g>
+    <g id="holding-hoof">
+      <path d="M0 360v-59l86-58 43-1 54-41 38 1 16 18-1 25-16 10-24-3-26 54-38 54Z" fill="#b85f46" stroke="#442f36" stroke-width="3"/>
+      <path d="M82 243l41-7 54-39 41-5 19 10 8 15-10 6 5 11-10 11-23-1-36 33-27 9Z" fill="#374957" stroke="#263542" stroke-width="2.5"/>
+      <path d="M208 210l22 10m-61 23 19-19 24 1M108 278l38 7" fill="none" stroke="#6e8793" stroke-width="2"/>
+      <path d="M50 292l31 68m-10-84 31 67" stroke="#df895f" stroke-width="3" opacity=".75"/>
+    </g>
+    <g id="tap-hoof">
+      <path d="M640 360H474l-47-39 56-63 56-11 101 37Z" fill="#c86c4e" stroke="#583a3e" stroke-width="3"/>
+      <path d="M491 274l-29-24-52 14-30 20-16 14 1 10 15 2 14-5 16 3 16-7 15 9 23 15Z" fill="#384a58" stroke="#233442" stroke-width="2.5"/>
+      <path d="M366 300l15 1 12-7m17-10 29-9 13 8" fill="none" stroke="#728895" stroke-width="2"/>
+    </g>
+    <g id="phone-set">
+      <rect width="640" height="360" fill="url(#phone-bg)"/>
+      <use href="#glacier" opacity=".56"/>
+      <path d="M0 103l242 91 171-17L640 65v126L423 244l-195 10L0 205Z" fill="#c2d3ce" opacity=".2"/>
+      <path d="M0 360v-66l210-56 215 13 215 46v63Z" fill="#324d60" opacity=".47"/>
+      <use href="#holding-hoof"/>
+      <use href="#phone-shell"/>
+    </g>
+    <g id="far-summit">
+      <rect width="640" height="360" fill="url(#sky)"/>
+      <path d="M0 184l79-27 35-34 47 47 35-28 65 36 50-15 87 25 67-44 61 25 48-39 66 41v94H0Z" fill="#6c8e9a"/>
+      <use href="#cloudbank" transform="translate(0 156)"/>
+      <path d="M159 292l67-43 53-44 25-10 23-28 17 18 11 1 46 48 68 50Z" fill="#7897a7"/>
+      <path d="M164 290l67-46 48-39 25-10 23-28 17 18 11 1 46 48-52-31-36-7-18 21-46 18-26 29Z" fill="#e3ddd0"/>
+      <path d="M327 167l4 26 19 12 51 29-46-48-11-1Z" fill="#a7bbc0"/>
+      <use href="#cloudbank" transform="translate(0 208)" opacity=".88"/>
+      <use href="#goat-up" transform="translate(321 174) scale(.17)"/>
+      <use href="#flag" transform="translate(334 172) scale(.2)"/>
+    </g>
+    </defs>
+  </svg>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Launch storyboard · Big Berlin Hack</p>
+      <h1>SUMMIT</h1>
+      <p class="logline">A mountain goat in a rust-orange mountaineering suit spots an open crevasse, checks it offline, and follows a different line to a summit barely above the clouds. Keep the crevasse, the camera preview, and the map marker aligned across the cuts. The cut from phone to ridge compresses the travel time.</p>
+      <p class="hero-meta">
+        <strong>22.0 seconds · 9 shots · 16:9</strong>
+        <span>Distil Labs “Going Offline”</span>
+        <span>Due Sun 29 Nov 2026 · 14:00 Berlin</span>
+      </p>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="timeline" aria-label="Shot timeline">
+      <header>
+        <h2>Timeline</h2>
+        <p class="time">0:00.0 → 0:22.0</p>
+      </header>
+      <ol>
+        <li><a href="#shot-01" style="--slots:4" aria-label="Shot 01, Across the glacier, 2 seconds"><b>01</b><span>2s</span></a></li>
+        <li><a href="#shot-02" style="--slots:4" aria-label="Shot 02, The break in the ice, 2 seconds"><b>02</b><span>2s</span></a></li>
+        <li><a href="#shot-03" style="--slots:4" aria-label="Shot 03, Phone out, 2 seconds"><b>03</b><span>2s</span></a></li>
+        <li><a href="#shot-04" style="--slots:5" aria-label="Shot 04, Take the photo, 2.5 seconds"><b>04</b><span>2.5s</span></a></li>
+        <li><a href="#shot-05" style="--slots:8" aria-label="Shot 05, A different line, 4 seconds"><b>05</b><span>4s</span></a></li>
+        <li><a href="#shot-06" style="--slots:7" aria-label="Shot 06, Up to the crest, 3.5 seconds"><b>06</b><span>3.5s</span></a></li>
+        <li><a href="#shot-07" style="--slots:4" aria-label="Shot 07, Plant the flag, 2 seconds"><b>07</b><span>2s</span></a></li>
+        <li><a href="#shot-08" style="--slots:4" aria-label="Shot 08, The valley answers, 2 seconds"><b>08</b><span>2s</span></a></li>
+        <li><a href="#shot-09" style="--slots:4" aria-label="Shot 09, Title over the clouds, 2 seconds"><b>09</b><span>2s</span></a></li>
+      </ol>
+    </nav>
+    <aside class="references" aria-labelledby="references">
+      <h2 id="references">Phone and title references</h2>
+      <p>The repo brief and team note use <strong>SUMMIT</strong>. This is the working title pending owner confirmation. No native SwiftUI screens or approved mockups were found in the checked-out or fetched Git refs. The phone previews are <strong>placeholders</strong> based on the terrain branch at <code>f3834d0</code>: shaded Zermatt terrain, dark translucent rounded cards, an SLF bulletin card, and a cyan proposed route. Swap in recordings from the iPhone build when available. The camera hazard flow is a stretch feature, so use these shots as a concept preview until the team verifies the flow on the phone. <a href="../../context/BRIEF.md">Project brief</a> · <a href="../../context/CONTRACT.md">Camera and routing contract</a> · <a href="https://github.com/nicholasportelli09/big-berlin-hack/tree/f3834d0/terrain">Terrain reference</a>.</p>
+    </aside>
+    <section aria-labelledby="shot-list">
+      <h2 id="shot-list">Shot list</h2>
+      <div class="grid">
+        <article class="shot" id="shot-01">
+        <div class="shot-header">
+          <span class="index">01</span>
+          <h3>Across the glacier</h3>
+          <span class="duration">2.0 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-01">
+            <title id="frame-01">A small orange-clad goat hikes from left to right across an open glacier, with the ridge ahead.</title>
+            <use href="#glacier"/>
+        <path d="M25 335q93-41 198-43l94-24" fill="none" stroke="#526f7e" stroke-width="2" stroke-dasharray="2 13" stroke-linecap="round"/>
+        <ellipse cx="207" cy="298" rx="45" ry="7" fill="#264f68" opacity=".35"/>
+        <use href="#goat-hike" transform="translate(194 292) scale(.88)"/>
+        <path d="M130 241l-35 7m48 10-26 5" stroke="#f1efe3" stroke-width="2" opacity=".72"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:00.0–0:02.0</time></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Low wide tracking shot, 24 mm feel. Travel left to right alongside the goat.</dd></div>
+          <div><dt>Action</dt><dd>A horned mountain goat in a rust-orange suit, harness, pack, and crampons hikes uphill across blue ice. Set the ridge in the distance and leave space ahead.</dd></div>
+          <div><dt>Sound</dt><dd>Crampon crunch, fabric rustle, and cold wind. A single low note enters.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-02">
+        <div class="shot-header">
+          <span class="index">02</span>
+          <h3>The break in the ice</h3>
+          <span class="duration">2.0 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-02">
+            <title id="frame-02">Over the goat’s shoulder, a dark crevasse with blue ice walls cuts across the glacier.</title>
+            <use href="#glacier"/>
+        <use href="#crevasse" transform="translate(125 164) scale(1.01)"/>
+        <path d="M0 360v-64q62-54 142-47 21 11 38 42l23 69Z" fill="#bd664f" stroke="#303441" stroke-width="3"/>
+        <path d="M0 360v-74l38-12 54 20 12 66Z" fill="#2e4354" stroke="#2c3341" stroke-width="2"/>
+        <path d="M87 272l45 88m-15-99 57 99" stroke="#684d49" stroke-width="9"/>
+        <use href="#head" transform="translate(116 330) rotate(-9) scale(1.48)"/>
+        <path d="M191 297l47-17 48 1m80 28 65-32 54-7" fill="none" stroke="#e8eee4" stroke-width="2.5" opacity=".8"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:02.0–0:04.0</time></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Over the shoulder, 40 mm feel. Ease forward as focus moves from the horns to the ice.</dd></div>
+          <div><dt>Action</dt><dd>He stops short. A clearly visible dark zigzag with blue ice walls cuts across his line. His eyes follow the crack to the right.</dd></div>
+          <div><dt>Sound</dt><dd>The last footstep stops. Leave wind in the gap, with a dry ice tick.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-03">
+        <div class="shot-header">
+          <span class="index">03</span>
+          <h3>Phone out</h3>
+          <span class="duration">2.0 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-03">
+            <title id="frame-03">Two split hooves hold and tap a phone showing SUMMIT’s map home placeholder.</title>
+            <use href="#phone-set"/>
+        <g clip-path="url(#screen)">
+          <use href="#map-art"/>
+          <rect x="239" y="62" width="162" height="47" rx="12" fill="#0e141c" fill-opacity=".92"/>
+          <rect x="248" y="71" width="27" height="28" rx="7" fill="#efb765"/>
+          <text x="261.5" y="90" text-anchor="middle" fill="#182230" font-size="15" font-weight="800">2</text>
+          <text x="282" y="81" fill="#f4f7fa" font-size="12" font-weight="750">Avalanche bulletin</text>
+          <text x="282" y="96" fill="#d0dbe3" font-size="10">SLF · Zermatt</text>
+          <rect x="242" y="122" width="49" height="18" rx="9" fill="#0e141c" fill-opacity=".9"/>
+          <text x="266.5" y="134" fill="#e5f4f5" text-anchor="middle" font-size="10">Offline</text>
+          <text x="278" y="218" fill="#fff" font-size="12" font-weight="700" paint-order="stroke" stroke="#38525c" stroke-width="2">Zermatt</text>
+          <rect x="283" y="277" width="101" height="31" rx="16" fill="#0e141c" stroke="#30d5ff"/>
+          <path d="M296 286h4l2-2h5l2 2h4v11h-17Z" fill="none" stroke="#30d5ff" stroke-width="1.5"/>
+          <circle cx="304.5" cy="291" r="2.4" fill="none" stroke="#30d5ff"/>
+          <text x="320" y="297" fill="#f4f7fa" font-size="12" font-weight="700">Camera</text>
+        </g>
+        <use href="#phone-chrome"/>
+        <use href="#tap-hoof" transform="translate(2 10)"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:04.0–0:06.0</time><span class="panel-status">UI placeholder</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>65 mm close-up. Follow the phone out of his chest pocket, then settle square to the screen.</dd></div>
+          <div><dt>Action</dt><dd>His gloved split hoof lifts the phone. A second hoof taps the app icon and reaches for the camera button. Keep the contact below the map HUD.</dd></div>
+          <div><dt>Phone · placeholder</dt><dd>SUMMIT opens on the 3D Zermatt map. Show a dark avalanche bulletin card, an airplane/offline indicator, and a large camera button.</dd></div>
+          <div><dt>Sound</dt><dd>Zipper pull, glove drag, two soft taps.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-04">
+        <div class="shot-header">
+          <span class="index">04</span>
+          <h3>Take the photo</h3>
+          <span class="duration">2.5 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-04">
+            <title id="frame-04">The same crevasse fills the phone viewfinder as a hoof reaches for the shutter.</title>
+            <use href="#phone-set"/>
+        <g clip-path="url(#screen)">
+          <use href="#glacier" transform="translate(212 15) scale(.52 .79)"/>
+          <use href="#crevasse" transform="translate(199 163) scale(.45 .72)"/>
+          <path d="M252 115v-13h14m107 0h14v13m-135 92v13h14m107 0h14v-13" fill="none" stroke="#f1f7fa" stroke-width="1.45" stroke-linecap="round"/>
+          <path d="M313 162h14m-7-7v14" stroke="#fff" stroke-width="1.2" opacity=".8"/>
+          <path d="M229 257h182v77H229Z" fill="#111b25" fill-opacity=".9"/>
+          <circle cx="320" cy="290" r="20" fill="none" stroke="#e8f4f5" stroke-width="2"/>
+          <circle cx="320" cy="290" r="15" fill="#e8f4f5"/>
+        </g>
+        <use href="#phone-chrome"/>
+        <use href="#tap-hoof" transform="translate(-41 -7)"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:06.0–0:08.5</time><span class="panel-status">UI placeholder</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Locked over-the-hoof insert, 75 mm feel. Match the position of the phone from shot 03; keep the real ice soft behind it.</dd></div>
+          <div><dt>Action</dt><dd>Freeze the composition as the hoof presses the shutter. The same black zigzag and blue wall sit inside the camera frame.</dd></div>
+          <div><dt>Phone · placeholder</dt><dd>Full-bleed camera preview, framing guides, and a circular shutter. After the press, hold the captured frame with “Checking photo offline…”. Cut on the check to compress the wait for the pitch.</dd></div>
+          <div><dt>Sound</dt><dd>Short shutter click. Wind drops slightly under the check.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-05">
+        <div class="shot-header">
+          <span class="index">05</span>
+          <h3>A different line</h3>
+          <span class="duration">4.0 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-05">
+            <title id="frame-05">The locked phone close-up shows Possible crevasse, Go around, and a cyan route bending around an amber marker.</title>
+            <use href="#phone-set"/>
+        <g clip-path="url(#screen)">
+          <use href="#map-art"/>
+          <rect x="239" y="61" width="162" height="61" rx="12" fill="#0e141c" fill-opacity=".96"/>
+          <path d="M254 76l7 13h-14Z" fill="#efb765"/>
+          <path d="M254 80v4m0 2v1" stroke="#302630" stroke-width="1.2"/>
+          <text x="267" y="86" fill="#f4f7fa" font-size="14" font-weight="800">Possible crevasse</text>
+          <text x="247" y="106" fill="#efb765" font-size="12" font-weight="750">Go around</text>
+          <rect x="350" y="96" width="43" height="17" rx="8.5" fill="#253646"/>
+          <text x="371.5" y="108" text-anchor="middle" font-size="9" fill="#eff6f5">Offline</text>
+          <ellipse cx="319" cy="190" rx="26" ry="17" fill="#bb6a45" fill-opacity=".55" stroke="#f3ad67" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M300 190l15-6 7 6 16-7" stroke="#f9ca80" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M295 239l5-16 29-11 26-14 8-22-14-15 7-14 16-7" fill="none" stroke="#284757" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M295 239l5-16 29-11 26-14 8-22-14-15 7-14 16-7" fill="none" stroke="#30d5ff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="295" cy="239" r="5" fill="#3999f8" stroke="#dceef8" stroke-width="1.5"/>
+          <circle cx="372" cy="140" r="3.5" fill="#e9fafb" stroke="#30d5ff" stroke-width="1.4"/>
+          <rect x="239" y="251" width="162" height="63" rx="12" fill="#0e141c" fill-opacity=".95"/>
+          <text x="248" y="270" fill="#30d5ff" font-size="13" font-weight="750">Suggested route</text>
+          <text x="248" y="287" fill="#f0d5aa" font-size="10">
+            <tspan x="248">Check conditions</tspan><tspan x="248" dy="13">before proceeding</tspan>
+          </text>
+        </g>
+        <use href="#phone-chrome"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:08.5–0:12.5</time><span class="panel-status">UI placeholder</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Locked, nearly square phone insert, 85 mm feel. Keep the screen tall and glare-free through the full read.</dd></div>
+          <div><dt>Action</dt><dd>Give “Possible crevasse” the first two seconds. Bring up the cyan line around the amber marker over the next half-second. Hold the full result for the remaining 1.5 seconds.</dd></div>
+          <div><dt>Phone · placeholder</dt><dd>One combined result and reroute view. The card reads “Possible crevasse” / “Go around”. The terrain app proposes a cyan detour around the marked area under “Suggested route”, with “Check conditions before proceeding” visible. Preserve the airplane/offline indicator.</dd></div>
+          <div><dt>Sound</dt><dd>One subdued result tone. Add a restrained rising note as the route appears.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-06">
+        <div class="shot-header">
+          <span class="index">06</span>
+          <h3>Up to the crest</h3>
+          <span class="duration">3.5 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-06">
+            <title id="frame-06">The goat climbs a curving snow ridge toward a tiny summit lip above dense clouds.</title>
+            <rect width="640" height="360" fill="url(#sky)"/>
+        <circle cx="510" cy="80" r="45" fill="#ffce99" opacity=".94"/>
+        <use href="#cloudbank" transform="translate(0 141)"/>
+        <path d="M0 360v-45l161-26 152-105 70-16 52-42 33 28 31 61 77 90 64 55Z" fill="#6d8fa4"/>
+        <path d="M0 360v-45l161-26 152-105 70-16 52-42 33 28 31 61-65-38-40 4-72 27-103 108-85 44Z" fill="url(#ice)"/>
+        <path d="M68 351q69-36 105-36l106-70 54-31 51-33" fill="none" stroke="#748e9d" stroke-width="2.5" stroke-dasharray="2 11" stroke-linecap="round"/>
+        <path d="M154 324l92-52 73-54 65-34 50-41" fill="none" stroke="#eef1e6" stroke-width="7" stroke-linecap="round"/>
+        <use href="#goat-hike" transform="translate(368 192) rotate(-10) scale(.63)"/>
+        <path d="M435 126l6 22 28 26 30 41-31-61Z" fill="#a3b9be"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:12.5–0:16.0</time></div>
+        <dl>
+          <div><dt>Camera</dt><dd>28 mm wide follow shot. Track up behind him and crane gently as he tops out.</dd></div>
+          <div><dt>Action</dt><dd>Match-cut the cyan bend to the curve of a snow ridge. He climbs up and right along the new line, then steps onto a tiny summit lip just above a dense cloud deck. He throws his head back and grins.</dd></div>
+          <div><dt>Sound</dt><dd>Two close boot crunches and a short musical lift as the clouds come into view.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-07">
+        <div class="shot-header">
+          <span class="index">07</span>
+          <h3>Plant the flag</h3>
+          <span class="duration">2.0 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-07">
+            <title id="frame-07">A low view shows the smiling goat planting a rust-orange pennant pole into the summit snow.</title>
+            <rect width="640" height="360" fill="url(#sky)"/>
+        <circle cx="475" cy="105" r="60" fill="#ffcb91" opacity=".88"/>
+        <use href="#cloudbank" transform="translate(0 252)"/>
+        <path d="M0 360v-37l127-15 91-20 86 10 88-14 81 18 167 36v22Z" fill="url(#ice)"/>
+        <path d="M0 326l127-18 91-20 86 10 88-14 81 18-80-9-86 17-90-12-100 22Z" fill="#f0ebe0"/>
+        <ellipse cx="340" cy="301" rx="105" ry="9" fill="#687e8b" opacity=".52"/>
+        <use href="#goat-up" transform="translate(286 292) scale(1.53)"/>
+        <use href="#flag" transform="translate(361 295) scale(1.65)"/>
+        <path d="M363 200l-10-5-10 4 2 9 12 3 6-2Z" fill="#344658" stroke="#293743" stroke-width="2"/>
+        <path d="M356 301l-13 9m23-10 15 4m-13-12 10-3" stroke="#f8f2e5" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:16.0–0:18.0</time></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Low medium shot, 45 mm feel. Hold the goat against the sky with snow visible under the pole.</dd></div>
+          <div><dt>Action</dt><dd>He pulls a rolled pennant from his pack and drives the pole into the summit snow. The small rust-orange flag snaps open.</dd></div>
+          <div><dt>Sound</dt><dd>Cloth snap and a compact snow thump.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-08">
+        <div class="shot-header">
+          <span class="index">08</span>
+          <h3>The valley answers</h3>
+          <span class="duration">2.0 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-08">
+            <title id="frame-08">The camera pulls back over the cloud-filled valley as the tiny goat bleats by the planted flag.</title>
+            <use href="#far-summit"/>
+        <path d="M347 150q20-15 43-14m-44 12q32-26 68-23m-68 21q44-36 99-29" fill="none" stroke="#f8e2bf" stroke-width="1.5" stroke-linecap="round" opacity=".73"/>
+        <path d="M96 261l-28 12m484-15 30 12" fill="none" stroke="#e0e6df" stroke-width="1.2" opacity=".7"/>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:18.0–0:20.0</time></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Begin on the planted flag and goat; dolly back and up into an 18 mm-feel valley wide. Leave open sky for the title.</dd></div>
+          <div><dt>Action</dt><dd>Beside the flag, he looks out across the valley and throws his head up to bleat. The summit shrinks to a point above the cloud sea.</dd></div>
+          <div><dt>Sound</dt><dd>One unmistakable goat bleat, followed by quieter echoes across the valley. Duck the score under the call.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-09">
+        <div class="shot-header">
+          <span class="index">09</span>
+          <h3>Title over the clouds</h3>
+          <span class="duration">2.0 s</span>
+        </div>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-09">
+            <title id="frame-09">The word SUMMIT fades in over the distant goat, pennant, and cloud sea.</title>
+            <use href="#far-summit"/>
+        <text x="323" y="124" text-anchor="middle" fill="#fff4e1" font-size="62" font-weight="850" letter-spacing="9">SUMMIT</text>
+          </svg>
+        </figure>
+        <div class="frame-meta"><time>0:20.0–0:22.0</time></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Carry the same wide shot into a gentle settle. Keep the summit below the title.</dd></div>
+          <div><dt>Action</dt><dd>Fade <strong>SUMMIT</strong> into the negative space over 0.5 s. Hold for 1.5 s, then cut to the pitch.</dd></div>
+          <div><dt>Sound</dt><dd>Wind and the final echo fade into a short resolved chord.</dd></div>
+        </dl>
+      </article>
+      </div>
+    </section>
+    <div class="bottom">
+      <section aria-labelledby="production">
+        <h2 id="production">3D tool: three.js vs Blender</h2>
+        <p><strong>Use Blender with Eevee for the pitch opener.</strong> Build one stylized alpine set, reuse it across cuts, and keyframe a pre-rigged goat. Start with the phone insert and a one-second cloud/crest test. Use modeled tufts on the face and horns, opaque rough snow, blue ice faces, and layered cloud cards or one shallow volume. Keep the crest just above the cloud plane. Composite flat phone recordings or renders into the screen with four-corner placement, keeping a foreground hoof mask above the UI. For the 22-second cut at 24 fps, budget 528 frames at 1080p. Time the cloud-heavy test and use cloud cards or lower samples if it misses the available window. Export an H.264 MP4 with stereo audio for the pitch edit. If the same clip is wanted in the app, bundle that file for offline playback. <a href="https://docs.blender.org/manual/en/latest/render/eevee/index.html">Blender Eevee</a> · <a href="https://docs.blender.org/manual/en/latest/compositing/types/tracking/plane_track_deform.html">Blender plane tracking composite</a>.</p>
+        <p><strong>Use three.js if an interactive app scene is the deliverable or the team already has a scene and animated goat GLB ready.</strong> The existing web terrain can supply mountain geometry. Bake the goat animation and fur tufts or cards into the asset. Use lightweight snow/ice materials and billboard cloud layers for iPhone; test cloud overlap and frame pacing early. Use textures for the phone or composite the flat inserts afterward. The scene draws in real time, while a pitch video still needs a stable 24 fps capture, encoding, and sound mix. In-app use needs bundled assets and device testing in the offline WKWebView. <a href="https://threejs.org/docs/pages/GLTFLoader.html">three.js GLTFLoader</a> · <a href="https://threejs.org/docs/pages/AnimationMixer.html">three.js AnimationMixer</a>.</p>
+        <p><strong>Assets either way</strong> — A licensed or team-owned goat mesh and rig with climb, stop, phone grip/tap, flag plant, and bleat poses; suit, pack, harness, crampons, phone and pennant; one glacier mesh with a crevasse, a short crest, snow/ice materials, and layered clouds; approved iPhone screen captures or labeled concept plates; cleared music, wind, crunch, shutter, flag, and goat bleat with echo; approved wordmark.</p>
+      </section>
+      <section class="owner" aria-labelledby="questions">
+        <h2 id="questions">Open questions for the owner</h2>
+        <ul>
+          <li>Is <strong>SUMMIT</strong> the final on-screen name and wordmark, including casing?</li>
+          <li>Is the stylized orange-suited mountain goat approved, and is there a ready-to-use rig or mascot asset?</li>
+          <li>Who can supply final iPhone recordings of home, camera, hazard and reroute? If the camera flow misses the deadline, should the pitch label this sequence as a concept preview?</li>
+          <li>Which music and goat bleat are cleared, and can the bleat lead the mix?</li>
+          <li>Is this a 16:9 pitch opener only, or should the edit also be framed for an in-app crop?</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
