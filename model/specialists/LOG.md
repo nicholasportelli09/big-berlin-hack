@@ -313,3 +313,9 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   1.0; 96 modules matched per adapter). `eval_mlx.py` reuses eval_llama.py's test sets and scoring; three
   processes in parallel (router + e2e base; knowledge, controller, emergency; vision + e2e tuned). MLX describer
   (mlx-community/Qwen3.5-0.8B-4bit, 622 MB, mlx-vlm) on the 25 photos: `vision/describe_mlx.py`.
+- 2026-11-28 18:32: MLX lift (eval_mlx.py, mlx-community/Qwen3.5-2B-4bit + the five PEFT adapters as PEFTRemap.swift
+  loads them): router 0.435 -> 0.976, controller 0.549 -> 0.939, emergency 0.174 -> 0.783, knowledge 0.531 -> 0.870,
+  vision 0.212 -> 0.880; end to end 0.236 -> 0.870 (team 20/50 -> 47/50). Tuned scores match llama.cpp within a
+  few rows (router identical); the untrained MLX 4-bit base is weaker (checked: its misses are real, e.g. invented
+  trace_route arguments, not parser errors). MLX describer (0.8B 4-bit, structured prompt): 7/25 (llama.cpp Q8: 9/25);
+  a first run used a stale checklist prompt from this worktree, fixed by merging main.

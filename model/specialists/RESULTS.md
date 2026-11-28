@@ -28,6 +28,25 @@ End to end by group (untrained -> fine-tuned):
 
 Vision interpreter by group (untrained -> fine-tuned): real hazard photos through the 0.8B describer **6/50 -> 21/50** (capped by the describer); generated photo descriptions **62/191 -> 188/191**.
 
+## The same models on MLX (the app's other runtime)
+
+mlx-community/Qwen3.5-2B-4bit (1.6 GB) with the same five distil adapters loaded as-is, the way SummitCore's
+`PEFTRemap.swift` does (`eval_mlx.py`; same test sets, prompts and scoring, temperature 0, measured on the Mac).
+
+| Model | Untrained (MLX 4-bit) | **Fine-tuned (MLX)** | llama.cpp fine-tuned, for comparison |
+|---|---|---|---|
+| Router | 0.435 | **0.976** | 0.976 |
+| Controller | 0.549 | **0.939** | 0.976 |
+| Emergency | 0.174 | **0.783** | 0.826 |
+| Knowledge | 0.531 | **0.870** | 0.906 |
+| Vision interpreter | 0.212 | **0.880** | 0.867 |
+| **End to end** | **0.236** | **0.870** | 0.904 |
+
+On MLX the team's 50 go from 20/50 to 47/50. The untrained MLX 4-bit base is weaker than llama.cpp's Q4_K_M, so the
+lift is larger on MLX; the fine-tuned scores are within a few rows of llama.cpp's (MLX's plain 4-bit keeps no
+weights at higher precision, Q4_K_M does). The 0.8B describer on MLX (4-bit, mlx-vlm) names the right hazard shape
+in 7/25 photos (llama.cpp 8-bit: 9/25).
+
 ## How it was measured
 
 - **Same runtime as the phone:** llama.cpp b12359; one Qwen3.5-2B base quantized to Q4_K_M (1.28 GB); each
