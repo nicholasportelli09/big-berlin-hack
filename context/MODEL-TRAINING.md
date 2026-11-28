@@ -64,9 +64,23 @@ Built on main 5a32d9b by the cloud Claude for upgrades 1, 2 and 5. Not merged. I
   team's frozen 50 keep their own score next to the old base numbers.
 - `context/CONTRACT.md` and `context/DECISIONS.md` lines for 13 tools and two calls.
 
-**Not in it, you must do:** port your v2 rules (`make_jd_v2.py`) into `TASK_DESCRIPTION` in `build_distil.py`
-(it starts from v1); upgrades 3 and 4; read 20 rows of each new seed file before you trust them. To use it:
-`git merge origin/lane/model-upgrade` into `lane/model` (conflicts in `context/*.md`: keep both sides).
+**Upgrades 3 and 4 are done too, on branch `lane/model-lang`** (built on top of `lane/model-upgrade` by Claude on
+Wiktor's Mac, 28 Nov; not merged):
+- `model/seed/lang_train.jsonl` / `lang_test.jsonl`: 49 / 33 rows (German 21/14, French 18/12, Italian 10/7; Wiktor
+  asked for Italian too) covering all 13 tools, two-command sentences, emergencies and no-tool cases (group `lang`).
+- `TASK_DESCRIPTION` rule 1 made multilingual (enum values and the no-tool reply stay English); `config.yaml`
+  gets a `language` mutator `[5,2,2,1]`, a "garbled place name" speech value (real whisper errors: "hunley heart",
+  "wörn-lehwütte", "horneux", "orli") and validator reason (11).
+- `model/real_speech/`: 41 recording prompts, `make_test.py` (whisper.cpp multilingual base, or WhisperKit
+  transcripts as CSV) → `model/seed/recorded_test.jsonl` (group `recorded`), and a README with the recording
+  protocol. A smoke test with macOS voices showed place names are where speech recognition breaks.
+- `build_distil.py` reads the `lang_` and `recorded_` files: 403 train / 282 test, builds clean.
+
+**Still yours:** port your v2 rules (`make_jd_v2.py`) into `TASK_DESCRIPTION` in `build_distil.py` (it starts from
+v1, plus the multilingual rule 1); read 20 rows of each new seed file before you trust them; get the recordings
+made. To use both: `git merge origin/lane/model-lang` into `lane/model` (it already contains `lane/model-upgrade`;
+conflicts in `context/*.md`: keep both sides). The "how" sections below for upgrades 3 and 4 describe what the
+branch does.
 
 ### Upgrade 3: German and French (how)
 
