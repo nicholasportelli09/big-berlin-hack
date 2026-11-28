@@ -7,7 +7,8 @@
 #
 # Environment: SUMMIT_DEVICE, SUMMIT_TEAM (required: your Apple Developer team ID), SUMMIT_BUNDLE_ID (default app.summit.alpine, the
 # SUMMIT app's slot), SUMMIT_MODELS_DIR (default ~/summit-assets/models/summit), SUMMIT_SKIP_BUILD=1,
-# SUMMIT_SKIP_INSTALL=1, SUMMIT_CONFIG=<summit-models.json to use instead of the bundled one>.
+# SUMMIT_SKIP_INSTALL=1, SUMMIT_CONFIG=<summit-models.json to use instead of the bundled one>,
+# SUMMIT_MODE=-snapshot-check (snapshot answers against fresh ones instead of the benchmark).
 set -eu
 
 BENCH=$(cd "$(dirname "$0")" && pwd)
@@ -109,7 +110,7 @@ for ENGINE in $ENGINES; do
     OUTPUT="$ENGINE-$(date +%Y%m%d-%H%M%S).json"
     echo "running $ENGINE on the phone (report $OUTPUT)"
     xcrun devicectl device process launch --device "$SUMMIT_DEVICE" --terminate-existing --console \
-        "$BUNDLE_ID" -- -summit-core-bench -engine "$ENGINE" -output "$OUTPUT" $CONFIG_ARGS || true
+        "$BUNDLE_ID" -- -summit-core-bench -engine "$ENGINE" -output "$OUTPUT" $CONFIG_ARGS ${SUMMIT_MODE:-} || true
     if ! xcrun devicectl device copy from --device "$SUMMIT_DEVICE" --domain-type appDataContainer \
         --domain-identifier "$BUNDLE_ID" --source "Documents/SummitCoreBench/$OUTPUT" \
         --destination "$RESULTS/$OUTPUT" >/dev/null; then
@@ -117,6 +118,7 @@ for ENGINE in $ENGINES; do
         FAILED="$FAILED $ENGINE"
         continue
     fi
-    python3 -I "$BENCH/summarize.py" "$RESULTS/$OUTPUT"
+    if [ -z "${SUMMIT_MODE:-}" ]; then python3 -I "$BENCH/summarize.py" "$RESULTS/$OUTPUT"
+    else python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["engine"], "snapshot check:", r["identical"], "of", r["total"], "identical"); [print("  DIFF", x["role"], x["input"], repr(x["with_snapshot"][:80]), repr(x["fresh"][:80])) for x in r["rows"] if not x["identical"]]' "$RESULTS/$OUTPUT"; fi
 done
 test -z "$FAILED" || { echo "no report for:$FAILED" >&2; exit 1; }
