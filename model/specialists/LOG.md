@@ -23,6 +23,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | R2 | Dataset (filtered upload) | 7a23b3b6-17b4-458c-a17d-f0756140e3da | router | full-1 (1,500 generated on R1) filtered: 1,958 train kept of 1,958 | 0.48 | done |
 | E2 | Dataset (filtered upload) | 445b815e-51d4-4d70-a933-cc12335387de | emergency | full-1 (1,500 generated on E1) filtered: 1,466 kept of 1,555 (89 text answers dropped) | 8.38 | done |
 | C2 | Dataset (filtered upload) | eaa49fe0-e32a-4f5e-9f46-f0dee94ffc95 | controller | full-1 (1,500 generated on C1) filtered: 1,650 kept of 1,653 (3 text answers dropped) | 22.21 | done |
+| R3 | Dataset (filtered upload) | 2635ffd4-f95f-4b4e-b0d7-9521cc264c76 | router | R2 + aimed top-up-1 (544 new rows on R2), 2,502 rows, none dropped | 0.22 | done |
 | K0 | Dataset (upload) | 681351b1-5f2e-4913-9bd9-4502ee84b363 | knowledge | 264 train / 192 test, 7 tools, v1 (on Wiktor's account; re-upload on the knowledge account) | 0 | done |
 
 ## Prices (dry runs, 28 Nov 13:35)
@@ -142,7 +143,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   Hedge: Qwen3.5-0.8B versions of router / emergency / controller queued on R2 / E2 / C2 (`it1-0.8B`), the
   fallback if the 2B stack doesn't fit or is too slow on the phone. "iPhone aristé" (iPhone 16 Pro) is paired
   with this Mac (Xcode 26.6, iOS SDK 26.5) but was unavailable at 15:50.
-- 2026-11-28 16:05: Wiktor's account now accepts several jobs at once (the one-job limit lifted once the
+- 2026-11-28 15:52: Wiktor's account now accepts several jobs at once (the one-job limit lifted once the
   credits landed). Knowledge teacher round 1 (v1): 0.943 / 0.958 (mean 0.95, noise ±0.01). Misses: get_gear_fix
   with a problem the user never stated (3 rows per run); a bad feeling about the tour and a guard dog on the
   path -> fixed sentence (label: hazard other); "where do we stand so stones don't hit us" -> get_my_position;
@@ -150,3 +151,5 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   monoxide); debatable: a sagging line in glacier snow as snow_bridge (label crevasse), a split bottle as damaged
   (label broken). Job description v2 adds one rule set for these (no test row quoted); round 2 (2 runs,
   $13.54) running in parallel.
+- 2026-11-28 15:55: knowledge round 2 run 1 (v2) = 0.974 (v1 mean 0.95). Router top-up-1 ($0.22): 544 new rows,
+  nothing to filter -> R3; router it2 training on R3 started (runs in parallel with the other jobs).
