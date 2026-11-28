@@ -72,7 +72,10 @@ import Testing
             let text = argument.text.trimmingCharacters(in: .whitespacesAndNewlines)
             let value: Any
             switch tool?.parameters[argument.key]?.kind {
-            case .boolean: value = ["true", "True"].contains(text) ? true : (["false", "False"].contains(text) ? false : text)
+            case .boolean:
+                if ["true", "True"].contains(text) { value = true }
+                else if ["false", "False"].contains(text) { value = false }
+                else { value = text }
             case .integer: value = Int(text) ?? text
             default: value = text
             }
@@ -83,8 +86,8 @@ import Testing
 
     /// Drops the arguments equal to their schema default, then sorts keys.
     static func canonical(name: String, arguments: [String: Any], tools: JSONValue) -> String {
-        let properties = tools.arrayValue?.first { $0["function"]?["name"]?.stringValue == name }?
-            ["function"]?["parameters"]?["properties"]
+        let definition = tools.arrayValue?.first(where: { $0["function"]?["name"]?.stringValue == name })
+        let properties = definition?["function"]?["parameters"]?["properties"]
         let kept = arguments.filter { key, value in
             guard let fallback = properties?[key]?["default"] else { return true }
             return "\(Self.plain(fallback))" != "\(value)"
