@@ -151,7 +151,9 @@ async function main() {
       if (bare) return tell('route', r);
       $('nav').setAttribute('aria-pressed', String(!!r));
       sheet.setRoute(r);
-      if (r && document.body.dataset.mode === 'map') sheet.open('routes', 'half');
+      // Traced lines show as numbered buttons on the map (the map stays in view); a stored route opens its notes.
+      if (r?.kind === 'traced') { if (sheet.state !== 'peek' && !sheet.editing) sheet.set('peek'); }
+      else if (r && document.body.dataset.mode === 'map') sheet.open('routes', 'half');
     },
     onBulletin: (h) => { if (bare) return tell('bulletin', { here: h, bulletin: summit.bulletinInfo() }); sheet.setHere(h); sheet.open('bulletin', 'half'); },
     onEmergency: (v) => (bare ? tell('emergency', v) : emergency.open(v)),

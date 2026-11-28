@@ -371,6 +371,116 @@ struct WhereTo: View {
     }
 }
 
+/// The traced lines as numbered round buttons on the map's left edge, so the map stays in view. A tap brings that
+/// line's card up from the bottom (LineCard); the full list is still under Routes.
+struct LineButtons: View {
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        if let options = state.route?.options {
+            VStack(spacing: 10) {
+                ForEach(Array(options.enumerated()), id: \.offset) { index, option in
+                    Button {
+                        state.tapLine(index)
+                    } label: {
+                        Text(String(index + 1))
+                            .font(Brand.mono(20)).foregroundStyle(Brand.ink)
+                            .frame(width: Brand.tap, height: Brand.tap)
+                            .background(Circle().fill(Color(css: option.color)))
+                            .overlay(Circle().stroke(Brand.ink.opacity(0.8), lineWidth: 1.5))
+                            .overlay(Circle().stroke(Brand.orange, lineWidth: 3).padding(-4).opacity(option.selected ? 1 : 0))
+                            .shadow(color: .black.opacity(0.25), radius: 7, y: 4)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Line \(index + 1), \(option.label)\(option.selected ? ", selected" : "")")
+                }
+            }
+            .padding(.leading, 2)
+        }
+    }
+}
+
+/// One traced line's card: what it is, its numbers, the warning line, and Go / Change / End.
+struct LineCard: View {
+    @EnvironmentObject var state: AppState
+    let number: Int
+    let option: RouteOption
+    let going: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                Text(String(number))
+                    .font(Brand.mono(18)).foregroundStyle(Brand.ink)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(Color(css: option.color)))
+                    .overlay(Circle().stroke(Brand.ink.opacity(0.8), lineWidth: 1.5))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(option.label).font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
+                    Text(option.why).font(Brand.sans(12.5)).foregroundStyle(Brand.ink3)
+                }
+                Spacer(minLength: 0)
+                Button {
+                    state.lineCard = false
+                } label: {
+                    Image(systemName: "xmark").font(.system(size: 17, weight: .light)).foregroundStyle(Brand.ink2)
+                        .frame(width: Brand.tap, height: Brand.tap).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+            }
+            .padding(.top, -6).padding(.trailing, -8)
+            HStack(spacing: 0) {
+                stat(String(format: "%.1f km", option.length_m / 1000), "Distance")
+                Spacer(minLength: 8)
+                stat("\(thin(option.ascent_m)) m", "Climb")
+                Spacer(minLength: 8)
+                stat(String(format: "%.0f h", max(1, option.hours.rounded())), "Time")
+                Spacer(minLength: 8)
+                stat("\(Int(option.max_slope_deg))°", "Steepest")
+            }
+            if let zone = option.bulletin_zone_m, zone >= 50 {
+                Text("▲ \(thin((zone / 50).rounded() * 50)) m on slopes the bulletin names")
+                    .font(Brand.sans(11.5)).foregroundStyle(Brand.warnInk)
+            }
+            Text("Possible line, worked out from steepness only. It does not know about snow, ice, crevasses or closures. Check it yourself.")
+                .font(Brand.sans(11.5)).foregroundStyle(Brand.ink3)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                if !going {
+                    WideButton(title: "Go", symbol: "arrow.triangle.turn.up.right.diamond", primary: true) {
+                        state.lineCard = false
+                        state.startRoute()
+                    }
+                }
+                WideButton(title: "Change") {
+                    state.lineCard = false
+                    state.navEditing = true
+                    state.tab = .routes
+                    state.detent = .full
+                }
+                WideButton(title: "End", symbol: "xmark") {
+                    state.lineCard = false
+                    state.endRoute()
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass(.strong, in: RoundedRectangle(cornerRadius: Brand.radiusL, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Line \(number)")
+    }
+
+    private func stat(_ value: String, _ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(Brand.mono(15)).foregroundStyle(Brand.ink)
+            Text(name.uppercased()).font(Brand.sans(9, .medium)).tracking(0.8).foregroundStyle(Brand.ink3)
+        }
+    }
+}
+
 /// A short piece of a route line in its colour.
 struct RouteSwatch: View {
     let color: String

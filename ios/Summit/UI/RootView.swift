@@ -40,6 +40,7 @@ struct RootView: View {
                     if state.detent == .peek && state.voice == .idle {
                         HStack(alignment: .bottom) {
                             VStack(alignment: .leading, spacing: 10) {
+                                LineButtons()
                                 ReadoutChip()
                                 if !state.firstPerson && !state.lookingAround { ScaleBar() }
                             }
@@ -50,9 +51,17 @@ struct RootView: View {
                         .transition(.opacity)
                     }
 
-                    AnswerSheet(halfHeight: geo.size.height * 0.46, fullHeight: max(200, geo.size.height - 56 - 8 - 20 - 96))
-                        .opacity(state.voice == .idle ? 1 : 0)
-                        .padding(.horizontal, -2)
+                    if state.lineCard, state.detent == .peek, let route = state.route, let options = route.options,
+                       let chosen = options.firstIndex(where: { $0.selected }) {
+                        LineCard(number: chosen + 1, option: options[chosen], going: route.going == true)
+                            .opacity(state.voice == .idle ? 1 : 0)
+                            .padding(.horizontal, -2)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    } else {
+                        AnswerSheet(halfHeight: geo.size.height * 0.46, fullHeight: max(200, geo.size.height - 56 - 8 - 20 - 96))
+                            .opacity(state.voice == .idle ? 1 : 0)
+                            .padding(.horizontal, -2)
+                    }
 
                     BottomButtons()
                         .padding(.top, 8)
@@ -62,6 +71,7 @@ struct RootView: View {
             }
             .animation(.easeOut(duration: 0.2), value: state.voice)
             .animation(.spring(response: 0.34, dampingFraction: 0.86), value: state.detent)
+            .animation(.spring(response: 0.34, dampingFraction: 0.86), value: state.lineCard)
             .onChange(of: state.detent) { _ in reportCover(geo) }
             .onChange(of: state.mapReady) { _ in reportCover(geo) }
         }
