@@ -306,3 +306,10 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   slide numbers; the earlier "it2b replaces it1" message was corrected in the same reply.
 - 2026-11-28 17:45: vision on llama.cpp: base 0.282 -> tuned 0.867 (real_photo 6/50 -> 21/50, generated 62/191 ->
   188/191), same tuned score as distil's evaluation. model/specialists/RESULTS.md written for the pitch lane.
+- 2026-11-28 18:00: Wiktor: "make sure all these models are MLX"; combining them into one model declined (his OK at
+  17:55: it would cost lift for no real saving). MLX lift setup: mlx 0.32.5 / mlx-lm 0.32.2 / mlx-vlm 0.8.1 in the
+  tools venv; base mlx-community/Qwen3.5-2B-4bit (1.6 GB, ~/summit-assets/models/mlx/); the five final PEFT
+  adapters loaded as SummitCore's PEFTRemap.swift does (layers.N.<rest> match, A/B transposed, scale alpha/r =
+  1.0; 96 modules matched per adapter). `eval_mlx.py` reuses eval_llama.py's test sets and scoring; three
+  processes in parallel (router + e2e base; knowledge, controller, emergency; vision + e2e tuned). MLX describer
+  (mlx-community/Qwen3.5-0.8B-4bit, 622 MB, mlx-vlm) on the 25 photos: `vision/describe_mlx.py`.
