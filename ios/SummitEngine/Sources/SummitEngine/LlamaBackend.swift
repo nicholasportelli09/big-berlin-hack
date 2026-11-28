@@ -1,0 +1,365 @@
+import Foundation
+import CoreGraphics
+
+#if canImport(llama)
+import llama
+#elseif canImport(CLlamaLocal)
+import CLlamaLocal
+#endif
+
+#if canImport(llama) || canImport(CLlamaLocal)
+final class LlamaBackend: SummitBackend {
+    private static let initialize: Void = {
+        ggml_backend_load_all()
+        llama_backend_init()
+    }()
+
+    private let directory: URL
+    private let stack: SummitModelStack
+    private var base: LlamaModel?
+    private var merged: (path: String, model: LlamaModel)?
+    private var describer: LlamaModel?
+    private var adapters: [String: OpaquePointer] = [:]
+    private var projector: OpaquePointer?
+    private var loaded = false
+    let runtime = "llama.cpp / Metal"
+
+    init(directory: URL, stack: SummitModelStack) {
+        self.directory = directory
+        self.stack = stack
+    }
+
+    deinit {
+        if let projector { mtmd_free(projector) }
+        // The model owns its adapters and releases them after its context.
+    }
+
+    func load(includeVision: Bool) throws {
+        if !loaded {
+            _ = Self.initialize
+            guard llama_supports_gpu_offload() else {
+                throw SummitEngineError.modelLoad("GPU backend is unavailable")
+            }
+            if let path = stack.base {
+                try requireFile(path)
+                let model = try LlamaModel(url: url(path))
+                for (role, file) in (stack.adapters ?? [:]).sorted(by: { $0.key < $1.key }) {
+                    try requireFile(file)
+                    guard let adapter = llama_adapter_lora_init(model.model, url(file).path) else {
+                        throw SummitEngineError.adapterLoad(file)
+                    }
+                    adapters[role] = adapter
+                }
+                base = model
+            } else {
+                _ = try mergedModel(for: "router")
+            }
+            loaded = true
+        }
+        if includeVision { _ = try visionModel() }
+    }
+
+    func generate(_ request: GenerationRequest) throws -> GenerationResult {
+        let start = SummitClock.now
+        let model: LlamaModel
+        let selectedAdapter: OpaquePointer?
+        let activeProjector: OpaquePointer?
+        let source: String
+        var didLoad = false
+
+        if request.image != nil {
+            didLoad = projector == nil
+            (model, activeProjector) = try visionModel()
+            selectedAdapter = nil
+            source = "describer"
+        } else if let path = stack.merged?[request.role] {
+            didLoad = merged?.path != path
+            model = try mergedModel(for: request.role)
+            selectedAdapter = nil
+            activeProjector = nil
+            source = "merged"
+        } else if let base {
+            model = base
+            selectedAdapter = adapters[request.role]
+            activeProjector = nil
+            source = selectedAdapter == nil ? "base" : "adapter"
+        } else {
+            throw SummitEngineError.modelLoad("no model configured for \(request.role)")
+        }
+        let loadMs = didLoad ? SummitClock.ms(since: start) : 0
+
+        try model.prepare(adapter: selectedAdapter, role: request.role)
+        let marker = activeProjector.flatMap { mtmd_get_marker($0).map(String.init(cString:)) }
+        let prompt = QwenPrompt.render(
+            system: request.system, user: request.user, tools: request.tools, mediaMarker: marker
+        )
+        let position: llama_pos
+        if let image = request.image, let activeProjector {
+            position = try model.prefill(prompt, image: image, projector: activeProjector, reserve: request.maxTokens)
+        } else {
+            position = try model.prefill(prompt, reserve: request.maxTokens)
+        }
+        return try model.complete(
+            from: position, limit: request.maxTokens, startedAt: start, loadMs: loadMs, source: source
+        )
+    }
+
+    private func mergedModel(for role: String) throws -> LlamaModel {
+        guard let path = stack.merged?[role] else {
+            throw SummitEngineError.modelLoad("no merged GGUF configured for \(role)")
+        }
+        if let merged, merged.path == path { return merged.model }
+        merged = nil
+        try requireFile(path)
+        let model = try LlamaModel(url: url(path))
+        merged = (path, model)
+        return model
+    }
+
+    private func visionModel() throws -> (LlamaModel, OpaquePointer) {
+        guard let vision = stack.vision else { throw SummitEngineError.projectionLoad("no projector configured") }
+        let externalModel = vision.model != nil && vision.model != stack.base
+        if let projector, let model = externalModel ? describer : base { return (model, projector) }
+
+        let model: LlamaModel
+        if externalModel, let path = vision.model {
+            try requireFile(path)
+            model = try LlamaModel(url: url(path))
+        } else if let base {
+            model = base
+        } else {
+            throw SummitEngineError.projectionLoad("no model configured for the projector")
+        }
+        try requireFile(vision.projector)
+        var parameters = mtmd_context_params_default()
+        parameters.use_gpu = true
+        parameters.print_timings = false
+        parameters.n_threads = LlamaModel.threads
+        // Bound the dynamic image embedding to fit alongside text within the context.
+        parameters.image_max_tokens = 768
+        guard let projector = mtmd_init_from_file(url(vision.projector).path, model.model, parameters) else {
+            throw SummitEngineError.projectionLoad(vision.projector)
+        }
+        guard mtmd_support_vision(projector) else {
+            mtmd_free(projector)
+            throw SummitEngineError.projectionLoad(vision.projector)
+        }
+        if externalModel { describer = model }
+        self.projector = projector
+        return (model, projector)
+    }
+
+    private func url(_ path: String) -> URL { directory.appendingPathComponent(path) }
+
+    private func requireFile(_ path: String) throws {
+        let file = url(path).resolvingSymlinksInPath()
+        guard let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+              values.isRegularFile == true, (values.fileSize ?? 0) > 0
+        else { throw SummitEngineError.missingFile(path) }
+    }
+}
+
+private final class LlamaModel {
+    static let threads = Int32(max(1, min(4, ProcessInfo.processInfo.activeProcessorCount - 1)))
+    private static let batchSize: Int32 = 512
+    let model: OpaquePointer
+    private let context: OpaquePointer
+    private let vocab: OpaquePointer
+
+    init(url: URL) throws {
+        var modelParams = llama_model_default_params()
+        modelParams.n_gpu_layers = .max
+        guard let model = llama_model_load_from_file(url.path, modelParams) else {
+            throw SummitEngineError.modelLoad(url.lastPathComponent)
+        }
+
+        var contextParams = llama_context_default_params()
+        contextParams.n_ctx = 4096
+        contextParams.n_batch = UInt32(Self.batchSize)
+        contextParams.n_ubatch = UInt32(Self.batchSize)
+        contextParams.n_threads = Self.threads
+        contextParams.n_threads_batch = Self.threads
+        guard let vocab = llama_model_get_vocab(model),
+              let context = llama_init_from_model(model, contextParams)
+        else {
+            llama_model_free(model)
+            throw SummitEngineError.modelLoad(url.lastPathComponent)
+        }
+        self.model = model
+        self.context = context
+        self.vocab = vocab
+    }
+
+    deinit {
+        llama_free(context)
+        llama_model_free(model)
+    }
+
+    func prepare(adapter: OpaquePointer?, role: String) throws {
+        llama_memory_clear(llama_get_memory(context), true)
+        let status: Int32
+        if let adapter {
+            var next: OpaquePointer? = adapter
+            var scale: Float = 1
+            status = llama_set_adapters_lora(context, &next, 1, &scale)
+        } else {
+            status = llama_set_adapters_lora(context, nil, 0, nil)
+        }
+        guard status == 0 else { throw SummitEngineError.adapterLoad(role) }
+    }
+
+    func prefill(_ prompt: String, reserve: Int) throws -> llama_pos {
+        guard let length = Int32(exactly: prompt.utf8.count), length > 0, length <= 1_000_000 else {
+            throw SummitEngineError.inference("prompt length is out of range")
+        }
+        return try prompt.withCString { text in
+            let needed = llama_tokenize(vocab, text, length, nil, 0, true, true)
+            guard needed < 0, needed != .min else {
+                throw SummitEngineError.inference("could not tokenize prompt")
+            }
+
+            let capacity = -needed
+            guard Int(capacity) + reserve <= Int(llama_n_ctx(context)) else {
+                throw SummitEngineError.inference("prompt exceeds the context window")
+            }
+            var tokens = [llama_token](repeating: 0, count: Int(capacity))
+            let count = llama_tokenize(vocab, text, length, &tokens, capacity, true, true)
+            guard count > 0 else { throw SummitEngineError.inference("could not tokenize prompt") }
+
+            try tokens.withUnsafeMutableBufferPointer { buffer in
+                guard let start = buffer.baseAddress else { throw SummitEngineError.inference("empty prompt") }
+                for offset in stride(from: 0, to: Int(count), by: Int(Self.batchSize)) {
+                    try Task.checkCancellation()
+                    let batch = llama_batch_get_one(start.advanced(by: offset), min(Self.batchSize, count - Int32(offset)))
+                    try decode(batch)
+                }
+            }
+            return count
+        }
+    }
+
+    func prefill(_ prompt: String, image: CGImage, projector: OpaquePointer, reserve: Int) throws -> llama_pos {
+        let (rgb, width, height) = try Self.pixels(from: image)
+        guard let bitmap = rgb.withUnsafeBufferPointer({ mtmd_bitmap_init(width, height, $0.baseAddress) }) else {
+            throw SummitEngineError.inference("could not create a photo input")
+        }
+        defer { mtmd_bitmap_free(bitmap) }
+
+        guard let chunks = mtmd_input_chunks_init() else {
+            throw SummitEngineError.inference("could not allocate photo tokens")
+        }
+        defer { mtmd_input_chunks_free(chunks) }
+
+        let status = prompt.withCString { text in
+            var input = mtmd_input_text(text: text, text_len: prompt.utf8.count, add_special: true, parse_special: true)
+            var pointer: OpaquePointer? = bitmap
+            return mtmd_tokenize(projector, chunks, &input, &pointer, 1)
+        }
+        guard status == 0 else { throw SummitEngineError.inference("could not tokenize photo (\(status))") }
+        guard mtmd_helper_get_n_tokens(chunks) + reserve <= Int(llama_n_ctx(context)) else {
+            throw SummitEngineError.inference("photo exceeds the context window")
+        }
+        try Task.checkCancellation()
+
+        var next: llama_pos = 0
+        let outcome = mtmd_helper_eval_chunks(projector, context, chunks, 0, 0, Self.batchSize, true, &next)
+        guard outcome == 0 else { throw SummitEngineError.inference("could not encode photo (\(outcome))") }
+        return next
+    }
+
+    func complete(from position: llama_pos, limit: Int, startedAt: UInt64, loadMs: Double, source: String) throws
+        -> GenerationResult {
+        guard let sampler = llama_sampler_init_greedy() else {
+            throw SummitEngineError.inference("could not create the sampler")
+        }
+        defer { llama_sampler_free(sampler) }
+
+        var next = position
+        var count = 0
+        var first: UInt64?
+        var last: UInt64?
+        var output: [UInt8] = []
+        var piece = [CChar](repeating: 0, count: 256)
+
+        for index in 0..<limit {
+            try Task.checkCancellation()
+            var token = llama_sampler_sample(sampler, context, -1)
+            if llama_vocab_is_eog(vocab, token) { break }
+
+            let tokenAt = SummitClock.now
+            if first == nil { first = tokenAt }
+            last = tokenAt
+            count += 1
+            var length = llama_token_to_piece(vocab, token, &piece, Int32(piece.count), 0, true)
+            if length < 0 {
+                piece = [CChar](repeating: 0, count: Int(-length))
+                length = llama_token_to_piece(vocab, token, &piece, Int32(piece.count), 0, true)
+            }
+            guard length >= 0 else { throw SummitEngineError.inference("could not decode a generated token") }
+            output.append(contentsOf: piece.prefix(Int(length)).map(UInt8.init(bitPattern:)))
+            if index + 1 == limit { break }
+
+            try withUnsafeMutablePointer(to: &token) { tokenPointer in
+                try withUnsafeMutablePointer(to: &next) { positionPointer in
+                    var batch = llama_batch_get_one(tokenPointer, 1)
+                    batch.pos = positionPointer
+                    try decode(batch)
+                }
+            }
+            next += 1
+        }
+
+        return GenerationResult(
+            text: String(decoding: output, as: UTF8.self), modelSource: source, loadMs: loadMs,
+            firstTokenMs: first.map { SummitClock.ms(since: startedAt, until: $0) },
+            generatedTokens: count, decodeMs: first.flatMap { begin in
+                last.map { SummitClock.ms(since: begin, until: $0) }
+            } ?? 0
+        )
+    }
+
+    private func decode(_ batch: llama_batch) throws {
+        let result = llama_decode(context, batch)
+        guard result == 0 else { throw SummitEngineError.inference("llama_decode returned \(result)") }
+    }
+
+    private static func pixels(from image: CGImage) throws -> ([UInt8], UInt32, UInt32) {
+        guard image.width > 0, image.height > 0 else { throw SummitEngineError.inference("empty photo") }
+        let scale = min(1.0, 1024.0 / Double(max(image.width, image.height)))
+        let width = max(1, Int((Double(image.width) * scale).rounded()))
+        let height = max(1, Int((Double(image.height) * scale).rounded()))
+        var rgba = [UInt8](repeating: 0, count: width * height * 4)
+        let drewImage = rgba.withUnsafeMutableBytes { pixels in
+            guard let context = CGContext(
+                data: pixels.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.interpolationQuality = .high
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drewImage else { throw SummitEngineError.inference("could not draw the photo") }
+        var rgb = [UInt8]()
+        rgb.reserveCapacity(width * height * 3)
+        for index in stride(from: 0, to: rgba.count, by: 4) {
+            rgb.append(rgba[index])
+            rgb.append(rgba[index + 1])
+            rgb.append(rgba[index + 2])
+        }
+        return (rgb, UInt32(width), UInt32(height))
+    }
+}
+#else
+final class LlamaBackend: SummitBackend {
+    let runtime = "unavailable"
+
+    init(directory: URL, stack: SummitModelStack) {}
+
+    func load(includeVision: Bool) throws { throw SummitEngineError.unavailableBackend }
+
+    func generate(_ request: GenerationRequest) throws -> GenerationResult {
+        throw SummitEngineError.unavailableBackend
+    }
+}
+#endif

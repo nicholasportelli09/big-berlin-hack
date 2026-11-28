@@ -21,11 +21,15 @@ targets.append(.target(
     dependencies: engineDependencies,
     resources: [.copy("Resources/Contract")]
 ))
+targets.append(.executableTarget(name: "SummitBench", dependencies: ["SummitEngine"]))
 targets.append(.testTarget(name: "SummitEngineTests", dependencies: ["SummitEngine"]))
 
 let package = Package(
     name: "SummitEngine",
     platforms: [.iOS(.v17), .macOS(.v14)],
-    products: [.library(name: "SummitEngine", targets: ["SummitEngine"])],
+    products: [
+        .library(name: "SummitEngine", targets: ["SummitEngine"]),
+        .executable(name: "SummitBench", targets: ["SummitBench"])
+    ],
     targets: targets
 )

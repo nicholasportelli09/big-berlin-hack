@@ -61,7 +61,7 @@ public actor OnDeviceEngine: AssistantEngine {
     }
 
     private func processTranscript(
-        _ transcript: String, backend: any SummitBackend, record: ((String, GenerationResult) -> Void)?
+        _ transcript: String, backend: any SummitBackend, record: ((String, UInt64, GenerationResult) -> Void)?
     ) throws -> EngineReply {
         let start = SummitClock.now
         let routed = try generate("router", user: transcript, backend: backend, record: record)
@@ -80,7 +80,7 @@ public actor OnDeviceEngine: AssistantEngine {
     }
 
     private func processPhoto(
-        _ image: CGImage, backend: any SummitBackend, record: ((String, GenerationResult) -> Void)?
+        _ image: CGImage, backend: any SummitBackend, record: ((String, UInt64, GenerationResult) -> Void)?
     ) throws -> HazardAssessment {
         let output = try generate("vision_describer", user: "", image: image, backend: backend, record: record)
         guard let description = Self.photoDescription(output) else {
@@ -114,7 +114,7 @@ public actor OnDeviceEngine: AssistantEngine {
 
     private func generate(
         _ role: String, user: String, image: CGImage? = nil, backend: any SummitBackend,
-        record: ((String, GenerationResult) -> Void)?
+        record: ((String, UInt64, GenerationResult) -> Void)?
     ) throws -> String {
         try Task.checkCancellation()
         let request = try GenerationRequest(
@@ -122,8 +122,100 @@ public actor OnDeviceEngine: AssistantEngine {
             tools: contract.toolSchemas(for: role), image: image,
             maxTokens: role == "router" ? 16 : (role == "vision_describer" ? 128 : 256)
         )
+        let start = SummitClock.now
         let result = try backend.generate(request)
-        record?(role, result)
+        record?(role, start, result)
         return result.text
+    }
+}
+
+extension OnDeviceEngine {
+    /// Starts a cold benchmark. Use a dedicated engine, since its loaded stack is reset at entry.
+    public func benchmark(
+        label: String, inputs: [SummitBenchmarkInput], preloadVision: Bool = true
+    ) async throws -> SummitBenchmarkReport {
+        guard !inputs.isEmpty else { throw SummitEngineError.invalidConfiguration("benchmark has no cases") }
+        activeBackend = nil
+        let at = Date()
+        let timeline = FootprintSampler()
+        let runStart = SummitClock.now
+
+        let (backend, stack, files) = try withFallback { backend, index in
+            let stack = makeBackends[index].stack
+            let files = try directory.map { directory in try stack?.files(in: directory) ?? [] } ?? []
+            try backend.load(includeVision: preloadVision)
+            return (backend, stack, files)
+        }
+        let loadMs = SummitClock.ms(since: runStart)
+        let modelBytes = files.reduce(UInt64(0)) { $0 + $1.bytes }
+
+        var requests: [SummitBenchmarkReport.Request] = []
+        var firstTokenMs: Double?
+        for input in inputs {
+            try Task.checkCancellation()
+            let footprint = FootprintSampler()
+            let requestStart = SummitClock.now
+            var stages: [SummitBenchmarkReport.Stage] = []
+            var requestFirstTokenMs: Double?
+            let record: (String, UInt64, GenerationResult) -> Void = { role, stageStart, result in
+                if requestFirstTokenMs == nil, let first = result.firstTokenMs {
+                    requestFirstTokenMs = SummitClock.ms(since: requestStart, until: stageStart) + first
+                }
+                if firstTokenMs == nil, let first = result.firstTokenMs {
+                    firstTokenMs = SummitClock.ms(since: runStart, until: stageStart) + first
+                }
+                stages.append(.init(
+                    role: role, modelSource: result.modelSource, loadMs: result.loadMs,
+                    firstTokenMs: result.firstTokenMs, generatedTokens: result.generatedTokens, decodeMs: result.decodeMs
+                ))
+            }
+
+            let id: String
+            let kind: String
+            var reply: EngineReply?
+            var hazard: HazardAssessment?
+            var failure: String?
+            switch input {
+            case .transcript(let identifier, let text):
+                id = identifier
+                kind = "transcript"
+                do { reply = try processTranscript(text, backend: backend, record: record) }
+                catch is CancellationError { throw CancellationError() }
+                catch { failure = error.localizedDescription }
+            case .photo(let identifier, let image):
+                id = identifier
+                kind = "photo"
+                do { hazard = try processPhoto(image, backend: backend, record: record) }
+                catch is CancellationError { throw CancellationError() }
+                catch { failure = error.localizedDescription }
+            }
+            let latencyMs = SummitClock.ms(since: requestStart)
+            requests.append(.init(
+                id: id, kind: kind, loadMs: stages.reduce(0) { $0 + $1.loadMs }, modelBytes: modelBytes,
+                firstTokenMs: requestFirstTokenMs, tokensPerSecond: BenchmarkMetrics.tokensPerSecond(stages),
+                generatedTokens: stages.reduce(0) { $0 + $1.generatedTokens }, latencyMs: latencyMs,
+                peakPhysFootprintBytes: footprint.finish(), stages: stages, labels: reply?.labels,
+                calls: reply?.calls, text: reply?.text, hazard: hazard, error: failure
+            ))
+        }
+
+        let total = SummitBenchmarkReport.Total(
+            loadMs: loadMs, onDemandLoadMs: requests.reduce(0) { $0 + $1.loadMs }, modelBytes: modelBytes,
+            firstTokenMs: firstTokenMs,
+            medianRequestFirstTokenMs: BenchmarkMetrics.median(requests.compactMap(\.firstTokenMs)),
+            tokensPerSecond: BenchmarkMetrics.tokensPerSecond(requests.flatMap(\.stages)),
+            generatedTokens: requests.reduce(0) { $0 + $1.generatedTokens },
+            latencyMs: SummitClock.ms(since: runStart), peakPhysFootprintBytes: timeline.finish(),
+            processLifetimePeakPhysFootprintBytes: FootprintSampler.lifetimePeak,
+            failedRequests: requests.count { $0.error != nil }
+        )
+        let projectorPreloaded = preloadVision && stack?.vision != nil
+        return SummitBenchmarkReport(
+            label: label, at: at, machine: BenchmarkMetrics.machine, os: ProcessInfo.processInfo.operatingSystemVersionString,
+            runtime: backend.runtime, mode: stack?.mode.rawValue ?? "mock", projectorPreloaded: projectorPreloaded,
+            allConfiguredModelFilesResident: stack != nil && stack?.merged?.isEmpty != false
+                && (stack?.vision == nil || projectorPreloaded),
+            modelFiles: files, total: total, requests: requests
+        )
     }
 }

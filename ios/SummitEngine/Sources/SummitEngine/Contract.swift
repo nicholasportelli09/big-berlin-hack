@@ -199,6 +199,8 @@ struct SummitContract {
             case 34:
                 quoted = true
                 object.append(byte)
+            case 44, 58:
+                if depth > 1 { object.append(contentsOf: [byte, 32]) }
             case 9, 10, 13, 32:
                 continue
             default:
