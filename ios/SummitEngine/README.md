@@ -141,7 +141,29 @@ validates afterwards, so a malformed call that the grammar would have prevented 
 
 ## Results
 
-See `Benchmarks/results/` (JSONL, one report per line).
+JSONL in `Benchmarks/results/`, one report per line (`python3 -I Benchmarks/summarize.py <file> --requests`).
+
+**Lift on the engine's runtime** (Mac Metal, M5 Pro; 2B Q4_K_M; same cases, prompts and engine; tuned =
+router-it3, controller-it2, emergency-it1, knowledge-it1 adapters, all loaded together with the 2B projector):
+
+| Test set (model lane, held out) | Base | Tuned | Model lane's llama-server score |
+| --- | --- | --- | --- |
+| End to end, 292 seed rows | 122/292 = 0.418 | 264/292 = 0.904 | 0.449 base, 0.904 tuned |
+| Router, 292 | 191/292 = 0.654 | 285/292 = 0.976 | 0.976 (it3) |
+| Controller, 82 | 56/82 = 0.683 | 80/82 = 0.976 | |
+| Emergency, 23 | 8/23 = 0.348 | 19/23 = 0.826 | |
+| Knowledge, 192 | 110/192 = 0.573 | 174/192 = 0.906 | |
+
+Files: `mac-m5pro-accuracy-tuned-knowledge.jsonl`, `mac-m5pro-accuracy-base.jsonl`. With the prompt cache a
+tuned request takes 278 ms median on the Mac (37 ms to the first token).
+
+**iPhone 16 Pro** (iPhone17,1, iOS 27.0.1, Release, `smoke-20261128-171214.jsonl`, before the prompt cache):
+everything loaded together (2,210,984,896 bytes: base + router, controller and emergency adapters +
+projector), cold load 12.4 s, phys_footprint 1,130 MB after load and 1,195 MB peak,
+`os_proc_available_memory` 3,363 MB at start and 2,217 MB at the end. Prefill 122 tok/s, decode 12.1 tok/s.
+Uncached, a request re-read its whole prompt: router 4.8 s, map command 23-25 s, emergency report 19 s,
+bulletin 32 s, photo 31 s. All 8 transcripts gave valid calls; the untrained interpreter failed 1 of 3 photos.
+Network before the run: cellular on, Wi-Fi off (the engine makes no network calls).
 
 ### macOS smoke with the Homebrew build
 
