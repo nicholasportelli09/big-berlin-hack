@@ -281,3 +281,22 @@ func iPhoneStylePhoto() throws -> Data {
         #expect(try GrammarBuilder.gbnf(for: .json(mixed)).contains(#""{" ws "\"req\"" ws ":" ws int ws ("," ws "\"opt\""#))
     }
 }
+
+@Suite struct AdapterDownloadLayout {
+    @Test func sharedRepoFolderIsDropped() {
+        #expect(ModelStore.commonFolder(["mlx/router/adapter_config.json", "mlx/router/adapter_model.safetensors"]) == "mlx/router/")
+        #expect(ModelStore.commonFolder(["config.json", "model.safetensors"]) == "")
+        #expect(ModelStore.commonFolder(["mlx/router/a.json", "mlx/emergency/b.json"]) == "mlx/")
+        let artifact = ModelConfig.Artifact(engine: .mlx, kind: .adapter, path: "mlx/adapters/router", source: .init(
+            repo: "summit-team/summit-adapters", revision: nil,
+            files: [.init(path: "mlx/router/adapter_config.json", size: nil, sha256: nil),
+                    .init(path: "mlx/router/adapter_model.safetensors", size: nil, sha256: nil)]))
+        let root = URL(fileURLWithPath: "/m/mlx/adapters/router")
+        #expect(ModelStore.destination(of: artifact.source!.files[0], artifact: artifact, root: root).path
+                == "/m/mlx/adapters/router/adapter_config.json")
+        let gguf = ModelConfig.Artifact(engine: .llamaCpp, kind: .adapter, path: "gguf/adapters/router.gguf", source: .init(
+            repo: "summit-team/summit-adapters", revision: nil, files: [.init(path: "gguf/router.gguf", size: nil, sha256: nil)]))
+        #expect(ModelStore.destination(of: gguf.source!.files[0], artifact: gguf, root: URL(fileURLWithPath: "/m/gguf/adapters/router.gguf")).path
+                == "/m/gguf/adapters/router.gguf")
+    }
+}
