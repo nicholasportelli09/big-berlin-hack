@@ -107,6 +107,29 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
   change, end. "Through" and "keep away" by voice need the Controller to learn `via` and `avoid` (TASKS, model
   lane); the demo voice in the browser and the app's scripted pipeline already show it.
 
+## Close-up detail (`src/detail.js`, data in `public/data/detail/`)
+
+- A 6 x 5 km patch around Schwarzsee, the Hörnli hut and the Matterhorn has 2 m heights and 0.5 m photos (0.24 m
+  along the Hörnli trail) in 1 km tiles; `public/data/detail/README.md` is the format. Outside it nothing changes.
+- When it shows: in look-around and first person, and on the map when the camera is within 3 km of the ground it
+  looks at. The 3 x 3 tiles around the view are kept (about 75 MB of compressed textures), everything else is
+  dropped again. One tile is put on screen per frame.
+- The 10 m mesh is cut out under the tiles that are drawn (`uHoleMask`, one texel per tile) and keeps a 4 m rim;
+  each tile has a 6 m skirt, so the seam does not open.
+- A tile's vertices are a shared grid plus one height per vertex (`aH`); the tile under the camera uses every 2 m
+  post while standing on it, the others every second post. Normals and the baked ambient occlusion are one
+  texture per tile, so the shading is 2 m everywhere. The fragment shader is the terrain's own (`DETAIL` define),
+  so layers, contours, sweeps and fog behave the same.
+- Look-around stands at **1.7 m** above the fine ground once its tile is drawn (12 m on the 10 m map), with a
+  0.6 m near plane. Route lines are seated 2.2 m above the fine ground (9 m above the coarse mesh elsewhere).
+- Photos are KTX2 (Basis). The transcoder (`public/basis/`, a copy from three) runs from the bundle; on the
+  iPhone the textures stay compressed (ASTC). `vite.config.js` removes the loader's default transcoder address,
+  which needs `import.meta` and would stop a classic script.
+- `index.html?detail=0` switches it off. With the folder missing the page works as before.
+- The default position is now the shore of the Schwarzsee on the hut's side, not the middle of the lake.
+- Checked in headless Chromium only: about 1.4 million triangles in look-around (0.56 million without), no
+  texture growth over repeated use. **Not measured on an iPhone.**
+
 ## Honesty
 
 Nothing the page shows or says contains "safe". The avalanche level and its SLF issue time are on screen at all

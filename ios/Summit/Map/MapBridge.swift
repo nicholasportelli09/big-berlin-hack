@@ -50,6 +50,7 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
         case "png": return "image/png"
         case "svg": return "image/svg+xml"
         case "woff2": return "font/woff2"
+        case "wasm": return "application/wasm" // the texture transcoder for the detail patch
         default: return "application/octet-stream"
         }
     }

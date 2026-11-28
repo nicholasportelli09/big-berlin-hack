@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { loadTerrain } from './geo.js';
 import { buildTerrainMesh, Layers } from './terrain.js';
 import { CameraDirector } from './camera.js';
+import { Detail } from './detail.js';
 import { Markers } from './markers.js';
 import { Summit } from './summit.js';
 import { icon } from './ui/icons.js';
@@ -79,10 +80,14 @@ async function main() {
   scene.add(mesh);
   const layers = new Layers(mesh, geo, bulletin);
   await layers.init();
+  // Close up, 1 km tiles of 2 m heights and 0.5 m photos replace the 10 m map around the view (data/detail/).
+  const detail = new Detail({ geo, renderer, scene, base: mesh, invalidate });
+  if (params.get('detail') !== '0' && (await detail.init())) geo.fine = (x, z) => detail.heightAt(x, z);
 
   const director = new CameraDirector(camera, canvas, geo);
   director.wake = () => wake();
   const markers = new Markers(scene, geo);
+  detail.onChange = () => markers.reseat(); // route lines sit lower on the fine ground
   markers.addPlaces(places);
   layers.sweepFrom = () => director.probe() || summit.meScene();
   const applyMotion = () => {
@@ -291,6 +296,7 @@ async function main() {
 
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
+    _detail: detail, _gl: renderer, // for tests: which detail tiles are in, and what a frame costs
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
@@ -379,6 +385,7 @@ async function main() {
     if (!director.touching && !director.lookLive && now - lastDraw < 30) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const moved = director.update(dt);
+    if (detail.ready && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
     const fading = layers.tick(dt);
     const drawing = markers.tick(dt);
     if (moved) hudDue = true;
@@ -392,6 +399,7 @@ async function main() {
     idle = 0;
     dirty = false;
     lastDraw = now;
+    if (markers.me) markers.me.visible = !director.lookLive; // standing on it
     if (markers.me) markers.me.scale.setScalar(Math.max(4, camera.position.distanceTo(markers.me.position) * 0.012));
     sky.position.copy(camera.position);
     if (hudDue && now - hudAt > 90) {

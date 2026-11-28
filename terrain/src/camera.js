@@ -8,7 +8,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 const rad = (d) => (d * Math.PI) / 180;
-const EYE = 12; // m above the ground in look-around mode: clear of the 30 m mesh, still "where I stand"
+const EYE = 12; // m above the ground in look-around mode on the 10 m map: clear of the 30 m mesh, still "where I stand"
+const EYE_FINE = 1.7; // on the 2 m detail patch: a person's eye height
 
 export class CameraDirector {
   constructor(camera, dom, geo) {
@@ -185,7 +186,7 @@ export class CameraDirector {
       const f = t / dist;
       const x = P.x + (T.x - P.x) * f;
       const z = P.z + (T.z - P.z) * f;
-      if (this.geo.inside(x, z) && P.y + (T.y - P.y) * f < this.geo.heightAt(x, z) - 3) return true;
+      if (this.geo.inside(x, z) && P.y + (T.y - P.y) * f < this.geo.groundAt(x, z) - 3) return true;
     }
     return false;
   }
@@ -247,6 +248,7 @@ export class CameraDirector {
       if (this.geo.inside(x, z)) y = Math.max(y, this.geo.heightAt(x, z) + 14 - d * 0.04);
     }
     const eye = new THREE.Vector3(pos.x, Math.min(y, g0 + 150), pos.z);
+    this.fpEye = eye;
     const ahead = new THREE.Vector3(eye.x + Math.sin(a) * 2, eye.y + 0.1, eye.z - Math.cos(a) * 2);
     const c = this.controls;
     c.minDistance = 1;
@@ -394,6 +396,18 @@ export class CameraDirector {
     return this.controls.rotateAzimuthTo(0, !this.reduced);
   }
 
+  // Where close-up detail should centre, and whether the view is close enough to need it (src/detail.js).
+  detailFocus() {
+    if (this.looking) return this.look.eye;
+    if (this.fp) return this.fpEye;
+    return this.pose().t;
+  }
+  detailOn() {
+    if (this.looking || this.fp) return true;
+    const { p, t } = this.pose();
+    return p.distanceTo(t) < 3000;
+  }
+
   setSize(w, h) {
     this.size = { w, h };
     this.applyInset();
@@ -447,12 +461,22 @@ export class CameraDirector {
         L.pitch += dp * k;
         L.roll += dr * k;
       }
+      // Standing on the detail patch the eye comes down to a person's height once its tile is drawn.
+      const fine = this.geo.fine?.(L.eye.x, L.eye.z);
+      const ey = fine != null ? fine + EYE_FINE : this.geo.heightAt(L.eye.x, L.eye.z) + EYE;
+      const settling = Math.abs(ey - L.eye.y) > 0.02;
+      if (settling) L.eye.y += (ey - L.eye.y) * (this.reduced ? 1 : Math.min(1, dt * 3));
+      const near = fine != null ? 0.6 : 3;
+      if (this.camera.near !== near) {
+        this.camera.near = near;
+        this.camera.updateProjectionMatrix();
+      }
       const fresh = !L.drawn;
       L.drawn = true;
       this.camera.position.copy(L.eye);
       this.camera.rotation.set(rad(L.pitch), -rad(L.heading), -rad(L.roll), 'YXZ');
       this.camera.updateMatrixWorld();
-      return moving || fresh || insetMoved;
+      return moving || settling || fresh || insetMoved;
     }
     if (this.follow) {
       const f = this.follow();
