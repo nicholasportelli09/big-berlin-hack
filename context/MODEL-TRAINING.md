@@ -1,7 +1,7 @@
 # Model training plan (paste into your coding agent)
 
 The full plan for training Summit's voice-command model with distil labs. **The model lane (Aristé) does all of
-it**: the four upgrades below and the whole training. Wiktor approves every paid job. Paste everything below the
+it**: the five upgrades below and the whole training. Wiktor approves every paid job. Paste everything below the
 line into Claude Code (or any coding agent) in this repo. The camera hazard check is not a distil model; it is
 explained in `context/CAMERA-HAZARDS.md`.
 
@@ -24,7 +24,7 @@ open-source vision model plus our stored hazard cards (`context/CAMERA-HAZARDS.m
 `analyze_camera()`. Resume the voice model.
 
 **New: make the task harder before the smoke** (Wiktor's decision, 13:00). A harder task shows a bigger tuned-vs-base
-gap and a richer demo. Four upgrades, all before any generation:
+gap and a richer demo. Five upgrades, all before any generation:
 
 1. **The three lookup tools** join the model: `get_hazard_advice`, `get_first_aid`, `get_gear_fix` (11 tools).
 2. **Two commands in one sentence:** "fly to the hörnli hut and show me the steep slopes" → `fly_to` then
@@ -33,29 +33,36 @@ gap and a richer demo. Four upgrades, all before any generation:
    Place names stay the canonical enum values. The no-tool reply stays the same English sentence.
 4. **A real-recordings test:** teammates speak test commands outside, through WhisperKit; the model is scored on
    those real transcripts too.
+5. **Two more tools** (Wiktor, 13:05), from his list of 56 use cases: `get_my_position` (`info`: location,
+   coordinates, heading: "where are we", "read out our gps coordinates", "which way am i facing") and
+   `get_alpine_info` (`topic`: what a danger level or avalanche problem means, bulletin concepts, the alpine distress
+   signal, helicopter signals, rescue numbers, how a transceiver works, glacier travel gear). 13 tools in total.
+   No `topic` on `get_avalanche_forecast`: the frozen 50 answer bulletin-detail questions without one.
 
 **This changes the tools and the prompt, so it is a restart of the teacher check** (hackathon.md: a new root
 Dataset, a new teacher round, then smoke). Carry the v2 rules forward into the new prompt; expect about 20 minutes
 and about $5 for one round of two runs. Generation will cost more than the $33.26 you priced for 8 tools (each row
-carries 11 tool schemas): dry-run it and tell Wiktor the price before you submit. If stage 1's $50 won't cover
+carries 13 tool schemas): dry-run it and tell Wiktor the price before you submit. If stage 1's $50 won't cover
 generation plus the 2B training, wait for the $150 hackathon credits (post the account email in #general on the
 distil labs Slack) rather than shrinking the 1,500 rows.
 
 ### Head start: branch `lane/model-upgrade` (optional; check it, then use it or redo it)
 
-Built on main 5a32d9b by the cloud Claude for upgrades 1 and 2 only. Not merged. It has:
-- `shared/tools.json`: the 8 tools plus the three lookups (identical to PR #3 `lane/content-tools`).
+Built on main 5a32d9b by the cloud Claude for upgrades 1, 2 and 5. Not merged. It has:
+- `shared/tools.json`: the 8 tools, the three lookups (identical to PR #3 `lane/content-tools`), `get_my_position`
+  and `get_alpine_info`.
 - `model/seed/lookup_train.jsonl` / `lookup_test.jsonl`: 199 / 163 rows for the lookup tools and their borders
   (from `data/content/router-extension/` on PR #2).
 - `model/seed/multi_train.jsonl` / `multi_test.jsonl`: 24 / 16 two-command rows (`"calls": [call, call]`).
-- `model/build_distil.py`: reads `<split>.jsonl` + `lookup_<split>.jsonl` + `multi_<split>.jsonl`, writes tool calls
-  as a list, writes `model/test_groups.json` (each test row's group: team, lookup, two_calls). Result: 323 train /
-  229 test, 11 tools.
-- `model/distil/config.yaml`: `max_tool_calls_per_turn: 2`, tool mutator plus the three lookup values and a
-  two-command value (weights `[3,3,2,2,3,2,1,4,1,3,3,3,2]`), validator rules (6)–(8) for two calls and lookups.
+- `model/seed/info_train.jsonl` / `info_test.jsonl`: 31 / 20 rows for `get_my_position` and `get_alpine_info`.
+- `model/build_distil.py`: reads `<split>.jsonl` + `lookup_` + `multi_` + `info_<split>.jsonl`, writes tool calls
+  as a list, writes `model/test_groups.json` (each test row's group: team, lookup, two_calls, info). Result: 354
+  train / 249 test, 13 tools.
+- `model/distil/config.yaml`: `max_tool_calls_per_turn: 2`, tool mutator plus values for the five new tools and
+  two-command sentences (weights `[3,3,2,2,3,2,1,4,1,3,3,3,2,2,2]`), validator rules (6)–(10).
 - `model/eval_local.py`: scores two-call rows (both calls, in order) and reports each group separately, so the
   team's frozen 50 keep their own score next to the old base numbers.
-- `context/CONTRACT.md` and `context/DECISIONS.md` lines for 11 tools and two calls.
+- `context/CONTRACT.md` and `context/DECISIONS.md` lines for 13 tools and two calls.
 
 **Not in it, you must do:** port your v2 rules (`make_jd_v2.py`) into `TASK_DESCRIPTION` in `build_distil.py`
 (it starts from v1); upgrades 3 and 4; read 20 rows of each new seed file before you trust them. To use it:
@@ -112,7 +119,7 @@ names, in English, German or French.
 Output: **one tool call, or two** when the user asks for two separate things, with nothing else; or, when no tool
 fits, exactly the sentence "I can help with the map, the avalanche bulletin, terrain and emergencies."
 
-The 11 tools (all arguments are enums or fixed types; distil scores with exact `tool_call_equivalence`):
+The 13 tools (all arguments are enums or fixed types; distil scores with exact `tool_call_equivalence`):
 
 | Tool | Arguments |
 |---|---|
@@ -127,6 +134,8 @@ The 11 tools (all arguments are enums or fixed types; distil scores with exact `
 | `get_hazard_advice` | `hazard` (enum in `shared/tools.json`) |
 | `get_first_aid` | `condition` (enum) |
 | `get_gear_fix` | `item` (enum), optional `problem` (enum) |
+| `get_my_position` | `info`: location, coordinates, heading |
+| `get_alpine_info` | `topic`: level_1_low … level_5_very_high, new_snow, wind_slab, persistent_weak_layers, wet_snow, gliding_snow, aspects_elevations, slope_angle, bulletin_times, remote_triggering, avalanche_sizes, alpine_distress_signal, helicopter_signals, rescue_numbers, avalanche_transceiver, glacier_travel_gear, other |
 
 The rules the model must learn (in `task_description`):
 1. Map place and route names to the canonical enum, even when misspelled, misheard or in German or French
@@ -141,8 +150,11 @@ The rules the model must learn (in `task_description`):
 4. Looking at or checking something with the camera → `analyze_camera`.
 5. How to recognise or deal with a hazard → `get_hazard_advice`; a minor or stable injury, own mild symptoms or a
    first-aid technique → `get_first_aid`; broken, lost or failing gear → `get_gear_fix`.
-6. Two separate requests in one sentence → two calls, in the order said.
-7. Nothing fits (weather, small talk, general questions) → the fixed sentence, no tool.
+6. Where am I, my coordinates, which way am I facing → `get_my_position` (showing me on the map stays `fly_to
+   my_position`; my altitude stays `get_terrain_info`). What a danger level, avalanche problem, signal, rescue
+   number, transceiver or glacier gear means → `get_alpine_info` (today's bulletin stays `get_avalanche_forecast`).
+7. Two separate requests in one sentence → two calls, in the order said.
+8. Nothing fits (weather, small talk, general questions) → the fixed sentence, no tool.
 
 **Not this model's job:** reading photos, or writing advice. The app reads stored, checked text for every lookup.
 
@@ -180,8 +192,8 @@ max_completion_length 2048) unless a log or the errors point at it.
 
 **Mutators** (they decide the mix of the 1,500 generated rows; weight the costly cases up):
 - `tool`: one value per tool, plus no tool, plus "two separate actions in one sentence";
-  weights `[3,3,2,2,3,2,1,4,1,3,3,3,2]` (set_layer, fly_to, set_view, show_route, avalanche forecast, terrain,
-  camera, emergency, no tool, hazard advice, first aid, gear fix, two calls).
+  weights `[3,3,2,2,3,2,1,4,1,3,3,3,2,2,2]` (set_layer, fly_to, set_view, show_route, avalanche forecast, terrain,
+  camera, emergency, no tool, hazard advice, first aid, gear fix, my position, alpine info, two calls).
 - `speech`: clean; filler words and no punctuation; misspelled or anglicised place name; short gloved command of
   1–4 words; weights `[2,2,2,1]`. Add "a Swiss place name garbled by speech recognition (hunley heart, bright or)".
 - `language`: English, German, French, weights `[4,2,2]`.
@@ -192,8 +204,9 @@ emergency field wasn't stated or clearly implied; (4) avalanche questions went t
 get_avalanche_forecast; (5) a no-tool message got a call or anything but the exact sentence; (6) two calls for one
 request, one call for two requests, more than two calls, the wrong order, an emergency combined with another call,
 or text next to the calls; (7) a hazard, first-aid or gear request missed its lookup tool or its value doesn't fit;
-(8) something life-threatening now went to a lookup tool instead of create_emergency_report; plus the language
-reason above.
+(8) something life-threatening now went to a lookup tool instead of create_emergency_report; (9) position questions
+missed get_my_position, or showing me on the map missed fly_to my_position; (10) knowledge questions missed
+get_alpine_info, or today's bulletin missed get_avalanche_forecast; plus the language reason above.
 
 **Which prompt to change, when** (hackathon.md):
 - System prompt (`task_description`): only during teacher rounds, then frozen. Changing it later voids every score.
@@ -215,7 +228,7 @@ invent emergency details (`casualties: 0`, `breathing: true`); fixing that is ou
 
 ## 5. Order of work (stop at every **checkpoint** and show Wiktor)
 
-1. Upgrades 1–3 and the rebuild (above). **Checkpoint:** row counts per group, 20 rows of each new file read.
+1. Upgrades 1, 2, 3 and 5 and the rebuild (above). **Checkpoint:** row counts per group, 20 rows of each new file read.
 2. `distil whoami`, `distil billing balance`.
 3. **Upload** the rebuilt `model/distil` as a new root Dataset (`distil dataset create --data model/distil`).
    `ECONNRESET` → run it again.
@@ -278,7 +291,7 @@ the budget is spent, or the next training wouldn't finish before Sunday morning.
   `model/results.jsonl`.
 - The pitch slide uses **only measured numbers** (`model/results.jsonl`, `distil slm metrics`): base vs teacher vs
   tuned 2B vs tuned 0.8B (exact match, right tool, emergencies, two-command sentences, German/French, real
-  recordings, latency, file size), plus one iteration that worked and one that didn't. The vision model is
+  recordings, per test group, latency, file size), plus one iteration that worked and one that didn't. The vision model is
   presented as an open-source model, not something we trained.
 
 ## 8. Bookkeeping (AGENTS.md)
