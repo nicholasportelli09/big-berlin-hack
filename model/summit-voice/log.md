@@ -25,7 +25,8 @@ Base student (offline, llama.cpp, exact match, `model/results.jsonl`): Qwen3.5-2
 | # | Entity | Id | Parent | What it is | Cost $ | Status |
 |---|---|---|---|---|---|---|
 | D0 | Dataset (upload) | 14f47c89-a540-4f82-8f1e-3693e4e185a7 | none | `model/distil/` as of main 2d3aae4: 100 train / 50 test, job description v1 | 0 | done |
-| TE1 | TeacherEvaluation | f9c3cdf3-cd8b-42e2-8c87-6ae56cada639 | D0 | GLM-5.3 low-thinking, job description v1, run 1 | 1.15 | running |
+| TE1 | TeacherEvaluation | f9c3cdf3-cd8b-42e2-8c87-6ae56cada639 | D0 | GLM-5.3 low-thinking, job description v1, run 1 | 1.15 | 0.90 tool_call_equivalence |
+| TE2 | TeacherEvaluation | 766ec9f9-a764-4433-81da-2def4c4469b7 | D0 | GLM-5.3 low-thinking, job description v1, run 2 | 1.15 | running |
 
 ## Ledger
 
@@ -35,3 +36,4 @@ Base student (offline, llama.cpp, exact match, `model/results.jsonl`): Qwen3.5-2
 
 - 2026-11-28 11:50: Uploaded D0. Dry-run prices on D0: teacher evaluation $1.15 per run (155,167 tokens), so round 1 (two runs) $2.30; synthetic generation of 1,500 train rows $33.26 (1,662,600 tokens); training on the 100 seed rows $0.09 (it scales with the train rows). Waiting for Wiktor's yes on the budget and teacher round 1.
 - 2026-11-28 12:35: Wiktor: go ("We're at the next steps") on the plan: teacher round 1, then smoke, 1,500 rows and training if the teacher scores well, within the $50. Submitted TE1. Run 2 was refused: "Your account is already running as many jobs as it can at once" (free account: one job at a time; adding funds lifts it). So runs go one after another, and 2B and 0.8B cannot train in parallel until the limit is lifted. Run 2 is queued to submit when TE1 ends.
+- 2026-11-28 12:50: TE1 = 0.90 tool_call_equivalence (45/50). The 5 misses, sorted by hackathon.md's table: (a) "birds eye view" -> overview, reference top_down: view convention never stated; (b) "further away i can't see anything" -> analyze_camera, reference zoom_out: same; (c, d) group_size 2 inferred from "two people caught" and from "my wife": breaks the schema's "only if stated" (the teacher guessed); (d) also left out conscious: true for "she's okay otherwise"; (e) left out breathing: true for "can barely breathe": conscious/breathing conventions never stated. No wrong test label found. Job description v2 (`teacher-evaluation/make_jd_v2.py`) adds one rule set for emergency fields and one for set_view, worded without quoting any test row. Round 2 = two runs on v2, after TE2.
