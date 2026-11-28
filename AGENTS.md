@@ -7,6 +7,9 @@ Gemini, Copilot, whatever. `CLAUDE.md` and `GEMINI.md` just point here.
 1. `git fetch origin && git rebase origin/main` (or run `sh scripts/sync.sh`).
 2. Read, in this order:
    - `context/BRIEF.md` — what we are building and for which challenge
+   - `hackathon.md` — distil labs' official weekend playbook (settings, timings, laptop inference). Model lane:
+     follow it on top of the distil-cli skill; where they differ, hackathon.md wins. Do not edit it (upstream copy;
+     `.claude/skills/distil-hackathon/SKILL.md` must stay byte-identical). Helper scripts: `model/tools/`.
    - `context/DECISIONS.md` — decisions already made (do not re-litigate them)
    - `context/TASKS.md` — who is doing what; **claim your task before starting**
    - `context/CONTRACT.md` — shared API / data shapes between lanes

@@ -42,10 +42,13 @@ or copy it from Nicholas by AirDrop / USB.
 
 ## Needs a human (could not be done unattended)
 
-1. **distil labs login:** `distil signup` (or `distil auth`) opens a browser. Then `distil whoami`, post the account
-   email in #general on the distil Slack for +$150 credits
-   (https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g),
-   `distil billing balance`.
+1. **distil labs accounts + credits ($50 signup + $150 hackathon top-up each):**
+   - Every team member signs up at https://distillabs.ai/ first.
+   - Then ONE person fills in this form for the whole team (distil adds $150 to each account):
+     https://docs.google.com/forms/d/e/1FAIpQLSdDfW9XfNQ2c-JhXEwU8w2AXVawR_bIu6WqijEVVzDrCCgp7A/viewform
+     (hackathon.md still says "post your email in #general on Slack"; the organisers' newer message says the form.
+     If the credits don't show, ask in #general: https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g)
+   - On the model laptop: `distil auth` (opens a browser), then `distil whoami` and `distil billing balance`.
 2. **Xcode:** after the macOS update, App Store -> Xcode -> Get (~15 GB incl. iOS platform). Open it once, install
    the iOS platform, Settings -> Accounts -> add Apple ID.
 3. **iPhone:** iOS 18+ (Phonon needs it), Settings -> Privacy & Security -> Developer Mode on, connect by cable,
@@ -60,7 +63,7 @@ or copy it from Nicholas by AirDrop / USB.
 2. Model lane, first thing (training takes ~30 min for 2B; start before anything else):
    ```sh
    distil whoami                                   # logged in?
-   # In Claude Code: "Use the distil-cli skill. Upload model/distil as the root Dataset, run the teacher
+   # In Claude Code (hackathon.md auto-loads as the distil-hackathon skill): "Use the distil-cli skill. Upload model/distil as the root Dataset, run the teacher
    # evaluation, smoke 128 rows, then generate 1500 and train Qwen3.5-2B and Qwen3.5-0.8B in parallel."
    ```
    Read 15-20 generated rows before the full generation. Keep the test set frozen; label fixes go in a log.
@@ -68,11 +71,12 @@ or copy it from Nicholas by AirDrop / USB.
    ```sh
    A=~/summit-assets; V=model/.venv/bin/python        # venv already has torch/transformers/peft/gguf
    distil slm download --destination my-model <slm-id> && tar -xf my-model/model.tar -C my-model
-   $V $A/reference/distil-hackathon/examples/tools/merge.py my-model my-model-merged
+   $V model/tools/merge.py my-model my-model-merged
    $V $A/tools/llama.cpp-src/convert_hf_to_gguf.py my-model-merged --outfile my-model-f16.gguf --outtype f16
    llama-quantize my-model-f16.gguf my-model.gguf Q4_K_M          # Q8_0 for the 0.8B
    llama-server -m my-model.gguf --jinja --port 8080 --chat-template-kwargs '{"enable_thinking": false}'
-   python3 model/eval_local.py --label tuned-2B-it1             # compare with the base rows in results.jsonl
+   python3 model/eval_local.py --label tuned-2B-it1
+   model/.venv/bin/python model/tools/score_local.py model/distil   # distil's own local check (exact match)             # compare with the base rows in results.jsonl
    rm -rf my-model-merged my-model-f16.gguf                     # frees ~5 GB
    ```
    The `model/.venv` is created by `uv venv --python 3.12 model/.venv && uv pip install --python model/.venv/bin/python torch transformers peft accelerate openai gguf`.
