@@ -1,0 +1,10 @@
+include:
+  - project.yml
+packages:
+  SummitEngine:
+    path: ../SummitEngine
+targets:
+  Summit:
+    dependencies:
+      - package: SummitEngine
+        product: SummitEngine

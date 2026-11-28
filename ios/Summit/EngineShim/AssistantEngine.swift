@@ -1,6 +1,16 @@
 import Foundation
 import CoreGraphics
 
+#if canImport(SummitEngine)
+import SummitEngine
+
+typealias JSONValue = SummitEngine.JSONValue
+typealias ToolCall = SummitEngine.ToolCall
+typealias HazardAssessment = SummitEngine.HazardAssessment
+typealias EngineReply = SummitEngine.EngineReply
+typealias AssistantEngine = SummitEngine.AssistantEngine
+#else
+
 public enum JSONValue: Codable, Equatable, Sendable {
     case string(String), number(Double), bool(Bool), object([String: JSONValue]), array([JSONValue]), null
 
@@ -61,3 +71,4 @@ public protocol AssistantEngine: Sendable {
     func handle(transcript: String) async throws -> EngineReply
     func assessHazard(image: CGImage) async throws -> HazardAssessment
 }
+#endif

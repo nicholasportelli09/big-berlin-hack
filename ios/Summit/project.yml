@@ -26,6 +26,12 @@ targets:
           destination="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TerrainData"
           mkdir -p "$destination"
           /usr/bin/rsync -a "${SRCROOT}/../../terrain/public/data/" "$destination/"
+          if [ -n "${SUMMIT_MODEL_DIR:-}" ]; then
+            test -f "${SUMMIT_MODEL_DIR}/model-stacks.json"
+            models="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Models"
+            mkdir -p "$models"
+            /usr/bin/rsync -a --delete "${SUMMIT_MODEL_DIR}/" "$models/"
+          fi
         basedOnDependencyAnalysis: false
     settings:
       base:

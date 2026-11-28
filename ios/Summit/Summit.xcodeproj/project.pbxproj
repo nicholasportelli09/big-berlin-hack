@@ -187,7 +187,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -eu\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TerrainData\"\nmkdir -p \"$destination\"\n/usr/bin/rsync -a \"${SRCROOT}/../../terrain/public/data/\" \"$destination/\"\n";
+			shellScript = "set -eu\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TerrainData\"\nmkdir -p \"$destination\"\n/usr/bin/rsync -a \"${SRCROOT}/../../terrain/public/data/\" \"$destination/\"\nif [ -n \"${SUMMIT_MODEL_DIR:-}\" ]; then\n  test -f \"${SUMMIT_MODEL_DIR}/model-stacks.json\"\n  models=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Models\"\n  mkdir -p \"$models\"\n  /usr/bin/rsync -a --delete \"${SUMMIT_MODEL_DIR}/\" \"$models/\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

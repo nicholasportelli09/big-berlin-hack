@@ -84,7 +84,7 @@ struct EmergencyScreen: View {
                                 .font(.subheadline).foregroundStyle(SummitStyle.muted)
                         }
                     }
-                    coordinates
+                    TimelineView(.periodic(from: .now, by: 5)) { _ in coordinates }
                     facts
                     VStack(alignment: .leading, spacing: 10) {
                         Button {

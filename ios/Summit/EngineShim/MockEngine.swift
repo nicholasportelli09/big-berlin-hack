@@ -1,6 +1,12 @@
 import CoreGraphics
 import Foundation
 
+#if canImport(SummitEngine)
+import SummitEngine
+
+typealias MockEngine = SummitEngine.MockEngine
+#else
+
 struct MockEngine: AssistantEngine {
     func load() async throws {}
 
@@ -74,3 +80,4 @@ struct MockEngine: AssistantEngine {
         )
     }
 }
+#endif

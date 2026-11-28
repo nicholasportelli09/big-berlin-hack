@@ -9,11 +9,24 @@ struct PositionFix: Equatable {
     let accuracy: Double?
     let heading: Double?
     let isDemo: Bool
+    let capturedAt: Date?
 
-    static let demo = PositionFix(lat: 45.9908, lon: 7.70683, elevation: 2552, accuracy: nil, heading: 245, isDemo: true)
+    static let demo = PositionFix(lat: 45.9908, lon: 7.70683, elevation: 2552, accuracy: nil,
+                                  heading: 245, isDemo: true, capturedAt: nil)
+
+    var isRecent: Bool { capturedAt.map { abs($0.timeIntervalSinceNow) < 30 } ?? isDemo }
 
     var isWithinTerrain: Bool {
         (45.925452...46.050776).contains(lat) && (7.619108...7.852073).contains(lon)
+    }
+
+    func coordinateAhead(metres: Double) -> (lat: Double, lon: Double)? {
+        guard let heading, heading.isFinite else { return nil }
+        let radians = Double.pi / 180
+        let degrees = metres / 6_371_000 / radians
+        let north = degrees * cos(heading * radians)
+        let east = degrees * sin(heading * radians) / cos(lat * radians)
+        return (lat + north, lon + east)
     }
 
     var lv95: [Int]? {
@@ -100,7 +113,7 @@ final class LocationService: NSObject, @preconcurrency CLLocationManagerDelegate
         position = PositionFix(
             lat: location.coordinate.latitude, lon: location.coordinate.longitude,
             elevation: location.verticalAccuracy >= 0 ? location.altitude : nil,
-            accuracy: location.horizontalAccuracy, heading: compass, isDemo: false
+            accuracy: location.horizontalAccuracy, heading: compass, isDemo: false, capturedAt: location.timestamp
         )
     }
 }

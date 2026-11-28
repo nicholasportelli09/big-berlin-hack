@@ -25,32 +25,33 @@ struct CameraScreen: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                Color.black
-                Group {
-                    if let image = frozen ?? (usesFixture ? fixture : nil) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                    } else {
-                        LiveCameraPreview(capture: capture)
+        ZStack {
+            GeometryReader { geometry in
+                ZStack {
+                    Color.black
+                    Group {
+                        if let image = frozen ?? (usesFixture ? fixture : nil) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                        } else {
+                            LiveCameraPreview(capture: capture)
+                        }
                     }
-                }
-                .frame(width: geometry.size.width, height: geometry.size.height)
-                .clipped()
-                .accessibilityHidden(true)
-
-                LinearGradient(colors: [.black.opacity(0.7), .clear, .clear, .black.opacity(0.88)],
-                               startPoint: .top, endPoint: .bottom)
-                FramingGuides()
-                    .stroke(SummitStyle.ice.opacity(isChecking ? 0.95 : 0.82), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                    .frame(width: geometry.size.width * 0.79, height: geometry.size.height * 0.46)
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .clipped()
                     .accessibilityHidden(true)
+
+                    LinearGradient(colors: [.black.opacity(0.7), .clear, .clear, .black.opacity(0.88)],
+                                   startPoint: .top, endPoint: .bottom)
+                    FramingGuides()
+                        .stroke(SummitStyle.ice.opacity(isChecking ? 0.95 : 0.82), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        .frame(width: geometry.size.width * 0.79, height: geometry.size.height * 0.46)
+                        .accessibilityHidden(true)
+                }
             }
             .ignoresSafeArea()
-        }
-        .overlay {
+
             VStack(spacing: 12) {
                 HStack {
                     MapIconButton(icon: "xmark", label: "Close camera") { dismiss() }

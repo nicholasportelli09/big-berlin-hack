@@ -173,7 +173,7 @@ struct SummitHome: View {
                 .frame(width: 42, height: 42)
                 .background(BulletinSheet.levelColor(model.bulletin?.level), in: RoundedRectangle(cornerRadius: 11))
             VStack(alignment: .leading, spacing: 3) {
-                Text(model.bulletin.map { "\($0.levelName) · Avalanche bulletin" } ?? "Avalanche bulletin")
+                Text(model.bulletin.map { "Avalanche · \($0.levelName)" } ?? "Avalanche bulletin")
                     .font(.subheadline.weight(.semibold))
                 Text(model.bulletin.map { $0.expired ? "SLF · Expired · \(AvalancheBulletin.swissDate($0.publicationTime))" : $0.issueLine } ?? "No bulletin bundled")
                     .font(.system(.caption2, design: .monospaced))
@@ -301,6 +301,10 @@ struct SummitHome: View {
                         Text("Demo assessment")
                             .font(.system(.caption2, design: .monospaced))
                             .foregroundStyle(SummitStyle.amber)
+                    } else if result.isLowConfidence {
+                        Text("Low confidence · estimated area")
+                            .font(.system(.caption2, design: .monospaced))
+                            .foregroundStyle(SummitStyle.amber)
                     }
                 }
                 Spacer(minLength: 0)
@@ -315,7 +319,7 @@ struct SummitHome: View {
                 .disabled(model.routing)
                 .accessibilityLabel("Dismiss camera result")
             }
-            if result.isUncertain {
+            if !result.showsPossibleHazard {
                 Text("The camera can miss things. Check conditions before proceeding.")
                     .font(.footnote).foregroundStyle(SummitStyle.muted)
             } else if model.route == nil {

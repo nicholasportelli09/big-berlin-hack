@@ -2,23 +2,65 @@ import AVFoundation
 import Observation
 import UIKit
 
+#if canImport(SummitEngine)
+import SummitEngine
+#endif
+
 enum EngineSelection {
-    static let engine: any AssistantEngine = MockEngine()
+    static let engine: any AssistantEngine = select()
     static let simulated = engine is MockEngine
+
+    private static func select() -> any AssistantEngine {
+        #if canImport(SummitEngine)
+        if let directory = Bundle.main.resourceURL?.appendingPathComponent("Models") {
+            let configuration = directory.appendingPathComponent("model-stacks.json")
+            if FileManager.default.fileExists(atPath: configuration.path) {
+                do {
+                    let stacks = try JSONDecoder().decode([SummitModelStack].self, from: Data(contentsOf: configuration))
+                    return try OnDeviceEngine(modelDirectory: directory, stacks: stacks)
+                } catch {
+                    return ConfigurationErrorEngine()
+                }
+            }
+        }
+        #endif
+        return MockEngine()
+    }
+}
+
+private struct ConfigurationErrorEngine: AssistantEngine {
+    func load() async throws { throw ModelError.modelConfiguration }
+    func handle(transcript: String) async throws -> EngineReply { throw ModelError.modelConfiguration }
+    func assessHazard(image: CGImage) async throws -> HazardAssessment { throw ModelError.modelConfiguration }
 }
 
 struct CameraResult: Identifiable {
     let id = UUID()
     let assessment: HazardAssessment
     let isDemo: Bool
+    let positionAtCapture: PositionFix?
 
     var hazard: String { assessment.hazard }
-    var isUncertain: Bool { hazard == "none" || assessment.confidence.lowercased() == "low" }
+    var showsPossibleHazard: Bool {
+        ["crevasse", "cornice", "icefall_serac", "avalanche", "rockfall", "wet_snow_glide",
+         "loose_moraine", "glacier_stream", "whiteout_fog", "slip_hard_snow_ice"].contains(hazard)
+    }
+    var isLowConfidence: Bool { assessment.confidence.lowercased() == "low" }
     var title: String {
-        if hazard == "none" { return "No hazard recognised" }
-        if hazard == "crevasse" { return "Possible crevasse" }
-        if hazard == "other" { return "Possible hazard" }
-        return "Possible \(AppCopy.approved(hazard.replacingOccurrences(of: "_", with: " ")) ?? "hazard")"
+        switch hazard {
+        case "none": "No hazard recognised"
+        case "crevasse": "Possible crevasse"
+        case "cornice": "Possible cornice"
+        case "icefall_serac": "Possible icefall"
+        case "avalanche": "Possible avalanche signs"
+        case "rockfall": "Possible rockfall"
+        case "wet_snow_glide": "Possible wet-snow instability"
+        case "loose_moraine": "Possible loose moraine"
+        case "glacier_stream": "Possible glacial stream"
+        case "whiteout_fog": "Possible whiteout"
+        case "slip_hard_snow_ice": "Possible hard snow or ice"
+        default: "Possible hazard"
+        }
     }
 }
 
@@ -48,7 +90,6 @@ final class SummitModel {
     @ObservationIgnored private let content = LocalContent()
     @ObservationIgnored private let speaker = AVSpeechSynthesizer()
     @ObservationIgnored private var loaded: Task<Void, any Error>?
-    @ObservationIgnored private var hazardMarked = false
     @ObservationIgnored private var goal: String?
 
     init(engine: any AssistantEngine, demo: Bool, simulatedEngine: Bool) {
@@ -58,7 +99,10 @@ final class SummitModel {
         terrain.onCameraRequested = { [weak self] in self?.openCamera() }
     }
 
-    var position: PositionFix? { isDemo ? .demo : location.position }
+    var position: PositionFix? {
+        if isDemo { return .demo }
+        return location.position.flatMap { $0.isRecent ? $0 : nil }
+    }
 
     func preload() async {
         try? await loadEngine()
@@ -74,26 +118,27 @@ final class SummitModel {
         guard isDemo || !simulatedEngine else {
             throw ModelError.previewOnly
         }
+        let positionAtCapture = position
         try await loadEngine()
         let assessment = try await engine.assessHazard(image: photo)
         try Task.checkCancellation()
-        cameraResult = CameraResult(assessment: assessment, isDemo: simulatedEngine)
+        cameraResult = CameraResult(assessment: assessment, isDemo: simulatedEngine, positionAtCapture: positionAtCapture)
         route = nil
         routeDestination = nil
         terrainNotice = nil
-        hazardMarked = false
         answer = nil
         if terrain.ready {
-            _ = try? await terrain.apply(ToolCall(name: "clear_hazards", arguments: [:]))
             _ = try? await terrain.apply(ToolCall(name: "clear_route", arguments: [:]))
-            if let result = cameraResult, !result.isUncertain {
+            if let result = cameraResult, result.showsPossibleHazard {
                 try? await markHazard(result)
+            } else {
+                _ = try? await terrain.apply(ToolCall(name: "clear_hazards", arguments: [:]))
             }
         }
     }
 
     func goAround() async {
-        guard !routing, let cameraResult, !cameraResult.isUncertain else { return }
+        guard !routing, let cameraResult, cameraResult.showsPossibleHazard else { return }
         guard let destination = goal ?? (isDemo ? "Hörnli hut" : nil) else {
             terrainNotice = "Choose a route destination with a map command first."
             return
@@ -102,8 +147,8 @@ final class SummitModel {
         terrainNotice = nil
         defer { routing = false }
         do {
-            if !hazardMarked { try await markHazard(cameraResult) }
-            let result = try await terrain.apply(ToolCall(name: "trace_route", arguments: [
+            try await markHazard(cameraResult)
+            let result = try await mapCall(ToolCall(name: "trace_route", arguments: [
                 "to": .string(destination), "from": .string("my_position"), "avoid_marked_hazards": .bool(true)
             ]))
             guard result.ok, let first = result.routes?.first else {
@@ -122,7 +167,6 @@ final class SummitModel {
         route = nil
         routeDestination = nil
         terrainNotice = nil
-        hazardMarked = false
         guard terrain.ready else { return }
         _ = try? await terrain.apply(ToolCall(name: "clear_route", arguments: [:]))
         _ = try? await terrain.apply(ToolCall(name: "clear_hazards", arguments: [:]))
@@ -188,14 +232,15 @@ final class SummitModel {
     }
 
     private func markHazard(_ result: CameraResult) async throws {
-        guard let position, let heading = position.heading else { throw ModelError.positionNeeded }
+        _ = try await mapCall(ToolCall(name: "clear_hazards", arguments: [:]))
+        guard let position = result.positionAtCapture, let marker = position.coordinateAhead(metres: 180) else {
+            throw ModelError.positionNeeded
+        }
         guard position.isWithinTerrain else { throw ModelError.positionOutsideTerrain }
-        await terrain.setPosition(position)
         _ = try await mapCall(ToolCall(name: "mark_hazard", arguments: [
             "hazard": .string(result.hazard), "label": .string(result.title),
-            "distance_m": .number(180), "heading_deg": .number(heading), "radius_m": .number(90)
+            "lat": .number(marker.lat), "lon": .number(marker.lon), "radius_m": .number(90)
         ]))
-        hazardMarked = true
     }
 
     private func execute(_ call: ToolCall, transcript: String) async throws {
@@ -249,6 +294,16 @@ final class SummitModel {
     }
 
     private func mapCall(_ call: ToolCall) async throws -> TerrainResult {
+        let asksForPosition = call.arguments["place"]?.string == "my_position"
+            || (call.name == "trace_route" && (call.arguments["from"]?.string ?? "my_position") == "my_position")
+        if asksForPosition {
+            guard let position else {
+                if !isDemo { location.start() }
+                throw ModelError.gpsNeeded
+            }
+            guard position.isWithinTerrain else { throw ModelError.positionOutsideTerrain }
+            await terrain.setPosition(position)
+        }
         let result = try await terrain.apply(call)
         guard result.ok else { throw ModelError.mapAction }
         return result
@@ -256,14 +311,16 @@ final class SummitModel {
 }
 
 enum ModelError: LocalizedError {
-    case mapAction, positionNeeded, positionOutsideTerrain, previewOnly
+    case mapAction, gpsNeeded, positionNeeded, positionOutsideTerrain, previewOnly, modelConfiguration
 
     var errorDescription: String? {
         switch self {
         case .mapAction: "The map could not complete that action."
-        case .positionNeeded: "A GPS fix and compass reading are needed to mark the estimated area."
+        case .gpsNeeded: "Waiting for your GPS position. Try again when a fix is available."
+        case .positionNeeded: "The photo has no GPS fix and compass reading. Retake it after your position is available."
         case .positionOutsideTerrain: "Your position is outside the bundled Zermatt map."
         case .previewOnly: "Photo assessment is available in the scripted demo."
+        case .modelConfiguration: "The bundled model configuration could not be opened."
         }
     }
 }
