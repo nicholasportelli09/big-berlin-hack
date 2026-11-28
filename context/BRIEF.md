@@ -36,7 +36,7 @@
 - On-device AI: distil labs fine-tuned small model (GGUF via llama.cpp), WhisperKit for speech
   recognition, Gradium Phonon for offline speech, Gradium API for online voice when there is signal.
 - Data: swisstopo swissALTI3D (elevation) + SWISSIMAGE (imagery) for one region, SLF avalanche bulletin (CAAML).
-- Plan B demo if iOS integration slips: the same terrain page + model on a laptop with Wi-Fi off (llama.cpp server).
+- Phone only (Wiktor, 28 Nov): no laptop demo. Models: a task router + specialist models on one base, see `context/ARCHITECTURE.md`.
 
 ## Demo region
 Zermatt / Matterhorn / Monte Rosa hut, LV95 bbox E 2'614'000 to 2'632'000, N 1'086'000 to 1'100'000 (18 x 14 km).

@@ -23,8 +23,15 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | distil login + Slack credits | model | Nicholas | todo | needs a browser, before 10:00 |
 | Install Xcode after macOS update, Apple ID, iPhone Developer Mode | ios | Nicholas | todo | Xcode 27.2 needs macOS 26.6+ |
 | Gradium API key into `.env.local` | ios | | todo | |
-| Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | Aristé | doing | branch `lane/model`; teacher check done (0.99, run log `model/summit-voice/log.md`), restart needed for the new tools; full plan in `context/MODEL-TRAINING.md` |
+| Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | Aristé | replaced | replaced by the router + specialists rows below (13:30); teacher check done (0.99, run log `model/summit-voice/log.md`), restart needed for the new tools; full plan in `context/MODEL-TRAINING.md` |
 | Import first trained model, `model/eval_local.py` vs base | model | Aristé | todo | Saturday evening; commands in SETUP.md |
+| Stage 1 on Wiktor's account: task router, emergency, controller (teacher check -> smoke -> 1,500 rows -> train) | model | Aristé (Claude Code) | doing | branch `lane/model`, `model/specialists/`; architecture in `context/ARCHITECTURE.md` |
+| Knowledge specialist on a second distil account (about $76) | model | Aristé (Claude Code) | todo | needs a teammate's distil sign-in in a profile on Wiktor's Mac (they approve a code on their phone) |
+| Vision interpreter: run the 0.8B describer on the hazard test photos, build the `assess_hazards` dataset | model | | todo | photos in `data/content/hazard-photos/` (`lane/content`); third account |
+| Test LoRA adapters for Qwen3.5 in llama.cpp (one base, adapter per model) | model | | todo | with the first trained adapter; fallback: one merged GGUF per model |
+| Import trained models, score each against its base model | model | | todo | per-model test sets in `model/specialists/<name>/upload/test.jsonl` |
+| iOS pipeline: transcript -> router -> specialist(s) -> tool executor, adapters per request | ios | | todo | `shared/specialists.json`, `shared/prompts/`, CONTRACT section 1 |
+| Terrain: `trace_route` path planner on the height grid + hazard markers | terrain | | todo | CONTRACT section 1, `context/ARCHITECTURE.md` |
 | `routes.geojson` for the 4 enum routes | data | Claude (cloud, for Wiktor) | review | branch `lane/routes`: OpenStreetMap lines from `lane/prep` plus sourced grade, time, gear and dangers; see `data/routes/README.md` |
 | Terrain page: grid + texture + overlays + `window.summit.apply(cmd)` | terrain | | todo | reference render: `~/summit-assets/web/render-test/` |
 | iOS shell: WKWebView via WKURLSchemeHandler, bridge | ios | | todo | see CONTRACT section 2 |
