@@ -266,6 +266,7 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 | controller | 0.683 | **0.976** (it2) | 82 | 0.32 s |
 | emergency | 0.348 | **0.826** (it1) | 23 | 0.62 s |
 | knowledge | 0.589 | **0.906** (it1; it2b scores 0.880 here) | 192 | 0.69 s |
+| vision interpreter | 0.282 | **0.867** (it1; real photos 6/50 -> 21/50, generated 62/191 -> 188/191) | 241 | 1.09 s |
 | **end to end through the router** | **0.449** (every model base) | **0.904** (all four tuned) | 292 seed test rows | 1.03 s |
 
 - 2026-11-28 17:00: vision smoke-1 (account 2, $1.05): 213 new rows, 0 of 212 break the rules for their own hazard,
@@ -303,3 +304,5 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   so knowledge it1 ships; end to end 0.904 with it1 vs 0.887 with it2b. Shipped set: router-it3, controller-it2,
   emergency-it1, knowledge-it1, vision-it1 (adapters-gguf/). Final table sent to the coordinator as the pitch
   slide numbers; the earlier "it2b replaces it1" message was corrected in the same reply.
+- 2026-11-28 17:45: vision on llama.cpp: base 0.282 -> tuned 0.867 (real_photo 6/50 -> 21/50, generated 62/191 ->
+  188/191), same tuned score as distil's evaluation. model/specialists/RESULTS.md written for the pitch lane.
