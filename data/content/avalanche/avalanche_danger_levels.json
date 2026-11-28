@@ -1,0 +1,334 @@
+{
+  "pack": "avalanche_danger_levels",
+  "title": "Avalanche danger levels (European scale)",
+  "version": "2026-11-28",
+  "language": "en",
+  "disclaimer": "Explains the European avalanche danger scale from SLF and EAWS sources, not checked by an avalanche professional. Always use the current official bulletin and its issue time; this does not replace training, a guide or your own judgement on site.",
+  "entries": [
+    {
+      "id": "level_1_low",
+      "level": 1,
+      "title": "Danger level 1: low",
+      "headline": "Generally favourable avalanche situation",
+      "spoken_summary": "Danger level 1, low: generally favourable, but avalanches can be triggered in isolated cases, mainly on extremely steep slopes. Low is not no danger: cross slopes over about 40 degrees one at a time and mind the risk of falling.",
+      "steps": [
+        "Still read the bulletin's aspects, elevations and avalanche problems.",
+        "Cross extremely steep slopes, over about 40 degrees at their steepest part, one at a time.",
+        "Watch for the risk of falling on hard or icy slopes.",
+        "Keep spacing; regroup only out of avalanche paths and runout zones, never below steep slopes, in gullies or hollows.",
+        "Keep your transceiver on send, with your phone at least 20 cm from it.",
+        "At whumpfs, shooting cracks, fresh avalanches or fresh drifts on steep slopes, leave steep terrain and turn back.",
+        "On a crevassed glacier, stay roped: keep spacing with the rope, never by unroping."
+      ],
+      "do_not": [
+        "Do not treat low as no danger; about 5 percent of avalanche deaths happen at this level.",
+        "Do not leave transceiver, probe and shovel at home."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "The danger level is a regional forecast, not a verdict on your slope: your slope can be more dangerous, and seeing no warning signs does not mean it is less. Summit reads the stored bulletin, so check its date and issue time; an expired bulletin is out of date, and the danger may now be higher. In spring a higher level can apply later in the day; if you may still be out then, plan with the higher one.",
+      "key_facts": [
+        "Forecast on about 20 percent of the winter in Switzerland.",
+        "About 5 percent of avalanche deaths happen at level 1.",
+        "Avalanches are mainly possible on extremely steep slopes, steeper than about 40 degrees.",
+        "Natural avalanches are small or medium-sized at most, and a medium one can still bury and kill a person.",
+        "Warning signs are rare; if you see any, the danger is likely higher than forecast.",
+        "If an avalanche problem's advice is stricter than this level's, follow the stricter advice.",
+        "The app's slope map colours terrain over 30 degrees, but it can miss small steep spots, and slopes are easy to misjudge by eye."
+      ],
+      "sources": [
+        {
+          "title": "Danger levels",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/danger-levels/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Danger Scale",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-danger-scale/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "level_2_moderate",
+      "level": 2,
+      "title": "Danger level 2: moderate",
+      "headline": "Mostly favourable avalanche situation",
+      "spoken_summary": "Danger level 2, moderate: mostly favourable, but avalanches can be triggered, mainly on very steep slopes at the aspects and elevations in the bulletin. Choose your route carefully and cross slopes over about 35 degrees one at a time.",
+      "steps": [
+        "Check which aspects, elevations and avalanche problems the bulletin names.",
+        "On those aspects and elevations, prefer gentler ground and avoid the steepest parts.",
+        "Cross very steep slopes, over about 35 degrees at their steepest part, one at a time.",
+        "If an old snow problem is named, follow its advice too: weak layers cannot be seen from the surface.",
+        "Back off at any whumpf, shooting crack or fresh avalanche.",
+        "Keep spacing; regroup only out of avalanche paths and runout zones, never below steep slopes, in gullies or hollows.",
+        "On a crevassed glacier, stay roped: keep spacing with the rope, never by unroping."
+      ],
+      "do_not": [
+        "Do not read an absence of warning signs as stable snow.",
+        "Do not underestimate moderate; about 30 percent of avalanche deaths happen at this level.",
+        "Do not treat other aspects or elevations as clear; danger spots are most common where named, not only there."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "The danger level is a regional forecast, not a verdict on your slope: your slope can be more dangerous, and seeing no warning signs does not mean it is less. Summit reads the stored bulletin, so check its date and issue time; an expired bulletin is out of date, and the danger may now be higher. In spring a higher level can apply later in the day; if you may still be out then, plan with the higher one. Old weak layers at this level can be hard to spot.",
+      "key_facts": [
+        "Forecast on about half of the winter.",
+        "About 30 percent of avalanche deaths happen at level 2.",
+        "Triggering is possible mainly with a high added load, such as a fall, a jump, several people close together, a collapsing cornice or ice debris, above all on the very steep slopes named in the bulletin; one person can still trigger a slab.",
+        "On foot your weight reaches deeper snow layers than on skis; this can be more or less dangerous, so do not count walking as a light load.",
+        "Very large natural avalanches are unlikely.",
+        "Often there are no warning signs.",
+        "Swiss bulletins may add a minus, = or plus to the level (for example 2-, 2= or 2+): the lower part, about the middle or the upper part of the level. A minus is still that level: follow its advice in full.",
+        "If an avalanche problem's advice is stricter than this level's, follow the stricter advice.",
+        "The app's slope map colours terrain over 30 degrees, but it can miss small steep spots, and slopes are easy to misjudge by eye."
+      ],
+      "sources": [
+        {
+          "title": "Danger levels",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/danger-levels/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Danger Scale",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-danger-scale/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Additional load",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/additional-load",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "level_3_considerable",
+      "level": 3,
+      "title": "Danger level 3: considerable",
+      "headline": "Critical avalanche situation",
+      "spoken_summary": "Danger level 3, considerable: critical, with avalanches easily triggered, even from a distance. Without avalanche experience, stay on officially open ski runs and trails; with it, avoid slopes over about 35 degrees at the bulletin's aspects and elevations.",
+      "steps": [
+        "Without avalanche experience, stay on officially open ski runs and trails, or go back over gentle ground.",
+        "Pick a route over gentle ground, away from steep slopes and runout zones, and agree where you turn back.",
+        "Avoid very steep slopes, over about 35 degrees at their steepest part, at the aspects and elevations named.",
+        "Slopes can release from a distance: stay away from the foot of steep slopes, even on flat ground.",
+        "Turn back at whumpfs, shooting cracks or fresh slab avalanches.",
+        "Go one at a time on steep sections; regroup only out of avalanche paths and runout zones.",
+        "On a crevassed glacier, stay roped: keep spacing with the rope, never by unroping."
+      ],
+      "do_not": [
+        "Do not cross large steep slopes where a slide could bury you deeply.",
+        "Do not stop or regroup below steep slopes or in gullies.",
+        "Do not underestimate level 3; about half of all avalanche deaths happen at this level.",
+        "Do not treat other aspects or elevations as clear; danger spots are most common where named, not only there."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "The danger level is a regional forecast, not a verdict on your slope: your slope can be more dangerous, and seeing no warning signs does not mean it is less. Summit reads the stored bulletin, so check its date and issue time; an expired bulletin is out of date, and the danger may now be higher. In spring a higher level can apply later in the day; if you may still be out then, plan with the higher one.",
+      "key_facts": [
+        "About 50 percent of avalanche deaths happen at level 3.",
+        "Forecast on about 30 percent of the winter.",
+        "Even a single person can trigger avalanches, above all on slopes steeper than about 30 degrees at the named aspects and elevations.",
+        "Whumpf sounds, shooting cracks and remote triggering are typical.",
+        "Some large natural avalanches, and in isolated cases very large ones, are possible.",
+        "With old weak layers, it can be especially dangerous even where trigger spots are rare.",
+        "Swiss bulletins may add a minus, = or plus to the level (for example 3-, 3= or 3+): the lower part, about the middle or the upper part of the level. A minus is still that level: follow its advice in full.",
+        "If an avalanche problem's advice is stricter than this level's, follow the stricter advice.",
+        "The app's slope map colours terrain over 30 degrees, but it can miss small steep spots, and slopes are easy to misjudge by eye."
+      ],
+      "sources": [
+        {
+          "title": "Danger levels",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/danger-levels/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Danger Scale",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-danger-scale/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Additional load",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/additional-load",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "level_4_high",
+      "level": 4,
+      "title": "Danger level 4: high",
+      "headline": "Very critical avalanche situation",
+      "spoken_summary": "Danger level 4, high: very critical, with large natural avalanches likely and triggering easy, even from afar. Without strong avalanche experience, stay on officially open runs and trails; with it, keep to slopes under 30 degrees, far from runout zones.",
+      "steps": [
+        "Level 4 needs a lot of avalanche experience; without it, stay indoors or on officially open runs and trails.",
+        "Stay on terrain flatter than about 30 degrees, with no steeper slopes above you.",
+        "If your route crosses or passes below steeper slopes, do not set off; wait in the hut or valley.",
+        "If already out, return the gentlest way, clear of steep slopes and runout zones, or wait in a hut.",
+        "Keep far from runout zones: large avalanches can run far onto flat ground.",
+        "Slopes can release from a distance: stay away from the foot of steep slopes, even on flat ground.",
+        "Check whether roads and access routes are closed or in avalanche paths."
+      ],
+      "do_not": [
+        "Do not go onto or below steep slopes.",
+        "Do not enter, cross or stop in gullies or valley bottoms below big slopes."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "The danger level is a regional forecast, not a verdict on your slope: your slope can be more dangerous, and seeing no warning signs does not mean it is less. Summit reads the stored bulletin, so check its date and issue time; an expired bulletin is out of date, and the danger may now be higher. In spring a higher level can apply later in the day; if you may still be out then, plan with the higher one.",
+      "key_facts": [
+        "Forecast on only a few days each winter, about 2 percent of winter days in the Alps.",
+        "About 10 percent of avalanche deaths happen at level 4 because it is forecast on few days, not because it is less dangerous: the danger rises disproportionately with each level, so level 4 is far more dangerous than level 3.",
+        "Remote triggering is typical; whumpfs and shooting cracks are frequent.",
+        "Transport routes, and occasionally buildings, can be endangered.",
+        "Swiss bulletins may add a minus, = or plus to the level (for example 4-, 4= or 4+): the lower part, about the middle or the upper part of the level. A minus is still that level: follow its advice in full.",
+        "If an avalanche problem's advice is stricter than this level's, follow the stricter advice.",
+        "The app's slope map colours terrain over 30 degrees, but it can miss small steep spots, and slopes are easy to misjudge by eye."
+      ],
+      "sources": [
+        {
+          "title": "Danger levels",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/danger-levels/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Danger Scale",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-danger-scale/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "level_5_very_high",
+      "level": 5,
+      "title": "Danger level 5: very high",
+      "headline": "Extraordinary avalanche situation",
+      "spoken_summary": "Danger level 5, very high: extraordinary, with many very large natural avalanches, even from moderately steep slopes, reaching roads and villages. Stay indoors or on officially open runs and trails, and follow local closures and instructions.",
+      "steps": [
+        "Stay indoors, or only on ski runs and trails that are officially open.",
+        "Keep out of all avalanche paths and runout zones, even on gentle ground.",
+        "If already out, do not move through avalanche paths; stay in a hut or building.",
+        "Check whether roads and access routes are closed before you travel.",
+        "Follow closures and the local authorities' instructions."
+      ],
+      "do_not": [
+        "Do not go off-piste, ski touring, climbing, snowshoeing or hiking outside officially open runs and trails.",
+        "Do not enter roads or trails that are closed."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "The danger level is a regional forecast, not a verdict on your slope: your slope can be more dangerous, and seeing no warning signs does not mean it is less. Summit reads the stored bulletin, so check its date and issue time; an expired bulletin is out of date, and the danger may now be higher. In spring a higher level can apply later in the day; if you may still be out then, plan with the higher one.",
+      "key_facts": [
+        "Forecast very rarely.",
+        "About 1 percent of avalanche deaths happen at level 5 because it is forecast very rarely, not because it is less dangerous: it is the most dangerous level.",
+        "Many very large, often extremely large natural avalanches are expected, even on moderately steep terrain.",
+        "Avalanches can reach roads and settlements in the valley.",
+        "If an avalanche problem's advice is stricter than this level's, follow the stricter advice."
+      ],
+      "sources": [
+        {
+          "title": "Danger levels",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/danger-levels/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche Danger Scale",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-danger-scale/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    }
+  ]
+}
