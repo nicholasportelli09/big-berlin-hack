@@ -42,7 +42,7 @@ or copy it from Nicholas by AirDrop / USB.
 
 ## Needs a human (could not be done unattended)
 
-1. **distil labs accounts + credits ($50 signup + $150 hackathon top-up each):**
+1. **distil labs accounts + credits ($50 signup + $150 hackathon top-up each):** DONE 2026-11-28: all members signed up, team form sent. Still to do: `distil auth` on the model laptop.
    - Every team member signs up at https://distillabs.ai/ first.
    - Then ONE person fills in this form for the whole team (distil adds $150 to each account):
      https://docs.google.com/forms/d/e/1FAIpQLSdDfW9XfNQ2c-JhXEwU8w2AXVawR_bIu6WqijEVVzDrCCgp7A/viewform
