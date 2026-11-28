@@ -30,10 +30,20 @@ TOPUP = {
 }
 
 
+TOPUP_2 = {
+    "router": [
+        "a message whose correct label is none: a general question no assistant handles, about food, fitness, gear to buy, the app itself or small talk (what should I eat before a hike, which jacket should I buy, what is your name)",
+        "a message whose correct label is controller: the user asks to see where they are on the map, or to move the view closer or further away, also with extra words about what they cannot see",
+        "one sentence with two map requests (fly somewhere and change the view, or switch two layers), which is the single label controller",
+        "a message whose correct label is knowledge: the user describes their own mild symptoms or condition (low blood sugar, a headache, cold hands) and asks what to do",
+    ],
+}
+
+
 def main() -> int:
     name, run = sys.argv[1], sys.argv[2]
     mname, values, weights = build.FIRST[name]
-    new = TOPUP[name]
+    new = (TOPUP_2 if "topup-2" in run else TOPUP)[name]
     # about 70% of the weight on the new values, the rest on the usual mix
     build.FIRST[name] = (mname, new + values, [14] * len(new) + [max(1, w) for w in weights])
     d = HERE / name / "synthetic-data-generation-train" / run / "input"

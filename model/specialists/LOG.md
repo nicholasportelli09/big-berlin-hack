@@ -119,6 +119,8 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | router | it1 | R2 (1,958 rows) | ade38438-521a-4748-993e-f695c55d82dc | 0.555 | **0.973** | 0.99 | 0.04 |
 | controller | it1 | C2 (1,650 rows) | 067fcce1-ac88-46cc-80b9-5fc899467308 | 0.646 | **0.915** | 0.96 | 0.94 |
 | emergency | it1 | E2 (1,466 rows) | 8f459c07-239f-4a41-a5ff-391db4086a76 | 0.174 | **0.870** | 0.83 | 0.33 |
+| router | it2 | R3 (2,502 rows) | c77e9857-f8d4-4336-8094-3df8f8131ced | 0.568 | 0.962 (within noise of it1, slightly worse: it1 stays best) | 0.99 | 0.05 |
+| router 0.8B | it1 | R2 | 39b0b0f8-e60d-4a5f-bb3a-b17c9ddf066d | 0.216 | **0.942** | 0.99 | 0.02 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -169,3 +171,9 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 - 2026-11-28 16:15: knowledge full-1 ($55.68) -> K2 (1,839 rows, nothing to filter). Mix of the new rows now
   first aid 22% / hazard 17% / gear 13% / alpine 11% / forecast 10% / terrain 8% / position 7% (test: 27 / 25 /
   18 / 8 / 8 / 6 / 4). 12 of 12 sampled rows right. Trainings on K2 started: 2B (it1-2B) and the 0.8B fallback.
+- 2026-11-28 16:20: router it2 (on R3): 0.962 vs it1 0.973; base measured 0.568 this time (0.555 before), so the
+  evaluation noise is about ±0.01: within the noise, it1 stays best. The aimed errors were fixed, but the top-up
+  (58% knowledge rows) pulled general questions (calories, which ice axe, "who are you") and two map phrases
+  ("where am I on the map", "further away ...") into knowledge. Router 0.8B fallback: 0.216 -> 0.942.
+  Next (one change): a balancing top-up-2 on R3 aimed at none vs knowledge, map phrases, two map requests as one
+  controller label, own mild symptoms as knowledge. Smoke queued ($0.06).
