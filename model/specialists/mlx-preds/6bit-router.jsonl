@@ -1,0 +1,292 @@
+{"group": "team", "user": "uh put the steepness overlay on", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "get rid of the steep slope colours", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "show avalanche danger on the map", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "remove the route lines", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "aerial view imagery please", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "go back to the swiss topo map", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "which bits are over thirty degrees", "want": "controller", "got": "knowledge", "ok": false}
+{"group": "team", "user": "hey summit fly me to the hornli hut", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "go to cervino", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "show me the glacier paradise", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "move the map to trockener steg", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "where am i on the map", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "jump to the riffelsee", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "closer", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "further away i can't see anything", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "birds eye view", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "keep the map on me as i move", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "show the whole area", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "highlight the way up the hornli ridge", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "how much climbing is the breithorn normal route", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "path to the monte rosa hut", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "is it safe to go up here avalanche wise", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "danger level near the gornergrat", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "lawinen bulletin for zermatt", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "what avalanche problems are there today", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "avalanche situation at the klein matterhorn", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "what's the elevation of the gandegg hut", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "how many degrees is this slope", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "is the theodul pass north or south facing", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "how high up are we", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "check this couloir with the camera", "want": "vision", "got": "vision", "ok": true}
+{"group": "team", "user": "does that cornice look dangerous", "want": "vision", "got": "vision", "ok": true}
+{"group": "team", "user": "take a look at the snow in front of me", "want": "vision", "got": "vision", "ok": true}
+{"group": "team", "user": "sos my brother slipped and hit his head he's not responding", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "avalanche just went two people caught one is out the other is missing", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "i lost the trail in the fog and i don't know where i am", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "help my wife broke her wrist she's okay otherwise and breathing fine", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "storm's coming in and we're stuck below the summit four of us", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "my friend has chest pain and can barely breathe", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "we're cragfast on the ridge can't move", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "play some music", "want": "none", "got": "none", "ok": true}
+{"group": "team", "user": "how many calories does hiking burn", "want": "none", "got": "none", "ok": true}
+{"group": "team", "user": "what time is it in new york", "want": "none", "got": "none", "ok": true}
+{"group": "team", "user": "good job summit", "want": "none", "got": "none", "ok": true}
+{"group": "team", "user": "fly to the rothorn", "want": "controller", "got": "controller", "ok": true}
+{"group": "team", "user": "my dad fell and broke his arm he's conscious", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "two of us are lost in the dark", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "team", "user": "avalanche danger at the furggsattel", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "how steep is the breithorn", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "team", "user": "show the gornergrat riffelsee walk", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "the snow on the glacier sags in a long line is that a hidden crevasse", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "what do i do if lightning starts while im on the summit", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the snowpack keeps collapsing with loud whumpfs", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "stones keep falling onto the path from above", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "a storm is coming in and the wind is picking up fast", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how do we navigate when the fog is this thick", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how do we cross the river coming out of the glacier", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the glare off the snow is intense and its really hot what should we watch for", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my knee swelled up after i slipped but i can walk", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my fingertips have gone hard and waxy from the cold", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "what helps with a headache from the altitude", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my lips and nose got burnt by the sun", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "show me the recovery position", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my eyes hurt like theres sand in them after a day on the snow", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "i feel weak and shaky im diabetic and skipped lunch", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "what do i do for an allergic reaction", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "one of the bars on my crampon broke", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "i forgot my belay device at home", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the rope core is showing through the sheath", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the glue on my climbing skins isnt holding at all", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my headlamp batteries are dead", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "i lost my sunglasses on the glacier", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the shoulder strap on my rucksack ripped", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my phone got wet and the screen is going crazy", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my friend is hanging in a crevasse and cant get out", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "lightning hit someone in our group and hes not responding", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "take a picture of this ice and tell me if its a crevasse", "want": "vision", "got": "vision", "ok": true}
+{"group": "lookup", "user": "what does the avalanche bulletin say for trockener steg", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "turn on the avalanche layer", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "That cracker had on the glacier looks really deep. Can we jump over it?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "um theres a wide gap where the glacier meets the rock and we need to get over it to start the climb how do we do that", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "its already afternoon and the snow bridges are going soft should we still cross", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "theres loads of footprints on this snow bridge so it must be ok right", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "uh which side of the ridge do we walk on so we stay off the cornice", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "we have to climb a gully with a huge cornice hanging over the top is that a problem", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the snow sounds hollow like a drum under my skis on this wind loaded slope", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "What should I do if I get caught in an avalanche?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "little snowballs keep rolling down the slope above us since the sun came out", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "its been raining on the snow all morning and now small wet slides keep coming off the rocks what do we do", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "will my helmet really protect me if stones come down this gully", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "where do we stand at the foot of the face so the falling stones dont hit us", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "ice fall creaking and groaning above us", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "ok so can we stop for lunch here under the big ice cliff or should we keep moving", "want": "knowledge", "got": "none", "ok": false}
+{"group": "lookup", "user": "the root is all glass ice this morning i am afraid to slip how i should walk", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "The snowfield gets deeper near the top and it's frozen solid with a big drop below. How do we cross?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the ground and the sky are the same white i can't even tell if i'm going uphill", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "We can only see about 10 meters in this fog. How do we keep the group together?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "hey summit quick the lightnings getting really close how far apart do we spread out", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "if theres lightning around should i get my ice axe and poles away from me", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the gusts keep throwing my pack around like a sail on this narrow ridge", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "Is it OK to keep going up the bright horn with gusts of 80 kilometers an hour?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "is it true you shouldnt drink alcohol to warm up when its freezing", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the temperature keeps dropping and the summit is still far away is it smarter to turn back", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "hey summit its cloudy today do i still need sun cream and glasses on the glacier", "want": "knowledge", "got": "none", "ok": false}
+{"group": "lookup", "user": "heat wave all week is the matter horn a bad idea right now", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "steep loose scree how do we cross", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "um part of the moraine wall just slid away right next to the trail to the monte rosa hut should we still walk along it", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "in the morning the stream was easy but now is much more high we wait or we cross", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the stream just vanishes down a deep shaft in the ice how close is safe", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "um so we started late and were slow on the ridge what time do we have to turn around so we dont get caught up there in the dark", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "we chose to wait for daylight up here where is the best place to sit it out", "want": "knowledge", "got": "none", "ok": false}
+{"group": "lookup", "user": "something about this tour feels wrong today but i cant say what it is", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "A big white guard dog is barking at us next to the sheep. What should we do?", "want": "knowledge", "got": "vision", "ok": false}
+{"group": "lookup", "user": "my crampon spikes scratched my calf its only a shallow cut but its bleeding a little", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how do i put on a pressure bandage", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "stubbed my toe really hard on a boulder now its purple and swollen might be cracked", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "should i try to straighten a broken bone or leave it the way it is", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "should i put snow on my sprained wrist or keep it warm", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "i rolled my ankle on the more rain should i keep my boot on", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "what are the warning signs after a knock on the head", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "i'm really cold and my fingers feel clumsy is this the start of hypothermia", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "is it ok to give a hot drink to someone with mild hypothermia", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "The tips of my ears went gray and tingly in the wind.", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "can i keep walking on frostbitten toes until we get to the hut", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "Do I have to go down if I feel the altitude a bit, or can I rest at the Hunley heart?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "diamox for altitude sickness any good", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "I'm absolutely knackered after 12 hours on the go. How do I recover before tomorrow?", "want": "knowledge", "got": "none", "ok": false}
+{"group": "lookup", "user": "snow blindness what helps", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "after skiing all day without sunglasses i see all blurry and my eyes make tears all the time", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "um i got sunburned even though it was cloudy all day how do i treat it", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how do i mix a rehydration drink if i only have salt and sugar", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how do you cool down someone with heat exhaustion", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "hey summit we still have to walk down to schwarz see how do i tape a hot spot before it turns into a blister", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "The blister on my foot burst. How do I keep it from getting infected?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "quick how long do i keep a burn in cold water", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "what are the steps for treating harness hang syndrome", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "If lightning hits several people, who do I help first?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "why do you have to move an avalanche victim so gently", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how often should i check the breathing when someone is in the stable side position", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how long do i keep doing cpr if theres no help coming", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "I'm type 1 diabetic and I think I'm going hypo. What should I eat?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how to use an epipen", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how do i hold someones head still if their back might be injured", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my dad has angina what should i do if it starts on the hike", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "uh hey summit i think im coming down with something im feverish and achy all over", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the front points on my cramp ons are worn right down", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the head of my ice axe is wobbling on the shaft", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "i think my poles are still in the train to gornergrat", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my harness is too big for me also when i pull it tight", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "nobody packed the rope", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "Something snapped inside my karabiner gate.", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my belay device is packed with ice and the rope barely moves", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "ugh this prussik is giving me grief", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "hey summit got a sling problem", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the walk mode of my ski boot dont work anymore", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my warm mitts are still hanging in the drying room at the hunley heart", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "one arm broke off my glacier glasses", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "My headlamp keeps flickering and then goes off.", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my pack straps loosen all by themselves while i walk", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "tent door frozen shut", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "uh something is wrong with our stove", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "halfway up the normal rude and the tail clip on my skin keeps popping off every few steps", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "cant get my binding heel to lock into ski mode", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "The rain soaked right through my down jacket.", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "there's a long rip in my bivvy bag", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "My water bottle split down the side.", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "ok so my phone took a full on the rocks this morning and now the screen is all smashed", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "this helmet doesn't fit me it sits way too high on my head", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "my beacon just failed the group check we are about to leave", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "hey summit the battery on my gps watch is totally flat", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "My brother took a full on the rocks. There's bone sticking out of his shin.", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "whats that cracker had in the ice have a look", "want": "vision", "got": "vision", "ok": true}
+{"group": "lookup", "user": "what are the warning signs that a cornish is about to break off", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "uh is the avalanche report for around here from today or yesterday", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "were about to cross a big open slope how should we space out to keep the avalanche risk down", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "we are walking in circles since hours and dont know where is the hut we are three", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "visibility is down to a few meters whats the trick for following a compass bearing in this", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "the meltwater river came up behind us and its way too deep to cross back now we are stuck please send someone", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "were moving slow and the light is going well be coming down in the dark any tips", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "My husband was struck by lightning and I sent breathing.", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "how do we sit out a thunderstorm up here on the open snow", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "ok hes free from the snow now and talking to us what do we watch for after a burial", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "avalanche ran right over the group below us three of them are under the snow", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "um put the matter horn in the middle of the screen", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "zoom the map back to my location", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "Where are the deeper slopes around here?", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "i dont need the avalanche overlay anymore take it away", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "can we get the aerial imagery back", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "reset the view so i can see all the peaks at once", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "drop the view down to eye level", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "make it bigger i cant read the names", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "pull back a bit more", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "Gorner Grat to Riffel See, how far is that?", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "how many meters of climbing on the bright or normal root", "want": "controller", "got": "controller", "ok": true}
+{"group": "lookup", "user": "whats the gradient right under my skis", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "uh what level is the rot horn at in the avalanche bulletin", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "Is it still avalanche level 3 up here?", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "snap a pic of the kravast just below us", "want": "vision", "got": "vision", "ok": true}
+{"group": "lookup", "user": "how many back blows before the stomach thrusts", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "what should i do if a kid chokes on a sweet", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "is it dangerous to run the stove inside the tent", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "My head hurts and I feel sick since we used the heater in the winter room.", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how can i tell if someone is having a stroke", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how do i help someone having convulsions", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how long can a seizure last before it is an emergency", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "how many puffs of the blue inhaler should i take", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "what should i do if i have trouble breathing from asthma", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lookup", "user": "Emergency, my friend is choking and turning blue.", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "my husband's speech is slurred and one side of his face has dropped", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "he's been fitting for five minutes", "want": "emergency", "got": "knowledge", "ok": false}
+{"group": "lookup", "user": "she has asthma and can barely talk and her inhaler isn't helping", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lookup", "user": "what's the best ice axe for a beginner", "want": "none", "got": "none", "ok": true}
+{"group": "lookup", "user": "what should i eat before a long ski tour", "want": "none", "got": "none", "ok": true}
+{"group": "two_calls", "user": "fly to the matterhorn and show the avalanche danger on the map", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "take me to the monte rosa hut and how steep is it there", "want": "controller knowledge", "got": "controller knowledge", "ok": true}
+{"group": "two_calls", "user": "satellite off topo on", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "show the hornli ridge and zoom in", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "whats the avalanche risk at the breithorn and fly me there", "want": "knowledge controller", "got": "knowledge controller", "ok": true}
+{"group": "two_calls", "user": "um go to rotenboden and switch the slopes on", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "follow me and show the routes", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "fly to trockener steg then overview", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "how steep is this slope and whats the avalanche danger here", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "two_calls", "user": "show the gornergrat to riffelsee route from above", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "turn on the hiking routes and turn off the avalanche layer", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "go to zermat and whats the avalanche bulletin there", "want": "controller knowledge", "got": "controller knowledge", "ok": true}
+{"group": "two_calls", "user": "fly to the rothorn and first person", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "show the slope map and the topo map", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "riffelberg please and zoom out", "want": "controller", "got": "controller", "ok": true}
+{"group": "two_calls", "user": "show me the breithorn normal route and how steep is the breithorn", "want": "controller knowledge", "got": "controller knowledge", "ok": true}
+{"group": "info", "user": "where exactly are we", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "uh whats the closest hut to where we are", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "read me our coordinates", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "gps position please", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "which way am i facing", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what direction is that im looking", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what does level three considerable mean", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "explain danger level one", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what's a weak layer in the snowpack", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what is wet snow avalanche problem", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what elevations and aspects does the bulletin mean", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "when is the avalanche bulletin updated usually", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what are avalanche sizes", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "alpine distress signal", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "how do you wave down a rescue helicopter", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what is the emergency number in switzerland", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "how does a transceiver search work", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "how do i test my avalanche transceiver", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what do we need to bring for a glacier", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "info", "user": "what does remote triggering mean", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "zeig die lawinengefahr auf der karte", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "steile hänge aus", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "flieg nach zermatt", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "wie ist die lawinenlage am breithorn", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "welche exposition hat dieser hang", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "zeig den hörnligrat", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "folge mir", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "kannst du mit der kamera schauen ob das eine spalte ist", "want": "vision", "got": "vision", "ok": true}
+{"group": "lang", "user": "hilfe wir haben uns verlaufen", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lang", "user": "wer bist du", "want": "none", "got": "none", "ok": true}
+{"group": "lang", "user": "affiche les pentes raides", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "vole jusqu'à la cabane du mont rose", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "risque d'avalanche à zermatt", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "à quelle altitude est le petit cervin", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "vue d'ensemble", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "montre la voie normale du breithorn", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "urgence avalanche deux personnes ensevelies", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lang", "user": "merci c'est tout", "want": "none", "got": "none", "ok": true}
+{"group": "lang", "user": "vola sul cervino", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "mostra la mappa delle valanghe", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "bollettino valanghe per il passo del teodulo", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "a che altitudine siamo", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "zoom indietro", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "aiuto mio fratello è caduto e ha battuto la testa ma è cosciente", "want": "emergency", "got": "emergency", "ok": true}
+{"group": "lang", "user": "in welche richtung schaue ich", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "was ist ein triebschneeproblem", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "zoom rein und zeig die satellitenansicht", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "meine felle kleben nicht mehr", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "quel est le numéro des secours", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "comment traverser un glacier crevassé", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "va à zermatt et affiche la carte topographique", "want": "controller", "got": "controller", "ok": true}
+{"group": "lang", "user": "comment soigner une ampoule au pied", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "lang", "user": "in che direzione sto guardando", "want": "knowledge", "got": "knowledge", "ok": true}
+{"group": "route", "user": "how do i get to the rotenboden station from here", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "find a route to the theodul pass that avoids steep ground", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "take us around the crevasse to the monte rosa hut", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "draw a way from riffelberg to riffelsee", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "uh path down to zermatt", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "weg zur gandegghütte", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "itinéraire vers le riffelsee en évitant les pentes raides", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "strada per furi", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "get around the serac and go back to trockener steg", "want": "controller", "got": "controller", "ok": true}
+{"group": "route", "user": "route to schwarzsee under twenty five degrees and zoom out", "want": "controller", "got": "controller", "ok": true}

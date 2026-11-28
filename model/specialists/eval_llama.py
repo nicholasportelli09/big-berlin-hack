@@ -120,13 +120,16 @@ def eval_model(name: str, a) -> dict:
     test = HERE / name / "upload" / ("test_full.jsonl" if (HERE / name / "upload" / "test_full.jsonl").exists() else "test.jsonl")
     rows = [json.loads(l) for l in test.open()]
     groups = json.loads((HERE / name / "test_groups.json").read_text())
-    res, timings, secs = [], [], []
+    res, timings, secs, preds = [], [], [], []
     for row, g in zip(rows, groups):
         got, t, s = run_model(name, row["messages"][0]["content"], a.port, a.lora)
         ok = got == expected(name, row)
         res.append((g, ok)); timings.append(t); secs.append(s)
+        preds.append({"group": g, "user": row["messages"][0]["content"], "want": expected(name, row), "got": got, "ok": ok})
         if a.show and not ok:
             print(f"MISS {row['messages'][0]['content']!r}\n  want {expected(name, row)}\n  got  {got}")
+    if a.save_preds:
+        Path(a.save_preds).write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in preds))
     return summary(a.label, name, res, timings, secs)
 
 
@@ -167,6 +170,7 @@ def main() -> None:
     ap.add_argument("--lora", type=int, default=None, help="adapter id for this model (none = base)")
     ap.add_argument("--lora-map", default="", help="e2e only: router=0,controller=1,...")
     ap.add_argument("--show", action="store_true")
+    ap.add_argument("--save-preds", default="", help="write one JSON line per test row (want, got, ok)")
     a = ap.parse_args()
     result = eval_e2e(a) if a.model == "e2e" else eval_model(a.model, a)
     print(json.dumps(result, indent=2, ensure_ascii=False))

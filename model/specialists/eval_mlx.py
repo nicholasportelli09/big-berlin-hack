@@ -25,13 +25,16 @@ from mlx.utils import tree_flatten
 from mlx_lm import load
 from mlx_lm.generate import stream_generate
 from mlx_lm.sample_utils import make_sampler
+from mlx_lm.models.cache import make_prompt_cache
 from mlx_lm.tuner.lora import LoRALinear
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import eval_llama as E  # noqa: E402  (scoring, test sets, prompts, tool sets)
 
-BASE = Path.home() / "summit-assets/models/mlx/Qwen3.5-2B-4bit"
+import os
+BASE = Path(os.environ.get("MLX_BASE", str(Path.home() / "summit-assets/models/mlx/Qwen3.5-2B-4bit")))
+USE_PREFIX_CACHE = os.environ.get("MLX_PREFIX_CACHE", "1") == "1"
 ADAPTER_DIR = Path.home() / "summit-assets/models/adapters"
 ADAPTERS = ["router-it3-2B", "controller-it2-2B", "emergency-it1-2B", "knowledge-it1-2B", "vision-it1-2B"]
 RANK, SCALE = 64, 1.0
@@ -129,14 +132,60 @@ def parse_calls(text: str, tools: list) -> list[dict]:
     return calls
 
 
+def prompt_tokens(name: str, user: str) -> list[int]:
+    tools = None if name == "router" else E.TOOLSETS[name]
+    msgs = [{"role": "system", "content": E.TASKS[name]}, {"role": "user", "content": user}]
+    out = tok.apply_chat_template(msgs, tools=tools, tokenize=True, add_generation_prompt=True, enable_thinking=False)
+    return list(out["input_ids"] if isinstance(out, dict) else out)
+
+
+_PREFIX: dict = {}
+
+
+def prefix_cache(name: str, idx):
+    """KV state of the part of the prompt shared by every request of this model (system prompt + tools), computed
+    once per (model, adapter) and copied per request: the same idea as the app's per-role prompt snapshots."""
+    key = (name, idx)
+    if key not in _PREFIX:
+        a, b = prompt_tokens(name, "aaaa bbbb"), prompt_tokens(name, "zzzz yyyy")
+        n = next(i for i, (x, y) in enumerate(zip(a, b)) if x != y) - 2   # back off past any merge at the boundary
+        cache = make_prompt_cache(model)
+        model(mx.array(a[:n])[None], cache=cache)
+        mx.eval([c.state for c in cache])
+        _PREFIX[key] = (a[:n], cache)
+    return _PREFIX[key]
+
+
+def _deep(x):
+    if isinstance(x, mx.array):
+        return x + 0
+    if isinstance(x, (list, tuple)):
+        return type(x)(_deep(y) for y in x)
+    return x
+
+
+def clone(cache):
+    """Deep copy. Sharing the arrays is NOT safe: Qwen3.5's linear-attention state (ArraysCache) is updated in place,
+    so a shared snapshot is corrupted after its first use (measured: 15/24 identical outputs shared, 22/24 deep-copied;
+    the 2 left are long free-text rambles of the untrained base, wrong either way)."""
+    new = make_prompt_cache(model)
+    for dst, src in zip(new, cache):
+        dst.state = _deep(src.state)
+    return new
+
+
 def run_model(name: str, user: str, port: str, lora: int | None):
     use_adapter(lora)
     tools = None if name == "router" else E.TOOLSETS[name]
-    msgs = [{"role": "system", "content": E.TASKS[name]}, {"role": "user", "content": user}]
-    prompt = tok.apply_chat_template(msgs, tools=tools, tokenize=False, add_generation_prompt=True,
-                                     enable_thinking=False)
+    full = prompt_tokens(name, user)
+    prompt, cache = full, None
+    if USE_PREFIX_CACHE:
+        pre, pc = prefix_cache(name, lora)
+        if full[:len(pre)] == pre:
+            prompt, cache = full[len(pre):], clone(pc)
     t0, text, last = time.perf_counter(), "", None
-    for resp in stream_generate(model, tok, prompt, max_tokens=8 if name == "router" else 256, sampler=SAMPLER):
+    for resp in stream_generate(model, tok, prompt, max_tokens=8 if name == "router" else 256, sampler=SAMPLER,
+                                prompt_cache=cache):
         text += resp.text
         last = resp
     secs = time.perf_counter() - t0
@@ -150,6 +199,17 @@ def run_model(name: str, user: str, port: str, lora: int | None):
 
 
 E.run_model = run_model  # eval_model / eval_e2e in eval_llama now run on MLX
+_summary = E.summary
+
+
+def summary_with_memory(*args, **kwargs):
+    out = _summary(*args, **kwargs)
+    out["runtime"] = f"mlx {BASE.name}"
+    out["peak_memory_gb"] = round(mx.get_peak_memory() / 1e9, 2)
+    return out
+
+
+E.summary = summary_with_memory
 
 if __name__ == "__main__":
     E.main()

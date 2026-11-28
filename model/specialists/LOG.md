@@ -319,3 +319,12 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   few rows (router identical); the untrained MLX 4-bit base is weaker (checked: its misses are real, e.g. invented
   trace_route arguments, not parser errors). MLX describer (0.8B 4-bit, structured prompt): 7/25 (llama.cpp Q8: 9/25);
   a first run used a stale checklist prompt from this worktree, fixed by merging main.
+- 2026-11-28 18:45: Wiktor decided the demo runs on MLX. Phone (ios-engine): 4-bit stack + describer peaks 2,880 of
+  3,364 MB; 6-bit only fits with the describer unloaded; 8-bit won't fit. Cause analysis for the MLX tuned gap:
+  llama.cpp builds a lazy grammar from the tool schemas (enums included) when tools are present
+  (common/chat-auto-parser-generator.cpp), MLX has none, so part of the gap may be invalid values, not precision.
+  eval_mlx.py: system-prompt prefix cached per (model, adapter); found that Qwen3.5's linear-attention state
+  (ArraysCache) is updated in place, so the cache must be deep-copied (shared: 15/24 identical outputs; deep copy:
+  22/24, the rest long rambles of the untrained base); --save-preds writes per-row outputs; peak memory reported.
+  Running: 6-bit tuned (all five + end to end), then the 4-bit misses for the grammar check. Bases: 4-bit 1,643 MB,
+  6-bit 2,091 MB, 8-bit 2,540 MB of weights.
