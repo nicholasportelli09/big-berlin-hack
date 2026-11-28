@@ -1,0 +1,335 @@
+{
+  "task_description": "You are the voice command router of Summit, a fully offline alpine assistant app for the Zermatt / Matterhorn region of the Swiss Alps. The input is a speech-to-text transcript of what a ski tourer or alpinist said: often lower case, unpunctuated, with filler words and recognition errors in place names. Respond with exactly one tool call that performs the request. Pass place and route names through as the user said them (the app fuzzy-matches them); use 'my_position' when the user means where they are now ('here', 'where I am', 'my location'). For emergencies always call create_emergency_report and fill only the fields the user actually stated.\n\nThree lookup tools answer spoken questions from saved, sourced guidance. Call get_hazard_advice when the user asks how to recognise or deal with a mountain hazard described in words. Call get_first_aid when the user asks how to treat a minor or stable injury or illness, their own mild symptoms, or how to do a first-aid technique such as CPR or the recovery position. Call get_gear_fix when equipment is broken, lost, loose, wet, frozen or not working and the user wants a fix or a substitute. Priorities: anything happening now that is life-threatening or getting worse (someone fell, is buried, is hanging in a crevasse, has collapsed or is unconscious, is not breathing, is bleeding heavily, cannot move, is seriously ill such as vomiting with altitude sickness, or the group is lost or needs rescue) is always create_emergency_report. A photo, the camera or \"look at this\" is always analyze_camera. The avalanche danger or bulletin for a place is always get_avalanche_forecast. Use the value other when nothing else in an enum fits.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "fly_to",
+        "description": "Move the 3D map camera to a named place in the Zermatt / Matterhorn region, or to the user's own position.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "description": "Place name as the user said it (e.g. 'Matterhorn', 'Hörnli hut', 'Zermatt', 'Gornergrat', 'Breithorn', 'Monte Rosa hut', 'Klein Matterhorn', 'Schwarzsee', 'Theodul pass', 'Riffelsee'), or 'my_position'."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_layer",
+        "description": "Show or hide a map overlay.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "string",
+              "enum": [
+                "slope",
+                "avalanche",
+                "routes",
+                "satellite",
+                "topo"
+              ],
+              "description": "slope = terrain steeper than 30 degrees; avalanche = SLF danger by warning region; routes = hiking and ski-touring routes; satellite = aerial imagery; topo = topographic map."
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "true to show, false to hide."
+            }
+          },
+          "required": [
+            "layer",
+            "visible"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_view",
+        "description": "Change how the 3D map is viewed.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "top_down",
+                "first_person",
+                "follow_me",
+                "zoom_in",
+                "zoom_out"
+              ]
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "show_route",
+        "description": "Highlight a known route on the map and read its key facts (length, ascent, difficulty).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "description": "Route name as the user said it, e.g. 'Hörnli ridge', 'Breithorn normal route', 'Monte Rosa hut trail', 'Gornergrat to Riffelsee'."
+            }
+          },
+          "required": [
+            "route"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_avalanche_forecast",
+        "description": "Read the locally stored official SLF avalanche bulletin for a place (danger level, critical aspects and elevations, avalanche problems, issue time).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "description": "Place name, or 'my_position' for where the user is now or 'here'."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_terrain_info",
+        "description": "Elevation, slope angle and aspect at a place, computed from the stored swisstopo elevation model.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "description": "Place name, or 'my_position'."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "analyze_camera",
+        "description": "Open the camera and point out possible visible terrain hazards (it never states that terrain is safe).",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_emergency_report",
+        "description": "Start a structured rescue report with the user's GPS position from what they say about the incident.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "incident_type": {
+              "type": "string",
+              "enum": [
+                "fall",
+                "avalanche",
+                "injury",
+                "illness",
+                "lost",
+                "stuck",
+                "weather",
+                "other"
+              ]
+            },
+            "people_involved": {
+              "type": "integer",
+              "description": "Number of people affected, if said."
+            },
+            "injuries": {
+              "type": "string",
+              "description": "Short description of injuries, if said."
+            },
+            "conscious": {
+              "type": "boolean",
+              "description": "Whether the casualty is conscious, if said."
+            },
+            "breathing": {
+              "type": "boolean",
+              "description": "Whether the casualty is breathing, if said."
+            }
+          },
+          "required": [
+            "incident_type"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_hazard_advice",
+        "description": "Read saved, sourced advice on recognising and dealing with a mountain hazard that the user names or describes in words. Not for photos (use analyze_camera) and not for the avalanche danger at a place (use get_avalanche_forecast).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "hazard": {
+              "type": "string",
+              "enum": [
+                "crevasse",
+                "snow_bridge",
+                "cornice",
+                "avalanche",
+                "wet_snow_glide",
+                "rockfall",
+                "icefall_serac",
+                "slip_hard_snow_ice",
+                "whiteout_fog",
+                "lightning",
+                "storm_wind",
+                "cold",
+                "sun_heat",
+                "loose_moraine",
+                "glacier_stream",
+                "darkness_bivouac",
+                "other"
+              ],
+              "description": "crevasse = open or hidden glacier cracks; snow_bridge = snow spanning a crevasse; cornice = overhanging snow on a ridge; avalanche = slab avalanche signs such as cracks and whumpf sounds; wet_snow_glide = wet or warming snow, glide cracks; rockfall = falling stones; icefall_serac = ice towers and icefalls; slip_hard_snow_ice = slipping on hard snow or ice, self-arrest; whiteout_fog = no visibility; lightning = thunderstorms; storm_wind = strong wind or storm; cold = cold and wind chill; sun_heat = strong sun, glare or heat; loose_moraine = loose rock and moraine; glacier_stream = meltwater streams and river crossings; darkness_bivouac = caught by darkness or an unplanned night out; other = any other hazard."
+            }
+          },
+          "required": [
+            "hazard"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_first_aid",
+        "description": "Read a saved, sourced first-aid card for an injury or illness that is not life-threatening right now, or explain a first-aid technique. Anything life-threatening goes to create_emergency_report instead.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "type": "string",
+              "enum": [
+                "bleeding",
+                "fracture",
+                "sprain",
+                "head_injury",
+                "hypothermia",
+                "frostbite",
+                "altitude_sickness",
+                "exhaustion",
+                "snow_blindness",
+                "sunburn",
+                "dehydration",
+                "heat_illness",
+                "blisters",
+                "burns",
+                "suspension_trauma",
+                "lightning_injury",
+                "avalanche_victim",
+                "unresponsive_breathing",
+                "cpr",
+                "low_blood_sugar",
+                "allergic_reaction",
+                "spine_injury",
+                "chest_pain",
+                "other"
+              ],
+              "description": "suspension_trauma = after hanging in a harness; avalanche_victim = care after someone is dug out; unresponsive_breathing = recovery position; cpr = chest compressions and rescue breaths; low_blood_sugar = shaky or weak from not eating, or a diabetic low; other = feeling unwell with no clear cause."
+            }
+          },
+          "required": [
+            "condition"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_gear_fix",
+        "description": "Read a saved, sourced temporary fix or substitute for broken, lost or failing equipment.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "item": {
+              "type": "string",
+              "enum": [
+                "crampon",
+                "ice_axe",
+                "trekking_pole",
+                "harness",
+                "rope",
+                "carabiner",
+                "belay_device",
+                "prusik_cord",
+                "sling",
+                "boot",
+                "gloves",
+                "eyewear",
+                "headlamp",
+                "backpack",
+                "tent",
+                "stove",
+                "skins",
+                "ski_binding",
+                "jacket_clothing",
+                "shelter",
+                "water",
+                "phone",
+                "helmet",
+                "avalanche_gear",
+                "other"
+              ],
+              "description": "eyewear = sunglasses or goggles; shelter = no tent or bivvy bag for the night; water = frozen bottles or no water; avalanche_gear = transceiver, probe or shovel; other = any other equipment."
+            },
+            "problem": {
+              "type": "string",
+              "enum": [
+                "broken",
+                "lost",
+                "loose",
+                "wet_or_frozen",
+                "not_working",
+                "damaged"
+              ],
+              "description": "broken = snapped or split apart, or a zip that broke or jammed; lost = lost, dropped, blown away, forgotten or run out; loose = slipping, coming off (a crampon coming off the boot) or does not fit; wet_or_frozen = wet, frozen, iced up, fogged or snow balling; not_working = will not work, dead, will not light or does not stick; damaged = cracked, smashed, worn, frayed, torn, cut, dented, peeling or coming apart (a boot sole coming off), or leaking."
+            }
+          },
+          "required": [
+            "item"
+          ]
+        }
+      }
+    }
+  ]
+}

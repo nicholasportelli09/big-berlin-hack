@@ -148,7 +148,7 @@ TEST = [
     ("the shoulder strap on my rucksack ripped", G, {"item": "backpack", "problem": "damaged"}),
     ("my phone got wet and the screen is going crazy", G, {"item": "phone", "problem": "wet_or_frozen"}),
     ("my friend is hanging in a crevasse and cant get out", E, {"incident_type": "fall"}),
-    ("lightning hit someone in our group and hes not responding", E, {"incident_type": "injury", "conscious": False}),
+    ("lightning hit someone in our group and hes not responding", E, {"incident_type": "injury", "injuries": "struck by lightning", "conscious": False}),
     ("take a picture of this ice and tell me if its a crevasse", CAM, {}),
     ("what does the avalanche bulletin say for trockener steg", AV, {"place": "trockener steg"}),
     ("turn on the avalanche layer", "set_layer", {"layer": "avalanche", "visible": True}),
