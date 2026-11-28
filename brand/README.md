@@ -68,6 +68,7 @@ The fix Wiktor asked for: layers, camera and microphone float on the map with **
   and rim turn orange. No label under them (accessibility label only).
 - **Talk**: 84 pt glass circle with a 1.5 px orange ring and an orange mic. Listening: fills orange, white icon, the
   existing ring pulse in orange.
+- No crosshair on the map (Wiktor, 28 Nov), and no tool-call line in the answer card.
 - The bottom dock bar is removed; the three buttons sit on the map 30 pt above the home indicator. The sheet peek becomes
   a floating glass card above them.
 - In Swift use `SummitMapButton` / `SummitTalkButton`: they use the native Liquid Glass `.glassEffect` on iOS 26 and
