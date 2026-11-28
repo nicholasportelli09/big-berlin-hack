@@ -64,29 +64,49 @@ export class Markers {
 
   setMe(pos) {
     if (!this.me) {
+      // "You are here": a flat blue dot with a white rim and a soft heading beam, lying on the ground
+      // (the familiar phone-maps look), plus a screen-facing dot so it still reads from low angles.
       const g = new THREE.Group();
-      const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 24, 16),
-        new THREE.MeshBasicMaterial({ color: 0x1e88ff, depthTest: false }),
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const ctx = c.getContext('2d');
+      const beam = ctx.createRadialGradient(128, 128, 20, 128, 128, 126);
+      beam.addColorStop(0, 'rgba(30,136,255,0.55)');
+      beam.addColorStop(1, 'rgba(30,136,255,0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(128, 128);
+      ctx.arc(128, 128, 126, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5);
+      ctx.closePath();
+      ctx.fill();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const head = new THREE.Mesh(
+        new THREE.PlaneGeometry(6, 6),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }),
       );
+      head.rotation.x = -Math.PI / 2; // canvas top = north (-z)
+      head.renderOrder = 10;
+      const headGroup = new THREE.Group();
+      headGroup.add(head);
+
+      const d = document.createElement('canvas');
+      d.width = d.height = 96;
+      const dc = d.getContext('2d');
+      dc.shadowColor = 'rgba(0,0,0,0.35)';
+      dc.shadowBlur = 8;
+      dc.fillStyle = '#ffffff';
+      dc.beginPath(); dc.arc(48, 48, 34, 0, Math.PI * 2); dc.fill();
+      dc.shadowBlur = 0;
+      dc.fillStyle = '#1e88ff';
+      dc.beginPath(); dc.arc(48, 48, 25, 0, Math.PI * 2); dc.fill();
+      const dtex = new THREE.CanvasTexture(d);
+      dtex.colorSpace = THREE.SRGBColorSpace;
+      const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: dtex, depthTest: false, transparent: true }));
+      dot.scale.set(1.6, 1.6, 1);
       dot.renderOrder = 11;
-      const halo = new THREE.Mesh(
-        new THREE.RingGeometry(1.4, 2.0, 40),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, side: THREE.DoubleSide }),
-      );
-      halo.rotation.x = -Math.PI / 2;
-      halo.renderOrder = 11;
-      const arrow = new THREE.Mesh(
-        new THREE.ConeGeometry(0.9, 2.2, 3),
-        new THREE.MeshBasicMaterial({ color: 0x1e88ff, depthTest: false }),
-      );
-      arrow.rotation.x = -Math.PI / 2; // point north (-z)
-      arrow.position.z = -2.6;
-      arrow.renderOrder = 11;
-      const head = new THREE.Group();
-      head.add(arrow);
-      g.add(dot, halo, head);
-      g.userData.head = head;
+      g.add(headGroup, dot);
+      g.userData.head = headGroup;
       this.me = g;
       this.scene.add(g);
     }
