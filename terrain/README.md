@@ -68,7 +68,7 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 - `{ type: 'camera', state: 'open' | 'shutter' | 'close' }`
 - `{ type: 'call', number }`, `{ type: 'sms', body }`, `{ type: 'speak', text }` from the emergency screen
 
-## Look around, and a spoken command for every touch (28 Nov, not in CONTRACT yet: waiting for Wiktor's answer)
+## Look around, and a spoken command for every touch (CONTRACT section 2 since 28 Nov, 16:57)
 
 - **Look around**: the phone button on the map (or `window.summit.ui.look(true | false)`) puts the camera at the
   user's position, 12 m above the ground, and turns it with the phone. The app sends the phone's orientation with
