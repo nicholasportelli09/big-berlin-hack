@@ -153,6 +153,23 @@ struct SummitEngineTests {
         let result = try await engine.assessHazard(image: image())
         #expect(result.hazard == "other")
         #expect(result.confidence == "low")
+        let report = try await engine.benchmark(label: "photo-validation", inputs: [
+            .photo(id: "malformed-description", image: image())
+        ])
+        #expect(report.total.failedRequests == 1)
+        #expect(report.requests.first?.hazard?.hazard == "other")
+    }
+
+    @Test func orderedFallbackRetriesTheWholeRequest() async throws {
+        let engine = try OnDeviceEngine(backends: [
+            { MockBackend(loadError: .missingFile("primary-base.gguf")) { _ in "" } },
+            { MockBackend(generateError: .modelLoad("merged-controller.gguf")) { _ in "controller" } },
+            { MockBackend { _ in "none" } }
+        ])
+        try await engine.load()
+        let reply = try await engine.handle(transcript: "hello")
+        #expect(reply.labels == ["none"])
+        #expect(reply.text == SummitContract.noneReply)
     }
 
     @Test func qwenPromptRepresentsDisabledThinkingAndOnlySelectedTools() throws {
@@ -217,15 +234,25 @@ struct SummitEngineTests {
 private final class MockBackend: SummitBackend {
     let respond: (GenerationRequest) -> String
     let runtime = "mock"
+    let loadError: SummitEngineError?
+    let generateError: SummitEngineError?
 
-    init(respond: @escaping (GenerationRequest) -> String) {
+    init(
+        loadError: SummitEngineError? = nil, generateError: SummitEngineError? = nil,
+        respond: @escaping (GenerationRequest) -> String
+    ) {
         self.respond = respond
+        self.loadError = loadError
+        self.generateError = generateError
     }
 
-    func load(includeVision: Bool) throws {}
+    func load(includeVision: Bool) throws {
+        if let loadError { throw loadError }
+    }
 
     func generate(_ request: GenerationRequest) throws -> GenerationResult {
-        GenerationResult(
+        if let generateError, request.role != "router" { throw generateError }
+        return GenerationResult(
             text: respond(request), modelSource: "mock", loadMs: 0,
             firstTokenMs: 0.01, generatedTokens: 3, decodeMs: 10
         )

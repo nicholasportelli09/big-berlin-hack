@@ -23,19 +23,26 @@ public actor OnDeviceEngine: AssistantEngine {
         directory = nil
     }
 
+    init(backends: sending [() -> any SummitBackend]) throws {
+        makeBackends = backends.map { (nil, $0) }
+        contract = try SummitContract()
+        directory = nil
+    }
+
     public func load() async throws {
         try withFallback { _, _ in () }
     }
 
     public func handle(transcript: String) async throws -> EngineReply {
-        try withFallback { backend, _ in
-            try processTranscript(transcript, backend: backend, record: nil)
+        let start = SummitClock.now
+        return try withFallback { backend, _ in
+            try processTranscript(transcript, start: start, backend: backend, record: nil)
         }
     }
 
     public func assessHazard(image: CGImage) async throws -> HazardAssessment {
         try withFallback { backend, _ in
-            try processPhoto(image, backend: backend, record: nil)
+            try processPhoto(image, backend: backend, record: nil).assessment
         }
     }
 
@@ -61,9 +68,9 @@ public actor OnDeviceEngine: AssistantEngine {
     }
 
     private func processTranscript(
-        _ transcript: String, backend: any SummitBackend, record: ((String, UInt64, GenerationResult) -> Void)?
+        _ transcript: String, start: UInt64, backend: any SummitBackend,
+        record: ((String, UInt64, GenerationResult) -> Void)?
     ) throws -> EngineReply {
-        let start = SummitClock.now
         let routed = try generate("router", user: transcript, backend: backend, record: record)
         let labels = try contract.parseLabels(routed)
         if labels == ["none"] {
@@ -81,10 +88,11 @@ public actor OnDeviceEngine: AssistantEngine {
 
     private func processPhoto(
         _ image: CGImage, backend: any SummitBackend, record: ((String, UInt64, GenerationResult) -> Void)?
-    ) throws -> HazardAssessment {
+    ) throws -> (assessment: HazardAssessment, validationError: String?) {
         let output = try generate("vision_describer", user: "", image: image, backend: backend, record: record)
         guard let description = Self.photoDescription(output) else {
-            return HazardAssessment(hazard: "other", confidence: "low", seen: "The photo description was unclear.")
+            let assessment = HazardAssessment(hazard: "other", confidence: "low", seen: "The photo description was unclear.")
+            return (assessment, "The photo describer returned an invalid description.")
         }
 
         let interpretation = try generate(
@@ -94,10 +102,13 @@ public actor OnDeviceEngine: AssistantEngine {
         guard let call = try? ToolCallParser.parse(interpretation, role: "vision", contract: contract).first,
               case .string(let label) = call.arguments["hazard"]
         else {
-            return HazardAssessment(hazard: "other", confidence: "low", seen: description)
+            return (
+                HazardAssessment(hazard: "other", confidence: "low", seen: description),
+                SummitEngineError.invalidToolReply("vision").localizedDescription
+            )
         }
         // The specialist's severity enum is not a confidence score.
-        return HazardAssessment(hazard: label, confidence: "low", seen: description)
+        return (HazardAssessment(hazard: label, confidence: "low", seen: description), nil)
     }
 
     private static func photoDescription(_ text: String) -> String? {
@@ -179,13 +190,22 @@ extension OnDeviceEngine {
             case .transcript(let identifier, let text):
                 id = identifier
                 kind = "transcript"
-                do { reply = try processTranscript(text, backend: backend, record: record) }
+                do { reply = try processTranscript(text, start: requestStart, backend: backend, record: record) }
                 catch is CancellationError { throw CancellationError() }
                 catch { failure = error.localizedDescription }
             case .photo(let identifier, let image):
                 id = identifier
                 kind = "photo"
-                do { hazard = try processPhoto(image, backend: backend, record: record) }
+                do { (hazard, failure) = try processPhoto(image, backend: backend, record: record) }
+                catch is CancellationError { throw CancellationError() }
+                catch { failure = error.localizedDescription }
+            case .photoFile(let identifier, let url):
+                id = identifier
+                kind = "photo"
+                do {
+                    let image = try SummitBenchmark.image(at: url)
+                    (hazard, failure) = try processPhoto(image, backend: backend, record: record)
+                }
                 catch is CancellationError { throw CancellationError() }
                 catch { failure = error.localizedDescription }
             }
@@ -213,7 +233,7 @@ extension OnDeviceEngine {
         return SummitBenchmarkReport(
             label: label, at: at, machine: BenchmarkMetrics.machine, os: ProcessInfo.processInfo.operatingSystemVersionString,
             runtime: backend.runtime, mode: stack?.mode.rawValue ?? "mock", projectorPreloaded: projectorPreloaded,
-            allConfiguredModelFilesResident: stack != nil && stack?.merged?.isEmpty != false
+            allConfiguredModelsLoadedTogether: stack != nil && stack?.merged?.isEmpty != false
                 && (stack?.vision == nil || projectorPreloaded),
             modelFiles: files, total: total, requests: requests
         )

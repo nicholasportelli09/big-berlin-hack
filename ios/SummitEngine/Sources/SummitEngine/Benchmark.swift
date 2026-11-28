@@ -78,7 +78,7 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
     public let runtime: String
     public let mode: String
     public let projectorPreloaded: Bool
-    public let allConfiguredModelFilesResident: Bool
+    public let allConfiguredModelsLoadedTogether: Bool
     public let modelFiles: [ModelFileMeasurement]
     public let total: Total
     public let requests: [Request]
@@ -101,6 +101,7 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
 public enum SummitBenchmarkInput: Sendable {
     case transcript(id: String, text: String)
     case photo(id: String, image: CGImage)
+    case photoFile(id: String, url: URL)
 }
 
 public enum SummitBenchmark {
@@ -130,21 +131,26 @@ public enum SummitBenchmark {
             case (.some(let text), nil):
                 return .transcript(id: item.id, text: text)
             case (nil, .some(let name)):
-                let url = try suiteFile(name, in: directory)
-                guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                      let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                          kCGImageSourceCreateThumbnailFromImageAlways: true,
-                          kCGImageSourceCreateThumbnailWithTransform: true,
-                          kCGImageSourceThumbnailMaxPixelSize: 1024
-                      ] as CFDictionary)
-                else { throw SummitEngineError.invalidConfiguration("could not decode benchmark photo \(name)") }
-                return .photo(id: item.id, image: image)
+                return .photoFile(id: item.id, url: try suiteFile(name, in: directory))
             default:
                 throw SummitEngineError.invalidConfiguration("benchmark case \(item.id) requires one input")
             }
         }
         let engine = try OnDeviceEngine(modelDirectory: directory, stacks: suite.stacks, visionInterpreterPrompt: prompt)
         return try await engine.benchmark(label: suite.label, inputs: inputs, preloadVision: suite.preloadVision ?? true)
+    }
+
+    static func image(at url: URL) throws -> CGImage {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                  kCGImageSourceCreateThumbnailFromImageAlways: true,
+                  kCGImageSourceCreateThumbnailWithTransform: true,
+                  kCGImageSourceThumbnailMaxPixelSize: 1024
+              ] as CFDictionary)
+        else {
+            throw SummitEngineError.invalidConfiguration("could not decode benchmark photo \(url.lastPathComponent)")
+        }
+        return image
     }
 
     private static func suiteFile(_ name: String, in directory: URL) throws -> URL {

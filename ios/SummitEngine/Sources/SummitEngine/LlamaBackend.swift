@@ -94,8 +94,10 @@ final class LlamaBackend: SummitBackend {
             system: request.system, user: request.user, tools: request.tools, mediaMarker: marker
         )
         let position: llama_pos
-        if let image = request.image, let activeProjector {
+        if let image = request.image, let activeProjector, marker != nil {
             position = try model.prefill(prompt, image: image, projector: activeProjector, reserve: request.maxTokens)
+        } else if request.image != nil {
+            throw SummitEngineError.projectionLoad("missing image marker")
         } else {
             position = try model.prefill(prompt, reserve: request.maxTokens)
         }
@@ -118,7 +120,9 @@ final class LlamaBackend: SummitBackend {
 
     private func visionModel() throws -> (LlamaModel, OpaquePointer) {
         guard let vision = stack.vision else { throw SummitEngineError.projectionLoad("no projector configured") }
-        let externalModel = vision.model != nil && vision.model != stack.base
+        let configuredVisionModel = vision.model.map { url($0).resolvingSymlinksInPath().standardizedFileURL }
+        let configuredBase = stack.base.map { url($0).resolvingSymlinksInPath().standardizedFileURL }
+        let externalModel = configuredVisionModel != nil && configuredVisionModel != configuredBase
         if let projector, let model = externalModel ? describer : base { return (model, projector) }
 
         let model: LlamaModel

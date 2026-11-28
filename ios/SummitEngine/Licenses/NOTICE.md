@@ -1,0 +1,1 @@
+`Sources/SummitEngine/QwenPrompt.swift` adapts the single-turn portion of the Qwen3.5 chat template distributed under the Apache License 2.0. The package renders the Swift system, user and assistant messages directly and disables thinking. [Upstream chat template](https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/chat_template.jinja) · [Apache License 2.0](Apache-2.0.txt)

@@ -1,0 +1,24 @@
+name: SummitEngineBench
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  SummitEngine:
+    path: ../..
+targets:
+  SummitEngineBench:
+    type: application
+    platform: iOS
+    sources:
+      - BenchmarkApp.swift
+    dependencies:
+      - package: SummitEngine
+        product: SummitEngine
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: app.summit.alpine.enginebench
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: SUMMIT Engine Bench

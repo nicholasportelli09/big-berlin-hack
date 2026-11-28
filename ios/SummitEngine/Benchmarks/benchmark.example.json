@@ -1,0 +1,26 @@
+{
+  "label": "iphone16pro-tuned-2b-q4-k-m",
+  "preloadVision": true,
+  "stacks": [
+    {
+      "mode": "shared_2b",
+      "base": "Qwen3.5-2B-Q4_K_M.gguf",
+      "adapters": {
+        "router": "router.gguf",
+        "controller": "controller.gguf",
+        "emergency": "emergency.gguf",
+        "knowledge": "knowledge.gguf",
+        "vision": "vision.gguf"
+      },
+      "vision": {"projector": "mmproj-2b-F16.gguf"}
+    }
+  ],
+  "cases": [
+    {"id": "map-layer", "transcript": "show the slope layer on the map"},
+    {"id": "map-knowledge", "transcript": "show me the Hörnli hut and tell me how steep it is here"},
+    {"id": "emergency", "transcript": "my friend fell and is not breathing"},
+    {"id": "small-talk", "transcript": "tell me a joke"},
+    {"id": "camera-intent", "transcript": "open the camera"},
+    {"id": "crevasse-photo", "image": "crevasse.jpg"}
+  ]
+}
