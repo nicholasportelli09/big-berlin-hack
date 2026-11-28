@@ -114,7 +114,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 |---|---|---|---|---|---|---|---|
 | router | it1 | R2 (1,958 rows) | ade38438-521a-4748-993e-f695c55d82dc | 0.555 | **0.973** | 0.99 | 0.04 |
 | controller | it1 | C2 (1,650 rows) | 067fcce1-ac88-46cc-80b9-5fc899467308 | 0.646 | **0.915** | 0.96 | 0.94 |
-| emergency | it1 | E2 (1,466 rows) | 8f459c07-239f-4a41-a5ff-391db4086a76 | | running | 0.83 | 0.33 |
+| emergency | it1 | E2 (1,466 rows) | 8f459c07-239f-4a41-a5ff-391db4086a76 | 0.174 | **0.870** | 0.83 | 0.33 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -126,3 +126,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
     swapped.
   One change per model: an aimed top-up (`make_topup.py`, new values of the first mutator at about 75% of the
   weight, wording written fresh, no test row quoted). Smokes queued on R2 and C2.
+- 2026-11-28 15:45: emergency it1: base 0.174 -> tuned 0.870, above the teacher's 0.83 (round 2 mean). Wrong: a
+  garbled "took a full" (fall) as injury, the garbled "I sent breathing" as breathing true, seizure slang without
+  injury other. Student beats the teacher: emergency stops here for this round (hackathon.md stop rule).
+  Knowledge teacher check queued on Wiktor's account (2 runs, $13.54) after the top-up smokes.

@@ -1,0 +1,102 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: Qwen3.5-2B
+  task: question-answering
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  mutators:
+  - name: case
+    target_distribution:
+    - 0.15384615384615385
+    - 0.15384615384615385
+    - 0.15384615384615385
+    - 0.15384615384615385
+    - 0.15384615384615385
+    - 0.03296703296703297
+    - 0.01098901098901099
+    - 0.03296703296703297
+    - 0.04395604395604396
+    - 0.04395604395604396
+    - 0.02197802197802198
+    - 0.01098901098901099
+    - 0.01098901098901099
+    - 0.02197802197802198
+    values:
+    - 'a message whose correct label is knowledge: an indirect complaint about a piece
+      of gear that never asks a question (my crampon keeps slipping off, this rope
+      is a mess)'
+    - 'a message whose correct label is knowledge: a first-aid how-to, also when it
+      starts with ''show me'' or ''tell me'' (show me how to splint a finger, tell
+      me how to treat a blister)'
+    - a message whose correct label is emergency, said with everyday words for a medical
+      emergency (passed out, gone blue, shaking and jerking, collapsed)
+    - 'a message whose correct label is knowledge: the user asks which way they are
+      facing or where they are, in German, French or Italian'
+    - 'a message whose correct label is controller: the user asks where the steep
+      or dangerous slopes are, which the slope layer shows'
+    - 'a message whose correct label is controller: a request to move or change the
+      3D map'
+    - 'a message whose correct label is controller: a request for a walking route
+      to a place, around a hazard or avoiding steep slopes'
+    - 'a message whose correct label is emergency: someone is hurt, ill, caught, buried,
+      lost, stuck or trapped by weather right now'
+    - 'a message whose correct label is knowledge: a question about today''s avalanche
+      danger, a place''s terrain, the user''s position or what an alpine term means'
+    - 'a message whose correct label is knowledge: a question about a hazard, first
+      aid for a minor or stable problem, or broken or lost gear'
+    - 'a message on the border between emergency and knowledge: a minor or stable
+      problem asked about (knowledge), or one happening now that is life-threatening
+      or getting worse (emergency)'
+    - 'a message whose correct label is vision: the user asks to look at, check or
+      scan something with the camera'
+    - 'a message whose correct label is none: small talk, the weather or a general
+      question'
+    - one sentence with a map request and a question, labelled 'controller knowledge'
+      or 'knowledge controller' in the order said
+  - name: speech
+    target_distribution:
+    - 0.25
+    - 0.25
+    - 0.25
+    - 0.125
+    - 0.125
+    values:
+    - a clean transcript
+    - a transcript with filler words (um, uh, like, okay so) and no punctuation
+    - a transcript with a misspelled or anglicised Swiss place name (hornli, zermat,
+      gornegrat, teodul)
+    - a short clipped command of one to four words, as said with gloves on in the
+      wind
+    - "a transcript where speech recognition garbled a Swiss place name (hunley heart\
+      \ for H\xF6rnli hut, bright or for Breithorn, horneux or orli for H\xF6rnli)"
+  - name: language
+    target_distribution:
+    - 0.5
+    - 0.2
+    - 0.2
+    - 0.1
+    values:
+    - a message spoken in English
+    - "a message spoken in German (place names as German speakers say them, such as\
+      \ H\xF6rnlih\xFCtte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du H\xF6rnli, Cervin,\
+      \ Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna H\xF6rnli, Cervino,\
+      \ Piccolo Cervino)"
+  train_generation_target: 128
+  validation_instructions: Decide the label yourself from the task description before
+    reading the answer. Reject the example if your label differs, if the answer is
+    anything other than one label or two labels separated by one space, if emergency
+    or none is combined with another label, if a two-part sentence does not keep the
+    order it was said, or if the message names its own label or says which assistant
+    should handle it.
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  learning_rate: 0.0002
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free
