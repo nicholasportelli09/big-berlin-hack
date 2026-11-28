@@ -1,5 +1,5 @@
 {
- "label": "engine-tuned-2b-q4km-router-it3-controller-it2-emergency-it1-knowledge-it1",
+ "label": "engine-tuned-2b-q4km-router-it3-controller-it2-emergency-it1-knowledge-it1-vision-it1",
  "preloadVision": true,
  "stacks": [
   {
@@ -9,7 +9,8 @@
     "router": "router.gguf",
     "controller": "controller.gguf",
     "emergency": "emergency.gguf",
-    "knowledge": "knowledge.gguf"
+    "knowledge": "knowledge.gguf",
+    "vision": "vision.gguf"
    },
    "vision": {
     "projector": "mmproj-2b-F16.gguf"
@@ -21,6 +22,7 @@
   "cases-controller.jsonl",
   "cases-emergency.jsonl",
   "cases-knowledge.jsonl",
+  "cases-vision.jsonl",
   "cases-e2e.jsonl"
  ]
 }

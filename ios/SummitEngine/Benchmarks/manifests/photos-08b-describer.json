@@ -1,0 +1,24 @@
+{
+ "label": "engine-tuned-2b-q4km-router-it3-controller-it2-emergency-it1-knowledge-it1-vision-it1-photos-0.8b-describer",
+ "preloadVision": true,
+ "stacks": [
+  {
+   "mode": "shared_2b",
+   "base": "Qwen3.5-2B-Q4_K_M.gguf",
+   "adapters": {
+    "router": "router.gguf",
+    "controller": "controller.gguf",
+    "emergency": "emergency.gguf",
+    "knowledge": "knowledge.gguf",
+    "vision": "vision.gguf"
+   },
+   "vision": {
+    "projector": "mmproj-0.8b-F16.gguf",
+    "model": "Qwen3.5-0.8B-Q8_0.gguf"
+   }
+  }
+ ],
+ "caseFiles": [
+  "cases-photos.jsonl"
+ ]
+}

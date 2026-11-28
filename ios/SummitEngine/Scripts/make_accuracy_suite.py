@@ -5,11 +5,18 @@ cases-<model>.jsonl with `role` set, so the engine runs that model alone, and ev
 (model/seed/*_test.jsonl) becomes cases-e2e.jsonl for the whole pipeline. Expected answers are scored like
 model/specialists/eval_llama.py, so the numbers compare with the model lane's llama-server scores.
 
-  python3 -I ios/SummitEngine/Scripts/make_accuracy_suite.py lane/model ~/summit-bench/suites/accuracy-2b
+The vision interpreter's test set gives cases-vision.jsonl (the interpreter alone on each four-line message)
+and, with a photo folder, cases-photos.jsonl: its real_photo rows start from the photo itself (describer, then
+interpreter, with the row's said/near/goal/came-from/danger), so they measure the whole camera path. Photos are
+copied next to the cases as photo-<class>-<name>.jpg.
+
+  python3 -I ios/SummitEngine/Scripts/make_accuracy_suite.py lane/model ~/summit-bench/suites/accuracy-2b \
+      [~/summit-assets/hazard-photos]
 """
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -17,7 +24,18 @@ import tempfile
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1]
-MODELS = ("router", "controller", "emergency", "knowledge")
+MODELS = ("router", "controller", "emergency", "knowledge", "vision")
+
+
+def context(message: str) -> dict:
+    """The said / near / goal / came-from / danger lines of an interpreter message."""
+    lines = dict(line.split(": ", 1) for line in message.splitlines()[:1] + message.splitlines()[3:])
+    places = dict(part.split(": ", 1) for part in message.splitlines()[2].split("; "))
+    value = {"said": lines["said"], "near": places["near"], "avalancheDanger": int(lines["avalanche danger today"])}
+    for key, name in (("goal", "goal"), ("cameFrom", "came from")):
+        if places[name] != "none":
+            value[key] = places[name]
+    return value
 
 
 def call(raw: dict) -> dict:
@@ -33,7 +51,7 @@ def write(path: Path, cases: list[dict]) -> None:
     print(f"{path.name}: {len(cases)} cases")
 
 
-def main(ref: str, out: Path) -> int:
+def main(ref: str, out: Path, photos: Path | None) -> int:
     repo = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=PACKAGE, text=True).strip())
     commit = subprocess.check_output(["git", "rev-parse", ref], cwd=repo, text=True).strip()
     out.mkdir(parents=True, exist_ok=True)
@@ -48,8 +66,10 @@ def main(ref: str, out: Path) -> int:
         import build  # noqa: E402
 
         for model in MODELS:
-            rows = [json.loads(line) for line in (lane / model / "upload" / "test.jsonl").read_text().splitlines()
-                    if line.strip()]
+            # The vision set keeps its generated rows in test_full.jsonl (aligned with test_groups.json).
+            full = lane / model / "upload" / "test_full.jsonl"
+            source = full if full.exists() else lane / model / "upload" / "test.jsonl"
+            rows = [json.loads(line) for line in source.read_text().splitlines() if line.strip()]
             groups = json.loads((lane / model / "test_groups.json").read_text())
             cases = []
             for index, (row, group) in enumerate(zip(rows, groups)):
@@ -71,12 +91,33 @@ def main(ref: str, out: Path) -> int:
             cases.append({"id": f"e2e-{index:03d}", "group": group, "transcript": seed["utterance"],
                           "expected": expected})
         write(out / "cases-e2e.jsonl", cases)
+
+        if photos is not None:
+            rows = [json.loads(line) for line in (lane / "vision" / "upload" / "test.jsonl").read_text().splitlines()
+                    if line.strip()]
+            groups = json.loads((lane / "vision" / "test_groups.json").read_text())
+            described = [json.loads(line) for line in
+                         (lane / "vision" / "descriptions_D_structured.jsonl").read_text().splitlines() if line.strip()]
+            cases = []
+            # build_vision.py writes two rows per described photo, in order, at the start of the test set.
+            for index, (row, group) in enumerate(zip(rows, groups)):
+                if group != "real_photo":
+                    continue
+                source = described[index // 2]["file"]
+                name = "photo-" + source.replace("/", "-")
+                if not (out / name).exists():
+                    shutil.copyfile(photos / source, out / name)
+                cases.append({"id": f"photo-{index:03d}", "group": group, "image": name,
+                              "context": context(row["messages"][0]["content"]),
+                              "expected": {"calls": [call(c) for c in row["messages"][-1]["tool_calls"]]}})
+            write(out / "cases-photos.jsonl", cases)
     (out / "SOURCE.txt").write_text(f"{ref} {commit}\n")
     return 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         print(__doc__, file=sys.stderr)
         sys.exit(64)
-    sys.exit(main(sys.argv[1], Path(sys.argv[2]).expanduser()))
+    sys.exit(main(sys.argv[1], Path(sys.argv[2]).expanduser(),
+                  Path(sys.argv[3]).expanduser() if len(sys.argv) == 4 else None))
