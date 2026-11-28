@@ -242,6 +242,17 @@ struct SummitEngineTests {
         #expect(proseReport.total.failedRequests == 0)
     }
 
+    @Test func warmUpPreparesEveryTextRoleWithItsPromptAndTools() async throws {
+        let log = WarmLog()
+        let engine = try OnDeviceEngine { MockBackend(warmLog: log) { _ in "none" } }
+        try await engine.warmUp()
+        let warmed = log.requests
+        #expect(warmed.map(\.role) == ["router", "controller", "emergency", "knowledge", "vision"])
+        #expect(warmed.first?.tools.isEmpty == true)
+        #expect(warmed[1].tools.count == 5)
+        #expect(warmed.allSatisfy { $0.user.isEmpty && $0.image == nil && !$0.system.isEmpty })
+    }
+
     @Test func orderedFallbackRetriesTheWholeRequest() async throws {
         let engine = try OnDeviceEngine(backends: [
             { MockBackend(loadError: .missingFile("primary-base.gguf")) { _ in "" } },
@@ -430,16 +441,23 @@ private final class MockBackend: SummitBackend {
     let generateError: SummitEngineError?
 
     init(
-        loadError: SummitEngineError? = nil, generateError: SummitEngineError? = nil,
+        loadError: SummitEngineError? = nil, generateError: SummitEngineError? = nil, warmLog: WarmLog? = nil,
         respond: @escaping (GenerationRequest) -> String
     ) {
         self.respond = respond
         self.loadError = loadError
         self.generateError = generateError
+        self.warmLog = warmLog
     }
+
+    let warmLog: WarmLog?
 
     func load(includeVision: Bool) throws {
         if let loadError { throw loadError }
+    }
+
+    func warmPrefix(_ request: GenerationRequest) throws {
+        warmLog?.append(request)
     }
 
     func generate(_ request: GenerationRequest) throws -> GenerationResult {
@@ -462,4 +480,11 @@ private func stage(_ role: String, _ output: String) -> SummitBenchmarkReport.St
         role: role, modelSource: "mock", loadMs: 0, promptTokens: 0, reusedPromptTokens: 0, prefillMs: 0,
         firstTokenMs: nil, generatedTokens: 1, decodeMs: 0, output: output
     )
+}
+
+private final class WarmLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [GenerationRequest] = []
+    var requests: [GenerationRequest] { lock.withLock { stored } }
+    func append(_ request: GenerationRequest) { lock.withLock { stored.append(request) } }
 }

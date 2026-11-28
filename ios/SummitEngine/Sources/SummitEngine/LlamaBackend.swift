@@ -119,6 +119,26 @@ final class LlamaBackend: SummitBackend {
         return result
     }
 
+    func warmPrefix(_ request: GenerationRequest) throws {
+        guard cachePrefixes, request.image == nil else { return }
+        let model: LlamaModel
+        let adapter: OpaquePointer?
+        let source: String
+        if let path = stack.merged?[request.role] {
+            guard merged?.path == path, let open = merged?.model else { return }  // never load a merged GGUF to warm it
+            (model, adapter, source) = (open, nil, "merged")
+        } else if let base {
+            adapter = adapters[request.role]
+            (model, source) = (base, adapter == nil ? "base" : "adapter")
+        } else {
+            return
+        }
+        try model.prepare(adapter: adapter, role: request.role)
+        try model.cachePrefix(
+            QwenPrompt.prefix(system: request.system, tools: request.tools), cacheKey: "\(source):\(request.role)"
+        )
+    }
+
     var cachedStateBytes: Int {
         [base, merged?.model, describer].compactMap { $0 }.reduce(0) { $0 + $1.cachedPrefixBytes }
     }
@@ -262,12 +282,7 @@ private final class LlamaModel {
                 }
                 llama_memory_clear(memory, true)
                 try decode(head, from: 0)
-                let size = llama_state_seq_get_size(context, 0)
-                var state = [UInt8](repeating: 0, count: size)
-                let written = state.withUnsafeMutableBufferPointer { buffer in
-                    llama_state_seq_get_data(context, buffer.baseAddress, size, 0)
-                }
-                if size > 0, written == size { prefixes[cacheKey] = CachedPrefix(tokens: head, state: state) }
+                keepState(of: head, as: cacheKey)
                 try decode(tokens, from: head.count)
                 return (llama_pos(tokens.count), 0)
             }
@@ -278,6 +293,24 @@ private final class LlamaModel {
     }
 
     var cachedPrefixBytes: Int { prefixes.values.reduce(0) { $0 + $1.state.count } }
+
+    /// Decodes a prefix and keeps its state, unless the same prefix is already kept.
+    func cachePrefix(_ prefix: String, cacheKey: String) throws {
+        let head = try tokenize(prefix)
+        if prefixes[cacheKey]?.tokens == head { return }
+        llama_memory_clear(llama_get_memory(context), true)
+        try decode(head, from: 0)
+        keepState(of: head, as: cacheKey)
+    }
+
+    private func keepState(of tokens: [llama_token], as cacheKey: String) {
+        let size = llama_state_seq_get_size(context, 0)
+        var state = [UInt8](repeating: 0, count: size)
+        let written = state.withUnsafeMutableBufferPointer { buffer in
+            llama_state_seq_get_data(context, buffer.baseAddress, size, 0)
+        }
+        if size > 0, written == size { prefixes[cacheKey] = CachedPrefix(tokens: tokens, state: state) }
+    }
 
     private func tokenize(_ text: String) throws -> [llama_token] {
         guard let length = Int32(exactly: text.utf8.count), length > 0, length <= 1_000_000 else {

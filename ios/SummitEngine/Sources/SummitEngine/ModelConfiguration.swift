@@ -109,8 +109,11 @@ protocol SummitBackend: AnyObject {
     var runtime: String { get }
     /// Bytes held by cached prompt-prefix states.
     var cachedStateBytes: Int { get }
+    /// Computes and keeps the request's prompt-prefix state without generating.
+    func warmPrefix(_ request: GenerationRequest) throws
 }
 
 extension SummitBackend {
     var cachedStateBytes: Int { 0 }
+    func warmPrefix(_ request: GenerationRequest) throws {}
 }

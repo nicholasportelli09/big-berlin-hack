@@ -52,6 +52,22 @@ public actor OnDeviceEngine: AssistantEngine {
         try withFallback { _, _ in () }
     }
 
+    /// Fills each role's prompt-prefix cache, so the first request of every role is as fast as later ones
+    /// (on the iPhone 16 Pro the router's prefix takes about 4 s and the controller's about 12 s). Call it after
+    /// `load()`, in the background. It warms one role at a time and lets waiting requests run in between.
+    public func warmUp(roles: [String] = ["router", "controller", "emergency", "knowledge", "vision"]) async throws {
+        for role in roles {
+            await Task.yield()
+            try Task.checkCancellation()
+            try withFallback { backend, _ in
+                try backend.warmPrefix(GenerationRequest(
+                    role: role, system: prompt(for: role), user: "", tools: contract.toolSchemas(for: role),
+                    image: nil, maxTokens: 0
+                ))
+            }
+        }
+    }
+
     public func handle(transcript: String) async throws -> EngineReply {
         let start = SummitClock.now
         return try withFallback { backend, _ in
