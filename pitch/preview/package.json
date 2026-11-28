@@ -1,0 +1,7 @@
+{
+  "name": "summit-pitch-preview",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "python3 build.py" },
+  "devDependencies": { "esbuild": "0.25.12", "three": "0.187.0" }
+}
