@@ -55,7 +55,7 @@
       "assess_hazards"
     ],
     "max_calls": 1,
-    "prompt": "shared/prompts/vision.txt (written when the interpreter is built)",
+    "prompt": "shared/prompts/vision.txt",
     "adapter": "vision.gguf",
     "base": "Qwen3.5-2B"
   },
