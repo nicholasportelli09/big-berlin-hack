@@ -204,3 +204,13 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   value + confusable neighbours (about $26), then 2B and 0.8B retrains (it2).
   Budget: by dry-run prices about $165 of Wiktor's $200 is committed (balance shows $193.14: billing lags);
   asked the coordinator for a friend's account or funds before the larger knowledge run ($56).
+- 2026-11-28 16:55: Wiktor approved the four downloads (2B Q4_K_M GGUF, 2B mmproj, llama.cpp source b12359, a
+  Python venv) and a friend's distil account. Downloads running to ~/summit-assets/models/base-2B/ and
+  ~/summit-assets/tools/{llama.cpp-src,venv}. Friend sign-in started in its own profile
+  (~/.config/distil-profiles/friend1, browser opening blocked so Wiktor's browser can't confirm it); the code
+  was sent to the coordinator (msg_d66cbd6199be).
+- 2026-11-28 16:58: vision test generation ($1.25) -> V0t 4fd74dd9-a78a-41bf-8dc8-1059e783b342: 241 test rows =
+  50 real_photo + 191 generated (every hazard; avalanche 26%, crevasse 18%; actions turn_back 38%, go_around
+  34%, continue 20%, wait 8%); 6 of 6 sampled generated rows follow the rules. The generated group was written
+  by the teacher, so the teacher's own score on it is flattering; base vs tuned is still a fair comparison, and
+  real_photo stays the honest camera-path measure. Teacher check on V0t queued (2 runs, $3.28 each).
