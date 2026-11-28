@@ -60,7 +60,8 @@ def load_rgb(path, rgba=False):
 
 def source(sid):
     if not args.stills_only:
-        seq = sorted(glob.glob(os.path.join(RENDERS, f"shot-{sid}", "*.png")))
+        seq = sorted(glob.glob(os.path.join(RENDERS, f"shot-{sid}", "*.png"))
+                     + glob.glob(os.path.join(RENDERS, f"shot-{sid}", "*.jpg")))
         if seq:
             return "render", seq
         if not args.no_comp:
