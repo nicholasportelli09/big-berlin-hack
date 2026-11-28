@@ -147,6 +147,9 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             state.mapReady = true
             queue.forEach { $0() }
             queue.removeAll()
+            #if DEBUG
+            state.walk()
+            #endif
         case "view":
             if let v = PageJSON.decode(ViewInfo.self, from: msg) { state.view = v }
         case "picked":

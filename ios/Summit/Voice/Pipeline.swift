@@ -20,7 +20,7 @@ protocol CommandPipeline: AnyObject {
 }
 
 final class ScriptedPipeline: CommandPipeline {
-    private let script: [Turn] = [
+    static let script: [Turn] = [
         Turn(transcript: "Where is it steeper than thirty degrees?",
              calls: [ToolCall(name: "set_layer", arguments: ["layer": "slope", "visible": true])]),
         Turn(transcript: "What is the avalanche danger here?",
@@ -47,7 +47,7 @@ final class ScriptedPipeline: CommandPipeline {
     private var shown = 0
 
     func startListening(onPartial: @escaping (String, Double) -> Void) {
-        let turn = script[next % script.count]
+        let turn = Self.script[next % Self.script.count]
         next += 1
         current = turn
         let words = turn.transcript.split(separator: " ").map(String.init)

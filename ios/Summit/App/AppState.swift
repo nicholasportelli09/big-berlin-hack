@@ -171,4 +171,44 @@ final class AppState: ObservableObject {
             assessing = false
         }
     }
+
+    // MARK: debug walkthrough
+
+    #if DEBUG
+    /// Debug builds only: launch with `-walk <screen>` to open one screen without the microphone, so each one can
+    /// be checked in the Simulator (`xcrun simctl launch booted app.summit.alpine -walk bulletin`).
+    func walk() {
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "-walk"), i + 1 < args.count else { return }
+        let screen = args[i + 1]
+        let script = ScriptedPipeline.script
+        Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            switch screen {
+            case "slope": await run(script[0])
+            case "bulletin": await run(script[1])
+            case "bulletin-full":
+                await run(script[1])
+                detent = .full
+            case "route": await run(script[2])
+            case "gentler":
+                await run(script[2])
+                await run(script[3])
+            case "layers":
+                tab = .layers
+                detent = .half
+            case "topo": await run(script[5])
+            case "first-person": toggleFirstPerson()
+            case "listening": talkDown()
+            case "emergency": await run(script[6])
+            case "camera": cameraOpen = true
+            case "camera-result":
+                cameraOpen = true
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                assess(photo: CameraCheckView.sample)
+            default: print("[summit] unknown -walk screen: \(screen)")
+            }
+        }
+    }
+    #endif
 }
