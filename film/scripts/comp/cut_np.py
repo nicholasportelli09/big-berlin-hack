@@ -32,6 +32,7 @@ ASSETS = os.path.expanduser("~/summit-assets/film")
 FRAMES_V5 = os.path.join(REPO, "docs", "launch-animation", "frames-v5")
 RENDERS = os.path.join(ASSETS, "renders", "final")
 COMPS = os.path.join(ASSETS, "renders", "comp")
+BLOCKING = os.path.join(ASSETS, "renders", "blocking")
 ENDCARD = os.path.join(ASSETS, "animatic", "endcard_text.png")
 STILL_W, STILL_H = 1440, 810
 
@@ -40,6 +41,7 @@ ap.add_argument("--out", default=os.path.join(ASSETS, "animatic", "summit-cut.mp
 ap.add_argument("--audio", default=None)
 ap.add_argument("--stills-only", action="store_true")
 ap.add_argument("--no-comp", action="store_true")
+ap.add_argument("--blocking", action="store_true", help="prefer 3D blocking playblasts (renders/blocking) over composites and stills")
 ap.add_argument("--frames", nargs=2, type=int, default=None, help="1-based inclusive range")
 ap.add_argument("--png", default=None, help="also write PNG frames into this folder")
 ap.add_argument("--crf", type=int, default=16)
@@ -64,6 +66,11 @@ def source(sid):
                      + glob.glob(os.path.join(RENDERS, f"shot-{sid}", "*.jpg")))
         if seq:
             return "render", seq
+        if args.blocking:
+            seq = sorted(glob.glob(os.path.join(BLOCKING, f"shot-{sid}", "*.png"))
+                         + glob.glob(os.path.join(BLOCKING, f"shot-{sid}", "*.jpg")))
+            if seq:
+                return "block", seq
         if not args.no_comp:
             seq = sorted(glob.glob(os.path.join(COMPS, f"shot-{sid}", "*.png")))
             if seq:
