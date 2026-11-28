@@ -15,6 +15,8 @@ final class AppState: ObservableObject {
     @Published var here: HereInfo?
     @Published var layers = LayerState()
     @Published var route: RoutePayload?
+    @Published var places: [String] = []
+    @Published var storedRoutes: [String] = []
     @Published var view = ViewInfo() {
         didSet {
             // Look-around: the phone's motion sensors drive the view while the mode is on, and only then.
@@ -31,6 +33,13 @@ final class AppState: ObservableObject {
     @Published var cameraOpen = false
     @Published var photo: UIImage?
     @Published var assessing = false
+
+    // navigation: where to, through where, what to keep away from, how steep at most (0 = any)
+    @Published var navTo = ""
+    @Published var navVia = ""
+    @Published var navAvoid = ""
+    @Published var navMax = 0
+    @Published var navEditing = false
 
     // the answer card
     @Published var said = ""
@@ -137,6 +146,41 @@ final class AppState: ObservableObject {
 
     func toggleLookAround() { bridge.ui("look(on)", ["on": !lookingAround]) }
 
+    /// The navigation button: "Where to?" when there is no route, the route's lines when there is one.
+    func openNavigation() {
+        if detent != .peek && tab == .routes {
+            detent = .peek
+        } else {
+            tab = .routes
+            detent = route == nil ? .full : .half
+        }
+    }
+
+    /// "Show possible lines": the same trace_route call a spoken request ends in.
+    func traceNav() {
+        guard !navTo.isEmpty else { return }
+        var arguments: [String: Any] = ["to": navTo]
+        if !navVia.isEmpty && navVia != navTo { arguments["via"] = navVia }
+        if !navAvoid.isEmpty && navAvoid != navTo && navAvoid != navVia { arguments["avoid"] = navAvoid }
+        if navMax > 0 { arguments["max_slope_deg"] = navMax }
+        navEditing = false
+        detent = .half
+        run(ToolCall(name: "trace_route", arguments: arguments))
+    }
+
+    /// "Go": keep the chosen line. It stays on the map in every view, look-around too.
+    func startRoute() {
+        run(ToolCall(name: "ui_action", arguments: ["action": "start_route"]))
+    }
+
+    func endRoute() {
+        Task {
+            _ = await bridge.apply(ToolCall(name: "clear_route"))
+            route = nil
+            navEditing = false
+        }
+    }
+
     func toggleFirstPerson() {
         if firstPerson { locate() } else { run(ToolCall(name: "set_view", arguments: ["mode": "first_person"])) }
     }
@@ -166,9 +210,10 @@ final class AppState: ObservableObject {
 
     func showRoute(_ payload: RoutePayload?) {
         route = payload
-        if payload != nil {
+        if let payload {
+            navEditing = false
             tab = .routes
-            if detent == .peek { detent = .half }
+            if detent == .peek && payload.going != true { detent = .half }
         }
     }
 
@@ -191,6 +236,8 @@ final class AppState: ObservableObject {
         case "open_routes":
             tab = .routes
             if detent == .peek { detent = .half }
+        case "start_route":
+            detent = .peek // on the way: the map gets the screen back
         case "expand_panel":
             detent = detent == .peek ? .half : .full
         case "close":
@@ -271,10 +318,25 @@ final class AppState: ObservableObject {
             case "bulletin-full":
                 await run(script[1])
                 detent = .full
-            case "route": await run(script[2])
-            case "gentler":
-                await run(script[2])
-                await run(script[3])
+            case "route": await run(ScriptedPipeline.route)
+            case "through":
+                await run(ScriptedPipeline.route)
+                await run(ScriptedPipeline.through)
+            case "navigation": openNavigation()
+            case "navigation-filled":
+                navTo = "Gandegg hut"
+                navVia = "Trockener Steg"
+                navMax = 25
+                openNavigation()
+            case "go", "go-look":
+                await run(ScriptedPipeline.route)
+                await run(ScriptedPipeline.through)
+                if let call = await bridge.match("Let’s go") { await run(Turn(transcript: "Let’s go", calls: [call])) }
+                if screen == "go-look" {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    toggleLookAround()
+                }
+            case "known": await run(Turn(transcript: "", calls: [ToolCall(name: "show_route", arguments: ["route": "Monte Rosa hut trail"])]))
             case "layers":
                 tab = .layers
                 detent = .half
@@ -282,7 +344,7 @@ final class AppState: ObservableObject {
             case "first-person": toggleFirstPerson()
             case "look": toggleLookAround()
             case "say-option-two":
-                await run(script[2])
+                await run(ScriptedPipeline.route)
                 await run(Turn(transcript: "Option two", calls: [ToolCall(name: "ui_action", arguments: ["action": "select_route", "option": 2])]))
             case "say-show-more":
                 await run(script[1])

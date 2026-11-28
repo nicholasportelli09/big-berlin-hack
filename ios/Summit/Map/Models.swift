@@ -65,6 +65,8 @@ struct RouteOption: Decodable, Identifiable {
 struct RoutePayload: Decodable {
     let kind: String // "traced" (up to 3 options) or "known" (a stored route)
     let title: String
+    var going: Bool? // traced: "Go" was pressed or said, one line left
+    var color: String? // known: the stored route's own colour
     var options: [RouteOption]?
     var difficulty: String?
     var time: String?
@@ -140,6 +142,8 @@ struct LayerState: Decodable {
 struct ReadyPayload: Decodable {
     var bulletin: BulletinInfo?
     var layers: LayerState?
+    var places: [String]? // the places a route can go to, through or keep away from
+    var routes: [String]? // the stored routes
 }
 
 enum PageJSON {

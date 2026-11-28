@@ -415,7 +415,7 @@ async function main() {
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);
-  post({ type: 'ready', ...(bare && { bulletin: summit.bulletinInfo(), layers: layerState(), me: summit.me, places: places.map((p) => p.name) }) });
+  post({ type: 'ready', ...(bare && { bulletin: summit.bulletinInfo(), layers: layerState(), me: summit.me, places: places.map((p) => p.name), routes: routes.features.map((f) => f.properties.name) }) });
   if (params.has('screen')) showScreen(params.get('screen'));
 }
 

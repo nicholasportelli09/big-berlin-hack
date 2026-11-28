@@ -34,7 +34,13 @@ final class ScriptedPipeline: CommandPipeline {
         return Turn(transcript: said, calls: [ToolCall(name: "ui_action", arguments: arguments)])
     }
 
-    /// The first four keep their places (the debug walkthrough uses them by index).
+    static let route = Turn(transcript: "Take me to the Gandegg hut",
+                            calls: [ToolCall(name: "set_layer", arguments: ["layer": "avalanche", "visible": false]),
+                                    ToolCall(name: "trace_route", arguments: ["to": "Gandegg hut"])])
+    static let through = Turn(transcript: "Not that way. Go through Trockener Steg, nothing steeper than twenty-five degrees.",
+                              calls: [ToolCall(name: "trace_route", arguments: ["to": "Gandegg hut", "via": "Trockener Steg", "max_slope_deg": 25])])
+
+    /// The first two keep their places (the debug walkthrough uses them by index).
     static let script: [Turn] = [
         Turn(transcript: "Where is it steeper than thirty degrees?",
              calls: [ToolCall(name: "set_layer", arguments: ["layer": "slope", "visible": true])]),
@@ -42,18 +48,16 @@ final class ScriptedPipeline: CommandPipeline {
              calls: [ToolCall(name: "set_layer", arguments: ["layer": "slope", "visible": false]),
                      ToolCall(name: "set_layer", arguments: ["layer": "avalanche", "visible": true]),
                      ToolCall(name: "get_avalanche_forecast", arguments: ["place": "my_position"])]),
-        Turn(transcript: "Trace a route to the Hörnli hut",
-             calls: [ToolCall(name: "set_layer", arguments: ["layer": "avalanche", "visible": false]),
-                     ToolCall(name: "trace_route", arguments: ["to": "Hörnli hut"])]),
-        Turn(transcript: "Is there a gentler way, under thirty-five degrees?",
-             calls: [ToolCall(name: "trace_route", arguments: ["to": "Hörnli hut", "max_slope_deg": 35])]),
+        route,
         ScriptedPipeline.action("Option two", "select_route", option: 2),
+        through,
+        ScriptedPipeline.action("Let’s go", "start_route"),
+        ScriptedPipeline.action("Look around", "look_around"),
+        ScriptedPipeline.action("Back to the map", "map_view"),
         Turn(transcript: "Fly to the Matterhorn",
              calls: [ToolCall(name: "fly_to", arguments: ["place": "Matterhorn"])]),
         ScriptedPipeline.action("North up", "north_up"),
         topo,
-        ScriptedPipeline.action("Look around", "look_around"),
-        ScriptedPipeline.action("Back to the map", "map_view"),
         emergency,
     ]
     /// On the emergency and camera screens the scripted voice presses their buttons instead.

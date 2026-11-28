@@ -151,6 +151,8 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             if let r = PageJSON.decode(ReadyPayload.self, from: msg) {
                 if let b = r.bulletin { state.bulletin = b }
                 if let l = r.layers { state.layers = l }
+                if let p = r.places { state.places = p }
+                if let s = r.routes { state.storedRoutes = s }
             }
             state.mapReady = true
             queue.forEach { $0() }

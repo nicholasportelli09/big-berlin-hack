@@ -291,10 +291,7 @@ struct MapRail: View {
     var body: some View {
         VStack(spacing: 10) {
             MapButton(symbol: "iphone.radiowaves.left.and.right", label: "Look around: the view turns with the phone", isOn: state.lookingAround) { state.toggleLookAround() }
-            if !state.lookingAround {
-                MapButton(symbol: "person", label: "First-person view from my position", isOn: state.firstPerson) { state.toggleFirstPerson() }
-            }
-            MapButton(symbol: "location", label: "Show my position") { state.locate() }
+            MapButton(symbol: "arrow.triangle.turn.up.right.diamond", label: "Navigation: choose where to go", isOn: state.route != nil) { state.openNavigation() }
             VStack(spacing: 0) {
                 zoomButton("plus", "Zoom in") { state.zoom(0.5) }
                 Rectangle().fill(Brand.ink.opacity(0.12)).frame(width: Brand.tap, height: 1)

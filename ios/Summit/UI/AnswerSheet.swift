@@ -239,9 +239,12 @@ struct RoutesPane: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
-        if let route = state.route {
+        if let route = state.route, !state.navEditing {
             VStack(alignment: .leading, spacing: 12) {
-                Text(route.title).font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
+                HStack(spacing: 8) {
+                    if route.options == nil { RouteSwatch(color: route.color ?? "#ffffff") }
+                    Text(route.title).font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
+                }
                 if let options = route.options {
                     ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                         Button {
@@ -253,28 +256,134 @@ struct RoutesPane: View {
                     }
                     Text("Possible lines, worked out from steepness only. They do not know about snow, ice, crevasses or closures. Check them yourself.")
                         .font(Brand.sans(12)).foregroundStyle(Brand.ink3)
+                    if route.going != true {
+                        let chosen = (options.firstIndex { $0.selected } ?? 0) + 1
+                        WideButton(title: "Go with line \(chosen)", symbol: "arrow.triangle.turn.up.right.diamond", primary: true) { state.startRoute() }
+                    }
                 } else {
                     KnownRoute(route: route)
                 }
-                Button {
-                    Task {
-                        _ = await state.bridge.apply(ToolCall(name: "clear_route"))
-                        state.route = nil
-                    }
-                } label: {
-                    Text("Clear the route").font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
-                        .frame(maxWidth: .infinity).frame(height: Brand.tap)
-                        .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(Brand.ink.opacity(0.22), lineWidth: 1))
-                        .contentShape(Rectangle())
+                HStack(spacing: 8) {
+                    WideButton(title: "Change") { state.navEditing = true }
+                    WideButton(title: "End", symbol: "xmark") { state.endRoute() }
                 }
-                .buttonStyle(.plain)
             }
         } else {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("No route on the map.").font(Brand.sans(15)).foregroundStyle(Brand.ink)
-                Text("Ask for one: “Trace a route to the Hörnli hut.”").font(Brand.sans(15)).foregroundStyle(Brand.ink2)
+            WhereTo()
+        }
+    }
+}
+
+/// Navigation: where to, through where, what to keep away from, how steep at most. Ends in one trace_route call,
+/// the same one a spoken request ends in.
+struct WhereTo: View {
+    @EnvironmentObject var state: AppState
+    private static let knownColors = ["#ffffff", "#4cc9ff", "#c86bff", "#3d7bff"] // as in terrain/src/summit.js
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Where to?").font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
+            place("To", $state.navTo, none: "Choose a place", skip: [])
+            place("Through", $state.navVia, none: "No stop on the way", skip: [state.navTo])
+            place("Keep away", $state.navAvoid, none: "From nothing", skip: [state.navTo, state.navVia])
+            HStack(spacing: 6) {
+                Cap("Steepest").frame(width: 84, alignment: .leading)
+                ForEach([0, 25, 30, 35], id: \.self) { deg in
+                    Button {
+                        state.navMax = deg
+                    } label: {
+                        Text(deg == 0 ? "Any" : "\(deg)°")
+                            .font(Brand.mono(14)).foregroundStyle(state.navMax == deg ? Color.white : Brand.ink2)
+                            .frame(maxWidth: .infinity).frame(height: 44)
+                            .background(RoundedRectangle(cornerRadius: Brand.radiusS, style: .continuous).fill(state.navMax == deg ? Brand.ink : Color.clear))
+                            .frame(height: Brand.tap)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(deg == 0 ? "Any steepness" : "Nothing steeper than \(deg) degrees")
+                }
+            }
+            .padding(.leading, 14).padding(.trailing, 6)
+            .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(Brand.hairline, lineWidth: 1))
+            WideButton(title: "Show possible lines", symbol: "point.topleft.down.to.point.bottomright.curvepath", primary: true) { state.traceNav() }
+                .disabled(state.navTo.isEmpty)
+                .opacity(state.navTo.isEmpty ? 0.45 : 1)
+            if state.route != nil {
+                WideButton(title: "Back to the lines", symbol: "chevron.left") { state.navEditing = false }
+            }
+            Text("Or say it: “Take me to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”")
+                .font(Brand.sans(12)).foregroundStyle(Brand.ink3)
+            if state.route == nil && !state.storedRoutes.isEmpty {
+                Cap("Stored routes").padding(.top, 6)
+                ForEach(Array(state.storedRoutes.enumerated()), id: \.offset) { index, name in
+                    Button {
+                        state.run(ToolCall(name: "show_route", arguments: ["route": name]))
+                    } label: {
+                        HStack(spacing: 10) {
+                            RouteSwatch(color: Self.knownColors[index % Self.knownColors.count])
+                            Text(name).font(Brand.sans(15)).foregroundStyle(Brand.ink)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .light)).foregroundStyle(Brand.ink3)
+                        }
+                        .padding(.horizontal, 14).frame(height: Brand.tap)
+                        .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(Brand.hairline, lineWidth: 1))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
+    }
+
+    private func place(_ name: String, _ selection: Binding<String>, none: String, skip: [String]) -> some View {
+        let value = skip.contains(selection.wrappedValue) ? "" : selection.wrappedValue
+        return Menu {
+            Picker(name, selection: selection) {
+                Text(none).tag("")
+                ForEach(state.places.filter { !skip.contains($0) }, id: \.self) { Text($0).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Cap(name).frame(width: 84, alignment: .leading)
+                Text(value.isEmpty ? none : value).font(Brand.sans(15)).foregroundStyle(value.isEmpty ? Brand.ink3 : Brand.ink)
+                Spacer()
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Brand.ink3)
+            }
+            .padding(.horizontal, 14).frame(height: Brand.tap)
+            .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(Brand.hairline, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(name): \(value.isEmpty ? none : value)")
+    }
+}
+
+/// A short piece of a route line in its colour.
+struct RouteSwatch: View {
+    let color: String
+    var body: some View {
+        Capsule().fill(Color(css: color)).frame(width: 22, height: 6)
+            .overlay(Capsule().stroke(Brand.ink.opacity(0.55), lineWidth: 0.75))
+    }
+}
+
+struct WideButton: View {
+    let title: String
+    var symbol: String?
+    var primary = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .light)) }
+                Text(title).font(Brand.sans(15, .medium))
+            }
+            .foregroundStyle(primary ? Brand.orangeInk : Brand.ink)
+            .frame(maxWidth: .infinity).frame(height: Brand.tap)
+            .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(primary ? Brand.orange : Brand.ink.opacity(0.22), lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
