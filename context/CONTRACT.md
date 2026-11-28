@@ -118,6 +118,46 @@ type PageEvent =
 
 The Swift side of these shapes is `ios/Summit/Map/Models.swift`; the page side is `terrain/src/main.js` (`tell`).
 
+### Look around, and a spoken command for every touch (added 28 Nov, 16:57, Wiktor's OK; nothing above is renamed)
+
+Everything a finger can do on the screen can also be said. These commands are **fixed phrases matched in the
+app, not model tools**: nothing here goes into `shared/tools.json` and no specialist is trained on it.
+
+```js
+window.summit.match(text)    // a transcript that is a fixed command -> { name: "ui_action", arguments } ; else null
+window.summit.say(text)      // the same, and runs it: -> { call, result } | null
+window.summit.ui.look(on)    // look-around mode on / off: the camera stands at my position
+window.summit.ui.orient({ heading, pitch, roll })   // the phone's orientation, degrees: heading clockwise from
+                             // north, pitch above the horizon, roll clockwise. Send while look-around is on.
+```
+
+Per transcript the app calls `match` **before the router**. A match runs through `window.summit.apply` like any
+call; no match means the router and the specialists get the transcript as before. The phrases (English, German,
+French, Italian) are in `terrain/src/phrases.js`; a sentence over eight words never matches, except a call for
+rescue.
+
+```json
+{"name": "ui_action", "arguments": {"action": "select_route", "option": 2}}
+```
+
+`action`: `north_up`, `look_around`, `map_view`, `turn_left`, `turn_right`, `tilt_up`, `tilt_down`, `move_left`,
+`move_right`, `move_forward`, `move_back`, `open_layers`, `open_routes`, `expand_panel`, `close`, `select_route`
+(`option` 1 to 3), `clear_route`, `contours_on`, `contours_off`, `call_rescue` (`option` 144, 1414 or 112; default
+144), `read_report`, `text_report`, `open_camera`, `take_photo`, `retake_photo`, `stop_speaking`.
+
+In map-only mode the page does the map actions itself and passes the ones that belong to native screens on:
+
+```ts
+type PageEvent =
+  | { type: "ui"; what: "action"; data: { action: string; option: number | null } }
+  // open_layers, open_routes, expand_panel, close, call_rescue, read_report, text_report, open_camera,
+  // take_photo, retake_photo, stop_speaking
+  | { type: "view"; bearing; scale_m; scale_px; mode: "map" | "first_person" | "look_around" }   // new mode value
+```
+
+`call_rescue` opens the phone's call prompt; iOS still asks the user to confirm. Listening without pressing the
+talk button is not part of this.
+
 The page must also work in a desktop browser (no `webkit` object): then it logs events to the console, the voice
 and the camera answer are scripted, and `terrain/public/simulator.html` (`npm run sim`) sends tool calls to it
 (Plan B demo, and how the terrain lane tests without Xcode).
