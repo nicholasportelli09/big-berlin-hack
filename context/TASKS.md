@@ -22,7 +22,7 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Pre-event setup (data, dataset, baselines, assets) | all | Claude (prep) | done | see `context/SETUP.md` |
 | distil login + Slack credits | model | Nicholas | todo | needs a browser, before 10:00 |
 | Install Xcode after macOS update, Apple ID, iPhone Developer Mode | ios | Nicholas | todo | Xcode 27.2 needs macOS 26.6+ |
-| Gradium API key into `.env.local` | ios | | todo | |
+| Gradium API key into `.env.local` | ios | Nicholas + Claude | done | in the main checkout's `.env.local`; tested 28 Nov (credits + one TTS call). Keys now start `gsk_` |
 | Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | Aristé | replaced | replaced by the router + specialists rows below (13:30); teacher check done (0.99, run log `model/summit-voice/log.md`), restart needed for the new tools; full plan in `context/MODEL-TRAINING.md` |
 | Import first trained model, `model/eval_local.py` vs base | model | Aristé | todo | Saturday evening; commands in SETUP.md |
 | Stage 1 on Wiktor's account: task router, emergency, controller (teacher check -> smoke -> 1,500 rows -> train) | model | Aristé (Claude Code) | doing | branch `lane/model`, `model/specialists/`; architecture in `context/ARCHITECTURE.md` |
@@ -40,4 +40,7 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Topographic map for `set_layer` topo (`topo.jpg`) | data | Claude (Wiktor's Mac) | review | branch `lane/topo` |
 | Refresh SLF bulletin Saturday morning and before the demo | data | | todo | `python3 data/fetch_slf.py` |
 | Content packs read aloud by lookup tools (hazards, first aid, gear fixes, avalanche levels, emergency signals), proposed tools `get_hazard_advice` / `get_first_aid` / `get_gear_fix`, SLF warning regions | data | Wiktor + Claude (cloud) | doing | branch `lane/content`, files in `data/content/`. New tools must be added to `shared/tools.json` + seed rows BEFORE the first distil upload (`python3 model/build_distil.py`) |
+| Pitch: 3D preview pages (desktop done; mobile version in progress; renderer upgraded to 10 m bake + full imagery) | pitch | Nicholas + Claude | doing | `lane/pitch`; everything needed to rebuild it: `pitch/preview/README.md` |
+| Decide the uncovered use cases in `context/USE_CASES.md` (route progress, nearby huts, border-case rules) BEFORE the new root Dataset | model | Wiktor | todo | any tool change restarts the teacher check |
+| Confirm demo phone model (iPhone 16 Pro, 8 GB?) | ios | Nicholas | todo | phone only is decided (Wiktor, DECISIONS 28 Nov); ARCHITECTURE.md assumes iPhone 15 Pro or newer |
 | Pitch: 2-min demo video + model-vs-base slide | pitch | | todo | numbers from `model/results.jsonl` only |

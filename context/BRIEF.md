@@ -46,4 +46,6 @@ Zermatt / Matterhorn / Monte Rosa hut, LV95 bbox E 2'614'000 to 2'632'000, N 1'0
 - Setup, status and Saturday steps: `context/SETUP.md` (read first)
 - Model training plan, end to end: `context/MODEL-TRAINING.md`
 - How hazard detection works (camera flow): `context/CAMERA-HAZARDS.md`
+- Every use case, its tool call and the gaps (plus the architecture diagram): `context/USE_CASES.md`
+- 3D pitch preview pages (desktop done, mobile in progress), how to build and how they work: `pitch/preview/README.md`
 - Schedule: Sat 28 Nov 10:00 start, **Sun 29 Nov 14:00 submission**, 15:30 finalist pitches. Judging: confirm on site.
