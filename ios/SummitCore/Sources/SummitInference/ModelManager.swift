@@ -111,6 +111,13 @@ public actor ModelManager: LanguageModel {
         }
         let engine = try visionEngineInstance()
         guard engine.capabilities.vision else { throw EngineError.unsupported("vision on \(engineKind.rawValue)") }
+        let swap = vision.swapWithText == true
+        if swap, loadedText != nil {
+            // The text model leaves memory first; it reloads lazily for the next text request.
+            await textEngine?.unload()
+            loadedText = nil
+            activeAdapter = .none
+        }
         if !loadedVision {
             try Task.checkCancellation()
             for id in [vision.model] + [vision.projector].compactMap({ $0 }) {
@@ -121,8 +128,15 @@ public actor ModelManager: LanguageModel {
             loads.append(try await engine.load(files))
             loadedVision = true
         }
-        let output = try await engine.generate(EngineRequest(
-            input: .vision(system: nil, user: instruction, image: image), maxTokens: maxTokens))
+        let output: EngineOutput
+        do {
+            output = try await engine.generate(EngineRequest(
+                input: .vision(system: nil, user: instruction, image: image), maxTokens: maxTokens))
+        } catch {
+            if swap { await doUnloadVision() }
+            throw error
+        }
+        if swap { await doUnloadVision() }
         record(RoleMetrics(role: .visionDescriber, model: vision.model, adapter: nil, metrics: output.metrics))
         return GenerationResult(text: output.text, metrics: output.metrics)
     }

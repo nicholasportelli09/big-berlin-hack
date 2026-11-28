@@ -12,10 +12,11 @@ import SummitVision
 ///
 /// and never names an engine. `summit-models.json` -> `engine`, or `SUMMIT_ENGINE=mlx|llama.cpp`, picks one.
 public enum SummitEngines {
-    public static func makeEngine(_ kind: EngineKind, llama: LlamaSettings = LlamaSettings()) -> InferenceEngine {
+    public static func makeEngine(_ kind: EngineKind, llama: LlamaSettings = LlamaSettings(),
+                                  keepSnapshotsOnUnload: Bool = false) -> InferenceEngine {
         switch kind {
         case .llamaCpp: return LlamaEngine(settings: llama)
-        case .mlx: return MLXEngine()
+        case .mlx: return MLXEngine(keepSnapshotsOnUnload: keepSnapshotsOnUnload)
         }
     }
 
@@ -25,8 +26,10 @@ public enum SummitEngines {
         try config.validate()
         let kind = engine ?? config.selectedEngine(environment: environment)
         let store = ModelStore(directory: modelsDirectory, config: config)
+        // With the describer swapped in for photos, the text model is unloaded and reloaded around each one.
+        let swap = (try? config.models(for: kind).vision?.swapWithText) == true
         return ModelManager(engineKind: kind, config: config, store: store,
-                            makeEngine: { makeEngine(kind, llama: llama) })
+                            makeEngine: { makeEngine(kind, llama: llama, keepSnapshotsOnUnload: swap) })
     }
 
     public static func makeManager(configFile: URL, modelsDirectory: URL, engine: EngineKind? = nil,

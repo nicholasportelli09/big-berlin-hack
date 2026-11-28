@@ -23,11 +23,16 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
     private var container: ModelContainer?
     private var adapter: (url: URL, value: ModelAdapter)?
     private var modelName = ""
+    /// The loaded model's folder: saved prefixes belong to it.
+    private var modelPath = ""
+    /// Keep the saved prefixes when the model is unloaded, for its next load (the photo swap).
+    private let keepSnapshotsOnUnload: Bool
     /// Cache state after each role's constant prompt prefix, keyed by prefix tokens and adapter (see
     /// `PromptBuilder.cacheablePrefix`). Copied before use, so the saved state is never modified.
     private var snapshots: [SnapshotKey: CacheSnapshot] = [:]
 
     struct SnapshotKey: Hashable {
+        let model: String
         let prefix: [Int]
         let adapter: URL?
     }
@@ -38,8 +43,11 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
     }
 
     /// GPU buffer cache MLX may keep between calls; small on the phone so freed memory goes back to iOS.
-    public init(cacheLimitBytes: Int = 64 << 20) {
+    /// - Parameter keepSnapshotsOnUnload: keep each role's saved prefix when the model is unloaded and reuse it
+    ///   after the same model folder is loaded again (tens of MB per role, against seconds of prompt reading).
+    public init(cacheLimitBytes: Int = 64 << 20, keepSnapshotsOnUnload: Bool = false) {
         Memory.cacheLimit = cacheLimitBytes
+        self.keepSnapshotsOnUnload = keepSnapshotsOnUnload
     }
 
     // MARK: - Loading
@@ -60,7 +68,10 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         } catch {
             throw EngineError.loadFailed("\(directory.lastPathComponent): \(error)")
         }
-        set { $0.container = loaded; $0.modelName = directory.lastPathComponent }
+        set {
+            $0.container = loaded; $0.modelName = directory.lastPathComponent; $0.modelPath = directory.path
+            $0.snapshots = $0.snapshots.filter { $0.key.model == directory.path }
+        }
         return LoadReport(engine: kind, model: directory.lastPathComponent, milliseconds: millisecondsSince(start),
                           memory: snapshot())
     }
@@ -70,7 +81,11 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         if let container = old.0, let adapter = old.1 {
             await container.perform { context in context.model.unload(adapter: adapter.value) }
         }
-        set { $0.container = nil; $0.adapter = nil; $0.modelName = ""; $0.snapshots = [:] }
+        let keep = keepSnapshotsOnUnload
+        set {
+            $0.container = nil; $0.adapter = nil; $0.modelName = ""
+            if !keep { $0.snapshots = [:] }
+        }
         Memory.clearCache()
     }
 
@@ -106,6 +121,7 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         let stops = request.stop + [PromptBuilder.endOfTurn]
         let started = ContinuousClock.now
         let adapterURL = get { $0.adapter?.url }
+        let modelPath = get(\.modelPath)
         let known = get { $0.snapshots }
         let result: (tokens: [Int], promptTokens: Int, prefill: Double, decode: Double, reused: Int,
                      newSnapshot: (SnapshotKey, CacheSnapshot)?) =
@@ -123,7 +139,7 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                     if let prefixText = PromptBuilder.cacheablePrefix(of: prompt) {
                         let prefix = context.tokenizer.encode(text: prefixText, addSpecialTokens: false)
                         if ids.starts(with: prefix), prefix.count < ids.count {
-                            let key = SnapshotKey(prefix: prefix, adapter: adapterURL)
+                            let key = SnapshotKey(model: modelPath, prefix: prefix, adapter: adapterURL)
                             if let saved = known[key] {
                                 cache = saved.layers.map { $0.copy() }
                                 reused = prefix.count
