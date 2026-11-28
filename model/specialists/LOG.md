@@ -130,3 +130,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   garbled "took a full" (fall) as injury, the garbled "I sent breathing" as breathing true, seizure slang without
   injury other. Student beats the teacher: emergency stops here for this round (hackathon.md stop rule).
   Knowledge teacher check queued on Wiktor's account (2 runs, $13.54) after the top-up smokes.
+- 2026-11-28 15:48: top-up smokes on R2 ($0.06) and C2 ($1.93): 183 and 155 new rows, 0 malformed; 14 of 14
+  sampled rows right in each, aimed cases included (router: first-aid "show me", gear complaints, emergency
+  slang, steep-slope location; controller: Rothorn vs Rotenboden, everyday view words as their own call,
+  off/on pairs, "back to my position"). Passed; full top-ups queued (500 rows each on R2 / C2).

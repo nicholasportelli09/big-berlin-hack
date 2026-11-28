@@ -13,7 +13,7 @@ tuning:
 evaluation:
   llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
 synthgen:
-  train_generation_target: 1500
+  train_generation_target: 500
   mutators:
   - name: case
     values:
