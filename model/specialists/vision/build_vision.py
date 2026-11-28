@@ -40,9 +40,10 @@ TASK = (
     "horizon; slip_hard_snow_ice = a steep, hard, shiny snow or ice slope; other = another danger; none = nothing "
     "that looks dangerous. When several are named, take the first one in the shapes line. (2) level is avoid for "
     "crevasse, cornice, icefall_serac, avalanche and rockfall, caution for the other hazards, and none_seen when "
-    "hazard is none (never an all-clear). (3) action: with level avoid, go_around with reroute_to the goal when "
-    "there is a goal, otherwise turn_back with reroute_to the place they came from; an avalanche when today's "
-    "danger is 4 or 5 is always turn_back; whiteout_fog is wait; caution and none_seen are continue_with_care. "
+    "hazard is none (never an all-clear). (3) action: with level avoid and a goal, go_around with reroute_to the "
+    "goal. With level avoid and goal none, turn_back (never go_around), with reroute_to the place they came from "
+    "when one is given. An avalanche when today's danger is 4 or 5 is always turn_back. whiteout_fog is wait. "
+    "caution and none_seen are continue_with_care, with no reroute_to. "
     "(4) reroute_to only with go_around or turn_back, and only a place given in the message. Every value is the "
     "English enum value. Answer with the tool call only."
 )

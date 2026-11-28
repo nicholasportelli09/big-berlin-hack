@@ -123,6 +123,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | router 0.8B | it1 | R2 | 39b0b0f8-e60d-4a5f-bb3a-b17c9ddf066d | 0.216 | **0.942** | 0.99 | 0.02 |
 | controller | it2 | C3 (2,203 rows) | a4d62dee-e3f6-461e-9c30-01f6b741706f | 0.646 | **0.963** (= teacher; best) | 0.96 | 1.25 |
 | knowledge | it1 | K2 (1,839 rows) | 5f830772-643d-4f81-8895-6f58da506110 | 0.557 | **0.865** | 0.974 | 2.58 |
+| router | it3 | R4 (3,027 rows: R3 + balancing top-up-2) | 3dd7fdfd-e0dc-4af9-be79-5816f4e18f36 | 0.521 | **0.976** (best, final) | 0.99 | 0.06 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -204,13 +205,32 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   value + confusable neighbours (about $26), then 2B and 0.8B retrains (it2).
   Budget: by dry-run prices about $165 of Wiktor's $200 is committed (balance shows $193.14: billing lags);
   asked the coordinator for a friend's account or funds before the larger knowledge run ($56).
-- 2026-11-28 16:55: Wiktor approved the four downloads (2B Q4_K_M GGUF, 2B mmproj, llama.cpp source b12359, a
+- 2026-11-28 16:41: Wiktor approved the four downloads (2B Q4_K_M GGUF, 2B mmproj, llama.cpp source b12359, a
   Python venv) and a friend's distil account. Downloads running to ~/summit-assets/models/base-2B/ and
   ~/summit-assets/tools/{llama.cpp-src,venv}. Friend sign-in started in its own profile
   (~/.config/distil-profiles/friend1, browser opening blocked so Wiktor's browser can't confirm it); the code
   was sent to the coordinator (msg_d66cbd6199be).
-- 2026-11-28 16:58: vision test generation ($1.25) -> V0t 4fd74dd9-a78a-41bf-8dc8-1059e783b342: 241 test rows =
+- 2026-11-28 16:42: vision test generation ($1.25) -> V0t 4fd74dd9-a78a-41bf-8dc8-1059e783b342: 241 test rows =
   50 real_photo + 191 generated (every hazard; avalanche 26%, crevasse 18%; actions turn_back 38%, go_around
   34%, continue 20%, wait 8%); 6 of 6 sampled generated rows follow the rules. The generated group was written
   by the teacher, so the teacher's own score on it is flattering; base vs tuned is still a fair comparison, and
   real_photo stays the honest camera-path measure. Teacher check on V0t queued (2 runs, $3.28 each).
+- 2026-11-28 16:45: llama.cpp converter works for Qwen3.5 LoRA: convert_lora_to_gguf.py (b12359, base config from
+  Qwen/Qwen3.5-2B) -> 87.3 MB F16 GGUF LoRA, 192 tensors (blk.N.attn_q/k/v/output on the 6 full-attention
+  layers, blk.N.ffn_gate/up/down on all 24). ~/summit-assets/models/adapters-gguf/{router-it1,controller-it2,
+  emergency-it1}-2B-f16.gguf.
+- 2026-11-28 16:47: router it3 (on R4 = R3 + 525 balancing rows, $0.22 + $0.06): 0.976, base 0.521 this run. it2 and
+  it3 are both within the noise of it1 (0.973): plateau, router stops; it3 is the final router. Left: four
+  knowledge questions about conditions read as none, the guard dog as vision, seizure slang, steep-slope location.
+- 2026-11-28 16:47: account 2 signed in (profile ~/.config/distil-profiles/friend1): Wiktor's own second distil
+  account (wiktor.k...@gmail.com, $200), not a friend's; the coordinator said use it. Account 1 is about used up by
+  dry-run prices, so new jobs go to account 2. Knowledge alternative B on account 2: K2 copied (6ac98248...),
+  +1,500 rows of the usual mix ($55.99), then 2B and 0.8B (it2b-*); alternative A (aimed-1, 700 rows) runs on
+  account 1; the better one is kept.
+- 2026-11-28 16:48: vision teacher round 1 (v1) on V0t: run 1 real_photo 21/50, generated 174/191; run 2 21/50,
+  177/191 (overall 0.809 / 0.822). Generated misses: go_around with no goal (rule: turn_back), a reroute on a
+  caution hazard. Rule 3 rewritten (v2: "goal none -> turn_back, never go_around"; caution -> no reroute_to).
+  Full vision set (20 seeds, 241 test rows) uploaded to account 2 as V1 1c680ef4-70fd-48ed-8f6d-a6c0062cef4e;
+  round 2 (2 runs, about $6.56) running there. real_photo stays capped by the 0.8B describer (about 0.42).
+- 2026-11-28 16:49: emergency alternative B upload hit a TLS error ("EPROTO"); generation and filter were done
+  (2,425 kept of 2,494, 69 text answers dropped); upload and training retried.
