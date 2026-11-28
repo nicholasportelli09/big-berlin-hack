@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUMMIT · 3D launch storyboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101c36;
+      --secondary: #3c4d60;
+      --paper: #f5f2e9;
+      --card: #fffdf5;
+      --sky: #f4bbac;
+      --ice: #b6dcd7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.52 system-ui, -apple-system, sans-serif; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    a { color: #23556a; text-underline-offset: .18em; }
+    a:hover { color: #833c39; }
+    a:focus-visible { outline: 3px solid #ab4831; outline-offset: 3px; }
+    code { font-size: .86em; }
+    .assets { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .wrap { width: min(1210px, 100% - clamp(30px, 7vw, 112px)); margin-inline: auto; }
+    .hero { background: var(--sky); border-bottom: 3px solid var(--ink); position: relative; overflow: hidden; isolation: isolate; }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 -50% 45%;
+      z-index: -1;
+      opacity: .24;
+      background: repeating-radial-gradient(ellipse at 89% 79%, transparent 0 21px, #34405d 22px 24px, transparent 25px 32px);
+      mask-image: linear-gradient(111deg, transparent 8%, #000 63%);
+    }
+    .hero .wrap { padding-block: clamp(2.6rem, 7vw, 5.6rem) 2.65rem; }
+    .eyebrow, .index, .tag, .time, .timeline a {
+      font: 700 .75rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .035em;
+      font-variant-numeric: tabular-nums;
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: .1em; }
+    h1 { font-size: clamp(3.4rem, 12vw, 8.4rem); font-weight: 900; letter-spacing: -.085em; line-height: .93; margin-block: .45rem .85rem; }
+    .hero-copy { max-width: 49rem; font-weight: 550; }
+    .hero-meta { margin-top: 1.3rem; font-size: .87rem; font-weight: 850; }
+    main { padding-block: 2.1rem 4rem; }
+    main > section + section { margin-top: 2.6rem; }
+    h2 { font-size: clamp(1.55rem, 3.6vw, 2.4rem); font-weight: 850; letter-spacing: -.045em; line-height: 1.08; margin-bottom: .85rem; }
+    h3 { font-size: clamp(1.1rem, 2vw, 1.38rem); font-weight: 830; letter-spacing: -.026em; line-height: 1.15; }
+    .directions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+    .directions article, .shot, .questions { border: 2px solid var(--ink); border-radius: 11px; background: var(--card); overflow: hidden; }
+    .directions .chosen { background: #e6f2e9; box-shadow: 3px 3px 0 var(--ink); }
+    .direction-title, .shot-head, .shot-meta { display: flex; align-items: center; gap: .65rem; }
+    .direction-title { flex-wrap: wrap; padding: .86rem .94rem .45rem; }
+    .index { flex: none; padding: .13rem .33rem; border-radius: 3px; color: #fffaf0; background: var(--ink); }
+    .tag { margin-left: auto; color: #1b3b4a; background: var(--ice); border-radius: 4px; padding: .1rem .38rem; }
+    .logline { padding: 0 .94rem; color: #243753; font-weight: 620; font-size: .95rem; }
+    .directions dl { padding: .65rem .94rem .94rem; }
+    .directions dl div + div { margin-top: .55rem; }
+    dt { font-weight: 800; color: #253f56; font-size: .83rem; }
+    dd { color: var(--secondary); font-size: .9rem; }
+    .pick { margin-top: 1rem; max-width: 90ch; font-size: .93rem; }
+    .direction-intro { margin: -.25rem 0 .85rem; color: var(--secondary); }
+    .timeline { margin-bottom: .95rem; }
+    .timeline h3 { font-size: 1.05rem; }
+    .timeline header { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; margin-bottom: .55rem; }
+    .timeline ol { display: flex; margin: 0; padding: 0; list-style: none; gap: 3px; }
+    .timeline li { display: contents; }
+    .timeline a { flex: var(--slots) 1 0; display: flex; align-items: center; justify-content: space-between; min-width: 0; padding: .54rem .64rem; border-radius: 4px; background: #26435b; color: #fff9ed; text-decoration: none; }
+    .timeline li:nth-child(n+3):nth-child(-n+5) a { background: #226067; }
+    .timeline li:nth-child(n+6) a { background: #725059; }
+    .timeline li a:hover { background: #101c36; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.18rem; }
+    .shot { scroll-margin-top: 1rem; }
+    .shot:target { outline: 3px solid #3a7982; outline-offset: 3px; }
+    .shot-head { padding: .72rem .88rem; }
+    .shot-head h3 { flex: 1; }
+    figure { background: var(--sky); border-block: 2px solid var(--ink); }
+    figure svg { display: block; width: 100%; height: auto; aspect-ratio: 16/9; font-family: system-ui, -apple-system, sans-serif; }
+    .shot-meta { justify-content: space-between; padding: .52rem .88rem; border-bottom: 1px solid #d1d8d6; color: #324960; }
+    .shot dl { display: grid; gap: .45rem; padding: .76rem .88rem .93rem; }
+    .shot dl div { display: grid; grid-template-columns: 6.7rem 1fr; gap: .55rem; }
+    .art dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .art dl div { border-left: 3px solid #426b77; padding-left: .84rem; }
+    .art dt { margin-bottom: .16rem; font-size: .92rem; }
+    .bottom { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 2rem; margin-top: 2.65rem; }
+    .bottom p + p, .bottom li + li { margin-top: .8rem; }
+    .bottom p, .bottom li { font-size: .93rem; color: var(--secondary); }
+    .questions { align-self: start; padding: 1rem 1.08rem 1.12rem; background: #f4e1d9; }
+    .questions h2 { font-size: 1.4rem; }
+    .questions ul { padding-left: 1.2rem; margin: 0; }
+    @media (min-width: 801px) {
+      .shot:last-child { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; }
+      .shot:last-child figure { grid-column: 1; grid-row: 1 / -1; border: 0; border-right: 2px solid var(--ink); }
+      .shot:last-child .shot-head, .shot:last-child .shot-meta, .shot:last-child dl { grid-column: 2; }
+      .shot:last-child dl { align-content: start; }
+    }
+    @media (max-width: 800px) {
+      .directions, .bottom, .grid { grid-template-columns: 1fr; }
+      .directions .chosen { margin-right: 3px; }
+      .art dl { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .timeline span { display: none; }
+      .timeline a { justify-content: center; padding-inline: .18rem; }
+      .shot dl div { grid-template-columns: 1fr; gap: .04rem; }
+    }
+    @media print {
+      @page { margin: .45in; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .wrap { width: 100%; }
+      .hero .wrap, main { padding-block: 1rem; }
+      h1 { font-size: 3.1rem; }
+      .shot, .directions article, .art dl div, .questions { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="assets" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+  <pattern id="snow-dots" width="26" height="29" patternUnits="userSpaceOnUse">
+    <path d="M8 9h.1m10 13h.1" stroke="#6ea9b5" stroke-width="2" stroke-linecap="round"/>
+  </pattern>
+  <clipPath id="screen-clip">
+    <rect x="227" y="29" width="177" height="301" rx="17"/>
+  </clipPath>
+
+  <g id="mountains" stroke="#101c36" stroke-width="3" stroke-linejoin="round">
+    <path d="M-4 212L89 149l43 11 74-77 24 22 21-4 27 28 35-12 40 39 59-25 46-69 42 44 15 27 46-16 83 64v78H-4Z" fill="#6b86a9"/>
+    <path d="M122 171l84-88 24 22 21-4 24 25-27-9-32 41-16-26-30 27Zm258 15 78-124 42 44 15 27 22-8-2 28-26-1-14 17-26-44-11 20-28-6Z" fill="#fff6ea"/>
+    <path d="M206 83l-6 49 16 26 31-40-17-13Zm252-21 11 63 26 44 14-17-9-46Z" fill="#a8cbd0" stroke-width="2"/>
+  </g>
+
+  <g id="glacier-set">
+    <rect width="640" height="360" fill="#f4bbac"/>
+    <circle cx="548" cy="74" r="34" fill="#ffe9bc" stroke="#101c36" stroke-width="2"/>
+    <use href="#mountains"/>
+    <g stroke="#101c36" stroke-width="4" stroke-linejoin="round">
+      <path d="M-4 236l109-20 92 8 83-44 87 16 70-26 206 18v176H-4Z" fill="#a5d6d7"/>
+      <path d="M-4 256l138-25 77 5 83-43 73 15 72-23 208 13-130 37-99 38-102-10-79 48-76-17-165 40Z" fill="#fff6ea"/>
+      <path d="M-4 334l165-40 76 17 79-48 102 10 99-38 130-37v50l-92 21-113 52-114-15-72 54H-4Z" fill="#76bac7"/>
+      <path d="M-4 256l138-25 77 5 83-43 73 15 72-23 208 13-130 37-99 38-102-10-79 48-76-17-165 40Z" fill="url(#snow-dots)" stroke="none"/>
+      <path d="M100 271l32-8m-17 15 20-5m249-42 29 2m87 56 34-17m-316 63 28 2" fill="none" stroke="#55758f" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g id="crack" stroke="#101c36" stroke-linejoin="round">
+    <path d="M-3 87l112-36 65 20 105-41 41 13 3-20 50-13 62 5 59-14-18 18-45 15-51-4-38 13-3 23-63-14-98 48-69-15-110 37Z" fill="#326484" stroke-width="5"/>
+    <path d="M-3 87l112-36 65 20 105-41 41 13 3-20 50-13 62 5 59-14-24 12-35 9-63-4-42 14-2 20-52-12-101 47-67-18L-3 103Z" fill="#101c36" stroke-width="3"/>
+    <path d="M6 108l103-34 67 18 101-46 46 12 6-22 42-14 60 4-51 4-38 13-3 23-63-14-98 48-69-15L-3 122Z" fill="#78d3d4" stroke-width="3"/>
+    <path d="M109 75v10m67 7 2 8m99-54-1 6m47 6 16 8" stroke-width="2"/>
+  </g>
+
+  <!-- Neutral pose guide. The approved character sheet supplies all model and costume details. -->
+  <g id="head-neutral" fill="#6f7788" stroke="#101c36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-10-69c-8-4-12-14-12-24 9 4 13 14 18 19m6 0c-5-8-6-15-4-21 7 6 10 11 11 19" fill="#adafba"/>
+    <path d="M-14-69q9-10 20-7l13 9 11 4-1 11-18 5-7 11-7-12-11-7-7-10Z"/>
+  </g>
+  <g id="neutral-body" stroke="#101c36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-15-47q16-7 27 4l6 15-5 10-25 1-10-16Z" fill="#6f7788"/>
+    <path d="M-18-37l9 14 20 4m-15-28 1 17 13 3" fill="none" stroke="#a4a8b4" stroke-width="2"/>
+  </g>
+  <g id="goat-step" fill="#6f7788" stroke="#101c36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-9-23l-11 12-15 8 6 6 18-7 12-13m5-6 13 7 6 12 10-2-7-16-14-7"/>
+    <use href="#neutral-body"/>
+    <path d="M10-44l9 13 14-7 4 6-17 13-13-10"/>
+    <use href="#head-neutral"/>
+  </g>
+  <g id="goat-stand" fill="#6f7788" stroke="#101c36" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-10-24l-6 16-1 8h10l5-13 2-7m4-3 5 15 4 8h10l-3-13-5-13"/>
+    <use href="#neutral-body"/>
+    <path d="M7-43l13 11 15-15 7 6-18 20-15-7"/>
+    <use href="#head-neutral" transform="rotate(-14 1 -46)"/>
+  </g>
+  <g id="flag" stroke="#101c36" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 0L7-108" fill="none" stroke-width="5"/>
+    <path d="M7-106c17-11 31 10 57 0l-12 17 13 13c-27 10-41-10-60 0Z" fill="#e89293" stroke-width="4"/>
+    <path d="M14-98c16-5 25 7 36 6" fill="none" stroke="#fff5e9" stroke-width="2.5"/>
+  </g>
+
+  <g id="clouds" stroke="#101c36" stroke-width="3" stroke-linejoin="round">
+    <path d="M-4 62q29-35 73-28 32-26 77-15 28-23 71-12 35-13 85 3 43-17 84 4 32-15 75 2 29-15 69 2 39-14 114 12v125H-4Z" fill="#f3e3d9"/>
+    <path d="M-4 82q40-21 82-15 38-29 98-18 52-26 102-12 61-20 114 2 47-17 98 0 61-20 154 13v109H-4Z" fill="#b7c8d5"/>
+    <path d="M-4 102q40-21 82-15m13-6q44-26 91-13m202-12q53-16 102-2m49 1 55 1" fill="none" stroke="#eef4ed" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g id="valley">
+    <rect width="640" height="360" fill="#f4bbac"/>
+    <path d="M-4 188l107-58 40 32 54-35 57 34 71-36 59 42 64-64 52 43 32-12 112 48v90H-4Z" fill="#8b9eb7" stroke="#101c36" stroke-width="2.5"/>
+    <use href="#clouds" transform="translate(0 170)" opacity=".88"/>
+    <g stroke="#101c36" stroke-width="4" stroke-linejoin="round">
+      <path d="M177 294l46-49 48-31 41-54 29 11 29 38 52 28 52 58Z" fill="#527994"/>
+      <path d="M177 294l46-49 48-31 41-54 29 11 29 38-30-13-26 14-40 22-37 50Z" fill="#fff6ea"/>
+      <path d="M312 160l2 50 26-14 30 13-29-38Z" fill="#a5d6d7" stroke-width="3"/>
+    </g>
+    <use href="#clouds" transform="translate(0 221) scale(1 1.2)"/>
+    <use href="#clouds" transform="translate(-21 291) scale(1.11 1)" opacity=".91"/>
+    <use href="#goat-stand" transform="translate(310 165) scale(.24)"/>
+    <use href="#flag" transform="translate(324 167) scale(.24)"/>
+  </g>
+
+  <g id="phone-set">
+    <use href="#glacier-set"/>
+    <path d="M0 0h640v360H0Z" fill="#314367" opacity=".53"/>
+    <path d="M0 360v-45l79-46 56-5 42-38 29 5 26 22-3 21-16 8-25-1-56 49-13 30Z" fill="#6f7788" stroke="#101c36" stroke-width="5"/>
+    <path d="M88 269l46-13 48-39 27 3 22 14 9 18-14 14-18-3-27 12-38 46-25 9Z" fill="#969dab" stroke="#101c36" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M185 245l16-9 17 7m-73 47 30-28" fill="none" stroke="#c2c5cc" stroke-width="3" stroke-linecap="round"/>
+    <rect x="214" y="19" width="208" height="325" rx="25" fill="#101c36" stroke="#101c36" stroke-width="5"/>
+    <rect x="221" y="23" width="188" height="315" rx="23" fill="#2e4560" stroke="#a2b5bc" stroke-width="2.5"/>
+    <rect x="227" y="29" width="177" height="301" rx="17" fill="#3b5e71"/>
+    <path d="M410 120v23m0 12v13" stroke="#dedfdd" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g id="tap" stroke="#101c36" stroke-linejoin="round" stroke-width="5">
+    <path d="M644 360H478l-42-33 43-47 46-12 119 38Z" fill="#6f7788"/>
+    <path d="M481 288l-29-21-42 8-31 12-16 12 1 12 15 3 18-6 13 3 14-5 16 5 19 14Z" fill="#969dab"/>
+    <path d="M367 302l16 2 13-7m27-4 20-6 14 4" stroke="#c2c5cc" stroke-width="2.5" fill="none"/>
+  </g>
+  <g id="phone-top" fill="#f4f7fa">
+    <text x="241" y="48" font-size="10" font-weight="700">9:41</text>
+    <rect x="296" y="33" width="40" height="11" rx="5.5" fill="#101c36"/>
+    <path d="M380 39l3 5 11-1v2l-11 2-3 5h-2l1-4-4-1v-2l4 1-1-7Z"/>
+    <rect x="294" y="322" width="43" height="2.5" rx="1.25"/>
+  </g>
+  <g id="map">
+    <rect x="227" y="29" width="177" height="301" fill="#527486"/>
+    <path d="M207 163l78-54 32 31 78-64 29 71-42 100-86 98-89-49Z" fill="#9eb1b2"/>
+    <path d="M222 221l46-76 17-36 22 52 31 23 18-30 37-74-7 57 27 13-39 45-56 21-29 89-36 20Z" fill="#d2dddb"/>
+    <path d="M232 236l37-72 20-24 32 47-21 60 10 36-43 54m-11-44 31-51-5-37 13-23m31 119 21-61 34-34 23-42" fill="none" stroke="#6b8991" stroke-width="1.5"/>
+    <path d="M247 305l55-53 33-54 59-57" fill="none" stroke="#fff3e7" stroke-width="1.3" stroke-dasharray="3 4"/>
+  </g>
+</defs>
+  </svg>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">3D launch storyboard · Big Berlin Hack</p>
+      <h1>SUMMIT</h1>
+      <p class="hero-copy">A short launch film for Big Berlin Hack / Distil Labs “Going Offline”. Submission is Sunday, 29 November 2026 at 14:00 Berlin time. Build the goat, glacier, phone, flag, and cameras in 3D. Cel shading, heavy ink contours, layered cloud shapes, and a few drawn effects give the rendered film its 2.5D look. The panels are staging sketches. The goat is a neutral silhouette with no design or color decisions. Use the approved character sheet for his look once the owner signs off.</p>
+      <p class="hero-meta">22.5 seconds · 9 shots · 16:9 · 24 fps</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-labelledby="directions">
+      <h2 id="directions">Three staging directions</h2>
+      <p class="direction-intro">Each direction keeps the same beat order through the phone capture, hazard result, detour, flag plant, valley echo, and SUMMIT fade.</p>
+      <div class="directions">
+      <article class="chosen">
+        <div class="direction-title"><span class="index">A</span><h3>The Turn</h3><span class="tag">Recommended</span></div>
+        <p class="logline">A dark split stops the goat mid-stride. He sees a cyan detour on his phone, and the bend on the map cuts to the same bend in the snow ridge.</p>
+        <dl>
+          <div><dt>Staging</dt><dd>Start with a low side dolly, cut over the shoulder to expose the open crevasse, then lock a near-frontal camera on the phone mesh. Spend 4.5 seconds on the hazard and proposed route. Match-cut the route to an uphill crane, then reverse into a valley pullback as he bleats.</dd></div>
+          <div><dt>Why it fits</dt><dd>The heavy contour makes the gap read in one glance. The cyan bend gives the cut a precise visual cue. Foreground ice and overlapping cloud layers make the two wide moves feel dimensional.</dd></div>
+          <div><dt>Build cost</dt><dd>Lowest of the three. One glacier set and a small crest module, with one phone rig and one screen angle for three edits. Reuse the walk cycle uphill and keyframe the short actions around it. Roughly 5–8 artist-hours for a first render-ready pass once an approved, rigged goat and screen plates exist. Asset creation, render, and final mix are additional.</dd></div>
+        </dl>
+      </article>
+      <article>
+        <div class="direction-title"><span class="index">B</span><h3>One Breath</h3></div>
+        <p class="logline">A single moving camera discovers the crack with the goat, slips in to read the phone, then rides his climb and lifts off into the valley.</p>
+        <dl>
+          <div><dt>Staging</dt><dd>Give this version about 24 s. A continuous 24–35 mm-feel move starts low, orbits enough for the near ice lip to uncover the gap, and lets the goat turn the phone toward the lens as he takes the photo. Ease almost to a stop for the same full hazard and reroute read. Pass behind an ice outcrop to compress travel, then crane down the far side into the cloud reveal.</dd></div>
+          <div><dt>Why it fits</dt><dd>Unbroken parallax sells the 3D space. Broad inked edges give the eye fixed points as ice, limbs, and clouds pass one another. The plant, bleat, and echo have room to play in the final wide.</dd></div>
+          <div><dt>Build cost</dt><dd>Highest and risky by submission. Camera blocking, hoof contact, screen tracking, and cloud occlusion all have to work along a continuous path. A rough first pass is closer to 10–14 artist-hours after assets, plus render and mix.</dd></div>
+        </dl>
+      </article>
+      <article>
+        <div class="direction-title"><span class="index">C</span><h3>The Folded Map</h3></div>
+        <p class="logline">The glacier looks like relief cut from a printed map. A crack breaks its clean contours, and the goat’s detour leads to a little summit floating above thick cloud layers.</p>
+        <dl>
+          <div><dt>Staging</dt><dd>Aim for 20–22 s with still, near-orthographic three-quarter setups and sharp changes of angle. Reveal the break in a top-down cut, move to a flat three-quarter relief view, then hard-cut to a face-on 3D phone held by the hoof for the shutter and result. Hold the result before an overhead view follows his changed direction. Cut to a side view for the flag and a stepped pullback through the cloud layers for the bleat.</dd></div>
+          <div><dt>Why it fits</dt><dd>Near-orthographic framing keeps the ink and color blocks graphic. Stacked ice faces and depth-separated cloud layers read like a hand-inked diorama when the camera moves between views.</dd></div>
+          <div><dt>Build cost</dt><dd>Medium. Static poses help, but the overhead hazard silhouette and the stacked terrain transitions need bespoke layout and continuity checks. Roughly 7–10 artist-hours after assets, plus render and mix.</dd></div>
+        </dl>
+      </article>
+      </div>
+      <p class="pick"><strong>Pick The Turn.</strong> It gives the hazard, the phone screen, and the summit their own framing. Build shots 04–05 and a one-second test of shots 06/08 first to prove hoof contact, screen legibility, contour stability, and the height of the cloud deck. Block the cameras and terrain while the character sheet is in review.</p>
+    </section>
+    <section aria-labelledby="shots">
+      <h2 id="shots">Shot list · The Turn</h2>
+      <nav class="timeline" aria-label="Shot timeline">
+        <header><h3>Timeline</h3><p class="time">0:00.0 → 0:22.5</p></header>
+        <ol>
+          <li><a href="#shot-01" style="--slots:4" aria-label="Shot 01, Across the ice, 2 seconds"><b>01</b><span>2s</span></a></li>
+          <li><a href="#shot-02" style="--slots:3" aria-label="Shot 02, The break, 1.5 seconds"><b>02</b><span>1.5s</span></a></li>
+          <li><a href="#shot-03" style="--slots:4" aria-label="Shot 03, Phone out, 2 seconds"><b>03</b><span>2s</span></a></li>
+          <li><a href="#shot-04" style="--slots:5" aria-label="Shot 04, Capture, 2.5 seconds"><b>04</b><span>2.5s</span></a></li>
+          <li><a href="#shot-05" style="--slots:9" aria-label="Shot 05, The turn, 4.5 seconds"><b>05</b><span>4.5s</span></a></li>
+          <li><a href="#shot-06" style="--slots:7" aria-label="Shot 06, Over the cloud line, 3.5 seconds"><b>06</b><span>3.5s</span></a></li>
+          <li><a href="#shot-07" style="--slots:4" aria-label="Shot 07, Plant the flag, 2 seconds"><b>07</b><span>2s</span></a></li>
+          <li><a href="#shot-08" style="--slots:5" aria-label="Shot 08, The valley answers, 2.5 seconds"><b>08</b><span>2.5s</span></a></li>
+          <li><a href="#shot-09" style="--slots:4" aria-label="Shot 09, SUMMIT, 2 seconds"><b>09</b><span>2s</span></a></li>
+        </ol>
+      </nav>
+      <div class="grid">
+      <article class="shot" id="shot-01">
+        <header class="shot-head">
+          <span class="index">01</span>
+          <h3>Across the ice</h3>
+          <span class="time">2.0 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-01">
+            <title id="frame-01">A small neutral goat silhouette strides right across the boldly inked glacier as foreground ice passes.</title>
+            <use href="#glacier-set"/>
+            <path d="M-4 276l69 7 32 78H-4Z" fill="#417794" stroke="#101c36" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M-4 277l69 6L47 316-4 328Z" fill="#aff1df" stroke="#101c36" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M116 307q47-15 89-21" fill="none" stroke="#476c86" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 13"/>
+            <ellipse cx="230" cy="282" rx="44" ry="7" fill="#7c9fae"/>
+            <use href="#goat-step" transform="translate(230 282) scale(.95)"/>
+            <path d="M305 244l95-31m5 20 36-13" fill="none" stroke="#fff6ea" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:00.0–0:02.0</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>24 mm low side dolly at walking speed. Let a near chunk of ice pass faster than the distant ridge.</dd></div>
+          <div><dt>Action</dt><dd>The goat strides left to right across the glacier. Keep his silhouette small enough to feel exposed and the ridge visible on the right. Match his next step into shot 02.</dd></div>
+          <div><dt>Sound</dt><dd>Two crampon bites, a little cloth movement, and wind. Start a low sustained note.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-02">
+        <header class="shot-head">
+          <span class="index">02</span>
+          <h3>The break</h3>
+          <span class="time">1.5 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-02">
+            <title id="frame-02">An over-the-shoulder view reveals blue ice walls descending into an open, black crevasse with a sharp notch.</title>
+            <use href="#glacier-set"/>
+            <use href="#crack" transform="translate(98 173) scale(1.15 1.13)"/>
+            <path d="M-4 361v-62l38-45 70-12 33 12 52 39 24 68Z" fill="#6f7788" stroke="#101c36" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M-4 361v-70l18-15 55-9 31 18 5 76Z" fill="#ababba" stroke="#101c36" stroke-width="5" stroke-linejoin="round"/>
+            <use href="#head-neutral" transform="translate(99 310) rotate(-12) scale(1.5)"/>
+            <path d="M229 298l45-9m-11 17 33-8m126-11 35-18" fill="none" stroke="#395f7d" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:02.0–0:03.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>40 mm over the shoulder. Slide right by half a shoulder width to uncover the near lip. Stop the camera when he stops.</dd></div>
+          <div><dt>Action</dt><dd>He pauses short of an open crevasse. Show a black interior and two stepped blue walls, with a distinctive right-angle notch the next camera can recognize.</dd></div>
+          <div><dt>Sound</dt><dd>Interrupt the walking rhythm. Let one dry ice tick sit against the wind.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-03">
+        <header class="shot-head">
+          <span class="index">03</span>
+          <h3>Phone out</h3>
+          <span class="time">2.0 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-03">
+            <title id="frame-03">Neutral gray hooves hold and tap a beveled phone showing the labeled SUMMIT map home placeholder.</title>
+            <use href="#phone-set"/>
+            <g clip-path="url(#screen-clip)">
+              <use href="#map"/>
+              <rect x="237" y="61" width="157" height="48" rx="10" fill="#0e141c"/>
+              <text x="246" y="82" fill="#f4f7fa" font-size="12.5" font-weight="750">Avalanche bulletin</text>
+              <text x="246" y="98" fill="#bdcbd7" font-size="10.5">SLF · Zermatt</text>
+              <rect x="239" y="119" width="45" height="17" rx="8.5" fill="#152833"/>
+              <text x="261.5" y="131" fill="#f4f7fa" font-size="10" text-anchor="middle">Offline</text>
+              <text x="258" y="213" fill="#f4f7fa" stroke="#394e54" stroke-width="2" paint-order="stroke" font-size="13" font-weight="700">Zermatt</text>
+              <circle cx="278" cy="255" r="6.5" fill="#5587fa" stroke="#fff7eb" stroke-width="2"/>
+              <rect x="270" y="275" width="114" height="33" rx="16.5" fill="#0e141c" stroke="#30d5ff" stroke-width="1.5"/>
+              <text x="327" y="296" fill="#f4f7fa" font-size="13" text-anchor="middle" font-weight="750">Camera</text>
+            </g>
+            <use href="#phone-top"/>
+            <use href="#tap" transform="translate(1 9)"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:03.5–0:05.5</span><span class="tag">UI placeholder</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>65 mm medium close-up. Tilt up with the phone as it rises, then settle near perpendicular to its screen. Retain its bevel in the edge light.</dd></div>
+          <div><dt>Action</dt><dd>His hoof lifts the phone from off-frame at chest height, taps into SUMMIT, and reaches for the camera control. Keep the other hoof on the phone edge.</dd></div>
+          <div><dt>Phone · placeholder</dt><dd>SUMMIT home uses the shaded Zermatt map, dark bulletin card, airplane/offline indicator, and a large Camera button.</dd></div>
+          <div><dt>Sound</dt><dd>Cloth scrape and two quiet taps.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-04">
+        <header class="shot-head">
+          <span class="index">04</span>
+          <h3>Capture</h3>
+          <span class="time">2.5 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-04">
+            <title id="frame-04">The same notch appears in the phone camera viewport while a split hoof touches the shutter.</title>
+            <use href="#phone-set"/>
+            <g clip-path="url(#screen-clip)">
+              <use href="#glacier-set" transform="translate(208 20) scale(.42 .74)"/>
+              <use href="#crack" transform="translate(194 148) scale(.46 .72)"/>
+              <path d="M247 103v-13h13m108 0h13v13m-134 99v13h13m108 0h13v-13" fill="none" stroke="#fff6ea" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M308 150h14m-7-7v14" stroke="#fff7eb" stroke-width="1.6"/>
+              <path d="M226 249h181v81H226Z" fill="#101c36"/>
+              <circle cx="315" cy="287" r="20" fill="none" stroke="#fff6ea" stroke-width="2"/>
+              <circle cx="315" cy="287" r="15" fill="#fff6ea"/>
+            </g>
+            <use href="#phone-top"/>
+            <use href="#tap" transform="translate(-47 -6)"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:05.5–0:08.0</span><span class="tag">UI placeholder</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Same 65 mm camera and near-frontal rig. The ice behind the mesh and the screen view preserve the notch across the cut.</dd></div>
+          <div><dt>Action</dt><dd>The hoof presses the circular shutter from below and drops back to the bezel. Freeze the captured frame and cut on the check to compress the wait.</dd></div>
+          <div><dt>Phone · placeholder</dt><dd>Portrait camera preview of the same crevasse, framing marks and shutter. After capture, display “Checking photo offline…”.</dd></div>
+          <div><dt>Sound</dt><dd>A dry shutter click, then wind under the hold.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-05">
+        <header class="shot-head">
+          <span class="index">05</span>
+          <h3>The turn</h3>
+          <span class="time">4.5 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-05">
+            <title id="frame-05">The phone result reads Possible crevasse and Go around, with a cyan route bending right around an amber hazard.</title>
+            <use href="#phone-set"/>
+            <g clip-path="url(#screen-clip)">
+              <use href="#map"/>
+              <rect x="236" y="59" width="158" height="62" rx="10" fill="#0e141c"/>
+              <path d="M248 74l6 13h-12Z" fill="#ffbe70"/>
+              <path d="M248 78v4m0 2v1" stroke="#101c36" stroke-width="1.15"/>
+              <text x="261" y="85" fill="#f8f8f1" font-size="13.4" font-weight="800">Possible crevasse</text>
+              <text x="245" y="106" fill="#ffbe70" font-size="12.5" font-weight="750">Go around</text>
+              <rect x="342" y="94" width="43" height="17" rx="8.5" fill="#273b4e"/>
+              <text x="363.5" y="106" fill="#f8f8f1" text-anchor="middle" font-size="9.7">Offline</text>
+              <ellipse cx="306" cy="189" rx="25" ry="15" fill="#b87352" fill-opacity=".87" stroke="#ffbe70" stroke-width="2" stroke-dasharray="3 3"/>
+              <path d="M291 188l10-4 8 4 12-6" fill="none" stroke="#ffce87" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M292 238l9-15 33-13 24-18 4-20-11-10 6-13 15-11" fill="none" stroke="#193b51" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M292 238l9-15 33-13 24-18 4-20-11-10 6-13 15-11" fill="none" stroke="#30d5ff" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="292" cy="238" r="6" fill="#5587fa" stroke="#fff7eb" stroke-width="2"/>
+              <circle cx="372" cy="138" r="4" fill="#fff7eb" stroke="#30d5ff" stroke-width="1.5"/>
+              <rect x="236" y="252" width="158" height="62" rx="10" fill="#0e141c"/>
+              <text x="245" y="271" fill="#30d5ff" font-size="13.4" font-weight="750">Suggested route</text>
+              <text x="245" y="289" fill="#ffdcac" font-size="10.5">
+                <tspan x="245">Check conditions</tspan><tspan x="245" dy="13">before proceeding</tspan>
+              </text>
+            </g>
+            <use href="#phone-top"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:08.0–0:12.5</span><span class="tag">UI placeholder</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Lock the 65 mm camera. Keep the screen about 85% of frame height and within 5° of head-on. Lock exposure and keep glare off the screen.</dd></div>
+          <div><dt>Action</dt><dd>Show the warning for 1.5 s. Draw in the cyan detour around the amber marker over 0.5 s. Hold the full result for 2.5 s, with the hoof braced clear of the text.</dd></div>
+          <div><dt>Phone · placeholder</dt><dd>“Possible crevasse” / “Go around”. The cyan “Suggested route” bends to screen right. Keep the offline indicator and “Check conditions before proceeding” legible.</dd></div>
+          <div><dt>Sound</dt><dd>One short result tone. A rising two-note phrase starts when the line appears.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-06">
+        <header class="shot-head">
+          <span class="index">06</span>
+          <h3>Over the cloud line</h3>
+          <span class="time">3.5 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-06">
+            <title id="frame-06">The neutral silhouette climbs a curving snow ridge to a small summit barely above the cloud deck.</title>
+            <rect width="640" height="360" fill="#f4bbac"/>
+            <circle cx="530" cy="84" r="44" fill="#ffe9bc" stroke="#101c36" stroke-width="3"/>
+            <use href="#clouds" transform="translate(0 149) scale(1 1.08)"/>
+            <use href="#clouds" transform="translate(0 214)"/>
+            <path d="M-4 360v-34l101-13 75-51 88-25 79-72 60-12 50-38 25 19 16 38 38 65 111 123Z" fill="#527994" stroke="#101c36" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M-4 360v-34l101-13 75-51 88-25 79-72 60-12 50-38 25 19 16 38-45-18-28 18-69 14-73 77-93 34-93 63Z" fill="#fff6ea" stroke="#101c36" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M169 281q72-16 109-44l70-57 50-11 40-38" fill="none" stroke="#6ca6b1" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 13"/>
+            <use href="#goat-step" transform="translate(382 166) rotate(-10) scale(.83)"/>
+            <path d="M449 115l1 19 24 20 16 18-16-38Z" fill="#a5d6d7" stroke="#101c36" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:12.5–0:16.0</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>28 mm rear three-quarter dolly uphill. Crane up just enough to uncover the cloud horizon as the goat crests. Keep his screen direction up and right.</dd></div>
+          <div><dt>Action</dt><dd>Match the cyan bend to the snow ridge turning right. Follow two uphill steps and the last step onto the peak. The goat straightens in a small, relieved victory pose. Place the summit lip about one goat-height above the nearest cloud layer.</dd></div>
+          <div><dt>Sound</dt><dd>Two close steps and a light lift in the score as the cloud sea appears.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-07">
+        <header class="shot-head">
+          <span class="index">07</span>
+          <h3>Plant the flag</h3>
+          <span class="time">2.0 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-07">
+            <title id="frame-07">A neutral goat pose guides the flag down into the small snow crest, with the cloud sea behind.</title>
+            <rect width="640" height="360" fill="#f4bbac"/>
+            <circle cx="477" cy="105" r="52" fill="#ffe9bc" stroke="#101c36" stroke-width="3"/>
+            <use href="#clouds" transform="translate(0 245)"/>
+            <path d="M-4 360v-24l111-22 111-22 76 4 90-9 87 9 173 39v25Z" fill="#9ccbd0" stroke="#101c36" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M-4 338l111-24 111-22 76 4 90-9 87 9 173 39-173-23-87-6-90 12-74-9-109 24-83 27Z" fill="#fff6ea" stroke="#101c36" stroke-width="4"/>
+            <ellipse cx="325" cy="302" rx="93" ry="10" fill="#7ca1b0"/>
+            <use href="#goat-stand" transform="translate(262 300) scale(1.7)"/>
+            <use href="#flag" transform="translate(343 303) scale(1.62)"/>
+            <path d="M339 240l-12-5-7 6 3 12 16 2Z" fill="#969dab" stroke="#101c36" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M335 306l-15 7m28-8 18 7m-14-12 13-5" fill="none" stroke="#101c36" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:16.0–0:18.0</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>45 mm low three-quarter hold. Keep the forelimb, flag, and point of contact in silhouette against open sky and snow.</dd></div>
+          <div><dt>Action</dt><dd>He draws a rolled pennant from his side and plants the pole into the snow in one arc. The flag opens on impact. Use two keyed flag shapes and a small compression pose.</dd></div>
+          <div><dt>Sound</dt><dd>Short snow thump, then a crisp fabric snap.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-08">
+        <header class="shot-head">
+          <span class="index">08</span>
+          <h3>The valley answers</h3>
+          <span class="time">2.5 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-08">
+            <title id="frame-08">In the pullback, outlined echo arcs cross the cloud-filled valley and the planted flag becomes tiny.</title>
+            <use href="#valley"/>
+            <path d="M343 138q23-20 52-15m-42 29q35-33 71-24m-54 33q46-37 95-25" fill="none" stroke="#101c36" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:18.0–0:20.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Cut to a 24 mm wide with the flag in the same screen position. Dolly back and crane slightly out into the valley, past two depths of clouds. Settle with clean sky above the peak.</dd></div>
+          <div><dt>Action</dt><dd>The goat throws his head back by the flag and bleats as the camera pulls away. Ink arcs on depth-separated planes carry the echo out between cloud layers and fade.</dd></div>
+          <div><dt>Sound</dt><dd>One bright goat bleat. Duck the score and let two quieter repeats roll wider into the valley.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-09">
+        <header class="shot-head">
+          <span class="index">09</span>
+          <h3>SUMMIT</h3>
+          <span class="time">2.0 s</span>
+        </header>
+        <figure>
+          <svg viewBox="0 0 640 360" role="img" aria-labelledby="frame-09">
+            <title id="frame-09">SUMMIT sits in the open sky above the now-distant goat and flag.</title>
+            <use href="#valley"/>
+            <text x="320" y="112" text-anchor="middle" fill="#fff7eb" stroke="#101c36" stroke-width="2.6" paint-order="stroke" font-size="69" font-weight="900" letter-spacing="7">SUMMIT</text>
+          </svg>
+        </figure>
+        <div class="shot-meta"><span class="time">0:20.5–0:22.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Continue the 24 mm view from shot 08 and finish the settle. Hold the crest and tiny flag below the wordmark.</dd></div>
+          <div><dt>Action</dt><dd>Fade in <strong>SUMMIT</strong> over 0.5 s, then hold 1.5 s before cutting to the pitch.</dd></div>
+          <div><dt>Sound</dt><dd>Let the last echo and wind decay under a short resolved chord.</dd></div>
+        </dl>
+      </article>
+      </div>
+    </section>
+    <section class="art" aria-labelledby="art">
+      <h2 id="art">Art direction</h2>
+      <dl>
+          <div><dt>Ink weight</dt><dd>For a 1920 × 1080 frame, start with 8–12 px on the near goat and phone silhouette, 5–8 px on the near ice lip and flag, 3–5 px on interior seams and cut faces, and 2–3 px on distant ridges. Use dark navy ink (<code>#101c36</code>) with selective breaks at overlaps. At the far summit simplify to the silhouette so horns, legs, and pole stay distinct. Keep the UI type and map un-inked.</dd></div>
+          <div><dt>Palette</dt><dd>Glacier shadow in indigo and steel blue, ice faces in turquoise, lit snow in cool ivory, and the sky in pale peach. Reserve electric cyan and amber for the route and warning on the screen. Environment swatches and the flag are provisional. Use the approved character sheet for goat colors, shapes, clothing, and details.</dd></div>
+          <div><dt>Shading</dt><dd>Two hard bands for most surfaces, with a third narrow light band on ice or the handset bevel. Use a single directional key and a simple cast shadow. Block snow into clean shapes with a few hand-drawn scratch marks. Use opaque geometric ice faces and a deep ink-colored crevasse core.</dd></div>
+          <div><dt>Clouds and effects</dt><dd>Stack three layers of beveled cutouts or cloud cards in 3D. Give near billows an ink contour, one off-white light shape and one blue shadow, and step distant layers toward the sky color. Use opaque shapes where possible so the moving camera gets clean overlaps. Keep the summit barely above the nearest layer. Add only a few snow ticks and two or three flat ink arcs for the bleat.</dd></div>
+          <div><dt>Phone and evidence</dt><dd>The phone is a beveled mesh with a flat screen texture or tracked composite. Keep the bezels, hoof shadows, and occlusion in 3D, with the clean screen pass underneath the hoof matte. Panels 03–05 sketch four unverified SwiftUI states in the repo's dark map style. The pitch preview and terrain implementation are visual references. Use native recordings if verified on the iPhone, or label the sequence as a concept preview. <a href="../../pitch/preview/README.md">Pitch preview</a> · <a href="../../context/CONTRACT.md">Camera and routing contract</a> · <a href="https://github.com/nicholasportelli09/big-berlin-hack/tree/f3834d0/terrain">Terrain UI reference</a>.</dd></div>
+      </dl>
+    </section>
+    <div class="bottom">
+      <section aria-labelledby="production">
+        <h2 id="production">3D tool: three.js vs Blender</h2>
+      <p><strong>Blender Eevee for this film.</strong> Use a Diffuse BSDF into Shader to RGB, then a Constant Color Ramp into Emission for the flat bands. Give the skinned goat and phone an expanded inverted hull with a backface-only ink material. Use selective Grease Pencil Line Art for ice edges or stylized interior marks. Test contour weight and flicker during the 06/08 crane before committing. Use a plane pass and hoof mask for the screen. Once the approved sheet arrives, budget the rig, phone grip, flag and bleat poses as a separate dependency. One second of render on the target machine estimates the 540-frame render at 24 fps. Use the cloud cutouts and lower samples if that estimate exceeds the window. Export an H.264 MP4 with the mix for the pitch or offline app playback. <a href="https://docs.blender.org/manual/en/4.5/render/shader_nodes/converter/shader_to_rgb.html">Blender Shader to RGB</a> · <a href="https://docs.blender.org/manual/en/4.5/grease_pencil/modifiers/generate/line_art.html">Blender Line Art modifier</a>.</p>
+      <p><strong>three.js for an interactive scene, or if the approved skinned GLB and WebGL pipeline arrive first.</strong> Use <code>MeshToonMaterial</code> with a two- or three-band <code>gradientMap</code> and nearest filtering. Use <code>OutlineEffect</code> with <code>WebGLRenderer</code> or a backface hull against opaque meshes, including the animated rig. Use flat cloud cards or simple opaque meshes, depth-test the echo cards, and keep the unlit screen material out of the outline pass. Check width and seams in motion. A three.js build still needs deterministic 24 fps frame capture, encoding, and the audio mix for the pitch. Test WKWebView performance if the scene itself goes in the app. <a href="https://threejs.org/docs/pages/MeshToonMaterial.html">three.js MeshToonMaterial</a> · <a href="https://threejs.org/docs/pages/OutlineEffect.html">three.js OutlineEffect</a>.</p>
+      <p><strong>Assets</strong> — Approved character sheet and a rigged 3D goat with climb, stop, hoof grip and tap, victory, plant and bleat actions. One stylized glacier and crest set with a modeled crevasse, a handset with a separate screen surface, a pennant, layered clouds, native captures or labeled screen plates, final wordmark, and cleared audio. Start the terrain, screen treatment, and camera blocking before the goat sheet is approved.</p>
+      </section>
+      <section class="questions" aria-labelledby="questions">
+        <h2 id="questions">Open questions for the owner</h2>
+        <ul>
+          <li>When will the approved character sheet arrive, and who owns turning it into a rigged model?</li>
+          <li>Who can supply the native SUMMIT recordings, or approve the “concept preview” label if the camera and reroute are still in progress?</li>
+          <li>Is the pitch export 16:9 only, or do we need room for an in-app crop?</li>
+          <li>Which wordmark, flag graphic, music, and goat bleat are approved for use?</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
