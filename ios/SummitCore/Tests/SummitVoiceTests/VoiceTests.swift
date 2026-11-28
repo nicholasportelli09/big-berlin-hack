@@ -177,10 +177,14 @@ final class SpokenLog: @unchecked Sendable {
     func speaksAndWhisperHearsIt() async throws {
         let gradium = try #require(GradiumSpeech.fromEnvironment())
         let (audio, report) = try await gradium.synthesize("Fly to the Hörnli hut.")
-        print("gradium: \(audio.seconds) s at \(audio.sampleRate) Hz, first audio \(report.timeToFirstAudioMilliseconds) ms, total \(report.totalMilliseconds) ms")
+        let peak = audio.samples.map(abs).max() ?? 0
+        let rms = (audio.samples.map { $0 * $0 }.reduce(0, +) / Float(max(1, audio.samples.count))).squareRoot()
+        print("gradium: \(audio.seconds) s at \(audio.sampleRate) Hz, \(audio.samples.count) samples, peak \(peak), rms \(rms), first audio \(report.timeToFirstAudioMilliseconds) ms, total \(report.totalMilliseconds) ms")
+        try WAV.write(audio, to: VoicePaths.package.appending(path: ".build/engine-reports/gradium.wav"))
         #expect(audio.seconds > 0.4)
         if VoicePaths.hasVoices {
-            let stt = WhisperSpeechToText(folder: VoicePaths.whisper, settings: .init(language: "en"))
+            let stt = WhisperSpeechToText(folder: VoicePaths.whisper,
+                                          settings: .init(language: "en", vocabulary: "Hörnli hut, Matterhorn, Zermatt."))
             let heard = try await stt.transcribe(audio)
             print("gradium -> whisper: \(heard.text)")
             #expect(overlap("fly to the hornli hut", heard.text) >= 0.6)
@@ -198,5 +202,57 @@ final class SpokenLog: @unchecked Sendable {
         #expect(report.voice == "phonon")
         #expect(report.fallbackReason != nil)
         #expect(audio.seconds > 0.5)
+    }
+}
+
+enum WAV {
+    /// 16-bit mono WAV, for listening to or inspecting test audio.
+    static func write(_ audio: AudioChunk, to url: URL) throws {
+        var d = Data()
+        func u32(_ v: UInt32) { withUnsafeBytes(of: v.littleEndian) { d.append(contentsOf: $0) } }
+        func u16(_ v: UInt16) { withUnsafeBytes(of: v.littleEndian) { d.append(contentsOf: $0) } }
+        let n = UInt32(audio.samples.count * 2)
+        d.append(contentsOf: Array("RIFF".utf8)); u32(36 + n); d.append(contentsOf: Array("WAVEfmt ".utf8))
+        u32(16); u16(1); u16(1); u32(UInt32(audio.sampleRate)); u32(UInt32(audio.sampleRate * 2)); u16(2); u16(16)
+        d.append(contentsOf: Array("data".utf8)); u32(n)
+        for s in audio.samples { withUnsafeBytes(of: Int16(max(-1, min(1, s)) * 32767).littleEndian) { d.append(contentsOf: $0) } }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try d.write(to: url)
+    }
+}
+
+@Suite struct ResampleLengths {
+    @Test(arguments: [24_000, 44_100, 48_000])
+    func longAudioKeepsItsLength(_ rate: Int) throws {
+        let seconds = 2.24
+        let input = (0..<Int(seconds * Double(rate))).map { Float(sin(2 * Double.pi * 300 * Double($0) / Double(rate))) * 0.5 }
+        let out = try AudioResampler.resample(AudioChunk(samples: input, sampleRate: rate), to: 16_000)
+        print("\(rate) Hz -> \(out.samples.count) samples (expected \(Int(seconds * 16_000)))")
+        #expect(abs(out.samples.count - Int(seconds * 16_000)) < 200)
+    }
+}
+
+import AVFoundation
+
+/// The saved Gradium take (.build/engine-reports/gradium.wav, written by the live test) through WhisperKit five
+/// times: decoding must be stable, with the place-name prompt on.
+@Suite(.serialized) struct SavedGradiumTake {
+    static let file = VoicePaths.package.appending(path: ".build/engine-reports/gradium.wav")
+
+    @Test(.enabled(if: VoicePaths.hasVoices && FileManager.default.fileExists(atPath: file.path)))
+    func stableWithThePrompt() async throws {
+        let f = try AVAudioFile(forReading: Self.file)
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: AVAudioFrameCount(f.length)))
+        try f.read(into: buffer)
+        let audio = AudioChunk(samples: Array(UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength))),
+                               sampleRate: Int(f.processingFormat.sampleRate))
+        let stt = WhisperSpeechToText(folder: VoicePaths.whisper,
+                                      settings: .init(language: "en", vocabulary: "Hörnli hut, Matterhorn, Zermatt."))
+        for i in 1...5 {
+            let heard = try await stt.transcribe(audio)
+            print("take \(i): \(heard.text)")
+            #expect(overlap("fly to the hornli hut", heard.text) >= 0.6)
+        }
+        await stt.unload()
     }
 }

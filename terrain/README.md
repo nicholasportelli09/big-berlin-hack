@@ -1,0 +1,127 @@
+# Terrain page (`terrain/`)
+
+The Summit app page: a Three.js 3D map with the whole UI floating on it. It runs inside the iOS app's WKWebView,
+alone in a desktop browser, or inside the iPhone simulator page. Driven by `window.summit.apply(cmd)` with the
+models' tool calls (CONTRACT section 2). Look and components: [`DESIGN.md`](DESIGN.md).
+
+```sh
+cd terrain
+npm install        # once
+npm run sim        # iPhone 15 simulator: http://localhost:5173/simulator.html
+npm run dev        # the app page alone: http://localhost:5173
+npm run build      # dist/ = what the iOS app bundles (relative paths, one classic script, no CDN)
+```
+
+Two pages, kept apart on purpose:
+
+- `index.html` is the app page. It knows nothing about the simulator. The iOS shell loads this file alone.
+- `public/simulator.html` is laptop-only: an iPhone 15 frame (393 x 852, Dynamic Island, status bar, home
+  indicator) around `index.html?inset=59,34` in an iframe, plus buttons that jump to each screen, preset tool
+  calls, a JSON box and a log of the page's results and events.
+
+Fully offline: no CDN, no web fonts, no icon fonts, nothing fetched from the network at runtime. Fonts are the
+system's, icons are inline SVG, data is in `public/data/`.
+
+URL flags for `index.html`: `?inset=top,bottom` safe-area insets in px (the phone uses `env()` itself) ·
+`?screen=home|listening|answer|bulletin|routes|first-person|emergency|camera|camera-result` opens a screen ·
+`?reduced=1` forces reduced motion · `?tts=1` reads answers with the browser's voice (desktop only).
+
+In a desktop browser the voice and the camera answer are scripted (`src/ui/voice.js`, `src/ui/hazcam.js`):
+holding the talk button steps through sample commands in the exact tool-call format. In the app the on-device
+models send the same calls.
+
+## Tool calls handled (CONTRACT section 1)
+
+| Call | What the page does |
+|---|---|
+| `fly_to(place)` | arc flight to the place, picks a view direction with a clear line of sight |
+| `set_layer(layer, visible)` | `slope`, `avalanche` (SLF regions + the bulletin's aspect/elevation zone on slopes ≥ 30°), `routes` (swisstopo trails + ski touring), `satellite` / `topo`. A layer that is switched on spreads across the map from the centre of the view behind a thin ring |
+| `set_view(mode)` | `overview`, `top_down`, `first_person` (stands at your position along your heading; a drag looks around; also the eye button on the map), `follow_me`, `zoom_in`, `zoom_out` |
+| `show_route(route)` | one of the 4 enum routes from `routes.geojson`; the line draws itself; details in the Routes pane |
+| `trace_route(to, from?, avoid_marked_hazards?, max_slope_deg?)` | A* over a 20 m grid: up to 3 coloured, numbered lines (most direct, gentlest, alternative), each with distance, climb, time, steepest slope and metres on slopes the bulletin names |
+| `get_avalanche_forecast(place)` | spoken answer from `slf_zermatt.json` with its issue time; opens the Bulletin pane |
+| `get_terrain_info(place)` | elevation, slope, aspect |
+| `create_emergency_report(...)` | builds the `RescueReport` of CONTRACT section 4 from the call + position and opens the red emergency screen. Fields nobody said show "Not stated" |
+| `assess_hazards(hazard, level, action, reroute_to?)` | marks the hazard about 150 m ahead along the heading, reroutes on `go_around` / `turn_back`, shows the camera result card |
+| `analyze_camera()` | opens the camera screen |
+
+The model never gives coordinates: it picks the goal and limits; this page computes the path (DECISIONS 28 Nov).
+Every result is `{ ok, say?, error? }`. Results may also carry `show` (a shorter line for the screen).
+
+## Page-side extras (in CONTRACT section 2 since 28 Nov, except the page-only commands and the simulator helpers)
+
+Calls into the page:
+
+- `select_route({ option })`, `mark_hazard({ hazard, label?, lat?, lon?, distance_m = 150, heading_deg?, radius_m = 120 })`,
+  `clear_hazards`, `clear_route`: page-only commands through `apply`.
+- `summit.applyAll([calls])`: a specialist's 1 or 2 calls in order.
+- `summit.setPosition({ lat, lon, heading?, accuracy_m? })`: GPS + compass from Swift. Until then: Schwarzsee.
+- `summit.voice({ state: 'listening' | 'thinking' | 'idle', transcript?, level? })`: Swift drives the listening
+  screen (live transcript, microphone level 0 to 1 for the waveform).
+- `summit.ui.show(screen)`, `summit.ui.sheet(state, tab?)`, `summit.ui.photo(url)` (the camera frame),
+  `summit.ui.reducedMotion(bool)`.
+
+Events from the page (same `postMessage` channel as `ready` / `result` / `picked`):
+
+- `{ type: 'talk', state: 'start' | 'end' }` the talk button
+- `{ type: 'sos' }` the SOS button (the page opens the report screen itself)
+- `{ type: 'camera', state: 'open' | 'shutter' | 'close' }`
+- `{ type: 'call', number }`, `{ type: 'sms', body }`, `{ type: 'speak', text }` from the emergency screen
+
+## Look around, and a spoken command for every touch (CONTRACT section 2 since 28 Nov, 16:57)
+
+- **Look around**: the phone button on the map (or `window.summit.ui.look(true | false)`) puts the camera at the
+  user's position, 12 m above the ground, and turns it with the phone. The app sends the phone's orientation with
+  `window.summit.ui.orient({ heading, pitch, roll })` (degrees; heading clockwise from north, pitch up, roll
+  clockwise); `ios/Summit/Map/Motion.swift` does that from CoreMotion. Without readings a drag turns the view. The
+  simulator has a "Phone orientation" box (drag pad, arrow keys, roll slider) that sends the same call. The `view`
+  event's `mode` is then `"look_around"`. Labels behind a ridge are hidden in this mode and in first person.
+- **`ui_action`**: one tool for everything a finger can do that the model tools do not cover:
+  `{ "name": "ui_action", "arguments": { "action": "...", "option": 2 } }`. Actions: `north_up`, `look_around`,
+  `map_view`, `turn_left`, `turn_right`, `tilt_up`, `tilt_down`, `move_left`, `move_right`, `move_forward`,
+  `move_back`, `open_layers`, `open_routes`, `expand_panel`, `close`, `select_route` (option 1 to 3),
+  `clear_route`, `contours_on`, `contours_off`, `call_rescue` (option 144, 1414 or 112), `read_report`,
+  `text_report`, `open_camera`, `take_photo`, `retake_photo`, `stop_speaking`. In map-only mode the page does the
+  map ones and passes the rest to the app as `{ type: "ui", what: "action", data: { action, option } }`.
+- **Fixed phrases** (`src/phrases.js`): short commands in English, German, French and Italian, matched without a
+  model. `window.summit.match(text)` returns the `ui_action` call or `null`; `window.summit.say(text)` also runs
+  it. The app checks every transcript there first; anything that does not match goes to the router. Sentences
+  over eight words are never matched, except a call for rescue.
+- The talk button stays on the emergency and camera screens, so those can be worked by voice alone.
+- Not built: listening without pressing the talk button.
+
+## Navigation (CONTRACT section 2 since 28 Nov, 17:30)
+
+- The **navigation button** on the map (it replaced the person and locate buttons) opens "Where to?" in the Routes
+  tab: To, Through, Keep away, Steepest (any, 25°, 30°, 35°). "Show possible lines" sends one `trace_route` call
+  with `via`, `avoid` and `max_slope_deg`; up to three lines come back (1 white, 2 blue, 3 violet, dashed).
+- **Go with line N** (or "let's go": `ui_action` `start_route`) keeps the chosen line and folds the panel. The
+  line stays on the map in every view, so look-around and navigation work together. **Change** reopens the
+  picker, **End** (or "end navigation") clears the line.
+- `via` and `avoid` take a place name or a list. A place to keep away from is a 400 m circle the planner will not
+  enter (`AVOID_RADIUS` in `src/summit.js`); a route through a place is planned leg by leg (`planVia` in
+  `src/planner.js`).
+- Stored routes each have their own colour (`KNOWN_COLORS`): Hörnli ridge white, Breithorn normal route light
+  blue, Monte Rosa hut trail violet, Gornergrat to Riffelsee blue. No green and nothing from the danger scale.
+- By voice today: destination and steepest slope (the Controller's `trace_route`), option one to three, go,
+  change, end. "Through" and "keep away" by voice need the Controller to learn `via` and `avoid` (TASKS, model
+  lane); the demo voice in the browser and the app's scripted pipeline already show it.
+
+## Honesty
+
+Nothing the page shows or says contains "safe". The avalanche level and its SLF issue time are on screen at all
+times, and an out-of-date bulletin is flagged. Hazard and route text says "possible" and tells the user to check
+it themselves. The map marks the slopes the bulletin names; it is not our own assessment.
+
+## Files
+
+`index.html` the app page · `public/simulator.html` the iPhone frame · `src/main.js` wiring, render loop, public API ·
+`src/summit.js` tool calls · `src/terrain.js` mesh + layer shader (overlays, contours, sweep) · `src/camera.js`
+flights, cover-aware framing, crosshair probe · `src/markers.js` labels, position, hazards, route lines ·
+`src/planner.js` route planner · `src/avalanche.js` bulletin textures · `src/geo.js` coordinates ·
+`src/ui/app.css` tokens + components · `src/ui/hud.js` top bar, legend, compass, readout, scale ·
+`src/ui/sheet.js` bottom sheet and panes · `src/ui/voice.js` talk button, waveform, scripted commands ·
+`src/ui/emergency.js` · `src/ui/hazcam.js` · `src/ui/icons.js`.
+
+Sample photo in the camera screen: "Crevasse in the Gorner Glacier, Switzerland" by Thomas Guthruf,
+CC BY-SA 4.0 (Wikimedia Commons). It is only shown in a desktop browser.
