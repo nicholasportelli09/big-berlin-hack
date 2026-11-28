@@ -121,6 +121,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | emergency | it1 | E2 (1,466 rows) | 8f459c07-239f-4a41-a5ff-391db4086a76 | 0.174 | **0.870** | 0.83 | 0.33 |
 | router | it2 | R3 (2,502 rows) | c77e9857-f8d4-4336-8094-3df8f8131ced | 0.568 | 0.962 (within noise of it1, slightly worse: it1 stays best) | 0.99 | 0.05 |
 | router 0.8B | it1 | R2 | 39b0b0f8-e60d-4a5f-bb3a-b17c9ddf066d | 0.216 | **0.942** | 0.99 | 0.02 |
+| controller | it2 | C3 (2,203 rows) | a4d62dee-e3f6-461e-9c30-01f6b741706f | 0.646 | **0.963** (= teacher; best) | 0.96 | 1.25 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -177,3 +178,6 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   ("where am I on the map", "further away ...") into knowledge. Router 0.8B fallback: 0.216 -> 0.942.
   Next (one change): a balancing top-up-2 on R3 aimed at none vs knowledge, map phrases, two map requests as one
   controller label, own mild symptoms as knowledge. Smoke queued ($0.06).
+- 2026-11-28 16:30: controller it2 (on C3): 0.915 -> 0.963, equal to the teacher (0.963): best, stop rule met.
+  Every aimed error fixed (Rothorn, eye level, off/on, back to my position). Left (3 of 82): "make it bigger" as
+  zoom out, "from above" second call still dropped, one Italian route request as a known route.

@@ -1,0 +1,14 @@
+{
+  "base": {
+    "rouge": 0.7928928396,
+    "tool_call_equivalence": 0.6463414634,
+    "llm-as-a-judge": 0.6463414634,
+    "llm-as-a-judge-reference-free": 0.6097560976
+  },
+  "tuned": {
+    "rouge": 0.9913109756,
+    "tool_call_equivalence": 0.9634146341,
+    "llm-as-a-judge": 0.9634146341,
+    "llm-as-a-judge-reference-free": 0.9268292683
+  }
+}
