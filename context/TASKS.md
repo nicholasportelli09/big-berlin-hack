@@ -9,7 +9,8 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`.
 |---|---|---|---|
 | model | Aristé (Wiktor approves paid jobs) | `lane/model` | `model/` (distil labs data, training config, eval scripts, exported GGUF stays out of git) |
 | terrain | _name / agent_ | `lane/terrain` | `terrain/` (Three.js page that runs in the WKWebView and in a desktop browser) |
-| ios | _name / agent_ | `lane/ios` | `ios/` (SwiftUI app, audio, whisper, llama.cpp, TTS, JS bridge) |
+| backend | Nicholas + Claude Code | `lane/backend` | `ios/SummitCore/` (Swift package under the app: both inference engines, model store, router/specialist runner, voice in/out, local tools, partners). Read `ios/SummitCore/README.md` |
+| ios | _name / agent_ | `lane/ios` | `ios/` except `ios/SummitCore/` (SwiftUI app, screens, mic + audio playback, JS bridge); imports `SummitCore` |
 | data | _name / agent_ | `lane/data` | `data/` (fetch + preprocess scripts; outputs go to `terrain/public/data/` via the script, see CONTRACT) |
 | pitch | _name / agent_ | `lane/pitch` | `pitch/` (slides, demo script, video) |
 | vision | _name / agent_ | `lane/vision` | `vision/` (crevasse photos + manifest with licences, distil vision config, eval vs base) |
@@ -37,7 +38,10 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Vision interpreter: run the 0.8B describer on the hazard test photos, build the `assess_hazards` dataset | model | | todo | photos in `data/content/hazard-photos/` (`lane/content`); third account |
 | Test LoRA adapters for Qwen3.5 in llama.cpp (one base, adapter per model) | model | | todo | with the first trained adapter; fallback: one merged GGUF per model |
 | Import trained models, score each against its base model | model | | todo | per-model test sets in `model/specialists/<name>/upload/test.jsonl` |
-| iOS pipeline: transcript -> router -> specialist(s) -> tool executor, adapters per request | ios | | todo | `shared/specialists.json`, `shared/prompts/`, CONTRACT section 1 |
+| Backend 1: inference: llama.cpp + MLX engines behind one interface, model manager (adapter per role), router + specialist runner, model download/import (`summit-models`), tested on base models | backend | Nicholas + Claude Code | done | `ios/SummitCore/`; engine is config only (`Config/summit-models.json`, default llama.cpp); 34 tests incl. real models, offline |
+| Backend 2: voice: WhisperKit in, Phonon offline out, Gradium API online out with fallback | backend | Nicholas + Claude Code | doing | `SummitWhisper`, `SummitPhonon`, `SummitGradium`; Phonon -> WhisperKit round trip passes offline |
+| Backend 3-5: local tools (GPS, terrain, SLF, knowledge, emergency, vision), Tavily + Vonage, integration | backend | Nicholas + Claude Code | todo | interfaces already in `SummitTools`, `SummitVision`, `SummitPartners` |
+| iOS pipeline: transcript -> router -> specialist(s) -> tool executor, adapters per request | ios | | todo | the backend pieces exist: `ModelManager`, `TaskRouter`, `SpecialistRunner`, `ToolRegistry` in `ios/SummitCore` |
 | Terrain: `trace_route` path planner on the height grid + hazard markers | terrain | Wiktor + Claude (cloud) | doing | CONTRACT section 1, `context/ARCHITECTURE.md` |
 | `routes.geojson` for the 4 enum routes | data | Claude (cloud, for Wiktor) | review | branch `lane/routes`: OpenStreetMap lines from `lane/prep` plus sourced grade, time, gear and dangers; see `data/routes/README.md` |
 | Terrain page: grid + texture + overlays + `window.summit.apply(cmd)` | terrain | Wiktor + Claude (cloud) | doing | reference render: `~/summit-assets/web/render-test/` |
