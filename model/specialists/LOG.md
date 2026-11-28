@@ -26,6 +26,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | R3 | Dataset (filtered upload) | 2635ffd4-f95f-4b4e-b0d7-9521cc264c76 | router | R2 + aimed top-up-1 (544 new rows on R2), 2,502 rows, none dropped | 0.22 | done |
 | C3 | Dataset (filtered upload) | 3e00568c-6467-426e-b2ae-da45b6794506 | controller | C2 + aimed top-up-1 (555 new rows on C2), 2,203 kept of 2,205 (2 text answers dropped) | 7.51 | done |
 | K1 | Dataset (upload) | 74bec900-85f4-420f-8e42-271221bec81c | knowledge | same rows, job description v2 (frozen) | 0 | done |
+| K2 | Dataset (filtered upload) | c722978d-4c7c-4734-ad51-d7390ae60883 | knowledge | full-1 (1,500 generated on K1, reweighted mix) filtered: 1,839 kept, none dropped | 55.68 | done |
 | K0 | Dataset (upload) | 681351b1-5f2e-4913-9bd9-4502ee84b363 | knowledge | 264 train / 192 test, 7 tools, v1 (on Wiktor's account; re-upload on the knowledge account) | 0 | done |
 
 ## Prices (dry runs, 28 Nov 13:35)
@@ -165,3 +166,6 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   test set: avalanche forecast 25% of new rows (test 8%), first aid 9% (test 27%), alpine info 3% (test 8%).
   Tool weights [3,2,3,3,3,2,2,2,1,1] -> [1,1,4,5,4,2,3,1,1,1]; prompt unchanged. Full run (1,500, about $55.68)
   queued without a second smoke (a weight change only; the full run's mix is checked before training).
+- 2026-11-28 16:15: knowledge full-1 ($55.68) -> K2 (1,839 rows, nothing to filter). Mix of the new rows now
+  first aid 22% / hazard 17% / gear 13% / alpine 11% / forecast 10% / terrain 8% / position 7% (test: 27 / 25 /
+  18 / 8 / 8 / 6 / 4). 12 of 12 sampled rows right. Trainings on K2 started: 2B (it1-2B) and the 0.8B fallback.
