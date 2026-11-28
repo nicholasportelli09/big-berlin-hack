@@ -191,3 +191,206 @@
 - V28 [minor] `README.md` · Mapping notes (subdivisions) · Applied: `customData.CH.subdivision` `minus`, `neutral` or `plus`, spoken as lower part, middle or upper part.
 - V29 [minor] `README.md` · How the app uses it, step 3 (length and titles) · Applied: at most two problem summaries, highest `dangerRatingValue` first (bulletin order if missing), each after its `title`; further problems by title only.
 - V30 [minor] `README.md` extra fields; `SCHEMA.md`; `check_packs.py` · Applied in the README (`key_facts` listed). `SCHEMA.md` and `check_packs.py` are shared files outside this pack and were not changed (open item 14).
+
+## Round 2 (2026-11-28)
+
+- **Task:** extend the pack for the forecast handler: a sixth problem entry, EAWS colours on the levels, a new
+  concepts pack, the app spec for when each concept is read, and the new optional `faq` field.
+- **Files changed:** `avalanche_problems.json` (new entry `no_distinct_problem`), `avalanche_danger_levels.json`
+  (colours, one source per level, one corrected key fact), `avalanche_concepts.json` (new, 6 entries),
+  `avalanche.md` (regenerated; the renderer `render_md.py` now also takes the concepts file and shows colours and
+  `faq`), `README.md` (steps 1 and 5, mapping notes, sources, gaps) and this section. Ids, the wording of the ten
+  round-1 entries, `reviewed_by_expert: false` and their `source_checked` dates are unchanged except as listed under
+  "Added".
+- **Sources opened (WebFetch, 2026-11-28; 10 calls, 9 answered):** the SLF "Avalanche Bulletin Interpretation Guide"
+  (edition November 2025: publication times, aspects and altitudes, no distinct avalanche problem, avalanche sizes,
+  remote triggering, slope gradient terms); SLF "No distinct avalanche problem"; SLF "Ausgabezeit und Gültigkeit"
+  (German page: 5 PM issue valid to 5 PM the next day, translations by 6 PM, 8 AM update when the evening bulletin
+  had level 3 or higher anywhere, summer and autumn bulletins only after heavy snowfall, with guide amounts); the
+  EAWS "Glossary" (aspect, its general altitude bands accurate to ±100 m, which are not the bulletin's limits, see RR1
+  below; avalanche-prone location, runout zone, avalanche size); the
+  EAWS downloads page (colour codes); the Valle d'Aosta snow and avalanche bulletin (English home page: publisher,
+  zones including Cervinia, languages). Re-opened: the leaflet (30 degrees, slope classes, 20 x 20 m, slopes above
+  and below, measuring with slope maps, poles or an inclinometer, rules of thumb, warning signs, remote triggering
+  from flat ground, the danger plot in black, the next lower level outside it, issue at 8 and 17 h), SLF "Danger
+  levels" (no colours; the level 3 and 4 wording on whumpfs and remote triggering) and the EAWS "Avalanche Danger
+  Scale" (no colours; one icon for levels 4 and 5). Refused by the shared web-fetch budget: EAWS "Avalanche Size".
+- **Checks:** all three JSON files pass `python3 -m json.tool`; `check_packs.py /mnt/project-files/content/` prints
+  OK, with no error or warning for any pack. Own checks: every `spoken_summary` has at most 2 sentences and 40 words
+  (35 to 38 for the new ones), every step is under 20 words, every concept has 3 to 7 key facts, every `faq` answer
+  has at most 3 sentences and its own sources, and no app text (including `faq`, `key_facts` and `colour_name`)
+  contains safe, safely or safety. The extended renderer reproduces the round-1 `avalanche.md` byte for byte from
+  the round-1 data.
+
+### Added
+
+1. `avalanche_problems.json` → `no_distinct_problem` (SLF's "no distinct avalanche problem"), with the same fields
+   as the other five plus 2 `faq` items, `source_checked` 2026-11-28: keep normal caution, any type of avalanche is
+   still possible on steep slopes, it does not mean the snow is stable, follow the level's advice in full (SLF page
+   and guide: a very inconclusive scenario, often at level 1, "normal caution is still advised", "any avalanche type
+   is possible", not to be read as good conditions). Its `call_for_help_if` lines are copied unchanged from the other
+   entries. The README now maps CAAML `no_distinct_avalanche_problem` and `favourable_situation` to it, replacing the
+   fixed line from V14.
+2. `avalanche_danger_levels.json` → `colour_name` and `colour_hex` after `headline`: 1 green `#CCFF66`, 2 yellow
+   `#FFFF00`, 3 orange `#FF9900`, 4 red `#FF0000` (all four codes checked on the EAWS downloads page, which lists them
+   as Low, Moderate, Considerable and High) and 5 "red with a black chequer pattern", `#FF0000` (see R2-1). The EAWS
+   downloads page was added to each level's `sources` (accessed 2026-11-28); `source_checked` stays 2026-11-27.
+3. `level_3_considerable` `key_facts[3]` corrected from "Whumpf sounds, shooting cracks and remote triggering are
+   typical." to "Whumpf sounds and shooting cracks are typical; natural avalanches and remote triggering can occur."
+   SLF "Danger levels" and the leaflet, both opened today, say remote triggering "can occur" at level 3 and "is
+   typical" at level 4; the old line also contradicted the new `remote_triggering` concept.
+4. `avalanche_concepts.json` (new pack, version 2026-11-28, 6 entries, every `source_checked` 2026-11-28,
+   `reviewed_by_expert` false, each with 1 to 3 `faq` items):
+   - `aspects_elevations`: the danger plot (aspects and elevations in black are the core zone), what an aspect is,
+     200 m steps (first written as accurate to about 100 m; corrected in RR1 below), usually the next lower level
+     outside the core zone but not zero, gradual
+     limits (the next compass direction either side), a region and not your slope (guide, leaflet, EAWS glossary).
+   - `slope_angle`: slabs need at least 30 degrees, the bulletin's slope terms, "steep" when no angle is given, the
+     steepest 20 x 20 m, slopes above and below, the map's slope layer (colours slopes over 30 degrees, can miss
+     small spots), runout zones under 15 degrees; FAQ on measuring with an inclinometer or two equal poles and the
+     leaflet's rules of thumb (leaflet, guide, glossary).
+   - `bulletin_times`: 5 PM issue valid to 5 PM the next day, translations by 6 PM, the 8 AM update rule, updates
+     without notice, summer and autumn bulletins only after heavy snowfall (SLF German page, guide, leaflet).
+   - `no_current_bulletin`: summer and autumn (bulletins only after heavy snowfall, as a guide 40 cm at 2500 m, 60 cm
+     at 3000 m or 80 cm at 3500 m, while 10 to 20 cm can already be critical), an expired copy, wind slabs from old
+     snow, and the Italian side, where the Aosta Valley bulletin applies and Summit does not store it (SLF German
+     page, guide, leaflet, EAWS problems, the Valle d'Aosta page, the EAWS regions data).
+   - `remote_triggering`: release from a point outside the slab and from flat ground next to a slope, can occur at
+     level 3 and typical at level 4, long cracks with old snow problems, warning signs, runout zones (guide,
+     leaflet, SLF "Danger levels", glossary).
+   - `avalanche_sizes`: sizes 1 to 5 with what they can do and how long they run, from the SLF guide; size is set by
+     destructive potential, runout length and dimension (glossary).
+5. `README.md`: step 1 covers three cases (Italian side, no bulletin stored, expired) and reads
+   `no_current_bulletin` in each; step 4's mapping sends the no-distinct-problem CAAML types to the new entry; the
+   new step 5 and its table say when each concept is read aloud (at most one per answer, each once a day) and when
+   it is shown on screen; new mapping notes for the colours, the slope layer's colour bands and `faq`; sources and
+   gaps updated. The fixed line for a missing bulletin moved into step 1 plus the concept; the lines for expiry,
+   `no_rating` and `no_snow` are unchanged.
+6. `avalanche.md` regenerated with the extended renderer: a colour column and a "Map colour" line for the levels,
+   `faq` under each entry that has one, and a "Bulletin concepts" section.
+
+### Not added, and why
+
+1. The slope layer's colour bands (yellow, orange, red): `context/CONTRACT.md` says red above 40 degrees, but
+   lane/prep's `slope.png` follows swisstopo (40 to 45 red, over 45 purple). The packs only say that the layer
+   colours slopes over 30 degrees (R2-2).
+2. The two-pole method step by step: the leaflet shows it, but the opened text gives only the reading rule (the
+   hanging pole touching the snow below the mark means steeper than 30 degrees; 10 cm is about 3 degrees), not where
+   to place the poles. The FAQ names the method and points to the leaflet.
+3. Definitions of "whumpf" and "shooting crack": not in the EAWS glossary, and no opened page defines them.
+4. EAWS "Avalanche Size" lengths and volumes: the page was refused by the shared web-fetch budget. The sizes follow
+   the SLF guide only; volumes were left out as not useful on the mountain.
+5. Aosta Valley details: the page gives no publication times or validity, so the packs give none. Aosta micro-region
+   names (for example "Cervinia and Upper Valpelline Valley" in the EAWS regions data) were not added, because Summit
+   has no Aosta geometry to match a place to a zone.
+6. "Plan one level higher when the bulletin is old" (harm H12): still not adopted (open item 12).
+   `no_current_bulletin` says the danger is unknown, not zero, and keeps "the danger may now be higher" for an
+   expired copy.
+7. Glaciers: the `no_rating` line's "slopes high up and on glaciers can still slide" (open item 10) was not repeated
+   in the new concept, because no opened page covers it.
+8. `faq` on the ten round-1 entries: none, to keep their reviewed wording. A candidate from today's sources is the
+   leaflet's "Strong winds will likely make it impossible to hear whumpf sounds" for `persistent_weak_layers`.
+
+### Earlier open items after round 2
+
+- 10: partly resolved. The missing-bulletin line now comes from `no_current_bulletin`, sourced on SLF's summer rule
+  and the leaflet's critical new snow amounts; the `no_rating` line still has the unsourced glacier phrase.
+- 11: partly resolved. The missing-bulletin and no-distinct-problem lines are now pack data (`no_current_bulletin`,
+  `no_distinct_problem`); the expiry, `no_rating` and `no_snow` lines still live only in `README.md`.
+- 14: resolved in the shared files (not by this writer): `SCHEMA.md` now lists the avalanche fields, the colours,
+  the concepts pack and `faq`, and `check_packs.py` checks `headline`, `key_facts` and `faq`.
+- 1 to 9, 12, 13 and 15 to 18: unchanged. None of the pages opened in round 2 covers a Rega call when stuck, glacier
+  travel, closures at level 5, "longer when cold", the new-snow sum or surface examples, cross-loading, people
+  triggering wet snow, or the 30-degree limit for old snow problems.
+
+### New open items (round 2)
+
+- R2-1 Needs a source check: level 5's black chequer pattern. The EAWS downloads page gives no separate code for
+  Very high, and the EAWS danger scale page uses one icon for levels 4 and 5; the pattern comes from the task and
+  from lane/prep's research note (`context/research/terrain-overlays.md` on `origin/lane/prep`, which cites the same
+  EAWS page). `colour_hex` `#FF0000` is the EAWS code for High.
+- R2-2 Team decision: the slope layer's colour bands (`context/CONTRACT.md` or lane/prep's `slope.png`). Once
+  settled, the map legend shows them; the packs need no change.
+- R2-3 Data and iOS: step 1's Italian-side rule needs `slf_regions.geojson` to cover all Swiss ground in the box.
+  lane/content's file has CH-4222, CH-4224 and CH-4125 (82% of the box), while lane/prep's research names CH-4221,
+  CH-4223 and CH-4212 as touching the tile. Check this before relying on "outside every region means Italy".
+- R2-4 Data: step 5 uses `nextUpdate` and `avalancheSize` if the stored SLF file has them; check when
+  `slf_bulletin.json` is fetched.
+- R2-5 Needs review (harm): `aspects_elevations` says the danger outside the core zone is "usually about one level
+  lower, but not zero" (SLF guide: customary in backcountry touring; leaflet: "the next lower danger level can
+  usually be assumed"). Check that it cannot be heard as leave to relax just outside the core zone.
+- R2-6 Needs a source check: `slope_angle` "steepness is often underestimated on sunny slopes" is the leaflet's
+  sentence as extracted from the PDF; check its context there.
+- R2-7 Source: `bulletin_times` and `no_current_bulletin` cite SLF's German page on publication times. Its English
+  page (`.../about-the-avalanche-bulletin/publication-times-and-validity/`) is linked from it but was not opened;
+  swap the source once someone opens it.
+- R2-8 Voice: the expired case is now long (warning, `no_current_bulletin`, then the old bulletin), and in the
+  no-bulletin case both the case line and the concept say there is no current bulletin. A voice reviewer should
+  check both.
+- R2-9 Repo copy: copy all six files, including the new `avalanche_concepts.json`, to `data/content/avalanche/` on
+  `lane/content` before committing (open item 16).
+
+### Review fixes (2026-11-28)
+
+- **Review:** one reviewer checked round 2 for accuracy, harm and voice against the cited pages (7 WebFetch calls and 1
+  search, no files edited): 13 issues (5 major, 8 minor) and verdicts on R2-1 to R2-9. All 13 were applied: RR7 with
+  a small wording correction from the source, RR2 and RR11 with a small addition that follows from the fix, as their
+  lines say. Ids, `reviewed_by_expert: false`, versions and `source_checked` dates are unchanged.
+- **Files changed:** `avalanche_concepts.json` (5 entries), `avalanche_danger_levels.json` (`level_5_very_high`
+  `colour_name`), `avalanche_problems.json` (`no_distinct_problem` `faq[0].q`), `README.md` (steps 1 and 5, mapping
+  notes, sources, gaps), `avalanche.md` (regenerated; `render_md.py` now also shows a concept's `call_for_help_if`)
+  and this file.
+- **Sources re-opened by the writer (WebFetch, 2026-11-28; 3 calls, all answered):** SLF "Ausgabezeit und
+  Gültigkeit" (summer bulletins only when the snowfall covers "mindestens ein ganzes Gebirgsmassiv"; the guide
+  amounts are forecast new snow "pro Niederschlagsereignis (im Normalfall 1 - 3 Tage)"; "Lokale Schneefälle, z.B.
+  durch einzelne Gewitterzellen, werden nicht berücksichtigt"; at most level 2 the morning update comes
+  "situativ"; morning bulletins are "normalerweise im Bulletin des Vorabends angekündigt"); the SLF interpretation
+  guide (p. 32: one level lower outside the core zone is a rule of thumb that "like every rule, is subject to
+  exceptions"; p. 33: about one eighth of the compass, "often about 200 m up or down", "the given altitude is not a
+  clearly defined boundary"; p. 37 to 38: size 1 "In extreme terrain there is a danger of falling", size 3 "Can cross
+  flat terrain (well below 30°) over a distance of less than 50 m", size 4 "Traverses flat terrain (well below 30°)
+  over a distance of more than 50 m. Can reach the valley floor."); the leaflet ("10–20 cm when conditions are
+  unfavourable", with "strong winds", "low temperature" and "smooth and loose old snow surface" among the
+  unfavourable conditions; "Even small avalanches can result in death or cause serious injuries"; "Is there danger of
+  being swept over cliffs"; "Heed runout zones of very large avalanches"; "International emergency: 112").
+- **Checks:** all three JSON files pass `python3 -m json.tool`; `check_packs.py /mnt/project-files/content/` reports
+  no error or warning for the avalanche packs (its only error is in `first-aid/first_aid.json`: ids missing from
+  another lane's pack). Own checks: every `spoken_summary` has at most 2 sentences and 40 words (the three new ones
+  37, 37 and 38), every `faq` answer at most 3 sentences with its own sources, no phone number in a spoken summary,
+  and no app text contains safe, safely or safety. The changed renderer reproduces the round-1 and round-2
+  `avalanche.md` byte for byte from their data.
+
+- RR1 [major] `avalanche_concepts.json` · `aspects_elevations` `key_facts[2]`, `faq[1].a` and `faq[1].sources` · Applied as proposed: "accurate to about 100 metres" (the EAWS glossary's accuracy for its general altitude bands, not the bulletin's limits) became the SLF guide's "not sharp: often for about 200 metres beyond the limit, the core zone's danger can still apply"; `faq[1]` cites the SLF guide instead of the glossary. The two round-2 lines above that recorded ±100 m are corrected.
+- RR2 [major] `avalanche_concepts.json` · `avalanche_sizes` `spoken_summary` · Applied as proposed (37 words): "Keep far from runout zones: large avalanches can run onto flat ground, and very large ones can reach the valley floor. Even a small one can sweep you over a cliff or bury you in a gully." Added so the screen backs it: the runout across flat ground in `key_facts[3]` (size 3, up to about 50 m) and `key_facts[4]` (size 4, more than 50 m), from the guide's size table.
+- RR3 [major] `avalanche_concepts.json` · `aspects_elevations` `spoken_summary` (R2-5), `key_facts[3]` · Applied as proposed (37 words): "Near those limits it can be just as high, and elsewhere it is usually lower, not zero." The optional `key_facts[3]` fix was applied too: "but there are exceptions and there is still some danger" (guide p. 32).
+- RR4 [major] `avalanche_concepts.json` · `no_current_bulletin` `spoken_summary` · Applied as proposed (38 words): the second sentence is now "Without a current bulletin, any steep slope may slide: the danger is unknown, not zero.", so the first can no longer be heard as leave to go onto other steep slopes, and it no longer repeats the case line (R2-8).
+- RR5 [major] `avalanche_concepts.json` `no_current_bulletin` and `README.md` step 1 · `call_for_help_if` · Applied as proposed: the burial and cut-off lines with 112 first ("in Switzerland also Rega 1414, in Valais 144"; the leaflet lists 112 as "International emergency"), the UIAA recommendation added to the entry's sources, and step 1 now shows `call_for_help_if`. The renderer shows it for concepts. The cut-off line keeps open item 1 (no opened page says to call when stuck).
+- RR6 [minor] `avalanche_concepts.json` · `avalanche_sizes` `key_facts[1]` · Applied as proposed: "but in steep terrain it can make you fall". The guide says "In extreme terrain"; the wider "steep terrain" follows the EAWS glossary wording the reviewer quotes ("danger of people being carried/falling") and is the more cautious reading.
+- RR7 [minor] `avalanche_concepts.json` · `no_current_bulletin` `key_facts[0]` and `[1]` · Applied with one correction: the SLF page says "mindestens ein ganzes Gebirgsmassiv", so the text says "at least a whole mountain massif", not "a whole mountain range"; "gets none" became "gets no bulletin". `[1]` now says the amounts are for one snowfall (usually 1 to 3 days).
+- RR8 [minor] `avalanche_concepts.json` · `bulletin_times` `faq[1].a` · Applied as proposed: the 8 AM update also comes "at level 2 or lower only when needed", and the evening bulletin usually announces it.
+- RR9 [minor] `avalanche_concepts.json` · `no_current_bulletin` `key_facts[2]` and `faq[1].a` · Applied as proposed: 10 to 20 cm is critical "when conditions are unfavourable, such as strong wind, cold, or a smooth or loose old snow surface" (the leaflet's list).
+- RR10 [minor] `avalanche_concepts.json` · `slope_angle` `faq[2].a` · Applied as proposed: third sentence "It gives the angle at that one spot: the steepest part of the slope and the slopes above you can be steeper." (`get_terrain_info` in `shared/tools.json` returns one point).
+- RR11 [minor] `README.md` · step 5 table · Applied: the `remote_triggering` row now comes directly below `bulletin_times`, above `aspects_elevations`. Its "Same" and that of `slope_angle` now read "When that trigger applies", so the new order cannot change their meaning.
+- RR12 [minor] `avalanche_danger_levels.json` `level_5_very_high` `colour_name` and `README.md` mapping notes (R2-1) · Applied as proposed: `colour_name` is "red" (`colour_hex` `#FF0000` stays, the code the downloads page gives for High and Very high); the README says Summit draws its own black chequer over level-5 areas and badges, always shows 5 and "very high", and must not call the chequer an EAWS colour.
+- RR13 [minor] `avalanche_problems.json` · `no_distinct_problem` `faq[0].q` · Applied as proposed: "What does 'no distinct avalanche problem' mean?"
+
+### Open items after the review
+
+- R2-1 closed (RR12). If someone opens a page that shows an EAWS pattern for level 5 (a candidate is the EAWS danger
+  scale PDF 2018/19, which the reviewer found by search but did not open), the README may call it an EAWS colour.
+- R2-2 unchanged (team decision on the slope layer's colour bands).
+- R2-3 resolved by data: the reviewer's point-in-polygon check of the EAWS CH micro-regions file (2026-11-27) on a
+  201 x 201 grid over the map box found only CH-4125, CH-4222 and CH-4224; 17.7% of the box is outside every Swiss
+  region, all of it in the Aosta Valley. The Matterhorn, Breithorn and Theodul Pass points fall in Swiss regions.
+  Border points are a new item (R2-10).
+- R2-4 unchanged (`nextUpdate` and `avalancheSize` in the stored file).
+- R2-5 closed (RR3).
+- R2-6 resolved: the reviewer found "Slope steepness is underestimated on sunny slopes." in the leaflet's list of
+  deceptions.
+- R2-7 unchanged (the English page on publication times is still not opened).
+- R2-8 partly resolved: `no_current_bulletin` no longer repeats the case line (RR4); the expired case is still long.
+- R2-9 unchanged: the repo copy needs all six files.
+- R2-10 Data (new): the region outlines are simplified, so a border summit can fall just outside every Swiss
+  region and step 1 would call it Italy (the reviewer's check puts Pollux about 150 m outside). Consider a tolerance
+  of about 200 m for border summits and passes, and test the tool's places near the border (for example Kleiner
+  Pollux and Theodul pass) against it.

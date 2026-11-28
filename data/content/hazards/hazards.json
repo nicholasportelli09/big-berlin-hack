@@ -66,6 +66,86 @@
         "first_aid:suspension_trauma",
         "first_aid:hypothermia"
       ],
+      "faq": [
+        {
+          "q": "How far apart should we walk on the rope on a glacier?",
+          "a": "With two people, leave 15 to 20 metres of rope between you. With three, leave 10 to 12 metres between each person, and with four, 8 to 10 metres.",
+          "sources": [
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Do we need brake knots in the rope?",
+          "a": "Tie brake knots in the rope between you when you are two, and when you are three on hard snow. If someone breaks through, the others are often pulled over and dragged towards the crevasse. A bigger rope team holds a crevasse fall more easily.",
+          "sources": [
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)",
+              "publisher": "German Alpine Club (DAV)",
+              "url": "https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "When do we rope up on skis on a glacier?",
+          "a": "On skis, rope up in crevasse zones, and more often in midwinter. Always rope up when the snow cover is thin or soaked, visibility is poor or fresh snow covers the glacier, and whenever you are unsure. The most experienced person ties in at the front going up and at the back going down.",
+          "sources": [
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)",
+              "publisher": "German Alpine Club (DAV)",
+              "url": "https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Can I cross a glacier alone?",
+          "a": "Only if it is completely free of snow and you can see every crevasse; only then can you go without a rope. On snow-covered glacier you need a rope team, so turn back or wait for others.",
+          "sources": [
+            {
+              "title": "Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)",
+              "publisher": "German Alpine Club (DAV)",
+              "url": "https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Can we jump over a crevasse?",
+          "a": "Go around it if you can, or cross it at right angles. If a big step or a jump is needed, first agree in the rope team who does what. Keep to the same line, at right angles to the crevasse, until the whole rope team is across.",
+          "sources": [
+            {
+              "title": "Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)",
+              "publisher": "German Alpine Club (DAV)",
+              "url": "https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
@@ -147,6 +227,26 @@
         "crevasse",
         "glacier_stream",
         "sun_heat"
+      ],
+      "faq": [
+        {
+          "q": "Early in winter, can we trust snow bridges under the first snow?",
+          "a": "Do not trust them. Rope up on the glacier, on foot and on skis. In early winter the snow cover is often thin, and fresh snow can hide open crevasses.",
+          "sources": [
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)",
+              "publisher": "German Alpine Club (DAV)",
+              "url": "https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
       ],
       "sources": [
         {
@@ -345,6 +445,44 @@
         "wet_snow_glide",
         "cornice",
         "first_aid:avalanche_victim"
+      ],
+      "faq": [
+        {
+          "q": "Who usually triggers the avalanche in an accident?",
+          "a": "Usually the victims themselves: about 90 percent triggered the fatal avalanche. Other people's tracks can make a slope look better than it is. Anyone in the group can say no to a riskier plan.",
+          "sources": [
+            {
+              "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "We heard no whumpf sounds. Does that mean the snow is stable?",
+          "a": "No. In strong wind you will likely not hear whumpf sounds, and in fog the snow is very hard to judge. Even with no warning signs, the snow may not be stable.",
+          "sources": [
+            {
+              "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "How do we spot fresh wind slabs?",
+          "a": "Look for fresh drifts and other signs of wind, and notice when your skis sink in to very different depths while breaking trail. Fresh wind slabs are easily triggered, and in lee areas they vary a lot from place to place.",
+          "sources": [
+            {
+              "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
       ],
       "sources": [
         {
@@ -695,6 +833,44 @@
         "first_aid:fracture",
         "first_aid:head_injury"
       ],
+      "faq": [
+        {
+          "q": "Why can one slip pull our whole rope team off?",
+          "a": "Roped together without anchors, one person's fall, above all the leader's, can pull the whole team off. Move together on a short rope only on fairly easy, stepped ground. On steeper snow, ice or ridges, use a belay or turn back.",
+          "sources": [
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)",
+              "publisher": "German Alpine Club (DAV)",
+              "url": "https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What is the most common cause of mountain accidents?",
+          "a": "On mountain hikes, falls after a slip or a trip are the most common cause of accidents, says the SAC. Wear shoes that grip, eat and drink, avoid shortcuts, and slow down: rushing and tiredness hurt your footing. On high tours most fall victims were unroped: where a small slip could be fatal, use the rope with belays or turn back.",
+          "sources": [
+            {
+              "title": "Sicher unterwegs beim Berg- und Alpinwandern: 10 Empfehlungen (German)",
+              "publisher": "Swiss Alpine Club SAC",
+              "url": "https://www.sac-cas.ch/de/ausbildung-und-sicherheit/sicher-unterwegs/sicher-unterwegs-beim-berg-und-alpinwandern/",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "Vorsicht Rutschgefahr: Schneefelder (16 April 2025, German)",
@@ -935,6 +1111,26 @@
         "cornice",
         "avalanche"
       ],
+      "faq": [
+        {
+          "q": "At what wind speed does walking or standing get hard?",
+          "a": "There is no exact limit, but wind from about 30 to 40 km/h affects your balance. From about 50 km/h, walking is hard and strong gusts can knock you over. Gusts can be much stronger than the forecast average, so on ridges and near edges, turn back once they upset your balance.",
+          "sources": [
+            {
+              "title": "Introducing wind-effect graphics (22 January 2023)",
+              "publisher": "Mountain Weather Information Service (MWIS, UK)",
+              "url": "https://mwis.org.uk/blog/post/wind-graphics",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "What wind speed is dangerous in the mountains? (23 October 2026)",
+              "publisher": "Ordnance Survey (OS Maps Discover), quoting Scottish Mountain Rescue",
+              "url": "https://osmaps.com/discover/guides/what-wind-speed-is-dangerous-in-the-mountains/",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "What wind speed is dangerous in the mountains? (23 October 2026)",
@@ -1099,6 +1295,26 @@
         "first_aid:heat_illness",
         "first_aid:dehydration",
         "first_aid:chest_pain"
+      ],
+      "faq": [
+        {
+          "q": "What does a high freezing level in the forecast mean for us?",
+          "a": "When the freezing level stays high for days, for example above 4000 metres, snow and ice melt fast and snow bridges get thin. Rock and ice fall more often, above all from rock mixed with snow or ice in warm sun. Check current conditions right before the tour, and choose another goal if needed.",
+          "sources": [
+            {
+              "title": "Hitzesommer 2026: Folgen für den Bergsport (14 August 2026, German)",
+              "publisher": "German Alpine Club (DAV)",
+              "url": "https://www.alpenverein.de/artikel/hitzesommer-2026-auswirkungen-bergsport_8b805c3d-dfce-435c-be50-af8c29d38a8e",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
       ],
       "sources": [
         {
@@ -1359,6 +1575,32 @@
         "whiteout_fog",
         "first_aid:hypothermia"
       ],
+      "faq": [
+        {
+          "q": "How do we plan when to turn around?",
+          "a": "Before you start, mark turn-around points and three route options on the map, and agree what you will do if things go wrong. At each turn-around point, check the time, the weather and the group, and turn back if you are late or anything is worse than planned.",
+          "sources": [
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "How long will the descent take?",
+          "a": "On easy ground without climbing, the descent takes a little more than half of the ascent time. On steeper or harder ground, this rule does not apply, so plan more time. Guidebook times are for practised rope teams in good conditions, so a slower group needs more time.",
+          "sources": [
+            {
+              "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
+              "publisher": "Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners)",
+              "url": "https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
@@ -1397,13 +1639,13 @@
     {
       "id": "other",
       "title": "Unknown or other hazard",
-      "spoken_summary": "If something feels wrong and you cannot name the hazard, get out of the fall line of snow, ice and rock, then stop and look. If in doubt, turn back or call for help.",
+      "spoken_summary": "Get out from under falling rock, ice or snow, away from rising water, and slowly away from animals. Then stop, look and listen; if in doubt, turn back or call Rega on 1 4 1 4.",
       "steps": [
-        "Stop where no snow, ice or rock from above can reach you, then regroup.",
-        "Look above, below and ahead, and listen to your gut feeling.",
-        "Ask what the worst realistic accident here could be.",
+        "Stop where no falling rock, ice or snow can reach you, away from water, then regroup.",
+        "Near cows or guard dogs, stay calm, keep your distance and back away slowly.",
+        "Look and listen above, below and ahead, and take your gut feeling seriously.",
+        "Ask what the worst realistic accident could be, and whether your group can accept that risk.",
         "Check the group: energy, time left, weather, light and gear.",
-        "Ask whether this group can go on in these conditions at acceptable risk.",
         "If in doubt, turn back or take your planned retreat route.",
         "Open the map to check slope, routes and the way back."
       ],
@@ -1450,6 +1692,80 @@
         "darkness_bivouac",
         "whiteout_fog"
       ],
+      "faq": [
+        {
+          "q": "There are cows with calves on the path. What do we do?",
+          "a": "Keep your distance, never touch the calves, and walk slowly around the herd without turning your back on it. If a cow snorts, paws, bellows or raises and lowers its head, leave the pasture slowly, walking backwards. Keep a dog on a short lead, but let it go if the cows attack it.",
+          "sources": [
+            {
+              "title": "Mutterkühe, Herdenschutzhunde, Wölfe und Bären (animals on the trail, German)",
+              "publisher": "Swiss Hiking Federation (Schweizer Wanderwege)",
+              "url": "https://www.schweizer-wanderwege.ch/de/wandern/unterwegs/tiere",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "A livestock guard dog barks at us near a herd. What do we do?",
+          "a": "Stay calm, and back away if it keeps barking. If the dog withdraws, you can try to go carefully around the herd; if in doubt, turn back. Do not bring your own dog into areas with guard dogs.",
+          "sources": [
+            {
+              "title": "Mutterkühe, Herdenschutzhunde, Wölfe und Bären (animals on the trail, German)",
+              "publisher": "Swiss Hiking Federation (Schweizer Wanderwege)",
+              "url": "https://www.schweizer-wanderwege.ch/de/wandern/unterwegs/tiere",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What do the yellow, white-red-white and white-blue-white trail markings mean?",
+          "a": "Yellow: a hiking trail with no special demands. White-red-white: a mountain trail, often steep, narrow and partly exposed, for fit, sure-footed people who do not get dizzy at heights. White-blue-white: an alpine route over snowfields, glaciers, scree or short climbs, partly without a path; you may need a compass, rope, ice axe and crampons.",
+          "sources": [
+            {
+              "title": "Wanderwegkategorien (trail categories, German)",
+              "publisher": "Swiss Hiking Federation (Schweizer Wanderwege)",
+              "url": "https://www.schweizer-wanderwege.ch/de/wissen/signalisation/wegkategorien",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What do winter trail and snowshoe route signs mean?",
+          "a": "Signposted winter hiking trails are checked and prepared and about as easy as yellow trails; take care on slippery ground and in bad weather. Signposted snowshoe routes are usually not prepared or tracked, and are graded blue, red or black. On snowshoe routes, watch out for avalanches, falling ice and rock, slips and falls, and sudden changes in the weather.",
+          "sources": [
+            {
+              "title": "Wanderwegkategorien (trail categories, German)",
+              "publisher": "Swiss Hiking Federation (Schweizer Wanderwege)",
+              "url": "https://www.schweizer-wanderwege.ch/de/wissen/signalisation/wegkategorien",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Can we walk across a frozen lake like the Riffelsee or Schwarzsee?",
+          "a": "Only step onto lake ice that the authorities have opened, and take special care on lakes. If you do not know that the ice is open, stay off it and go around.",
+          "sources": [
+            {
+              "title": "Schlittschuhlaufen: Sicher auf dem Eis (ice skating, German)",
+              "publisher": "Swiss Council for Accident Prevention (BFU)",
+              "url": "https://www.bfu.ch/de/ratgeber/schlittschuhlaufen",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "We have left the path, but we can see well. What now?",
+          "a": "Go back to the last point you were sure of, and do not take shortcuts. Off the path, the risk of getting lost, falling and being hit by rockfall rises. Use the map to check the way back; if you cannot get back on your own, call Rega 1414 or 112.",
+          "sources": [
+            {
+              "title": "Sicher unterwegs beim Berg- und Alpinwandern: 10 Empfehlungen (German)",
+              "publisher": "Swiss Alpine Club SAC",
+              "url": "https://www.sac-cas.ch/de/ausbildung-und-sicherheit/sicher-unterwegs/sicher-unterwegs-beim-berg-und-alpinwandern/",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
       "sources": [
         {
           "title": "Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)",
@@ -1468,9 +1784,21 @@
           "publisher": "German Alpine Club (DAV)",
           "url": "https://www.alpenverein.de/artikel/wandern-schneefelder_904a65a4-06a9-465a-9ee1-42e7e0f6f21a",
           "accessed": "2026-11-27"
+        },
+        {
+          "title": "Mutterkühe, Herdenschutzhunde, Wölfe und Bären (animals on the trail, German)",
+          "publisher": "Swiss Hiking Federation (Schweizer Wanderwege)",
+          "url": "https://www.schweizer-wanderwege.ch/de/wandern/unterwegs/tiere",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Unwetter im Gebirge: Das musst du wissen (2 June 2026, German)",
+          "publisher": "German Alpine Club (DAV)",
+          "url": "https://www.alpenverein.de/artikel/unwetter-im-gebirge_abf33f74-f927-48ab-975d-d297b38332cd",
+          "accessed": "2026-11-28"
         }
       ],
-      "source_checked": "2026-11-27",
+      "source_checked": "2026-11-28",
       "reviewed_by_expert": false
     }
   ]

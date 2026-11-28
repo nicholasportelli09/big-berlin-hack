@@ -305,6 +305,103 @@
       ],
       "source_checked": "2026-11-27",
       "reviewed_by_expert": false
+    },
+    {
+      "id": "no_distinct_problem",
+      "title": "No distinct avalanche problem",
+      "spoken_summary": "Keep normal caution: the bulletin names no distinct avalanche problem here, but any type of avalanche is still possible on steep slopes. It does not mean the snow is stable, so follow the danger level's advice in full.",
+      "recognise": [
+        "The bulletin gives 'no distinct avalanche problem' instead of one of the typical problems",
+        "Often given at danger level 1, low",
+        "No clear pattern of terrain or time of day that you could avoid to lower the risk"
+      ],
+      "where_when": {
+        "where": "No typical terrain: the forecasters see no clear pattern. Any type of avalanche is possible, above all on slopes over 30 degrees.",
+        "when": "Often when the danger is low. New snow, wind or warming can quickly bring a typical avalanche problem back, so check the bulletin's issue time."
+      },
+      "steps": [
+        "Follow the danger level's advice in full; this label does not lower the danger.",
+        "Still read the bulletin's aspects and elevations, and treat slopes over 30 degrees as avalanche terrain.",
+        "Turn back at whumpfs, shooting cracks or fresh avalanches.",
+        "Keep spacing; regroup only out of avalanche paths and runout zones.",
+        "Keep your transceiver on send, with your phone at least 20 cm from it."
+      ],
+      "do_not": [
+        "Do not take 'no distinct avalanche problem' to mean stable snow or no danger.",
+        "Do not leave transceiver, probe and shovel at home.",
+        "Do not stop or regroup below steep slopes or in gullies."
+      ],
+      "call_for_help_if": [
+        "Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.",
+        "You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112."
+      ],
+      "uncertainty": "The label means the forecasters found no clear pattern, not that avalanches cannot happen: any type is still possible. Summit reads the stored bulletin; if it has expired, or new snow, wind or warming has come since, a typical problem may now be present.",
+      "faq": [
+        {
+          "q": "What does 'no distinct avalanche problem' mean?",
+          "a": "SLF uses this label when none of the typical avalanche problems stands out, often at level 1, low. It is a very unclear situation, with no pattern you could follow to lower the risk. Keep normal caution.",
+          "sources": [
+            {
+              "title": "No distinct avalanche problem (typical avalanche problems)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+              "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/translate-to-englisch-kein-ausgepraegtes-lawinenproblem/",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Avalanche Bulletin Interpretation Guide (edition November 2025)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What warning signs should I still watch for?",
+          "a": "Fresh slab avalanches, whumpf sounds and shooting cracks as you step onto the snow. If you notice any, turn back from steep slopes. In strong wind you may not hear whumpfs.",
+          "sources": [
+            {
+              "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "No distinct avalanche problem (typical avalanche problems)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/translate-to-englisch-kein-ausgepraegtes-lawinenproblem/",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Avalanche Bulletin Interpretation Guide (edition November 2025)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Avalanche Problems",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/standards/avalanche-problems/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Caution Avalanches! (avalanche leaflet, 8th edition 2022)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
+          "publisher": "International Climbing and Mountaineering Federation (UIAA)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-28",
+      "reviewed_by_expert": false
     }
   ]
 }

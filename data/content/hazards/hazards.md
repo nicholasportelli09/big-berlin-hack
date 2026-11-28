@@ -1,32 +1,32 @@
 # Summit hazards pack (for human review)
 
-Pack `hazards` · version 2026-11-28 · 17 entries · language en
+Pack `hazards` · version 2026-11-28 · 17 entries · 21 faq items · language en
 
 > General guidance from the listed sources, not checked by a mountain professional. It does not replace training, a guide, the official avalanche bulletin or rescue services, and no app or photo can show that terrain is free of hazards. In Valais, including Zermatt, 144 reaches the cantonal rescue organisation KWRO directly; Rega 1414 and 112 also get help.
 
-Review copy generated from the same data as `hazards.json` on 2026-11-28, after the review fixes listed in `REVIEW.md`. The JSON is what the app reads; if you change it, update this file too. Every entry is unreviewed (`reviewed_by_expert: false`). Reviewers: please check each spoken summary and step against its sources and mark problems inline.
+Review copy generated from the same data as `hazards.json` on 2026-11-28, after the review fixes, the round 2 faq additions and the fixes from the round 2 review listed in `REVIEW.md`. The JSON is what the app reads; if you change it, update this file too. Every entry is unreviewed (`reviewed_by_expert: false`). Reviewers: please check each spoken summary and step against its sources and mark problems inline.
 
 ## Overview
 
-| id | title | map layers | sources |
-| --- | --- | --- | --- |
-| `crevasse` | Crevasses | satellite, topo, routes | 4 |
-| `snow_bridge` | Snow bridges | satellite, topo, routes | 7 |
-| `cornice` | Cornices | topo, slope, satellite | 5 |
-| `avalanche` | Avalanches | avalanche, slope, topo, routes | 4 |
-| `wet_snow_glide` | Wet snow and glide avalanches | avalanche, slope, satellite, topo | 4 |
-| `rockfall` | Rockfall | slope, satellite, topo, routes | 6 |
-| `icefall_serac` | Seracs and icefall | satellite, topo, routes | 4 |
-| `slip_hard_snow_ice` | Slips on hard snow and ice | slope, topo, satellite | 4 |
-| `whiteout_fog` | Whiteout and fog | topo, routes, slope | 3 |
-| `lightning` | Lightning and thunderstorms | topo, routes | 4 |
-| `storm_wind` | Storm and strong wind | topo, routes | 3 |
-| `cold` | Cold and wind chill | topo, routes | 4 |
-| `sun_heat` | Sun, UV and heat | topo, routes, slope | 4 |
-| `loose_moraine` | Loose moraine and scree | satellite, slope, topo, routes | 6 |
-| `glacier_stream` | Glacier streams and meltwater | satellite, topo, routes | 4 |
-| `darkness_bivouac` | Caught by darkness or a night out | topo, routes | 5 |
-| `other` | Unknown or other hazard | topo, slope, routes, satellite | 3 |
+| id | title | map layers | sources | faq |
+| --- | --- | --- | --- | --- |
+| `crevasse` | Crevasses | satellite, topo, routes | 4 | 5 |
+| `snow_bridge` | Snow bridges | satellite, topo, routes | 7 | 1 |
+| `cornice` | Cornices | topo, slope, satellite | 5 | 0 |
+| `avalanche` | Avalanches | avalanche, slope, topo, routes | 4 | 3 |
+| `wet_snow_glide` | Wet snow and glide avalanches | avalanche, slope, satellite, topo | 4 | 0 |
+| `rockfall` | Rockfall | slope, satellite, topo, routes | 6 | 0 |
+| `icefall_serac` | Seracs and icefall | satellite, topo, routes | 4 | 0 |
+| `slip_hard_snow_ice` | Slips on hard snow and ice | slope, topo, satellite | 4 | 2 |
+| `whiteout_fog` | Whiteout and fog | topo, routes, slope | 3 | 0 |
+| `lightning` | Lightning and thunderstorms | topo, routes | 4 | 0 |
+| `storm_wind` | Storm and strong wind | topo, routes | 3 | 1 |
+| `cold` | Cold and wind chill | topo, routes | 4 | 0 |
+| `sun_heat` | Sun, UV and heat | topo, routes, slope | 4 | 1 |
+| `loose_moraine` | Loose moraine and scree | satellite, slope, topo, routes | 6 | 0 |
+| `glacier_stream` | Glacier streams and meltwater | satellite, topo, routes | 4 | 0 |
+| `darkness_bivouac` | Caught by darkness or a night out | topo, routes | 5 | 2 |
+| `other` | Unknown or other hazard | topo, slope, routes, satellite | 5 | 6 |
 
 ## Crevasses (`crevasse`)
 
@@ -56,6 +56,19 @@ Review copy generated from the same data as `hazards.json` on 2026-11-28, after 
 - The fallen person does not answer or is injured: call Rega 1414 or 112.
 
 **Uncertainty:** Summit cannot see below the snow surface or tell how thick it is. Maps and photos miss many crevasses, glacier maps go out of date, and this advice does not replace crevasse rescue training.
+
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **How far apart should we walk on the rope on a glacier?** With two people, leave 15 to 20 metres of rope between you. With three, leave 10 to 12 metres between each person, and with four, 8 to 10 metres.  
+  Sources: [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28)
+- **Do we need brake knots in the rope?** Tie brake knots in the rope between you when you are two, and when you are three on hard snow. If someone breaks through, the others are often pulled over and dragged towards the crevasse. A bigger rope team holds a crevasse fall more easily.  
+  Sources: [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28); [Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)](https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac), German Alpine Club (DAV) (accessed 2026-11-28)
+- **When do we rope up on skis on a glacier?** On skis, rope up in crevasse zones, and more often in midwinter. Always rope up when the snow cover is thin or soaked, visibility is poor or fresh snow covers the glacier, and whenever you are unsure. The most experienced person ties in at the front going up and at the back going down.  
+  Sources: [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28); [Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)](https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac), German Alpine Club (DAV) (accessed 2026-11-28)
+- **Can I cross a glacier alone?** Only if it is completely free of snow and you can see every crevasse; only then can you go without a rope. On snow-covered glacier you need a rope team, so turn back or wait for others.  
+  Sources: [Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)](https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac), German Alpine Club (DAV) (accessed 2026-11-28); [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28)
+- **Can we jump over a crevasse?** Go around it if you can, or cross it at right angles. If a big step or a jump is needed, first agree in the rope team who does what. Keep to the same line, at right angles to the crevasse, until the whole rope team is across.  
+  Sources: [Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)](https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac), German Alpine Club (DAV) (accessed 2026-11-28)
 
 **Signs (see, hear, feel)**
 
@@ -127,6 +140,11 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - You are stuck between crevasses with no way forward or back: call Rega 1414 or 112.
 
 **Uncertainty:** Summit cannot measure how thick or strong a bridge is, and a bridge that held in the morning may fail later. Late in summer and in heat waves, bridges are thinner than they look.
+
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **Early in winter, can we trust snow bridges under the first snow?** Do not trust them. Rope up on the glacier, on foot and on skis. In early winter the snow cover is often thin, and fresh snow can hide open crevasses.  
+  Sources: [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28); [Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)](https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac), German Alpine Club (DAV) (accessed 2026-11-28)
 
 **Signs (see, hear, feel)**
 
@@ -266,6 +284,15 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - An avalanche crosses a route where people may be buried: call Rega 1414 or 112.
 
 **Uncertainty:** Summit cannot see weak layers inside the snowpack or judge a single slope. The SLF bulletin covers a region, not your slope; check its issue time, since a stored copy may be out of date and conditions can change within hours. No current bulletin does not mean no danger.
+
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **Who usually triggers the avalanche in an accident?** Usually the victims themselves: about 90 percent triggered the fatal avalanche. Other people's tracks can make a slope look better than it is. Anyone in the group can say no to a riskier plan.  
+  Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+- **We heard no whumpf sounds. Does that mean the snow is stable?** No. In strong wind you will likely not hear whumpf sounds, and in fog the snow is very hard to judge. Even with no warning signs, the snow may not be stable.  
+  Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+- **How do we spot fresh wind slabs?** Look for fresh drifts and other signs of wind, and notice when your skis sink in to very different depths while breaking trail. Fresh wind slabs are easily triggered, and in lee areas they vary a lot from place to place.  
+  Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
 
 **Signs (see, hear, feel)**
 
@@ -546,6 +573,13 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 
 **Uncertainty:** Summit cannot tell how hard the snow is or what lies at the bottom of a slope; snow that is soft at noon can be ice in the morning. Braking with an axe needs practice and can fail on hard snow or ice, so the aim is not to slip: wear crampons, use a belay or turn back.
 
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **Why can one slip pull our whole rope team off?** Roped together without anchors, one person's fall, above all the leader's, can pull the whole team off. Move together on a short rope only on fairly easy, stepped ground. On steeper snow, ice or ridges, use a belay or turn back.  
+  Sources: [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28); [Gletschertouren: Taktik, Route, Risiko (Panorama 2/2025, German)](https://www.alpenverein.de/artikel/gletschertouren-taktik-route-risiko_f49ebf16-b537-4841-b3b4-ebf163bc17ac), German Alpine Club (DAV) (accessed 2026-11-28)
+- **What is the most common cause of mountain accidents?** On mountain hikes, falls after a slip or a trip are the most common cause of accidents, says the SAC. Wear shoes that grip, eat and drink, avoid shortcuts, and slow down: rushing and tiredness hurt your footing. On high tours most fall victims were unroped: where a small slip could be fatal, use the rope with belays or turn back.  
+  Sources: [Sicher unterwegs beim Berg- und Alpinwandern: 10 Empfehlungen (German)](https://www.sac-cas.ch/de/ausbildung-und-sicherheit/sicher-unterwegs/sicher-unterwegs-beim-berg-und-alpinwandern/), Swiss Alpine Club SAC (accessed 2026-11-28); [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28)
+
 **Signs (see, hear, feel)**
 
 - Snow too hard to kick a step into
@@ -746,6 +780,11 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 
 **Uncertainty:** Summit has no live wind data offline and cannot feel the gusts where you stand; forecasts can be wrong locally. Helicopters often cannot fly in storms, so help may take hours.
 
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **At what wind speed does walking or standing get hard?** There is no exact limit, but wind from about 30 to 40 km/h affects your balance. From about 50 km/h, walking is hard and strong gusts can knock you over. Gusts can be much stronger than the forecast average, so on ridges and near edges, turn back once they upset your balance.  
+  Sources: [Introducing wind-effect graphics (22 January 2023)](https://mwis.org.uk/blog/post/wind-graphics), Mountain Weather Information Service (MWIS, UK) (accessed 2026-11-28); [What wind speed is dangerous in the mountains? (23 October 2026)](https://osmaps.com/discover/guides/what-wind-speed-is-dangerous-in-the-mountains/), Ordnance Survey (OS Maps Discover), quoting Scottish Mountain Rescue (accessed 2026-11-28)
+
 **Signs (see, hear, feel)**
 
 - Gusts that make steady walking hard
@@ -875,6 +914,11 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - Someone has chest pain or severe breathlessness while climbing: call Rega 1414 or 112.
 
 **Uncertainty:** Summit cannot measure UV, temperature or the freezing level offline. In heat waves, rockfall, wet snow and weak snow bridges can occur even early in the day.
+
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **What does a high freezing level in the forecast mean for us?** When the freezing level stays high for days, for example above 4000 metres, snow and ice melt fast and snow bridges get thin. Rock and ice fall more often, above all from rock mixed with snow or ice in warm sun. Check current conditions right before the tour, and choose another goal if needed.  
+  Sources: [Hitzesommer 2026: Folgen für den Bergsport (14 August 2026, German)](https://www.alpenverein.de/artikel/hitzesommer-2026-auswirkungen-bergsport_8b805c3d-dfce-435c-be50-af8c29d38a8e), German Alpine Club (DAV) (accessed 2026-11-28); [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28)
 
 **Signs (see, hear, feel)**
 
@@ -1080,6 +1124,13 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 
 **Uncertainty:** Summit cannot know how much warm gear, food or battery you have, or how long rescue will take; it can be hours, and bad weather can ground helicopters. GPS works offline, but cold drains batteries fast.
 
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **How do we plan when to turn around?** Before you start, mark turn-around points and three route options on the map, and agree what you will do if things go wrong. At each turn-around point, check the time, the weather and the group, and turn back if you are late or anything is worse than planned.  
+  Sources: [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28)
+- **How long will the descent take?** On easy ground without climbing, the descent takes a little more than half of the ascent time. On steeper or harder ground, this rule does not apply, so plan more time. Guidebook times are for practised rope teams in good conditions, so a slower group needs more time.  
+  Sources: [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-28)
+
 **Signs (see, hear, feel)**
 
 - Sun setting with much of the route still ahead
@@ -1121,15 +1172,15 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 
 ## Unknown or other hazard (`other`)
 
-> If something feels wrong and you cannot name the hazard, get out of the fall line of snow, ice and rock, then stop and look. If in doubt, turn back or call for help.
+> Get out from under falling rock, ice or snow, away from rising water, and slowly away from animals. Then stop, look and listen; if in doubt, turn back or call Rega on 1 4 1 4.
 
 **Steps**
 
-1. Stop where no snow, ice or rock from above can reach you, then regroup.
-2. Look above, below and ahead, and listen to your gut feeling.
-3. Ask what the worst realistic accident here could be.
-4. Check the group: energy, time left, weather, light and gear.
-5. Ask whether this group can go on in these conditions at acceptable risk.
+1. Stop where no falling rock, ice or snow can reach you, away from water, then regroup.
+2. Near cows or guard dogs, stay calm, keep your distance and back away slowly.
+3. Look and listen above, below and ahead, and take your gut feeling seriously.
+4. Ask what the worst realistic accident could be, and whether your group can accept that risk.
+5. Check the group: energy, time left, weather, light and gear.
 6. If in doubt, turn back or take your planned retreat route.
 7. Open the map to check slope, routes and the way back.
 
@@ -1147,6 +1198,21 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - You are unsure and the situation is getting worse: call Rega 1414 or 112 early.
 
 **Uncertainty:** This is general guidance for a hazard Summit cannot identify. The app cannot see your surroundings, judge the terrain or replace your own judgement and local knowledge.
+
+**FAQ** (questions the spoken summary does not answer; the app shows them under the steps)
+
+- **There are cows with calves on the path. What do we do?** Keep your distance, never touch the calves, and walk slowly around the herd without turning your back on it. If a cow snorts, paws, bellows or raises and lowers its head, leave the pasture slowly, walking backwards. Keep a dog on a short lead, but let it go if the cows attack it.  
+  Sources: [Mutterkühe, Herdenschutzhunde, Wölfe und Bären (animals on the trail, German)](https://www.schweizer-wanderwege.ch/de/wandern/unterwegs/tiere), Swiss Hiking Federation (Schweizer Wanderwege) (accessed 2026-11-28)
+- **A livestock guard dog barks at us near a herd. What do we do?** Stay calm, and back away if it keeps barking. If the dog withdraws, you can try to go carefully around the herd; if in doubt, turn back. Do not bring your own dog into areas with guard dogs.  
+  Sources: [Mutterkühe, Herdenschutzhunde, Wölfe und Bären (animals on the trail, German)](https://www.schweizer-wanderwege.ch/de/wandern/unterwegs/tiere), Swiss Hiking Federation (Schweizer Wanderwege) (accessed 2026-11-28)
+- **What do the yellow, white-red-white and white-blue-white trail markings mean?** Yellow: a hiking trail with no special demands. White-red-white: a mountain trail, often steep, narrow and partly exposed, for fit, sure-footed people who do not get dizzy at heights. White-blue-white: an alpine route over snowfields, glaciers, scree or short climbs, partly without a path; you may need a compass, rope, ice axe and crampons.  
+  Sources: [Wanderwegkategorien (trail categories, German)](https://www.schweizer-wanderwege.ch/de/wissen/signalisation/wegkategorien), Swiss Hiking Federation (Schweizer Wanderwege) (accessed 2026-11-28)
+- **What do winter trail and snowshoe route signs mean?** Signposted winter hiking trails are checked and prepared and about as easy as yellow trails; take care on slippery ground and in bad weather. Signposted snowshoe routes are usually not prepared or tracked, and are graded blue, red or black. On snowshoe routes, watch out for avalanches, falling ice and rock, slips and falls, and sudden changes in the weather.  
+  Sources: [Wanderwegkategorien (trail categories, German)](https://www.schweizer-wanderwege.ch/de/wissen/signalisation/wegkategorien), Swiss Hiking Federation (Schweizer Wanderwege) (accessed 2026-11-28)
+- **Can we walk across a frozen lake like the Riffelsee or Schwarzsee?** Only step onto lake ice that the authorities have opened, and take special care on lakes. If you do not know that the ice is open, stay off it and go around.  
+  Sources: [Schlittschuhlaufen: Sicher auf dem Eis (ice skating, German)](https://www.bfu.ch/de/ratgeber/schlittschuhlaufen), Swiss Council for Accident Prevention (BFU) (accessed 2026-11-28)
+- **We have left the path, but we can see well. What now?** Go back to the last point you were sure of, and do not take shortcuts. Off the path, the risk of getting lost, falling and being hit by rockfall rises. Use the map to check the way back; if you cannot get back on your own, call Rega 1414 or 112.  
+  Sources: [Sicher unterwegs beim Berg- und Alpinwandern: 10 Empfehlungen (German)](https://www.sac-cas.ch/de/ausbildung-und-sicherheit/sicher-unterwegs/sicher-unterwegs-beim-berg-und-alpinwandern/), Swiss Alpine Club SAC (accessed 2026-11-28)
 
 **Signs (see, hear, feel)**
 
@@ -1184,5 +1250,7 @@ Check this mountain photo for visible signs of any mountain hazard. Look for: st
 - [Technik und Taktik Hochtouren (Merkblatt, 3rd edition 2024, German)](https://www.bfu.ch/media/4nmpvai5/merkblatt_hochtouren_2024_de.pdf), Fachgruppe Sicherheit im Bergsport (SAC, Swiss Mountain Guides Association, BFU and partners) (accessed 2026-11-27)
 - [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-27)
 - [Vorsicht Rutschgefahr: Schneefelder (16 April 2025, German)](https://www.alpenverein.de/artikel/wandern-schneefelder_904a65a4-06a9-465a-9ee1-42e7e0f6f21a), German Alpine Club (DAV) (accessed 2026-11-27)
+- [Mutterkühe, Herdenschutzhunde, Wölfe und Bären (animals on the trail, German)](https://www.schweizer-wanderwege.ch/de/wandern/unterwegs/tiere), Swiss Hiking Federation (Schweizer Wanderwege) (accessed 2026-11-28)
+- [Unwetter im Gebirge: Das musst du wissen (2 June 2026, German)](https://www.alpenverein.de/artikel/unwetter-im-gebirge_abf33f74-f927-48ab-975d-d297b38332cd), German Alpine Club (DAV) (accessed 2026-11-28)
 
-Source checked: 2026-11-27 · Reviewed by expert: no
+Source checked: 2026-11-28 · Reviewed by expert: no

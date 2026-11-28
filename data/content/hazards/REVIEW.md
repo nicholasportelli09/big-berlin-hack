@@ -178,3 +178,158 @@ Confidence is high where a cited page was re-opened tonight, medium for the prot
 - `check_packs.py`: no error and no warning for the hazards pack.
 - Lint: ids, order and field names unchanged; `source_checked` unchanged; spoken summaries at most 40 words and 2 sentences, numbers spoken digit by digit; 6 or 7 steps per entry, each under 20 words; every `call_for_help_if` line says "Rega 1414 or 112"; see_also and map_layers valid; every vision prompt lists exactly its `camera_signs` and ends with the closing line.
 - `hazards.md` regenerated from the fixed JSON with the same layout; `README.md` source lists checked against the JSON (28 sources).
+
+## Round 2 (2026-11-28)
+
+Writer round after the review fixes above: 21 sourced `faq` items in 8 entries (the optional field now described in `content/SCHEMA.md`: `q`, an `a` of at most 3 short sentences, and the item's own `sources`), and a rewrite of `other`'s spoken_summary and steps so that it fits any unnamed hazard. No entry or id was added. Apart from the new `faq` lists, only `other` changed (spoken_summary, steps, two added sources, source_checked now 2026-11-28). Every faq item cites only pages opened with WebFetch on 2026-11-28 (their `accessed` date). `reviewed_by_expert` stays false everywhere. The shared web-fetch budget ran out twice (16 WebFetch calls, 2 refused), so the items under "Not added" stay open. A review of this round then found 11 issues (4 major, 7 minor), and all 11 are applied; see *Review of round 2* below. The pages, added items and `other` rewrite listed next describe the first pass. Where the review changed a text, its line below gives the text now in the JSON.
+
+### Pages opened in round 2
+
+- BFU/SAC leaflet *Technik und Taktik Hochtouren* (re-opened). Rope spacing on glaciers: "15 – 20 m bei zwei Personen", "3er Seilschaft: 10–12 m", "4er Seilschaft: 8–10 m". Brake knots: "Bei 2er Seilschaften Bremsknoten machen. Bei hartem Schnee auch bei Dreierseilschaften." Holding: "Bricht jemand ein, werden die anderen oft umgerissen und zur Spalte gezogen." "Im Sommer auf schneebedeckten Gletschern immer anseilen!" Ski tours: "Auf Skitouren nur punktuell anseilen", at critical crevasse zones, with a soaked or thin snow cover, in poor visibility and on freshly snow-covered glacier. "Erfahrene Person im Aufstieg vorne, im Abstieg hinten anseilen." Short rope: "Im eher einfachen, gestuften Gelände"; "Ein Sturz, insbesondere des Seilführers, kann zum Absturz der Seilschaft führen!" "Die Mehrheit der Absturzopfer waren seilfrei unterwegs"; "ein kleiner Rutscher kann fatal enden". Planning: "3 Varianten und Umkehrpunkte einzeichnen. Was machen wir, wenn..."; "Abstiegszeit = gut halbe Aufstiegszeit, in technisch leichtem Gelände"; guidebook times are "Zeit für geübte Seilschaften bei günstigen Verhältnissen". Rockfall: "Im Hochsommer bei längeren Wärmeperioden (Nullgradgrenze über 4000 Meter)" and on rock mixed with snow or ice that is exposed to the sun. Nothing on crossing a bergschrund or randkluft, jumping crevasses, a turn-around time, or sounds from seracs.
+- DAV *Gletschertouren: Taktik, Route, Risiko* (re-opened; Max Bolland, 7 May 2025). "Nur wenn der Gletscher komplett schneefrei und alle Spalten sichtbar sind, kann aufs Anseilen verzichtet werden." Crevasses are bypassed or crossed at 90 degrees, with good communication in the rope team "besonders wenn ein großer Schritt oder gar ein Sprung nötig ist", staying in line until everyone is across. "Je mehr Personen, desto leichter kann ein Spaltensturz von den Seilschaftsmitgliedern gehalten werden." "Mit Seil kann die Mitreißgefahr die gesamte Seilschaft ins Verderben führen." Nothing on spacing in metres, skis, bergschrunds or early-winter bridges.
+- SLF *Caution Avalanches!* (re-opened). "About 90% of all avalanche victims triggered the fatal avalanche themselves." "Strong winds will likely make it impossible to hear whumpf sounds." "Poor visibility (fog) makes assessment very difficult!" "Existing tracks tend to make a slope appear favourable." "Right of veto for each individual against a more risky alternative." Wind slabs: fresh deposits of wind-drifted snow, signs of wind action, "Variable ski penetration when breaking trail", "Recent wind slabs are easily triggered", "often highly variable" in lee areas. No hollow or drum-like sounds.
+- DAV *Hitzesommer 2026* (re-opened). Several weeks with the freezing level above 4000 m, some days almost 5000 m; "Schnee- und Eisflächen schmelzen stark ab"; harder conditions at snow bridges in crevasse zones (a climber broke through a thin bridge); "Die Gefahr durch Stein- und Eisschlag nimmt zu"; check conditions right before the tour, and giving up or choosing another goal may be needed. It names the Matterhorn among routes that became harder. Nothing on nights without frost.
+- DAV *Unwetter im Gebirge* (re-opened). In a thunderstorm, keep away from all water-carrying areas. Nothing on debris flows, floods or wind speeds.
+- OS Maps *What wind speed is dangerous in the mountains?* (re-opened). No speed thresholds; gusts can be much stronger than the forecast average; no single number marks the limit (paraphrased, because the page's own sentence uses a banned word).
+- New: MWIS *Introducing wind-effect graphics* (22 January 2023). "anything above 20-25mph will affect balance", "over 30-35mph becomes very strenuous", "over 40-50mph becomes difficult and gusts may blow you over". Converted to km/h and rounded: 32–40, 48–56 and 64–80 km/h, written as 30 to 40, 50 to 55 and 65 to 80 km/h.
+- New: SAC *Sicher unterwegs beim Berg- und Alpinwandern: 10 Empfehlungen*. "Stürze als Folge von Ausrutschen oder Stolpern sind die häufigsten Unfallursachen!" Good shoes; too high a pace or tiredness harms sure-footedness and concentration; eat and drink. "Vermeide Abkürzungen und kehre zum letzten bekannten Punkt zurück, wenn du einmal vom Weg abgekommen bist." "Im weglosen Gelände steigt das Risiko für Orientierungsverlust, Absturz und Steinschlag." No death figures and no trail colours.
+- New: Schweizer Wanderwege *Mutterkühe, Herdenschutzhunde, Wölfe und Bären*. Cows: keep your distance, never touch calves, dogs on a short lead, go slowly around a herd that stands on the path, do not startle them or turn your back; threat signs "Heben und Senken des Kopfes, Schnauben, Scharren und Brüllen", then "verlasse die Weide langsam rückwärts"; if cows attack your leashed dog, let it go. Guard dogs: stay calm, back off if it does not stop barking, go carefully around the herd if it withdraws, if in doubt turn back, do not bring dogs.
+- New: Schweizer Wanderwege *Wanderwegkategorien*. Yellow, white-red-white and white-blue-white as written in the faq; winter hiking trails are "kontrolliert sowie präpariert" and as demanding as yellow trails; snowshoe routes are open to all, usually not prepared or tracked, and graded blue, red or black. It does not name the pink colour or say whether summer trails are kept in winter.
+- New: BFU *Schlittschuhlaufen*. "Freie Eisflächen nur betreten, wenn diese von der Behörde freigegeben sind und die weiteren SLRG-Eisregeln beachten"; "Auf Seen ist besondere Vorsicht geboten." No ice thickness and no rescue advice.
+- Opened, nothing usable: Schweizer Wanderwege *Bei Gewittern* (lightning only).
+- Found by search but not opened (budget): SAC *Bergnotfallstatistik*, naturgefahren.ch *Allgemeine Verhaltensempfehlungen*, the Schweizer Wanderwege blog *Gelb versus Pink*, Herdenschutz Schweiz *Verhaltensempfehlungen*.
+
+### Added (21 faq items)
+
+1. `crevasse` · "How far apart should we walk on the rope on a glacier?" · BFU/SAC leaflet spacing for two, three and four people.
+2. `crevasse` · "Do we need brake knots in the rope?" · BFU/SAC leaflet (brake knots; partners pulled over); DAV (a bigger rope team holds a fall more easily).
+3. `crevasse` · "When do we rope up on skis on a glacier?" · BFU/SAC ski-tour list and rope order. The leaflet's "nur punktuell" (only at certain points) is left out on purpose, so the line cannot be read as "the rope is optional".
+4. `crevasse` · "Can I cross a glacier alone?" · DAV (no rope only on bare glacier with every crevasse visible) and the BFU/SAC summer rule.
+5. `crevasse` · "Can we jump over a crevasse?" · DAV (go around or cross at 90 degrees; agree in the rope team; stay in line).
+6. `snow_bridge` · "Early in winter, can we trust snow bridges under the first snow?" · BFU/SAC ski-tour list (thin or soaked snow cover, poor visibility, fresh snow on the glacier); DAV (crevasses hidden under snow).
+7. `avalanche` · "Who usually triggers the avalanche in an accident?" · SLF leaflet (90 percent, other people's tracks, right of veto).
+8. `avalanche` · "We heard no whumpf sounds. Does that mean the snow is stable?" · SLF leaflet (wind, fog); the last sentence repeats the entry's do_not[0].
+9. `avalanche` · "How do we spot fresh wind slabs?" · SLF leaflet. It takes the place of the requested hollow-sound item, which no opened page supports.
+10. `slip_hard_snow_ice` · "Why can one slip pull our whole rope team off?" · BFU/SAC leaflet (short rope only on fairly easy, stepped ground; the leader's fall); DAV (Mitreißgefahr).
+11. `slip_hard_snow_ice` · "What is the most common cause of mountain accidents?" · SAC hiking recommendations (accidents, not deaths) and BFU/SAC leaflet (most fall victims unroped).
+12. `storm_wind` · "At what wind speed does walking or standing get hard?" · MWIS bands (UK, converted) and OS (gusts, no single number); the last sentence repeats the entry's summary.
+13. `sun_heat` · "What does a high freezing level in the forecast mean for us?" · DAV Hitzesommer and the BFU/SAC rockfall line.
+14. `darkness_bivouac` · "How do we plan when to turn around?" · BFU/SAC leaflet (turn-around points, three route options, a plan for what goes wrong).
+15. `darkness_bivouac` · "How long will the descent take?" · BFU/SAC leaflet ("gut halbe Aufstiegszeit" on technically easy ground; guidebook times).
+16. `other` · "There are cows with calves on the path. What do we do?" · Schweizer Wanderwege animals page.
+17. `other` · "A livestock guard dog barks at us near a herd. What do we do?" · Schweizer Wanderwege animals page.
+18. `other` · "What do the yellow, white-red-white and white-blue-white trail markings mean?" · Schweizer Wanderwege trail categories.
+19. `other` · "What do winter trail and snowshoe route signs mean?" · Schweizer Wanderwege trail categories (no colour named).
+20. `other` · "Can we walk across a frozen lake like the Riffelsee or Schwarzsee?" · BFU (only ice that the authorities have opened); nothing specific is claimed about these two lakes.
+21. `other` · "We have left the path, but we can see well. What now?" · SAC hiking recommendations (last known point, no shortcuts, higher risk off the path).
+
+### `other` rewritten
+
+- spoken_summary, old: "If something feels wrong and you cannot name the hazard, get out of the fall line of snow, ice and rock, then stop and look. If in doubt, turn back or call for help." New (36 words, 2 sentences): "Get away from the danger: out from under falling rock, ice or snow, away from rising water, and slowly away from animals. Then stop, look and listen; if in doubt, turn back or call for help." Kept: out of the fall line, stop and look, turn back or call for help. Added: water, animals, and listening (odd sounds). Review issue 10 later dropped the opening "Get away from the danger:" and replaced "call for help" with "call Rega on 1 4 1 4".
+- steps: steps[0] now also says "away from water" (DAV Unwetter: keep away from water-carrying areas in a thunderstorm); new steps[1] "Near cows or guard dogs, stay calm, keep your distance and back away slowly." (Schweizer Wanderwege); steps[2] now "Look and listen above, below and ahead, and take your gut feeling seriously."; the old steps on the worst realistic accident and on acceptable risk are merged into steps[3]; the group check, "If in doubt, turn back or take your planned retreat route." and the map step are kept word for word.
+- sources: added the Schweizer Wanderwege animals page and DAV Unwetter im Gebirge (accessed 2026-11-28); source_checked is now 2026-11-28. DAV Schneefelder was not re-opened; no new text rests on it.
+- do_not, call_for_help_if, uncertainty, signs, photo_cannot_show, camera_signs, vision_prompt, map_layers and see_also are unchanged, so this round needs no new `eval_vision.py` run.
+
+### Not added, and why
+
+1. `crevasse` · crossing a bergschrund or randkluft: neither the BFU/SAC leaflet nor the DAV glacier article covers it, and no other page was opened.
+2. `crevasse` · how to ski down roped: not covered; faq item 3 gives only the leaflet's rule that the most experienced person goes last on the descent.
+3. `snow_bridge` · bridges built by wind: no opened page says this; the faq covers a thin snow cover and fresh snow only.
+4. `slip_hard_snow_ice` · falls on exposed rock, ridges, steep grass and paths as the most common cause of mountain-sport deaths in Switzerland: the SAC page that was opened gives the most common cause of accidents on mountain hikes, and the faq says exactly that. The SAC Bergnotfallstatistik page was found but not opened (budget), and the opened page does not name steep grass, rock or ridges.
+5. `darkness_bivouac` · a turn-around time rule (for example counting back from dark): no opened page gives one; the faq uses turn-around points and the descent-time rule.
+6. `storm_wind` · Alpine or Swiss wind thresholds and speeds for ridges: none found; the faq gives the MWIS bands as a rough guide, and its ridge line repeats the entry's summary.
+7. `sun_heat` · a definition of the freezing level and what it means for the overnight freeze: not in the opened pages, which link a high freezing level only to heat waves, melting, snow bridges and rockfall.
+8. `avalanche` · hollow, drum-like sounds in drifted snow: the SLF leaflet does not mention them, and EAWS was not re-opened (budget).
+9. `icefall_serac` · creaking or cracking sounds: no opened page gives them a meaning (the BFU/SAC leaflet lists only fresh ice debris and leaning ice towers as signs).
+10. `other` · debris flows and flash floods after heavy rain: DAV Unwetter and Schweizer Wanderwege *Bei Gewittern* say nothing about them; the naturgefahren.ch behaviour page was found, but the budget ran out.
+11. `other` · winter trails: the pink colour, and whether summer trails are kept in winter, are not on the opened page; the *Gelb versus Pink* blog was not opened.
+12. `other` · closures: no opened page says what to do at a closed path; the rewritten text covers it only through "if in doubt, turn back".
+13. `other` · frozen lakes: ice thickness and rescue from the ice (the SLRG ice rules) are not on the opened BFU page.
+
+### Review of round 2 (11 issues)
+
+A reviewer checked only the round-2 content (the 21 faq items and the rewritten `other`) against the cited pages, with 8 web fetches. The review found 11 issues: 4 major, 7 minor and none critical. All 11 are applied. Two of them use slightly different wording from the reviewer's, and their lines say why.
+
+Before the edits, two WebFetch calls on 2026-11-28 re-checked the new source claims:
+
+- **MWIS.** The table says "30-35 to 45-55mph: Walking strenuous or increasingly arduous, considerable buffeting, stronger gusts may knock you off your feet." It says "we won't necessarily attribute a fixed speed range to each icon". It does not say whether the speeds are mean wind or gusts.
+- **Schweizer Wanderwege *Wanderwegkategorien*.**
+  - Snowshoe routes: "Sie sollten sich zudem der Gefahren im Gebirge (Lawinen, Eis- und Steinschlag, Rutsch- und Absturzgefahr, Wetterumsturz) bewusst sein".
+  - Winter hiking trails: "Winterwanderwege erfordern erhöhte Aufmerksamkeit und Vorsicht in Bezug auf Witterung und Rutschgefahr".
+  - Neither section says that the routes are protected from avalanches or checked for them.
+
+The other fixes rest on lines the reviewer quoted from:
+
+- the BFU/SAC leaflet: "häufiger im Hochwinter" in the ski-tour list, which their PDF fetch confirms;
+- DAV *Gletschertouren*: "möglichst lang in der Linie";
+- the SAC hiking page: "REGA 1414, Euro-Notruf 112".
+
+1. `other` · faq[3].a · major · **Applied, with one change**: The snowshoe sentence no longer says "open to everyone". A new third sentence gives the page's own warning: "On snowshoe routes, watch out for avalanches, falling ice and rock, slips and falls, and sudden changes in the weather." It uses "watch out for", not the reviewer's "you must watch for", because the page says "sollten ... bewusst sein". From the same page, the winter-trail sentence now ends "take care on slippery ground and in bad weather". Without it, "checked and prepared" could be read as "free of hazards". Sources unchanged.
+2. `storm_wind` · faq[0].a · major · **Applied**: Now "There is no exact limit, but wind from about 30 to 40 km/h affects your balance. From about 50 km/h, walking is hard and strong gusts can knock you over. Gusts can be much stronger than the forecast average, so on ridges and near edges, turn back once they upset your balance." (52 words, was 58). The knock-over risk now starts at about 50 km/h, as in the MWIS table (30 to 35 mph is about 48 to 56 km/h). The exact bands are gone. Sources unchanged (MWIS, OS).
+3. `crevasse` · faq[2].a · major · **Applied**: Now "On skis, rope up in crevasse zones, and more often in midwinter. Always rope up when the snow cover is thin or soaked, visibility is poor or fresh snow covers the glacier, and whenever you are unsure. The most experienced person ties in at the front going up and at the back going down."
+   - It no longer reads as a lighter rule than steps[0].
+   - "häufiger im Hochwinter" is now in; "nur punktuell" stays out.
+   - DAV *Gletschertouren* (accessed 2026-11-28) is added as a second source, for "whenever you are unsure": "Nur wenn der Gletscher komplett schneefrei und alle Spalten sichtbar sind, kann aufs Anseilen verzichtet werden".
+   - On the guide-check list.
+4. `darkness_bivouac` · faq[1].a · major · **Applied**: Now "On easy ground without climbing, the descent takes a little more than half of the ascent time. On steeper or harder ground, this rule does not apply, so plan more time. Guidebook times are for practised rope teams in good conditions, so a slower group needs more time." "Technically easy" is gone, because a reader could take it as "strictly speaking easy". Sentence 2 follows from the leaflet's own limit ("in technisch leichtem Gelände") and is on the guide-check list.
+5. `snow_bridge` · faq[0].a · minor · **Applied, with one change**: Now "Do not trust them. Rope up on the glacier, on foot and on skis. In early winter the snow cover is often thin, and fresh snow can hide open crevasses."
+   - As the reviewer asked, it covers people on foot and says "trust", not the idiom "count on".
+   - Unlike the reviewer's text, the rope-up sentence comes first and does not depend on the snow being thin.
+   - "is thin" became "is often thin": no opened page says the first snow is always thin.
+   - Sources unchanged: the BFU/SAC summer rule and ski-tour list, and DAV's rule for going without a rope.
+6. `crevasse` · faq[4].a · minor · **Applied**: The idiom "Stay in line until everyone is across." became "Keep to the same line, at right angles to the crevasse, until the whole rope team is across." This follows DAV ("möglichst lang in der Linie") and matches steps[3].
+7. `slip_hard_snow_ice` · faq[1].a · minor · **Applied**: The last sentence was "...so think hard before going without a rope". It is now "On high tours most fall victims were unroped: where a small slip could be fatal, use the rope with belays or turn back." (23 words). This matches faq[0] and the entry's uncertainty. On the guide-check list.
+8. `darkness_bivouac` · faq[0].a · minor · **Applied**: Sentence 2 is now "At each turn-around point, check the time, the weather and the group, and turn back if you are late or anything is worse than planned." It used to check only the clock, but the leaflet's 3x3 planning also weighs conditions, terrain and people. Still on the guide-check list.
+9. `sun_heat` · faq[0].a · minor · **Applied**: Now "When the freezing level stays high for days, for example above 4000 metres, ...". The leaflet gives 4000 m in brackets, as an example. Read the old way, a forecast of 3800 m could sound like no problem.
+10. `other` · spoken_summary · minor · **Applied**: Now "Get out from under falling rock, ice or snow, away from rising water, and slowly away from animals. Then stop, look and listen; if in doubt, turn back or call Rega on 1 4 1 4." It has 36 words in 2 sentences, with the digits spaced (SCHEMA rule 6), like the avalanche and darkness_bivouac summaries. Steps and sources unchanged.
+11. `other` · faq[5].a · minor · **Applied**: The last sentence is now "Use the map to check the way back; if you cannot get back on your own, call Rega 1414 or 112." The cited SAC page lists "REGA 1414, Euro-Notruf 112", and the condition matches the entry's call_for_help_if. Screen text keeps 1414.
+
+The reviewer also noted three points that were not issues, and one checker result:
+
+- The reviewer's fetch places "Erfahrene Person im Aufstieg vorne, im Abstieg hinten" under ANSEILEN AUF DEM GLETSCHER. The guide-check line is updated.
+- `crevasse` faq[3] (going alone) is an inference that leans to the careful side. It is now on the guide-check list.
+- The leaflet's "2–4 m" gap is for short rope, not for glaciers, so `crevasse` faq[0] stands. The caption "3er Seilschaft: 10–12 m" does not say "between each person", so that is on the guide-check list.
+- `check_packs.py` exited 1 during the review only because ids are missing in `first-aid/first_aid.json`, which is another lane's pack.
+
+### Protective wording without a direct source line (guide check)
+
+Updated after the review of round 2.
+
+- `slip_hard_snow_ice` faq[0]: "use a belay or turn back" repeats the entry's uncertainty wording.
+- `slip_hard_snow_ice` faq[1]: "where a small slip could be fatal, use the rope with belays or turn back". The leaflet says "ein kleiner Rutscher kann fatal enden".
+- `darkness_bivouac` faq[0]: "check the time, the weather and the group, and turn back if you are late or anything is worse than planned" spells out what a turn-around point is for.
+- `darkness_bivouac` faq[1]: "On steeper or harder ground, this rule does not apply, so plan more time." follows from the leaflet's limit "in technisch leichtem Gelände". "easy ground without climbing" is a plain-words reading of "technisch leicht".
+- `snow_bridge` faq[0]:
+  - "Do not trust them." and "Rope up on the glacier, on foot and on skis." are inferred from the leaflet's summer rule, its ski-tour list and DAV's rule for going without a rope.
+  - "In early winter the snow cover is often thin" has no source line.
+- `crevasse` faq[3] (going alone) is an inference that leans to the careful side:
+  - DAV gives a rule for roping up but says nothing about going alone.
+  - "On snow-covered glacier you need a rope team" follows the leaflet's summer rule. On ski tours the leaflet ropes up only at certain points.
+- `crevasse` faq[2]:
+  - "whenever you are unsure" rests on DAV's rule: go without a rope only on a glacier completely free of snow, with every crevasse visible.
+  - The reviewer's fetch places the rope order on the descent under ANSEILEN AUF DEM GLETSCHER. The PDF text comes out scrambled, so a guide should still check it.
+- `crevasse` faq[0]: "between each person" is not in the leaflet's caption, which reads "3er Seilschaft: 10–12 m".
+- `other` spoken_summary "away from rising water" and steps[0] "away from water": DAV gives this for thunderstorms only.
+- WebFetch summarises pages, so the German quotes above come from its output; a guide should check them against the leaflets. The reviewer's PDF fetch confirmed "häufiger im Hochwinter" in the ski-tour list, and `crevasse` faq[2] now uses it ("more often in midwinter").
+
+### Open items from round 2
+
+1. Source debris flows and flash floods and add them to `other` (naturgefahren.ch, BAFU or WSL).
+2. Source bergschrund crossing, serac sounds and hollow sounds in drifted snow (EAWS or the SLF wind-slab page).
+3. Open the SAC Bergnotfallstatistik and, if it says so, add that falls are the most common cause of death.
+4. Winter trails: the pink colour and whether summer trails are kept in winter (Schweizer Wanderwege blog).
+5. A guide should check the MWIS figures (UK hills, converted from mph) for the Alps. Since the review, the faq says balance suffers from about 30 to 40 km/h and strong gusts can knock you over from about 50 km/h.
+6. iOS lane: show `faq` under the steps, with each item's sources (SCHEMA.md). The router lane may want the faq questions as test utterances.
+
+### Checks after round 2
+
+- `python3 -m json.tool hazards.json`: valid; re-read from the mount ten seconds after writing (same checksum).
+- `check_packs.py /mnt/project-files/content/`: no error and no warning for the hazards pack (17 entries). The first run showed 2 errors in the avalanche packs, which others were editing at the time; the final run reported OK for every pack.
+- Round 2 lint: ids, order and every field outside `faq` unchanged except in `other`; every faq item has `q`, `a` (1 to 3 sentences, none over 25 words) and sources with title, publisher, an https URL and accessed; no safe, safely or safety; the `other` summary has 36 words in 2 sentences, its 7 steps 10 to 16 words each.
+- `hazards.md` regenerated with the extended `render_md.py` (a faq column in the overview and a FAQ block per entry; for a pack without faq its output is unchanged). The `README.md` source list was rebuilt from the JSON (33 sources, 5 of them new).
+- After the review of round 2 (11 issues):
+  - `python3 -m json.tool hazards.json`: valid. The mount copy was re-read ten seconds after writing, with the same checksum.
+  - A field-by-field diff against the file before the review shows that only the 11 fields above and the added DAV source changed.
+  - The round-2 lint passes again: every faq answer has 1 to 3 sentences, the longest sentence has 25 words, and the `other` summary has 36 words in 2 sentences with Rega spoken digit by digit.
+  - `check_packs.py /mnt/project-files/content/`: no error and no warning for the hazards pack. It exits 1 only because `first-aid/first_aid.json` lacks the ids breathing_difficulty, carbon_monoxide, choking, seizure and stroke. That is another lane's pack, and the reviewer saw the same error.
+  - `hazards.md` was regenerated with the same `render_md.py`, which already renders faq. Run on the previous JSON, it reproduces the previous `hazards.md` byte for byte.

@@ -10,6 +10,8 @@
       "level": 1,
       "title": "Danger level 1: low",
       "headline": "Generally favourable avalanche situation",
+      "colour_name": "green",
+      "colour_hex": "#CCFF66",
       "spoken_summary": "Danger level 1, low: generally favourable, but avalanches can be triggered in isolated cases, mainly on extremely steep slopes. Low is not no danger: cross slopes over about 40 degrees one at a time and mind the risk of falling.",
       "steps": [
         "Still read the bulletin's aspects, elevations and avalanche problems.",
@@ -62,6 +64,12 @@
           "publisher": "International Climbing and Mountaineering Federation (UIAA)",
           "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
           "accessed": "2026-11-28"
+        },
+        {
+          "title": "Downloads: avalanche danger scale colours",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/downloads/",
+          "accessed": "2026-11-28"
         }
       ],
       "source_checked": "2026-11-27",
@@ -72,6 +80,8 @@
       "level": 2,
       "title": "Danger level 2: moderate",
       "headline": "Mostly favourable avalanche situation",
+      "colour_name": "yellow",
+      "colour_hex": "#FFFF00",
       "spoken_summary": "Danger level 2, moderate: mostly favourable, but avalanches can be triggered, mainly on very steep slopes at the aspects and elevations in the bulletin. Choose your route carefully and cross slopes over about 35 degrees one at a time.",
       "steps": [
         "Check which aspects, elevations and avalanche problems the bulletin names.",
@@ -133,6 +143,12 @@
           "publisher": "International Climbing and Mountaineering Federation (UIAA)",
           "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
           "accessed": "2026-11-28"
+        },
+        {
+          "title": "Downloads: avalanche danger scale colours",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/downloads/",
+          "accessed": "2026-11-28"
         }
       ],
       "source_checked": "2026-11-27",
@@ -143,6 +159,8 @@
       "level": 3,
       "title": "Danger level 3: considerable",
       "headline": "Critical avalanche situation",
+      "colour_name": "orange",
+      "colour_hex": "#FF9900",
       "spoken_summary": "Danger level 3, considerable: critical, with avalanches easily triggered, even from a distance. Without avalanche experience, stay on officially open ski runs and trails; with it, avoid slopes over about 35 degrees at the bulletin's aspects and elevations.",
       "steps": [
         "Without avalanche experience, stay on officially open ski runs and trails, or go back over gentle ground.",
@@ -168,7 +186,7 @@
         "About 50 percent of avalanche deaths happen at level 3.",
         "Forecast on about 30 percent of the winter.",
         "Even a single person can trigger avalanches, above all on slopes steeper than about 30 degrees at the named aspects and elevations.",
-        "Whumpf sounds, shooting cracks and remote triggering are typical.",
+        "Whumpf sounds and shooting cracks are typical; natural avalanches and remote triggering can occur.",
         "Some large natural avalanches, and in isolated cases very large ones, are possible.",
         "With old weak layers, it can be especially dangerous even where trigger spots are rare.",
         "Swiss bulletins may add a minus, = or plus to the level (for example 3-, 3= or 3+): the lower part, about the middle or the upper part of the level. A minus is still that level: follow its advice in full.",
@@ -205,6 +223,12 @@
           "publisher": "International Climbing and Mountaineering Federation (UIAA)",
           "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
           "accessed": "2026-11-28"
+        },
+        {
+          "title": "Downloads: avalanche danger scale colours",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/downloads/",
+          "accessed": "2026-11-28"
         }
       ],
       "source_checked": "2026-11-27",
@@ -215,6 +239,8 @@
       "level": 4,
       "title": "Danger level 4: high",
       "headline": "Very critical avalanche situation",
+      "colour_name": "red",
+      "colour_hex": "#FF0000",
       "spoken_summary": "Danger level 4, high: very critical, with large natural avalanches likely and triggering easy, even from afar. Without strong avalanche experience, stay on officially open runs and trails; with it, keep to slopes under 30 degrees, far from runout zones.",
       "steps": [
         "Level 4 needs a lot of avalanche experience; without it, stay indoors or on officially open runs and trails.",
@@ -267,6 +293,12 @@
           "publisher": "International Climbing and Mountaineering Federation (UIAA)",
           "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
           "accessed": "2026-11-28"
+        },
+        {
+          "title": "Downloads: avalanche danger scale colours",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/downloads/",
+          "accessed": "2026-11-28"
         }
       ],
       "source_checked": "2026-11-27",
@@ -277,6 +309,8 @@
       "level": 5,
       "title": "Danger level 5: very high",
       "headline": "Extraordinary avalanche situation",
+      "colour_name": "red",
+      "colour_hex": "#FF0000",
       "spoken_summary": "Danger level 5, very high: extraordinary, with many very large natural avalanches, even from moderately steep slopes, reaching roads and villages. Stay indoors or on officially open runs and trails, and follow local closures and instructions.",
       "steps": [
         "Stay indoors, or only on ski runs and trails that are officially open.",
@@ -324,6 +358,12 @@
           "title": "Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)",
           "publisher": "International Climbing and Mountaineering Federation (UIAA)",
           "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Downloads: avalanche danger scale colours",
+          "publisher": "European Avalanche Warning Services (EAWS)",
+          "url": "https://www.avalanches.org/downloads/",
           "accessed": "2026-11-28"
         }
       ],

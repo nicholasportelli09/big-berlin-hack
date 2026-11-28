@@ -1,20 +1,20 @@
 # Summit avalanche packs (for human review)
 
-Packs `avalanche_danger_levels` (5 entries) and `avalanche_problems` (5 entries) · version 2026-11-28 · language en
+Packs `avalanche_danger_levels` (5 entries), `avalanche_problems` (6 entries) and `avalanche_concepts` (6 entries) · version 2026-11-28 · language en
 
 > Explains the European avalanche danger scale from SLF and EAWS sources, not checked by an avalanche professional. Always use the current official bulletin and its issue time; this does not replace training, a guide or your own judgement on site.
 
-Review copy generated from the same data as `avalanche_danger_levels.json` and `avalanche_problems.json` on 2026-11-28. The JSON is what the app reads; if you change it, update this file too. It was regenerated after the 2026-11-28 accuracy, harm and voice review; `REVIEW.md` lists every change and the open items. Every entry is unreviewed (`reviewed_by_expert: false`).
+Review copy generated from the same data as `avalanche_danger_levels.json`, `avalanche_problems.json` and `avalanche_concepts.json` on 2026-11-28. The JSON is what the app reads; if you change it, update this file too. It was regenerated after the 2026-11-28 accuracy, harm and voice review, again after round 2 on the same day, which added `no_distinct_problem`, the level colours and the concepts pack, and once more after the round-2 review; `REVIEW.md` lists every change and the open items. Every entry is unreviewed (`reviewed_by_expert: false`).
 
 ## Danger levels at a glance
 
-| level | id | headline | share of avalanche deaths (SLF/EAWS) |
-| --- | --- | --- | --- |
-| 1 | `level_1_low` | Generally favourable avalanche situation | about 5% |
-| 2 | `level_2_moderate` | Mostly favourable avalanche situation | about 30% |
-| 3 | `level_3_considerable` | Critical avalanche situation | about 50% |
-| 4 | `level_4_high` | Very critical avalanche situation | about 10% |
-| 5 | `level_5_very_high` | Extraordinary avalanche situation | about 1% |
+| level | id | headline | colour (EAWS) | share of avalanche deaths (SLF/EAWS) |
+| --- | --- | --- | --- | --- |
+| 1 | `level_1_low` | Generally favourable avalanche situation | green (`#CCFF66`) | about 5% |
+| 2 | `level_2_moderate` | Mostly favourable avalanche situation | yellow (`#FFFF00`) | about 30% |
+| 3 | `level_3_considerable` | Critical avalanche situation | orange (`#FF9900`) | about 50% |
+| 4 | `level_4_high` | Very critical avalanche situation | red (`#FF0000`) | about 10% |
+| 5 | `level_5_very_high` | Extraordinary avalanche situation | red (`#FF0000`) | about 1% |
 
 The small shares at levels 4 and 5 come from how rarely those levels are forecast, not from lower danger; see their key facts.
 
@@ -23,6 +23,8 @@ The small shares at levels 4 and 5 come from how rarely those levels are forecas
 ### Danger level 1: low (`level_1_low`)
 
 *Generally favourable avalanche situation*
+
+Map colour: green (`#CCFF66`)
 
 > Danger level 1, low: generally favourable, but avalanches can be triggered in isolated cases, mainly on extremely steep slopes. Low is not no danger: cross slopes over about 40 degrees one at a time and mind the risk of falling.
 
@@ -64,12 +66,15 @@ The small shares at levels 4 and 5 come from how rarely those levels are forecas
 - [Avalanche Danger Scale](https://www.avalanches.org/standards/avalanche-danger-scale/), European Avalanche Warning Services (EAWS) (accessed 2026-11-27)
 - [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-27)
 - [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
+- [Downloads: avalanche danger scale colours](https://www.avalanches.org/downloads/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
 
 Source checked: 2026-11-27 · Reviewed by expert: no
 
 ### Danger level 2: moderate (`level_2_moderate`)
 
 *Mostly favourable avalanche situation*
+
+Map colour: yellow (`#FFFF00`)
 
 > Danger level 2, moderate: mostly favourable, but avalanches can be triggered, mainly on very steep slopes at the aspects and elevations in the bulletin. Choose your route carefully and cross slopes over about 35 degrees one at a time.
 
@@ -115,12 +120,15 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-27)
 - [Additional load](https://slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/additional-load), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
 - [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
+- [Downloads: avalanche danger scale colours](https://www.avalanches.org/downloads/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
 
 Source checked: 2026-11-27 · Reviewed by expert: no
 
 ### Danger level 3: considerable (`level_3_considerable`)
 
 *Critical avalanche situation*
+
+Map colour: orange (`#FF9900`)
 
 > Danger level 3, considerable: critical, with avalanches easily triggered, even from a distance. Without avalanche experience, stay on officially open ski runs and trails; with it, avoid slopes over about 35 degrees at the bulletin's aspects and elevations.
 
@@ -153,7 +161,7 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - About 50 percent of avalanche deaths happen at level 3.
 - Forecast on about 30 percent of the winter.
 - Even a single person can trigger avalanches, above all on slopes steeper than about 30 degrees at the named aspects and elevations.
-- Whumpf sounds, shooting cracks and remote triggering are typical.
+- Whumpf sounds and shooting cracks are typical; natural avalanches and remote triggering can occur.
 - Some large natural avalanches, and in isolated cases very large ones, are possible.
 - With old weak layers, it can be especially dangerous even where trigger spots are rare.
 - Swiss bulletins may add a minus, = or plus to the level (for example 3-, 3= or 3+): the lower part, about the middle or the upper part of the level. A minus is still that level: follow its advice in full.
@@ -167,12 +175,15 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-27)
 - [Additional load](https://slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/additional-load), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
 - [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
+- [Downloads: avalanche danger scale colours](https://www.avalanches.org/downloads/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
 
 Source checked: 2026-11-27 · Reviewed by expert: no
 
 ### Danger level 4: high (`level_4_high`)
 
 *Very critical avalanche situation*
+
+Map colour: red (`#FF0000`)
 
 > Danger level 4, high: very critical, with large natural avalanches likely and triggering easy, even from afar. Without strong avalanche experience, stay on officially open runs and trails; with it, keep to slopes under 30 degrees, far from runout zones.
 
@@ -214,12 +225,15 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - [Avalanche Danger Scale](https://www.avalanches.org/standards/avalanche-danger-scale/), European Avalanche Warning Services (EAWS) (accessed 2026-11-27)
 - [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-27)
 - [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
+- [Downloads: avalanche danger scale colours](https://www.avalanches.org/downloads/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
 
 Source checked: 2026-11-27 · Reviewed by expert: no
 
 ### Danger level 5: very high (`level_5_very_high`)
 
 *Extraordinary avalanche situation*
+
+Map colour: red (`#FF0000`)
 
 > Danger level 5, very high: extraordinary, with many very large natural avalanches, even from moderately steep slopes, reaching roads and villages. Stay indoors or on officially open runs and trails, and follow local closures and instructions.
 
@@ -257,6 +271,7 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - [Avalanche Danger Scale](https://www.avalanches.org/standards/avalanche-danger-scale/), European Avalanche Warning Services (EAWS) (accessed 2026-11-27)
 - [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-27)
 - [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
+- [Downloads: avalanche danger scale colours](https://www.avalanches.org/downloads/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
 
 Source checked: 2026-11-27 · Reviewed by expert: no
 
@@ -489,3 +504,241 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 - [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
 
 Source checked: 2026-11-27 · Reviewed by expert: no
+
+### No distinct avalanche problem (`no_distinct_problem`)
+
+> Keep normal caution: the bulletin names no distinct avalanche problem here, but any type of avalanche is still possible on steep slopes. It does not mean the snow is stable, so follow the danger level's advice in full.
+
+**Recognise**
+
+- The bulletin gives 'no distinct avalanche problem' instead of one of the typical problems
+- Often given at danger level 1, low
+- No clear pattern of terrain or time of day that you could avoid to lower the risk
+
+**Where:** No typical terrain: the forecasters see no clear pattern. Any type of avalanche is possible, above all on slopes over 30 degrees.
+
+**When:** Often when the danger is low. New snow, wind or warming can quickly bring a typical avalanche problem back, so check the bulletin's issue time.
+
+**Steps**
+
+1. Follow the danger level's advice in full; this label does not lower the danger.
+2. Still read the bulletin's aspects and elevations, and treat slopes over 30 degrees as avalanche terrain.
+3. Turn back at whumpfs, shooting cracks or fresh avalanches.
+4. Keep spacing; regroup only out of avalanche paths and runout zones.
+5. Keep your transceiver on send, with your phone at least 20 cm from it.
+
+**Do not**
+
+- Do not take 'no distinct avalanche problem' to mean stable snow or no danger.
+- Do not leave transceiver, probe and shovel at home.
+- Do not stop or regroup below steep slopes or in gullies.
+
+**Call for help if**
+
+- Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls Rega 1414 (in Valais 144) or 112 without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.
+- You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call Rega 1414 (in Valais 144) or 112.
+
+**Uncertainty:** The label means the forecasters found no clear pattern, not that avalanches cannot happen: any type is still possible. Summit reads the stored bulletin; if it has expired, or new snow, wind or warming has come since, a typical problem may now be present.
+
+**FAQ**
+
+- **What does 'no distinct avalanche problem' mean?** SLF uses this label when none of the typical avalanche problems stands out, often at level 1, low. It is a very unclear situation, with no pattern you could follow to lower the risk. Keep normal caution. Sources: [No distinct avalanche problem (typical avalanche problems)](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/translate-to-englisch-kein-ausgepraegtes-lawinenproblem/), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28); [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28).
+- **What warning signs should I still watch for?** Fresh slab avalanches, whumpf sounds and shooting cracks as you step onto the snow. If you notice any, turn back from steep slopes. In strong wind you may not hear whumpfs. Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28).
+
+**Sources**
+
+- [No distinct avalanche problem (typical avalanche problems)](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/typical-avalanche-problems/translate-to-englisch-kein-ausgepraegtes-lawinenproblem/), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Avalanche Problems](https://www.avalanches.org/standards/avalanche-problems/), European Avalanche Warning Services (EAWS) (accessed 2026-11-27)
+- [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+- [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
+
+Source checked: 2026-11-28 · Reviewed by expert: no
+
+## Bulletin concepts
+
+> Explains terms used in the SLF avalanche bulletin from SLF, EAWS and Aosta Valley sources, not checked by an avalanche professional. Always use the current official bulletin and its issue time; this does not replace training, a guide or your own judgement on site.
+
+Concepts explain the bulletin's terms; `README.md` says when the forecast handler reads each one.
+
+### Aspects and elevations (`aspects_elevations`)
+
+> Take the most care on slopes facing the named directions, at the named heights: there the bulletin's danger level applies. Near those limits it can be just as high, and elsewhere it is usually lower, not zero.
+
+**Key facts**
+
+- In the bulletin's danger plot, the aspects and elevations shown in black are the avalanche-prone core zone.
+- A slope's aspect is the direction it faces as you look straight down it: a north slope faces north.
+- Elevation limits come in 200-metre steps and are not sharp: often for about 200 metres beyond the limit, the core zone's danger can still apply.
+- Outside the core zone you can usually assume the next lower danger level, but there are exceptions and there is still some danger.
+- Limits are gradual: the next compass direction either side of the named aspects can be as dangerous.
+- The bulletin describes a region, not your slope: your slope can be more dangerous.
+- Summit explains the highest level for the rest of the day, because routes change aspect and elevation.
+
+**Uncertainty:** The core zone is drawn for a whole region and its limits are approximate, so a slope just outside it can be as dangerous. Summit gives the aspect and steepness of the ground from its elevation model, not whether the snow on it will hold.
+
+**FAQ**
+
+- **How do I know which way my slope faces?** Look straight down the slope: the compass direction you face is its aspect. You can also ask Summit for the terrain here, which gives the aspect from its elevation model. Sources: [Glossary](https://www.avalanches.org/glossary/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28).
+- **What if I am just below the elevation limit?** The limit is not sharp: often for about 200 metres beyond it, the core zone's danger can still apply, so count ground near the limit as inside the core zone. Your route may also climb into it later. Sources: [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28); [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28).
+
+**Sources**
+
+- [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+- [Glossary](https://www.avalanches.org/glossary/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
+
+Source checked: 2026-11-28 · Reviewed by expert: no
+
+### Slope angle (`slope_angle`)
+
+> Treat slopes over 30 degrees as avalanche terrain, judged at their steepest part, and count steep slopes above and below you too. The map's slope layer colours slopes over 30 degrees, but it can miss small steep spots.
+
+**Key facts**
+
+- Slab avalanches need a slope of at least 30 degrees; the steeper, the more dangerous.
+- Bulletin terms: moderately steep is under about 30 degrees, steep over 30, very steep over 35 and extremely steep over 40.
+- When the bulletin gives no angle, it means steep slopes: about 30 degrees or more.
+- Judge the steepest part of the slope, about 20 by 20 metres, and count steep slopes above and below your route.
+- The map's slope layer colours slopes over 30 degrees; ground without colour can still be hit by avalanches from above.
+- The layer can miss small steep spots, and slopes are easy to misjudge by eye; steepness is often underestimated on sunny slopes.
+- Runout zones, where avalanches stop, are often gentle ground under 15 degrees.
+
+**Uncertainty:** All angles are approximate. Summit's slope layer and terrain information come from an elevation model of the ground and show steepness only, not whether the snow will hold.
+
+**FAQ**
+
+- **How can I measure the slope angle on site?** Use an inclinometer, or two ski poles of equal length as the SLF leaflet shows. Rules of thumb: above about 30 degrees skiers need kick turns, and slopes below big rock faces are about 35 degrees. Steep slopes with cliffs or moraines are over about 40. Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28).
+- **Is a slope under 30 degrees free of avalanche danger?** Not always. Avalanches from steeper slopes above can reach you, and a slab can be triggered from flat ground next to a steep slope. Runout zones are often under 15 degrees. Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28); [Glossary](https://www.avalanches.org/glossary/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28).
+- **How do I check the angle on the map?** Turn on the slope layer: it colours slopes over 30 degrees, and slope maps like it are a good way to find steep ground. You can also ask Summit for the terrain at a place to hear its slope angle and aspect. It gives the angle at that one spot: the steepest part of the slope and the slopes above you can be steeper. Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28).
+
+**Sources**
+
+- [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+- [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Glossary](https://www.avalanches.org/glossary/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
+
+Source checked: 2026-11-28 · Reviewed by expert: no
+
+### When the bulletin is published (`bulletin_times`)
+
+> Check the issue time: Summit has only its last downloaded copy. In winter and spring SLF publishes a new bulletin daily at 5 PM, valid until 5 PM the next day, with a possible 8 AM update.
+
+**Key facts**
+
+- Winter and spring: published daily at 5 PM, valid until 5 PM the next day.
+- The English, French and Italian versions are out by 6 PM at the latest.
+- Mainly in winter, an 8 AM update follows if the evening bulletin had level 3 or higher anywhere in Switzerland.
+- If the highest level was 2 or lower, a morning update comes only when needed; the evening bulletin usually announces it.
+- SLF can also publish an assessment at other times without notice, though it rarely does.
+- Early summer to autumn: bulletins only after heavy snowfall, shorter and less detailed.
+- Summit warns you once the stored bulletin's validity has ended.
+
+**Uncertainty:** Without signal Summit cannot download a newer bulletin, so it may not have a morning update or one published without notice. Summit says times in Swiss local time.
+
+**FAQ**
+
+- **When does this bulletin expire?** An evening bulletin is valid until 5 PM the next day, but a morning update at 8 AM can replace it sooner. Summit uses the end time given in the bulletin and warns you once it has passed. Sources: [Ausgabezeit und Gültigkeit (publication time and validity, German page)](https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/ausgabezeit-und-gueltigkeit), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28); [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28).
+- **Will there be a morning update today?** Mainly in winter, SLF updates the forecast at 8 AM when the evening bulletin had level 3 or higher anywhere in Switzerland, and at level 2 or lower only when needed. The evening bulletin usually announces a morning update. Summit cannot download it without signal. Sources: [Ausgabezeit und Gültigkeit (publication time and validity, German page)](https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/ausgabezeit-und-gueltigkeit), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28); [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28).
+
+**Sources**
+
+- [Ausgabezeit und Gültigkeit (publication time and validity, German page)](https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/ausgabezeit-und-gueltigkeit), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+
+Source checked: 2026-11-28 · Reviewed by expert: no
+
+### No current bulletin (`no_current_bulletin`)
+
+> Keep off steep slopes with new snow, wind drifts or wet, soft snow, and turn back at whumpfs, shooting cracks or fresh avalanches. Without a current bulletin, any steep slope may slide: the danger is unknown, not zero.
+
+**Key facts**
+
+- From early summer to autumn, SLF publishes a bulletin only after heavy snowfall over at least a whole mountain massif; local snowfall, for example from a thunderstorm, gets no bulletin.
+- As a guide, heavy means about 40 cm of new snow in one snowfall (usually 1 to 3 days) at 2500 m, 60 cm at 3000 m or 80 cm at 3500 m.
+- Less new snow can still be critical: about 10 to 20 cm when conditions are unfavourable, such as strong wind, cold, or a smooth or loose old snow surface.
+- Wind can build slabs from old snow, even without new snowfall.
+- An expired bulletin is out of date: the danger may now be higher.
+- On the Italian side, south of the border, the SLF bulletin does not apply; the Aosta Valley one does.
+- Warning signs: fresh avalanches, whumpf sounds and shooting cracks; in strong wind you may not hear whumpfs.
+
+**Call for help if**
+
+- Anyone is caught or buried: switch transceivers to search and start searching at once with eyes, ears and transceiver, watching for further slides. One person calls 112 (in Switzerland also Rega 1414, in Valais 144) without delaying the search, more than 10 m from the searchers, whose phones must be fully off (airplane mode is not enough). Alone: keep the call short, switch the phone off, then search; with no signal, search first.
+- You cannot get back without crossing or passing below slopes that could slide: stay out of avalanche paths, with no steep slope above you, keep warm and call 112 (in Switzerland also Rega 1414, in Valais 144).
+
+**Uncertainty:** Summit cannot know whether SLF has published a newer bulletin since its last download, and it does not store the Aosta Valley bulletin. Seeing no warning signs does not mean the snow will hold.
+
+**FAQ**
+
+- **Which bulletin covers the Italian side of the Matterhorn?** The Valle d'Aosta snow and avalanche bulletin of the Regione Autonoma Valle d'Aosta, in English, Italian and French; its zones include Cervinia. The SLF warning regions end at the Swiss border. Summit does not store the Aosta Valley bulletin. Sources: [Valle d'Aosta snow and avalanche bulletin](https://bollettinovalanghe.regione.vda.it/home-2), Regione Autonoma Valle d'Aosta (accessed 2026-11-28); [EAWS regions (warning regions; Swiss and Aosta Valley micro-regions)](https://gitlab.com/eaws/eaws-regions), European Avalanche Warning Services (EAWS) (accessed 2026-11-27).
+- **Is there avalanche danger in summer?** There can be. SLF publishes summer bulletins only after heavy snowfall, yet about 10 to 20 cm of new snow can already be critical when conditions are unfavourable, such as strong wind, cold or a smooth old snow surface. Wind can also build slabs from old snow. Sources: [Ausgabezeit und Gültigkeit (publication time and validity, German page)](https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/ausgabezeit-und-gueltigkeit), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28); [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28); [Avalanche Problems](https://www.avalanches.org/standards/avalanche-problems/), European Avalanche Warning Services (EAWS) (accessed 2026-11-27).
+
+**Sources**
+
+- [Ausgabezeit und Gültigkeit (publication time and validity, German page)](https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/ausgabezeit-und-gueltigkeit), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+- [Avalanche Problems](https://www.avalanches.org/standards/avalanche-problems/), European Avalanche Warning Services (EAWS) (accessed 2026-11-27)
+- [Valle d'Aosta snow and avalanche bulletin](https://bollettinovalanghe.regione.vda.it/home-2), Regione Autonoma Valle d'Aosta (accessed 2026-11-28)
+- [EAWS regions (warning regions; Swiss and Aosta Valley micro-regions)](https://gitlab.com/eaws/eaws-regions), European Avalanche Warning Services (EAWS) (accessed 2026-11-27)
+- [Electromagnetic interference in avalanche transceivers (UIAA avalanche beacons recommendation, V1, 2023-10-26)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), International Climbing and Mountaineering Federation (UIAA) (accessed 2026-11-28)
+
+Source checked: 2026-11-28 · Reviewed by expert: no
+
+### Remote triggering (`remote_triggering`)
+
+> Keep away from the foot of steep slopes, even on flat ground: you can trigger a slab from a distance. Whumpfs and shooting cracks are warning signs, so turn back when you hear or see them.
+
+**Key facts**
+
+- A slab can be released from any point inside it, or even outside it: that is remote triggering.
+- Slabs can be triggered from flat ground next to a steep slope.
+- Remote triggering can occur at level 3, considerable, and is typical at level 4, high.
+- With an old snow problem, remote triggering is possible and cracks often run long distances.
+- Whumpf sounds and shooting cracks are typical at level 3 and frequent at level 4; strong wind can hide whumpfs.
+- Avalanches stop in runout zones, often on gentle ground under 15 degrees, so keep out of them below steep slopes.
+
+**Uncertainty:** Summit cannot tell how far a crack could run in the snow around you. Whumpfs are not always present, and strong wind can hide them.
+
+**FAQ**
+
+- **Can I trigger an avalanche from below the slope?** Yes. A slab can be released from flat ground next to or below a steep slope, above all at level 3 or higher and with old snow problems. Keep away from the foot of steep slopes. Sources: [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28); [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28).
+
+**Sources**
+
+- [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+- [Danger levels](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/danger-levels/), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Glossary](https://www.avalanches.org/glossary/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
+
+Source checked: 2026-11-28 · Reviewed by expert: no
+
+### Avalanche sizes (`avalanche_sizes`)
+
+> Keep far from runout zones: large avalanches can run onto flat ground, and very large ones can reach the valley floor. Even a small one can sweep you over a cliff or bury you in a gully.
+
+**Key facts**
+
+- Size is set by what an avalanche can destroy, how far it runs and how much snow it moves.
+- Size 1, small: unlikely to bury a person, except in unfavourable runout zones such as gullies or hollows, but in steep terrain it can make you fall; under about 50 m long.
+- Size 2, medium: can bury, injure or kill people and reach the end of the slope; about 50 to 200 m long.
+- Size 3, large: can bury and destroy cars, destroy small buildings and break a few trees, and run up to about 50 m across flat ground; several hundred metres long.
+- Size 4, very large: can bury and destroy trucks and trains, run more than 50 m across flat ground and reach the valley floor; about 1 to 2 km long.
+- Size 5, extremely large: can devastate the landscape; over about 2 km long.
+- Sizes in the bulletin are expected for the region, not for your slope.
+
+**Uncertainty:** Summit cannot tell how large an avalanche from a given slope would be, or how far it would run. The lengths are rough guides.
+
+**FAQ**
+
+- **How far can a large avalanche run?** A large one, size 3, runs several hundred metres, and a very large one, size 4, about 1 to 2 km, reaching the valley floor. Runout zones are often on gentle ground under 15 degrees. Sources: [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28); [Glossary](https://www.avalanches.org/glossary/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28).
+
+**Sources**
+
+- [Avalanche Bulletin Interpretation Guide (edition November 2025)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinenbulletin_Schneesituation/Wissen_zum_Lawinenbulletin/Interpretationshilfe/Interpretationshilfe_EN.pdf), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-28)
+- [Glossary](https://www.avalanches.org/glossary/), European Avalanche Warning Services (EAWS) (accessed 2026-11-28)
+- [Caution Avalanches! (avalanche leaflet, 8th edition 2022)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf), WSL Institute for Snow and Avalanche Research SLF with SAC, Swiss Mountain Guides, Alpine Rescue Switzerland, BFU and partners (accessed 2026-11-28)
+
+Source checked: 2026-11-28 · Reviewed by expert: no
