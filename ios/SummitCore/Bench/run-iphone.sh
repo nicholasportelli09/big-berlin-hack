@@ -118,7 +118,7 @@ for ENGINE in $ENGINES; do
         FAILED="$FAILED $ENGINE"
         continue
     fi
-    if [ -z "${SUMMIT_MODE:-}" ]; then python3 -I "$BENCH/summarize.py" "$RESULTS/$OUTPUT"
+    if ! printf '%s' "${SUMMIT_MODE:-}" | grep -q -- -snapshot-check; then python3 -I "$BENCH/summarize.py" "$RESULTS/$OUTPUT"
     else python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["engine"], "snapshot check:", r["identical"], "of", r["total"], "identical"); [print("  DIFF", x["role"], x["input"], repr(x["with_snapshot"][:80]), repr(x["fresh"][:80])) for x in r["rows"] if not x["identical"]]' "$RESULTS/$OUTPUT"; fi
 done
 test -z "$FAILED" || { echo "no report for:$FAILED" >&2; exit 1; }
