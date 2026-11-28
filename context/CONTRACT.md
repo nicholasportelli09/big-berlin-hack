@@ -56,6 +56,20 @@ window.summit.apply({ name: "fly_to", arguments: { place: "Hörnli hut" } })   /
 // Result = { ok: true, say?: string } | { ok: false, error: string }
 ```
 
+Swift -> page, other calls (added 28 Nov, nothing above is renamed):
+
+```js
+window.summit.applyAll([cmd, cmd])        // a specialist's 1 or 2 calls, run in order; returns Promise<Result[]>
+window.summit.setPosition({ lat, lon, heading?, accuracy_m? })   // GPS + compass; until the first call: Schwarzsee
+window.summit.voice({ state?, transcript?, level? })             // drives the listening screen
+//   state: "listening" | "thinking" | "idle" · transcript: live text · level: microphone level 0 to 1
+window.summit.ui.photo(url)               // the camera frame to show on the camera screen
+window.summit.ui.reducedMotion(true)      // force reduced motion (the page also follows the system setting)
+```
+
+`say` is the full sentence for Phonon. A Result may also carry `show`, a shorter line the page puts on screen.
+The page shows the emergency screen on `create_emergency_report` and the camera result on `assess_hazards`.
+
 Page -> Swift (events), via `window.webkit.messageHandlers.summit.postMessage(msg)`:
 
 ```ts
@@ -63,10 +77,117 @@ type PageEvent =
   | { type: "ready" }
   | { type: "result"; ok: boolean; say?: string; error?: string }
   | { type: "picked"; lat: number; lon: number; elevation_m: number }   // user tapped the terrain
+  // added 28 Nov:
+  | { type: "talk"; state: "start" | "end" }               // talk button: start / stop the microphone
+  | { type: "sos" }                                        // SOS tapped; the page opens the report screen itself
+  | { type: "camera"; state: "open" | "shutter" | "close" } // camera screen; on "shutter" run the vision models
+  | { type: "call"; number: string }                       // emergency screen: 144, 1414 or 112
+  | { type: "sms"; body: string }                          // emergency screen: text message draft
+  | { type: "speak"; text: string }                        // emergency screen: read the report aloud
 ```
 
-The page must also work in a desktop browser (no `webkit` object): then it logs events to the console and a
-debug text box calls `summit.apply` (Plan B demo, and how the terrain lane tests without Xcode).
+### Map-only mode for the SwiftUI app (added 28 Nov, 16:25, Wiktor's OK; nothing above is renamed)
+
+The iOS app loads `index.html?chrome=0`. The page then draws only the map and its markers; every button, card and
+screen is SwiftUI (`ios/`). The page does not speak and does not open its own emergency or camera screen.
+
+```js
+window.summit.ui.cover(top, bottom)   // px of the screen hidden by native controls: the map frames what is visible
+window.summit.ui.northUp()            // compass button
+window.summit.ui.home()               // locate button: fly to my position (also leaves first-person view)
+window.summit.ui.zoom(factor)         // 0.5 = closer, 2 = further
+window.summit.ui.pin(false)           // remove the tapped-point marker
+```
+
+Extra events in this mode, and extra fields on two existing ones:
+
+```ts
+type PageEvent =
+  | { type: "ready"; bulletin?: Bulletin; layers?: Layers }           // extra fields
+  | { type: "result"; ok: boolean; say?: string; show?: string; error?: string }   // `show` added
+  | { type: "picked"; lat; lon; elevation_m;                          // extra fields from here on
+      slope_deg: number; aspect: string; lv95: [number, number]; near: string | null; in_bulletin_zone: boolean }
+  | { type: "view"; bearing: number; scale_m: number; scale_px: number; mode: "map" | "first_person" }
+  | { type: "ui"; what: "layers"; data: Layers }                      // { satellite, topo, slope, routes, avalanche, contours }
+  | { type: "ui"; what: "route"; data: Route | null }                 // traced: { kind, title, options[] }; known: { kind, title, difficulty, time, ... }
+  | { type: "ui"; what: "bulletin"; data: { here: PointInfo; bulletin: Bulletin } }
+  | { type: "ui"; what: "emergency"; data: { report: RescueReport; incident; injury; near; positionSource; readout } }
+  | { type: "ui"; what: "hazard"; data: { none; level; hazard?; title; action?; rerouted?; say } }
+  | { type: "ui"; what: "camera"; data: null }                        // open_camera was called
+```
+
+The Swift side of these shapes is `ios/Summit/Map/Models.swift`; the page side is `terrain/src/main.js` (`tell`).
+
+### Look around, and a spoken command for every touch (added 28 Nov, 16:57, Wiktor's OK; nothing above is renamed)
+
+Everything a finger can do on the screen can also be said. These commands are **fixed phrases matched in the
+app, not model tools**: nothing here goes into `shared/tools.json` and no specialist is trained on it.
+
+```js
+window.summit.match(text)    // a transcript that is a fixed command -> { name: "ui_action", arguments } ; else null
+window.summit.say(text)      // the same, and runs it: -> { call, result } | null
+window.summit.ui.look(on)    // look-around mode on / off: the camera stands at my position
+window.summit.ui.orient({ heading, pitch, roll })   // the phone's orientation, degrees: heading clockwise from
+                             // north, pitch above the horizon, roll clockwise. Send while look-around is on.
+```
+
+Per transcript the app calls `match` **before the router**. A match runs through `window.summit.apply` like any
+call; no match means the router and the specialists get the transcript as before. The phrases (English, German,
+French, Italian) are in `terrain/src/phrases.js`; a sentence over eight words never matches, except a call for
+rescue.
+
+```json
+{"name": "ui_action", "arguments": {"action": "select_route", "option": 2}}
+```
+
+`action`: `north_up`, `look_around`, `map_view`, `turn_left`, `turn_right`, `tilt_up`, `tilt_down`, `move_left`,
+`move_right`, `move_forward`, `move_back`, `open_layers`, `open_routes`, `expand_panel`, `close`, `select_route`
+(`option` 1 to 3), `clear_route`, `contours_on`, `contours_off`, `call_rescue` (`option` 144, 1414 or 112; default
+144), `read_report`, `text_report`, `open_camera`, `take_photo`, `retake_photo`, `stop_speaking`.
+
+In map-only mode the page does the map actions itself and passes the ones that belong to native screens on:
+
+```ts
+type PageEvent =
+  | { type: "ui"; what: "action"; data: { action: string; option: number | null } }
+  // open_layers, open_routes, expand_panel, close, call_rescue, read_report, text_report, open_camera,
+  // take_photo, retake_photo, stop_speaking
+  | { type: "view"; bearing; scale_m; scale_px; mode: "map" | "first_person" | "look_around" }   // new mode value
+```
+
+`call_rescue` opens the phone's call prompt; iOS still asks the user to confirm. Listening without pressing the
+talk button is not part of this.
+
+The page must also work in a desktop browser (no `webkit` object): then it logs events to the console, the voice
+and the camera answer are scripted, and `terrain/public/simulator.html` (`npm run sim`) sends tool calls to it
+(Plan B demo, and how the terrain lane tests without Xcode).
+
+### Navigation: where to, through where, how steep (added 28 Nov, 17:30, Wiktor's OK; nothing above is renamed)
+
+The map's navigation button opens "Where to?": a destination, an optional place to go through, an optional place
+to keep away from, and the steepest slope allowed. It ends in one `trace_route` call, the same call a spoken
+request ends in. "Go" keeps the chosen line; it stays on the map in every view, look-around included.
+
+```json
+{"name": "trace_route", "arguments": {"to": "Gandegg hut", "via": "Trockener Steg", "avoid": "Riffelberg", "max_slope_deg": 25}}
+{"name": "ui_action", "arguments": {"action": "start_route"}}
+```
+
+- `via`: a place from the place enum (or a list of them, in order) the line must pass. `avoid`: a place (or a
+  list) the line keeps 400 m away from. Both optional. **The terrain page accepts them today** and the picker
+  sends them. They are **not in `shared/tools.json` yet**: Wiktor chose (28 Nov, 17:16) to teach them to the
+  Controller model, and that schema change lands in its own pull request together with the retrained Controller,
+  because the tool schema is part of the prompt the Controller was trained on. Until then a spoken request gets
+  `to` and `max_slope_deg` only.
+- New fixed spoken commands (`ui_action`, matched in the app like the others): `start_route` ("let's go",
+  "start", "take this one"), `open_routes` also for "navigation" and "change destination", `clear_route` also for
+  "end navigation". With no route on the map, `start_route` opens "Where to?".
+- The `ready` event in map-only mode also carries `places` (the 18 place names) and `routes` (the 4 stored route
+  names) for the native picker.
+- The `route` event: a traced route has `going: true` after "Go" (one option left); a stored route has `color`.
+  Stored routes each have their own line colour; traced options stay 1 white, 2 blue, 3 violet.
+- In map-only mode the page passes `start_route` on to the app (`ui` / `action` event) after it has kept the
+  line, so the app can fold its panel.
 
 ## 3. Local data files (written by `data/`, read by `terrain/` and `ios/`)
 

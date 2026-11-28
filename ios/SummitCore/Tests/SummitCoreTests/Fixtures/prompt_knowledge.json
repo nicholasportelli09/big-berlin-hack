@@ -1,0 +1,13 @@
+{
+ "prompt_file": "shared/prompts/knowledge.txt",
+ "user": "whats the avalanche danger at the hornli hut",
+ "tools": [
+  "get_avalanche_forecast",
+  "get_terrain_info",
+  "get_hazard_advice",
+  "get_first_aid",
+  "get_gear_fix",
+  "get_my_position",
+  "get_alpine_info"
+ ]
+}
