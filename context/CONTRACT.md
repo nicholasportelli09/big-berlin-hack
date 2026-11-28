@@ -162,6 +162,33 @@ The page must also work in a desktop browser (no `webkit` object): then it logs 
 and the camera answer are scripted, and `terrain/public/simulator.html` (`npm run sim`) sends tool calls to it
 (Plan B demo, and how the terrain lane tests without Xcode).
 
+### Navigation: where to, through where, how steep (added 28 Nov, 17:30, Wiktor's OK; nothing above is renamed)
+
+The map's navigation button opens "Where to?": a destination, an optional place to go through, an optional place
+to keep away from, and the steepest slope allowed. It ends in one `trace_route` call, the same call a spoken
+request ends in. "Go" keeps the chosen line; it stays on the map in every view, look-around included.
+
+```json
+{"name": "trace_route", "arguments": {"to": "Gandegg hut", "via": "Trockener Steg", "avoid": "Riffelberg", "max_slope_deg": 25}}
+{"name": "ui_action", "arguments": {"action": "start_route"}}
+```
+
+- `via`: a place from the place enum (or a list of them, in order) the line must pass. `avoid`: a place (or a
+  list) the line keeps 400 m away from. Both optional. **The terrain page accepts them today** and the picker
+  sends them. They are **not in `shared/tools.json` yet**: Wiktor chose (28 Nov, 17:16) to teach them to the
+  Controller model, and that schema change lands in its own pull request together with the retrained Controller,
+  because the tool schema is part of the prompt the Controller was trained on. Until then a spoken request gets
+  `to` and `max_slope_deg` only.
+- New fixed spoken commands (`ui_action`, matched in the app like the others): `start_route` ("let's go",
+  "start", "take this one"), `open_routes` also for "navigation" and "change destination", `clear_route` also for
+  "end navigation". With no route on the map, `start_route` opens "Where to?".
+- The `ready` event in map-only mode also carries `places` (the 18 place names) and `routes` (the 4 stored route
+  names) for the native picker.
+- The `route` event: a traced route has `going: true` after "Go" (one option left); a stored route has `color`.
+  Stored routes each have their own line colour; traced options stay 1 white, 2 blue, 3 violet.
+- In map-only mode the page passes `start_route` on to the app (`ui` / `action` event) after it has kept the
+  line, so the app can fold its panel.
+
 ## 3. Local data files (written by `data/`, read by `terrain/` and `ios/`)
 
 All in `terrain/public/data/` (bundled into the app, no network):
