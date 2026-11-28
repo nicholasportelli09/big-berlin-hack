@@ -212,6 +212,7 @@ def main() -> None:
     fetch_texture()
     fetch_texture(layer="ch.swisstopo.swisstlm3d-wanderwege", name="trails.png")
     fetch_texture(layer="ch.swisstopo-karto.skitouren", name="skitouring.png")
+    fetch_texture(layer="ch.swisstopo.pixelkarte-farbe", name="topo.jpg")
 
     lon0, lat0 = to_wgs.transform(E0, N0)
     lon1, lat1 = to_wgs.transform(E1, N1)
