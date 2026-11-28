@@ -440,13 +440,14 @@ struct LineCard: View {
                 Spacer(minLength: 8)
                 stat("\(Int(option.max_slope_deg))°", "Steepest")
             }
-            if let zone = option.bulletin_zone_m, zone >= 50 {
-                Text("▲ \(thin((zone / 50).rounded() * 50)) m on slopes the bulletin names")
-                    .font(Brand.sans(11.5)).foregroundStyle(Brand.warnInk)
-            }
+            // The warning line keeps its row when it has nothing to say, so the card is one height for every line.
+            Text(warning ?? " ")
+                .font(Brand.sans(11.5)).foregroundStyle(Brand.warnInk)
+                .lineLimit(1)
+                .accessibilityHidden(warning == nil)
             Text("Possible line, worked out from steepness only. It does not know about snow, ice, crevasses or closures. Check it yourself.")
                 .font(Brand.sans(11.5)).foregroundStyle(Brand.ink3)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(3, reservesSpace: true)
             HStack(spacing: 8) {
                 if !going {
                     WideButton(title: "Go", symbol: "arrow.triangle.turn.up.right.diamond", primary: true) {
@@ -471,6 +472,11 @@ struct LineCard: View {
         .glass(.strong, in: RoundedRectangle(cornerRadius: Brand.radiusL, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Line \(number)")
+    }
+
+    private var warning: String? {
+        guard let zone = option.bulletin_zone_m, zone >= 50 else { return nil }
+        return "▲ \(thin((zone / 50).rounded() * 50)) m on slopes the bulletin names"
     }
 
     private func stat(_ value: String, _ name: String) -> some View {

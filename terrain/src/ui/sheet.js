@@ -152,7 +152,9 @@ export function makeSheet({ summit, layers, on }) {
     const show = cardOpen && i >= 0;
     card.classList.toggle('on', show);
     card.setAttribute('aria-hidden', String(!show));
-    if (show) {
+    // The card is filled whenever there is a chosen line, shown or not: its height is always the same (the warning
+    // line keeps its row when it has nothing to say), so the buttons above it have one place and stay there.
+    if (i >= 0) {
       const o = r.options[i];
       card.setAttribute('aria-label', `Line ${i + 1}`);
       card.innerHTML = `
@@ -163,12 +165,12 @@ export function makeSheet({ summit, layers, on }) {
           <div><span class="num">${hoursText(o.hours, true)}</span><span class="cap">Time</span></div>
           <div><span class="num">${o.max_slope_deg}°</span><span class="cap">Steepest</span></div>
         </div>
-        ${o.bulletin_zone_m >= 50 ? `<div class="zone">▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names</div>` : ''}
+        <div class="zone">${o.bulletin_zone_m >= 50 ? `▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names` : '&nbsp;'}</div>
         <p class="note">Possible line, worked out from steepness only. It knows nothing about snow, ice, crevasses or closures. Check it yourself.</p>
         <div class="lc-btns">${r.going ? '' : `<button class="btn pri" data-act="go">${icon.nav}Go</button>`}<button class="btn" data-act="edit">Change</button><button class="btn" data-act="clear">${icon.close}End</button></div>`;
     }
     document.body.dataset.line = show ? 'open' : '';
-    document.documentElement.style.setProperty('--linecard', `${show ? card.offsetHeight : 0}px`);
+    if (i >= 0) document.documentElement.style.setProperty('--linecard', `${card.offsetHeight}px`);
   }
   // Navigation: where to, through where, what to keep away from, how steep at most.
   const nav = { to: '', via: '', avoid: '', max: 0, editing: false };

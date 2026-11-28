@@ -42,6 +42,8 @@ final class AppState: ObservableObject {
     @Published var navEditing = false
     /// The chosen traced line's card is up (opened from its numbered button on the map).
     @Published var lineCard = false
+    /// The map is replaying its route search: every control steps aside so the map is alone on the screen.
+    @Published var searching = false
 
     // the answer card
     @Published var said = ""
@@ -115,7 +117,14 @@ final class AppState: ObservableObject {
     func run(_ turn: Turn) async {
         var last: ToolResult?
         for call in turn.calls {
+            // The page replays its search before it answers a trace_route (not with reduced motion).
+            if call.name == "trace_route" && !UIAccessibility.isReduceMotionEnabled {
+                detent = .peek
+                lineCard = false
+                searching = true
+            }
             last = await bridge.apply(call)
+            searching = false
         }
         guard let result = last else { return }
         let isAction = turn.calls.last?.name == "ui_action"
