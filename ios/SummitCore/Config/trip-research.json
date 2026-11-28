@@ -2,7 +2,7 @@
   "region": "Zermatt / Matterhorn",
   "valid_hours": 72,
   "max_results": 5,
-  "search_depth": "basic",
+  "search_depth": "advanced",
   "topics": [
     {
       "id": "conditions",
@@ -18,6 +18,12 @@
         "snow-online.com",
         "bergfex.com",
         "meteoswiss.admin.ch"
+      ],
+      "require_terms": [
+        " snow",
+        " wind",
+        " ice",
+        " cm"
       ]
     },
     {
@@ -33,6 +39,13 @@
         "zermatt.ch",
         "zermatt.swiss",
         "matterhorn-hoernli.ch"
+      ],
+      "require_terms": [
+        " hut",
+        "hütte",
+        "huette",
+        " cabane",
+        " rifugio"
       ]
     },
     {
@@ -49,6 +62,13 @@
         "zermatt.ch",
         "zermatt.swiss",
         "summitpost.org"
+      ],
+      "require_terms": [
+        "hörnli",
+        "hornli",
+        "hoernli",
+        " ridge",
+        " arête"
       ]
     },
     {
@@ -64,6 +84,12 @@
         "zermatt.swiss",
         "matterhornparadise.ch",
         "mountaineering.ch"
+      ],
+      "require_terms": [
+        "glacier",
+        " crevass",
+        " rope",
+        "gletscher"
       ]
     },
     {
@@ -78,19 +104,13 @@
         "matterhornparadise.ch",
         "gornergrat.ch",
         "matterhornparadise.com"
-      ]
-    },
-    {
-      "id": "weather",
-      "title": "Mountain weather forecast",
-      "query": "Zermatt mountain weather forecast",
-      "topic": "general",
-      "include_domains": [
-        "meteoblue.com",
-        "mountain-forecast.com",
-        "bergfex.com",
-        "meteoswiss.admin.ch",
-        "yr.no"
+      ],
+      "require_terms": [
+        " open",
+        " clos",
+        " operat",
+        " revision",
+        " maintenance"
       ]
     }
   ],

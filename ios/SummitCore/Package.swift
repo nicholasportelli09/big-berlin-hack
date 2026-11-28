@@ -47,7 +47,9 @@ let package = Package(
                 .product(name: "Tokenizers", package: "swift-transformers"),
             ]
         ),
-        .executableTarget(name: "summit-models", dependencies: ["SummitContract", "SummitInference", "SummitPartners"]),
+        .executableTarget(name: "summit-models", dependencies: [
+            "SummitContract", "SummitInference", "SummitPartners", "SummitTools",
+        ]),
         // Voice interfaces: speech in, speech out, online-with-offline fallback, resampling.
         .target(name: "SummitVoice", dependencies: ["SummitContract"]),
         // Speech in, offline: WhisperKit (Core ML, openai_whisper-base).

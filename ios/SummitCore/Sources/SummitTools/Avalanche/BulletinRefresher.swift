@@ -66,6 +66,34 @@ public actor BulletinRefresher {
         }
     }
 
+    /// Copies the bulletin shipped in the app into `bulletinCache` when that folder has none, an unreadable one or
+    /// an older one (a new app version installed over an old cache). The map page and the backend then read the
+    /// same files. A newer downloaded bulletin is never replaced. Returns true when files were copied.
+    @discardableResult
+    public static func installShippedBulletin(resources: SummitResources) throws -> Bool {
+        guard let cache = resources.bulletinCache else { return false }
+        let fm = FileManager.default
+        guard let shipped = published(in: resources.terrainData) else { return false }
+        if let cached = published(in: cache), cached >= shipped { return false }
+        try fm.createDirectory(at: cache, withIntermediateDirectories: true)
+        // The full bulletin last, as in `download`: it is the file that decides which copy is newest.
+        for name in [geoJSONFile, BulletinStore.zermattFile, BulletinStore.allRegionsFile] {
+            let source = resources.terrainData.appending(path: name), target = cache.appending(path: name)
+            guard fm.fileExists(atPath: source.path) else {
+                try? fm.removeItem(at: target)  // an old extract must not win over the new full file
+                continue
+            }
+            try Data(contentsOf: source).write(to: target, options: .atomic)
+        }
+        return true
+    }
+
+    private static func published(in folder: URL) -> Date? {
+        guard let data = try? Data(contentsOf: folder.appending(path: BulletinStore.allRegionsFile)),
+              let file = try? JSONDecoder().decode(CAAMLFile.self, from: data) else { return nil }
+        return state(of: file.all).published
+    }
+
     // MARK: Stored copy
 
     struct StoredState {

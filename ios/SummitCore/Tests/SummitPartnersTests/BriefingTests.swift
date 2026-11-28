@@ -56,7 +56,7 @@ struct BriefingTests {
     @Test func shippedConfigIsSound() throws {
         let config = try TripResearchConfig.load(from: BriefingFixtures.configURL)
         #expect(config.validHours == 72)
-        #expect(config.searchDepth == .basic)
+        #expect(config.searchDepth == .advanced)
         #expect((5...8).contains(config.topics.count))
         #expect(Set(config.topics.map(\.id)).count == config.topics.count)
         for topic in config.topics {
@@ -64,7 +64,7 @@ struct BriefingTests {
             #expect(Wording.violations(in: topic.title + " " + topic.query).isEmpty)
         }
         let ids = Set(config.topics.map(\.id))
-        #expect(ids.isSuperset(of: ["conditions", "huts", "hoernli-ridge", "glaciers", "lifts", "weather"]))
+        #expect(ids.isSuperset(of: ["conditions", "huts", "hoernli-ridge", "glaciers", "lifts"]))
     }
 
     @Test func oneFailingTopicKeepsTheOthers() async throws {
@@ -359,7 +359,8 @@ struct BriefingTests {
             .deletingLastPathComponent().appending(path: "Config/trip-research.json")
         let config = try TripResearchConfig.load(from: url)
         #expect(config.regionTerms?.contains("zermatt") == true)
-        #expect(config.topics.first { $0.id == "weather" }?.includeDomains?.contains("meteoswiss.admin.ch") == true)
+        #expect(!config.topics.contains { $0.id == "weather" })  // undated forecasts are not briefing material
+        #expect(config.topics.allSatisfy { $0.requireTerms?.isEmpty == false })
     }
 }
 
@@ -376,5 +377,45 @@ struct BriefingTests {
         let note = try #require(BriefingText.note(from: page, regionTerms: ["gorner"]))
         #expect(!note.snippet.lowercased().contains("subscribe") && !note.snippet.contains("]("))
         #expect(note.snippet.contains("crosses the Gorner glacier"))
+    }
+
+    func result(_ title: String, _ url: String, _ content: String) -> TavilyResult {
+        TavilyResult(title: title, url: url, content: content)
+    }
+
+    /// From the live run of 28 Nov: another site's wording for danger level 2 reads as an all-clear.
+    @Test func avalancheWordingOnlyComesFromTheSLF() throws {
+        let page = result("Snow report", "https://www.matterhornparadise.ch/en/information/snow-report",
+                          "At the top lies 40 cm of snow. 2 - moderate Mostly favourable avalanche situation. Lawinengefahr gering. Travel very steep slopes one person at a time.")
+        let note = try #require(BriefingText.note(from: page))
+        #expect(note.snippet == "At the top lies 40 cm of snow.")
+    }
+
+    @Test func theQuotedWordsMustBeAboutTheTopic() {
+        let lockers = result("Zermatt", "https://zermatt.swiss/en/news/ski-lockers-zermatt",
+                             "During the winter season, ski lockers are available at five locations.")
+        #expect(BriefingText.note(from: lockers, requireTerms: [" hut", "hütte"]) == nil)
+        let shuttle = result("Zermatt", "https://zermatt.swiss/en", "From Täsch you continue by shuttle train.")
+        #expect(BriefingText.note(from: shuttle, requireTerms: [" hut", "hütte"]) == nil)
+        let first = result("Zermatt", "https://zermatt.swiss/en/huts", "Huts above Zermatt open in July.")
+        #expect(BriefingText.note(from: first, requireTerms: [" hut"]) != nil)
+        let hut = result("Zermatt", "https://zermatt.swiss/en/huts", "The Hörnlihütte opens in July.")
+        #expect(BriefingText.note(from: hut, requireTerms: ["hut", "HÜTTE"]) != nil)
+    }
+
+    @Test func undatedPagesSayNothingAboutToday() throws {
+        let text = "Weather Zermatt; Today. Currently, 40 cm of snow lies here. The path crosses the Gorner glacier."
+        let undated = TavilyResult(title: "Zermatt", url: "https://bergfex.com/zermatt", content: text)
+        #expect(BriefingText.note(from: undated)?.snippet == "The path crosses the Gorner glacier.")
+        let dated = TavilyResult(title: "Zermatt", url: "https://bergfex.com/zermatt", content: text,
+                                 publishedDate: "2026-11-28")
+        #expect(BriefingText.note(from: dated)?.snippet.contains("Currently, 40 cm") == true)
+    }
+
+    @Test func theSameTextOnSeveralPagesIsKeptOnce() {
+        let notes = ["https://zermatt.swiss/b", "https://www.zermatt.swiss/b", "https://zermatt.ch/b"].map {
+            TripBriefing.Note(title: "Breithorn", url: $0, snippet: "The Breithorn is glaciated.", published: nil, score: nil)
+        }
+        #expect(TripBriefingBuilder.withoutRepeats(notes).map(\.url) == ["https://zermatt.swiss/b"])
     }
 }

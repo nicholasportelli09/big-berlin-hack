@@ -24,25 +24,32 @@ extension SummitApp {
 
     /// Re-runs the pre-trip research with the shipped Tavily key (only when online) and saves it in the app's
     /// files. Throws `PartnerError.missingKey` without a key, `.offline` without signal.
-    public func refreshTripBriefing(connectivity: Connectivity) async throws -> TripBriefing {
+    public func refreshTripBriefing(connectivity: Connectivity, session: URLSession = .shared) async throws
+        -> TripBriefing {
         guard let key = secrets.tavilyAPIKey, !key.isEmpty else { throw PartnerError.missingKey("TAVILY_API_KEY") }
         let config = try TripResearchConfig.load(from: assets.appending(path: "Config/trip-research.json"))
         try FileManager.default.createDirectory(at: appFiles, withIntermediateDirectories: true)
-        return try await TripBriefingBuilder(searcher: TavilyClient(apiKey: key), config: config)
+        return try await TripBriefingBuilder(searcher: TavilyClient(apiKey: key, session: session), config: config)
             .refresh(saveTo: refreshedBriefingFile, connectivity: connectivity)
     }
 
     /// The emergency report outbox: reports wait on disk and go out by SMS (Vonage, shipped keys) to the trusted
     /// contacts when there is signal. The app enqueues a report only after the user confirms sharing it, and calls
     /// `connectivity.flushOnReconnect(outbox)` once at start.
-    public func makeOutbox(connectivity: Connectivity) throws -> ReportOutbox {
+    public func makeOutbox(connectivity: Connectivity, session: URLSession = .shared) throws -> ReportOutbox {
         try FileManager.default.createDirectory(at: appFiles, withIntermediateDirectories: true)
-        let sender = try VonageSMSSender(apiKey: secrets.vonageAPIKey, apiSecret: secrets.vonageAPISecret)
+        let sender = try VonageSMSSender(apiKey: secrets.vonageAPIKey, apiSecret: secrets.vonageAPISecret,
+                                          session: session)
         return try ReportOutbox(fileURL: outboxFile, sender: sender, connectivity: connectivity)
     }
 
-    /// The user's trusted contacts (empty until they add some).
-    public func trustedContacts() -> TrustedContacts {
-        (try? TrustedContacts.load(from: contactsFile)) ?? TrustedContacts()
+    /// The user's trusted contacts (empty until they add some). Throws when the saved file cannot be read, so the
+    /// app can say so instead of showing an empty list that the next save would write over it.
+    public func trustedContacts() throws -> TrustedContacts {
+        try TrustedContacts.load(from: contactsFile)
+    }
+
+    public func saveTrustedContacts(_ contacts: TrustedContacts) throws {
+        try contacts.save(to: contactsFile)
     }
 }

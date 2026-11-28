@@ -24,11 +24,20 @@ enum BriefingText {
                                  "instagram.com", "tiktok.com", "pinterest.com", "x.com", "twitter.com",
                                  "youtube.com", "trip.com", "tripadvisor.com", "booking.com", "expedia.com"]
 
-    /// Is the result worth showing at all: about the region, not a blocked site, not raw data.
     /// Sentences that are page furniture, not information.
     static let boilerplate = ["subscribe", "sign in", "log in", "cookie", "newsletter", "book now", "all rights reserved",
-                              "javascript", "share this", "read more", "click here", "accept all", "privacy policy"]
+                              "javascript", "share this", "read more", "click here", "accept all", "privacy policy",
+                              "opens with", "select a product", "must-see", "ski passes"]
 
+    /// Avalanche danger is spoken from the SLF bulletin only: no other site's avalanche wording is quoted ("mostly
+    /// favourable avalanche situation" is how some phrase level 2, and it reads as an all-clear).
+    static let avalancheWords = ["avalanche", "lawine", "valanga", "favourable", "favorable",
+                                 "steep slope", "one person at a time"]
+
+    /// Words that only mean something with a date.
+    static let relativeTime: Set<String> = ["today", "tomorrow", "tonight", "yesterday", "currently", "now"]
+
+    /// Is the result worth showing at all: about the region, not a blocked site, not raw data.
     static func isRelevant(_ result: TavilyResult, regionTerms: [String]?, excludeTerms: [String]? = nil) -> Bool {
         let host = domain(of: result.url).lowercased()
         if blockedDomains.contains(where: { host == $0 || host.hasSuffix("." + $0) }) { return false }
@@ -54,10 +63,16 @@ enum BriefingText {
     }
 
     static func note(from result: TavilyResult, regionTerms: [String]? = nil,
-                     excludeTerms: [String]? = nil) -> TripBriefing.Note? {
+                     excludeTerms: [String]? = nil, requireTerms: [String]? = nil) -> TripBriefing.Note? {
         guard isRelevant(result, regionTerms: regionTerms, excludeTerms: excludeTerms) else { return nil }
-        let snippet = clean(stripClutter(result.content))
+        // "Today" on a page without a date can be days old (28 Nov: a forecast crawled days earlier).
+        let undated = (result.publishedDate ?? "").isEmpty
+        let snippet = clean(stripClutter(result.content), dropping: undated ? relativeTime : [])
         guard snippet.count >= 10, !domain(of: result.url).isEmpty else { return nil }  // drops leftover fragments only
+        // The quoted words themselves must be about the topic, not just the page they come from. A term with a
+        // leading space starts a word (" hut" is not in "shuttle").
+        if let required = requireTerms, !required.isEmpty,
+           !required.contains(where: { (" " + snippet.lowercased()).contains($0.lowercased()) }) { return nil }
         // The page title is stored too; it follows the same rules as the snippet (dropped when it does not).
         let title = normalise(stripClutter(result.title))
         return .init(title: isAllowed(title) ? title : "", url: result.url, snippet: snippet,
@@ -65,8 +80,11 @@ enum BriefingText {
     }
 
     /// Normalised, rule-checked, trimmed snippet ("" when nothing usable is left).
-    static func clean(_ text: String) -> String {
-        let kept = sentences(in: normalise(text)).filter(isAllowed)
+    static func clean(_ text: String, dropping words: Set<String> = []) -> String {
+        let kept = sentences(in: normalise(text)).filter { sentence in
+            isAllowed(sentence)
+                && words.isDisjoint(with: sentence.lowercased().split { !$0.isLetter }.map(String.init))
+        }
         var out = ""
         for sentence in kept {
             let candidate = out.isEmpty ? sentence : out + " " + sentence
@@ -80,7 +98,7 @@ enum BriefingText {
     static func isAllowed(_ sentence: String) -> Bool {
         let lower = sentence.lowercased()
         return Wording.violations(in: sentence).isEmpty && !allClearPhrases.contains { lower.contains($0) }
-            && !boilerplate.contains { lower.contains($0) }
+            && !(boilerplate + avalancheWords).contains { lower.contains($0) }
     }
 
     static func normalise(_ text: String) -> String {

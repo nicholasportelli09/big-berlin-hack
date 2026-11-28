@@ -173,17 +173,23 @@ public actor SummitPipeline {
 
     private func runSpecialist(_ label: RouteLabel, input: String, alone: Bool, turn: inout TurnBuilder,
                                fillReroute: (goal: String?, cameFrom: String?)? = nil) async {
+        let start = ContinuousClock.now
         guard let spec = catalog.spec(for: label), let prompt = prompts[label] else {
-            turn.fallback(Wording.notBuiltYet)
+            turn.trace(label.rawValue, "error: no specialist or prompt", start)
+            await failed(label, saying: Wording.notBuiltYet, turn: &turn)
             return
         }
-        let start = ContinuousClock.now
         let result: SpecialistRunner.Result
         do {
             result = try await runner.run(spec, systemPrompt: prompt, input: input)
         } catch {
             turn.trace(label.rawValue, "error: \(error)", start)
-            turn.fallback(Wording.didNotUnderstand)
+            // A turn the user cancelled is not a failed emergency.
+            if error is CancellationError || Task.isCancelled {
+                turn.fallback(Wording.didNotUnderstand)
+            } else {
+                await failed(label, saying: Wording.didNotUnderstand, turn: &turn)
+            }
             return
         }
         turn.trace(label.rawValue, result.raw, start)
@@ -194,12 +200,31 @@ public actor SummitPipeline {
                 await runTool(call, turn: &turn)
             }
         case .reply:
-            if alone { turn.fallback(catalog.noneReply) }
+            if label == .emergency {
+                await failed(label, saying: catalog.noneReply, turn: &turn)
+            } else if alone {
+                turn.fallback(catalog.noneReply)
+            }
         case .invalid(let reason):
             turn.trace("\(label.rawValue).check", reason, start)
-            turn.fallback(Wording.didNotUnderstand)
+            await failed(label, saying: Wording.didNotUnderstand, turn: &turn)
         }
     }
+
+    /// A specialist gave no usable call. For an emergency the screen opens anyway, with a report that states only
+    /// what is known without the model: the GPS fix, the time and the user's own words ("other", every other field
+    /// left out, so the script says "unknown"). Nothing is sent: sharing still needs the user's confirmation.
+    private func failed(_ label: RouteLabel, saying sentence: String, turn: inout TurnBuilder) async {
+        guard label == .emergency else {
+            turn.fallback(sentence)
+            return
+        }
+        turn.trace("emergency.fallback", "specialist failed, minimal report", .now)
+        await runTool(Self.minimalEmergencyReport, turn: &turn)
+    }
+
+    static let minimalEmergencyReport = ToolCall(name: "create_emergency_report",
+                                                 arguments: [JSONMember("incident_type", .string("other"))])
 
     /// `go_around` / `turn_back` without `reroute_to`: add the goal (go around) or the place the user came from
     /// (turn back), so the page can trace the new route. Only enum places are added.

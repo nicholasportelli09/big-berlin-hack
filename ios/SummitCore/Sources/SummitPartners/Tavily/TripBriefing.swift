@@ -13,16 +13,19 @@ public struct TripResearchTopic: Codable, Sendable, Equatable {
     public let topic: TavilySearchOptions.Topic
     public let timeRange: TavilySearchOptions.TimeRange?
     public let includeDomains: [String]?
+    /// A quoted snippet must contain one of these, or it is dropped (ski lockers under "huts"). nil = any.
+    public let requireTerms: [String]?
 
     public init(id: String, title: String, query: String, topic: TavilySearchOptions.Topic = .general,
-                timeRange: TavilySearchOptions.TimeRange? = nil, includeDomains: [String]? = nil) {
+                timeRange: TavilySearchOptions.TimeRange? = nil, includeDomains: [String]? = nil,
+                requireTerms: [String]? = nil) {
         self.id = id; self.title = title; self.query = query; self.topic = topic
-        self.timeRange = timeRange; self.includeDomains = includeDomains
+        self.timeRange = timeRange; self.includeDomains = includeDomains; self.requireTerms = requireTerms
     }
 
     enum CodingKeys: String, CodingKey {
         case id, title, query, topic
-        case timeRange = "time_range", includeDomains = "include_domains"
+        case timeRange = "time_range", includeDomains = "include_domains", requireTerms = "require_terms"
     }
 }
 

@@ -2,6 +2,7 @@ import Foundation
 import SummitInference
 import SummitContract
 import SummitPartners
+import SummitTools
 
 // summit-models: manage the on-device model files from the Mac.
 //
@@ -12,6 +13,7 @@ import SummitPartners
 //   swift run summit-models sha256 <file>
 //   swift run summit-models bundle llama.cpp|mlx --out <dir>   build <dir>/SummitAssets for the iPhone app
 //   swift run summit-models secrets --env <.env.local> --out <dir>/SummitAssets   API keys into the app
+//   swift run summit-models bulletin --out <dir>/SummitAssets   today's SLF avalanche bulletin into the app
 //   swift run summit-models research --env <.env.local> --out <dir>/SummitAssets  pre-trip Tavily briefing
 //
 // Options: --models <dir> (default $SUMMIT_MODELS_DIR or ~/summit-assets/models/summit),
@@ -135,12 +137,30 @@ do {
         print("wrote \(file.path): \(briefing.items.count) topics, \(briefing.items.reduce(0) { $0 + $1.notes.count }) snippets")
         for item in briefing.items { print("  \(item.title): \(item.notes.count) sources") }
         for e in briefing.errors { print("  failed \(e.id): \(e.message)") }
+    case "bulletin":
+        guard let out = option("--out") else { fail("bulletin --out <SummitAssets>") }
+        let folder = URL(fileURLWithPath: out)
+        guard FileManager.default.fileExists(atPath: folder.appending(path: AppAssets.manifestName).path) else {
+            fail("\(out) is not a SummitAssets folder (run bundle first)")
+        }
+        // Into the app's own copy only: the repo's slf_*.json are the tests' fixture and stay as they are.
+        let resources = SummitResources(root: folder, bulletinCache: folder.appending(path: "terrain/public/data"))
+        guard let refresher = BulletinRefresher(resources: resources, connectivity: FixedConnectivity(online: true)) else {
+            fail("no bulletin folder")
+        }
+        switch await refresher.refreshIfDue() {
+        case .updated(let date): print("new bulletin, published \(date.formatted(.iso8601))")
+        case .notDue(let next): print("already current, next update \(next?.formatted(.iso8601) ?? "unknown")")
+        case .unchanged: print("the SLF has nothing newer yet")
+        case let other: fail("bulletin not refreshed: \(other)")
+        }
     case "sha256":
         guard positional.count >= 2 else { fail("sha256 <file>") }
         print(try ModelDownloader.sha256(of: URL(fileURLWithPath: positional[1])))
     default:
         print("usage: summit-models status | download <engine|artifact> | import <artifact> <path> | sha256 <file>"
-              + " | bundle <engine> --out <dir> | secrets --env <file> --out <SummitAssets>")
+              + " | bundle <engine> --out <dir> | secrets --env <file> --out <SummitAssets> | bulletin --out <SummitAssets>"
+              + " | research --env <file> --out <SummitAssets>")
     }
 } catch {
     fail("\(error)")

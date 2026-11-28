@@ -43,7 +43,11 @@ public struct SummitApp: Sendable {
             ?? URL.applicationSupportDirectory.appending(path: "SummitModels", directoryHint: .isDirectory)
         let store = ModelStore(directory: writable, bundledDirectory: assets.appending(path: "models"), config: config)
         let bulletins = writable.deletingLastPathComponent().appending(path: "SummitBulletins", directoryHint: .isDirectory)
-        return SummitApp(assets: assets, resources: SummitResources(root: assets, bulletinCache: bulletins),
+        let resources = SummitResources(root: assets, bulletinCache: bulletins)
+        // The map page reads bulletins from this folder too, so both show the same one from the first launch.
+        // Not fatal: without it the backend reads the shipped copy.
+        _ = try? BulletinRefresher.installShippedBulletin(resources: resources)
+        return SummitApp(assets: assets, resources: resources,
                          config: config, store: store,
                          secrets: SummitSecrets.load(bundledFile: assets.appending(path: AppAssets.secretsName),
                                                      environment: environment),

@@ -24,16 +24,18 @@ packs) and the API keys. The phone never downloads anything.
 
 ```sh
 cd ios/SummitCore
-swift run summit-models bundle llama.cpp --out ../App          # -> ios/App/SummitAssets (APFS clones: no extra disk)
-swift run summit-models secrets --env ../../.env.local --out ../App/SummitAssets   # keys, names printed, never values
+swift run summit-models bundle llama.cpp --out ..              # -> ios/SummitAssets (APFS clones: no extra disk)
+swift run summit-models bulletin --out ../SummitAssets         # today's SLF bulletin (run after every bundle)
+swift run summit-models secrets --env ../../.env.local --out ../SummitAssets   # keys, names printed, never values
 ```
 
-In Xcode: drag `SummitAssets` into the app target as a **folder reference** (blue folder; set its Build Rules to
-"Apply Once to Folder" if Xcode shows it as a synchronized folder, so the `.mlpackage` files are copied as they are).
+`ios/SummitAssets` stays outside `ios/Summit` on purpose: that folder is a synchronized group, and Xcode would
+compile and flatten the model files in it. Copy it with a Run Script phase, like the existing "Copy the map page":
+`rsync -a --delete "${SRCROOT}/SummitAssets/" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/SummitAssets/"`.
 Then in the app:
 
 ```swift
-let summit = try SummitApp.fromBundle()                       // finds SummitAssets in the app
+let summit = try SummitCore.SummitApp.fromBundle()            // the app has its own `SummitApp`, so name the module
 let models = try summit.makeModels()                          // engine from the shipped config
 let ears = try summit.makeSpeechToText()                      // WhisperKit, primed with places.json names
 let voice = try summit.makeSpeech(connectivity: network)      // Gradium with the shipped key, Phonon offline
@@ -78,10 +80,15 @@ came from / today's SLF level 1-5, or `unknown` when the bulletin is not current
 Measured end to end on the base 2B model (llama.cpp, Mac): 1-6 s per turn; with the trained adapters the router
 picks better (the base model sent "twisted ankle, what do I do" to emergency).
 
+**A failed emergency turn still opens the emergency screen.** When the router says emergency and the specialist
+errors, answers without a call or breaks the schema, the plan is `create_emergency_report(incident_type: other)` with
+the GPS fix, the time and the user's own words; nothing is guessed and nothing is sent. A router failure is not
+covered: there is no label to act on, so the SOS button stays the way in.
+
 ## Online extras: Tavily briefing and Vonage sharing (only with signal)
 
 ```sh
-swift run summit-models research --env ../../.env.local --out ../App/SummitAssets   # pre-trip briefing into the app
+swift run summit-models research --env ../../.env.local --out ../SummitAssets   # pre-trip briefing into the app
 ```
 
 ```swift
@@ -94,10 +101,13 @@ net.start(); net.flushOnReconnect(outbox)                             // sends w
 ```
 
 `net` is one `NetworkConnectivity` (NWPathMonitor). Tested live once (28 Nov): Tavily search parsed; one Vonage SMS
-delivered (status 0). The briefing is pre-trip context (huts, lifts, snow report, closures) with source links, not
+accepted (status 0 means Vonage took it; arrival on the phone was not confirmed). The briefing is pre-trip context (huts, lifts, snow report, closures) with source links, not
 current conditions: web search cannot give today's crevasse or weather state (MeteoSwiss pages are interactive),
 and avalanche danger stays the SLF bulletin. A first live run returned forecasts for Texas and stock-photo pages;
-the region / exclude terms, blocked sites and boilerplate filters now drop those.
+the region / exclude terms, blocked sites and boilerplate filters now drop those. A second one (28 Nov, 22:05) added:
+no avalanche wording from other sites, no "today" / "currently" from undated pages, snippets must be about the topic
+(`require_terms`), repeats once, and no weather topic (its forecasts were undated and days old). Often little is left
+(7 snippets on 28 Nov, huts empty): an empty topic is better than a wrong one.
 
 ## Two inference engines, one interface
 

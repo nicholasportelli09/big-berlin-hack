@@ -63,10 +63,11 @@ public struct TripBriefingBuilder: Sendable {
             switch outcome {
             case .success(let results)?:
                 items.append(.init(id: topic.id, title: topic.title, query: topic.query,
-                                   notes: results.compactMap {
+                                   notes: Self.withoutRepeats(results.compactMap {
                                        BriefingText.note(from: $0, regionTerms: config.regionTerms,
-                                                         excludeTerms: config.excludeTerms)
-                                   }))
+                                                         excludeTerms: config.excludeTerms,
+                                                         requireTerms: topic.requireTerms)
+                                   })))
             case .failure(let error)?:
                 failures.append(error)
                 errors.append(.init(id: topic.id, message: BriefingText.message(for: error)))
@@ -78,6 +79,12 @@ public struct TripBriefingBuilder: Sendable {
                                     validHours: min(config.validHours, TripBriefing.maxValidHours),
                                     items: items, errors: errors)
         return (briefing, failures)
+    }
+
+    /// The same text on several pages (zermatt.ch, zermatt.swiss, www.zermatt.swiss) is kept once.
+    static func withoutRepeats(_ notes: [TripBriefing.Note]) -> [TripBriefing.Note] {
+        var seen = Set<String>()
+        return notes.filter { seen.insert($0.snippet.lowercased()).inserted }
     }
 
     /// A rejected key stays `.missingKey` (and no signal `.offline`) so the app can say what to fix.
