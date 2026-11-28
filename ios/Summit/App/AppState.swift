@@ -63,7 +63,9 @@ final class AppState: ObservableObject {
     /// Set by the camera screen while the system camera is up, so "take the photo" can be said.
     var shutter: (() -> Void)?
     /// Swap in the on-device pipeline here once the models are in the app.
-    var pipeline: CommandPipeline = ScriptedPipeline()
+    var pipeline: CommandPipeline = CorePipeline.make()
+    /// The destination of the last traced route: the camera check routes around a hazard towards it.
+    var lastRouteGoal: String?
 
     init() {
         bridge.state = self
@@ -77,6 +79,7 @@ final class AppState: ObservableObject {
         motion.onOrientation = { [weak self] heading, pitch, roll in
             Task { @MainActor in self?.bridge.ui("orient(o)", ["o": ["heading": heading, "pitch": pitch, "roll": roll]]) }
         }
+        autoRunIfRequested()
     }
 
     var firstPerson: Bool { view.mode == "first_person" }
@@ -91,7 +94,9 @@ final class AppState: ObservableObject {
         transcript = ""
         voice = .listening
         // The scripted stand-in says something that fits the screen it is on.
-        (pipeline as? ScriptedPipeline)?.screen = emergency != nil ? "emergency" : cameraOpen ? "camera" : "map"
+        let screen = emergency != nil ? "emergency" : cameraOpen ? "camera" : "map"
+        (pipeline as? ScriptedPipeline)?.screen = screen
+        (pipeline as? CorePipeline)?.screen = screen
         pipeline.startListening { [weak self] text, level in
             Task { @MainActor in
                 self?.transcript = text
@@ -117,6 +122,7 @@ final class AppState: ObservableObject {
     func run(_ turn: Turn) async {
         var last: ToolResult?
         for call in turn.calls {
+            if call.name == "trace_route", let to = call.arguments["to"] as? String { lastRouteGoal = to }
             // The page replays its search before it answers a trace_route (not with reduced motion).
             if call.name == "trace_route" && !UIAccessibility.isReduceMotionEnabled {
                 detent = .peek
@@ -125,6 +131,18 @@ final class AppState: ObservableObject {
             }
             last = await bridge.apply(call)
             searching = false
+        }
+        // The backend's own answer (bulletin, knowledge, report, fixed sentence) is shown and said instead of the
+        // page's sentence; the page still draws.
+        if let sentence = turn.sentence, !sentence.isEmpty {
+            said = turn.transcript
+            isHint = false
+            answer = last?.show ?? sentence
+            speaking = true
+            speaker.say(sentence)
+            let keepsSheet = ["get_avalanche_forecast", "trace_route", "show_route", "set_layer", "ui_action"]
+            if let name = turn.calls.last?.name, !keepsSheet.contains(name) { detent = .peek }
+            return
         }
         guard let result = last else { return }
         let isAction = turn.calls.last?.name == "ui_action"
@@ -315,6 +333,7 @@ final class AppState: ObservableObject {
         self.photo = photo
         hazard = nil
         assessing = true
+        if let core = pipeline as? CorePipeline { core.goal = navTo.isEmpty ? lastRouteGoal : navTo }
         Task {
             let turn = await pipeline.assess(photo: photo)
             await run(turn)

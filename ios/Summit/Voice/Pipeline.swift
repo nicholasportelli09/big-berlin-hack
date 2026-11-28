@@ -8,6 +8,8 @@ import UIKit
 struct Turn {
     var transcript: String
     var calls: [ToolCall]
+    /// The backend's answer (SummitPipeline), said instead of the page's own sentence; nil: the page answers.
+    var sentence: String? = nil
 }
 
 protocol CommandPipeline: AnyObject {

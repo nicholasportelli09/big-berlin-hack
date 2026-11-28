@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A1B2C3D4E5F6000000000022 /* SummitCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6000000000021 /* SummitCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F6000000000001 /* Summit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Summit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B2C3D4E5F6000000000022 /* SummitCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -66,6 +71,7 @@
 			);
 			name = Summit;
 			packageProductDependencies = (
+				A1B2C3D4E5F6000000000021 /* SummitCore */,
 			);
 			productName = Summit;
 			productReference = A1B2C3D4E5F6000000000001 /* Summit.app */;
@@ -95,6 +101,9 @@
 			);
 			mainGroup = A1B2C3D4E5F6000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1B2C3D4E5F6000000000020 /* XCLocalSwiftPackageReference "SummitCore" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A1B2C3D4E5F6000000000005 /* Products */;
 			projectDirPath = "";
@@ -133,7 +142,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The map is the web page built from terrain/. Copy it into the app as the folder \"web\".\nSRC=\"${SRCROOT}/../terrain/dist\"\nif [ ! -f \"$SRC/index.html\" ]; then\n  echo \"error: terrain/dist is missing. Run: cd terrain && npm install && npm run build\"\n  exit 1\nfi\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nmkdir -p \"$DST\"\nrsync -a --delete --exclude simulator.html \"$SRC/\" \"$DST/\"\n";
+			shellScript = "# The map is the web page built from terrain/. Copy it into the app as the folder \"web\".\nSRC=\"${SRCROOT}/../terrain/dist\"\nif [ ! -f \"$SRC/index.html\" ]; then\n  echo \"error: terrain/dist is missing. Run: cd terrain && npm install && npm run build\"\n  exit 1\nfi\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nmkdir -p \"$DST\"\nrsync -a --delete --exclude simulator.html \"$SRC/\" \"$DST/\"\n# SummitCore's data (local branch): shared/, terrain data, knowledge packs, the model config; the models\n# themselves are read from the app container (Documents/SummitCoreModels).\nREPO=\"${SRCROOT}/..\"\nASSETS=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/SummitAssets\"\nmkdir -p \"$ASSETS/Config\" \"$ASSETS/terrain/public\" \"$ASSETS/data\"\nrsync -a --delete \"$REPO/shared/\" \"$ASSETS/shared/\"\nrsync -a --delete \"$REPO/terrain/public/data/\" \"$ASSETS/terrain/public/data/\"\nif [ -d \"$REPO/data/content\" ]; then rsync -a --delete \"$REPO/data/content/\" \"$ASSETS/data/content/\"; fi\ncp \"${SRCROOT}/SummitAppConfig/summit-models.json\" \"$ASSETS/Config/summit-models.json\"\ncp \"${SRCROOT}/SummitAppConfig/assets-manifest.json\" \"$ASSETS/assets-manifest.json\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -155,7 +164,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = dwarf;
@@ -174,7 +183,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -196,6 +205,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Summit looks at a photo of the ground ahead for possible hazards. The photo stays on this phone.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Summit shows your position on the map and puts it in the emergency report. It stays on this phone.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Summit listens while you hold the talk button. Speech is understood on this phone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Summit turns what you say into a command on this phone, without sending it anywhere.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
@@ -225,6 +235,7 @@
 				INFOPLIST_KEY_NSCameraUsageDescription = "Summit looks at a photo of the ground ahead for possible hazards. The photo stays on this phone.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Summit shows your position on the map and puts it in the emergency report. It stays on this phone.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Summit listens while you hold the talk button. Speech is understood on this phone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Summit turns what you say into a command on this phone, without sending it anywhere.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UIRequiresFullScreen = YES;
@@ -263,6 +274,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A1B2C3D4E5F6000000000020 /* XCLocalSwiftPackageReference "SummitCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = SummitCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1B2C3D4E5F6000000000021 /* SummitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4E5F6000000000020 /* XCLocalSwiftPackageReference "SummitCore" */;
+			productName = SummitCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A1B2C3D4E5F6000000000010 /* Project object */;
 }

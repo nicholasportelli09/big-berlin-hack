@@ -1,0 +1,15 @@
+{
+ "engine": "llama.cpp",
+ "built_at": "2026-11-28T22:20:00Z",
+ "artifacts": [
+  "qwen3.5-2b-mlx-6bit-text",
+  "qwen3.5-0.8b-mlx-4bit",
+  "router-adapter-mlx",
+  "controller-adapter-mlx",
+  "emergency-adapter-mlx",
+  "knowledge-adapter-mlx",
+  "vision-adapter-mlx"
+ ],
+ "skipped_adapters": [],
+ "bytes": 0
+}
