@@ -268,8 +268,21 @@ export class Summit {
     if (!this.planner) this.planner = new Planner(this.geo);
     const marked = avoid_marked_hazards ? this.hazards : [];
     const hazards = [...marked, ...avoids.map((p) => ({ x: p.x, z: p.z, radius: AVOID_RADIUS }))];
-    const opts = this.routeOptions(a, b, max_slope_deg, hazards, vias);
+    const searches = []; // what the planner did, for the live view
+    const opts = this.routeOptions(a, b, max_slope_deg, hazards, vias, searches);
     this.ui?.busy?.(null);
+    // Show the search itself before its result: the map turns to the ground in question, then the planner's own
+    // steps are replayed on it (src/search.js). Skipped with reduced motion.
+    if (this.search && searches.length && !this.reduced?.()) {
+      const box = new THREE.Box3();
+      for (const p of [a, b, ...vias]) box.expandByPoint(new THREE.Vector3(p.x, this.geo.heightAt(p.x, p.z), p.z));
+      for (const o of opts) for (let k = 0; k < o.points.length; k += 8) box.expandByPoint(new THREE.Vector3(o.points[k].x, o.points[k].y, o.points[k].z));
+      this.markers.removeRoute('route');
+      for (let i = 0; i < 3; i++) this.markers.removeRoute(`trace${i}`);
+      if (!this.director.looking && !this.director.fp) this.director.fitBox(box);
+      const args = { to, ...(from !== 'my_position' && { from }), ...(list(via).length && { via }), ...(list(avoid).length && { avoid }), ...(avoid_marked_hazards && { avoid_marked_hazards }), ...(max_slope_deg && { max_slope_deg }) };
+      await this.search.play(searches, this.planner, { call: `trace_route ${JSON.stringify(args)}`, found: opts.length });
+    }
     const names = (ps) => ps.map((p) => theName(p)).join(' and ');
     const viaTxt = vias.length ? ` through ${names(vias)}` : '';
     const limitTxt = max_slope_deg ? ` under ${max_slope_deg} degrees` : '';
@@ -292,24 +305,24 @@ export class Summit {
   }
 
   // Up to three distinct lines: most direct, gentlest (<= 30 or 35 deg), and an alternative pushed away from the first.
-  routeOptions(a, b, limit, hazards, vias = []) {
+  routeOptions(a, b, limit, hazards, vias = [], trace = null) {
     const P = this.planner;
     const stops = [a, ...vias, b];
-    const plan = (o) => planVia(P, stops, o);
+    const plan = (o, label) => planVia(P, stops, { ...o, trace, label });
     const out = [];
     const add = (res, label, why) => {
       if (!res) return;
       if (out.some((o) => overlap(P, res, o) > 0.75)) return;
       out.push({ ...res, label, why, zone_m: this.zoneMetres(res) });
     };
-    const direct = plan({ maxSlopeDeg: limit ?? 45, hazards }) || (limit ? null : plan({ hazards }));
+    const direct = plan({ maxSlopeDeg: limit ?? 45, hazards }, 'Most direct') || (limit ? null : plan({ hazards }, 'Most direct, any slope'));
     add(direct, 'Most direct', limit ? `under ${limit}°` : 'shortest time');
     for (const g of [30, 35]) {
       if (limit && limit <= g) break;
-      const gentle = plan({ maxSlopeDeg: g, hazards });
+      const gentle = plan({ maxSlopeDeg: g, hazards }, 'Gentlest');
       if (gentle) { add(gentle, 'Gentlest', `under ${g}°`); break; }
     }
-    if (direct) add(plan({ maxSlopeDeg: limit ?? 45, hazards, avoidCells: corridor(P, direct.cells, 8) }), 'Alternative', 'a different line');
+    if (direct) add(plan({ maxSlopeDeg: limit ?? 45, hazards, avoidCells: corridor(P, direct.cells, 8) }, 'Alternative'), 'Alternative', 'a different line');
     return out;
   }
 

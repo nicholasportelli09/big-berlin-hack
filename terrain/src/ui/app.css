@@ -397,7 +397,10 @@ body::before { display: none; }
 #sos { width: 56px; height: 56px; border-radius: var(--r-m); border: 0; font: 600 14px/1 var(--sans); letter-spacing: 0.1em; box-shadow: 0 6px 18px rgba(226, 35, 26, 0.35); }
 
 /* compass, right rail */
-#compass { width: 52px; height: 52px; top: calc(var(--sat) + 74px); right: 14px; }
+#compass { width: var(--tap); height: var(--tap); top: calc(var(--sat) + 74px); right: 14px; padding: 0; }
+/* The dial fills the button exactly, so ring, north mark and number share one centre. */
+#compass svg { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+#compass .brg { display: block; width: 100%; text-align: center; padding-left: 0.5ch; }
 #compass .brg { font: 400 11px/1 var(--mono); color: var(--fg); text-shadow: none; }
 #rail { right: 14px; gap: 10px; bottom: calc(var(--base) + var(--peek, 84px) + 12px); }
 #rail > button { width: var(--tap); height: var(--tap); border-radius: 50%; }
@@ -466,7 +469,7 @@ body[data-voice="listening"] #talk { background: var(--accent); color: #fff; }
 #hc-back { background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--glass-edge); color: #fff; }
 
 /* map-only mode (?chrome=0): the SwiftUI app draws every control; the page is just the map */
-body.bare > :not(#map):not(script) { display: none !important; }
+body.bare > :not(#map):not(#search):not(script) { display: none !important; }
 
 /* The talk button stays on the emergency and camera screens, so they can be worked by voice alone. */
 body[data-mode="emergency"] #dock, body[data-mode="camera"] #dock { z-index: 80; top: calc(var(--sat) + 78px); bottom: auto; left: auto; right: 14px; width: var(--tap); height: var(--tap); padding: 0; display: block; }
@@ -490,3 +493,19 @@ body[data-mode="emergency"] #listen, body[data-mode="camera"] #listen { z-index:
 .btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .route .no { border: 1.5px solid rgba(10, 10, 11, 0.8); }
 .known-sw { display: inline-block; width: 22px; height: 6px; border-radius: 3px; margin-right: 8px; vertical-align: middle; border: 1px solid rgba(10, 10, 11, 0.7); }
+
+/* The route search readout (src/search.js): what the planner is doing, while it does it. Part of the map, so it
+   also shows in map-only mode. It takes no touches. */
+#search { position: fixed; z-index: 30; left: 14px; right: 84px; max-width: 330px; padding: 10px 12px 11px; border-radius: 14px; background: rgba(10, 12, 14, 0.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(76, 201, 255, 0.35); color: #e8f4fa; font: 400 10.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.01em; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity 0.25s, transform 0.25s; }
+#search.on { opacity: 1; transform: none; }
+#search .h { color: #4cc9ff; font-weight: 600; letter-spacing: 0.06em; }
+#search .call { color: #9fb4c0; margin: 2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#search .row { display: flex; flex-direction: column; margin-top: 3px; }
+#search .row b { font-weight: 600; color: #fff; }
+#search .row span { color: #b9cbd5; font-variant-numeric: tabular-nums; }
+#search .row.ok b::after { content: "  ✓"; color: #7df9c1; }
+#search .row.no b::after { content: "  ✕"; color: #ff6b5e; }
+#search .row.sum { color: #7df9c1; margin-top: 6px; }
+#search .bar { height: 3px; margin-top: 8px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+#search .bar i { display: block; height: 100%; width: 0; background: #4cc9ff; }
+@media (prefers-reduced-motion: reduce) { #search { transition: none; } }

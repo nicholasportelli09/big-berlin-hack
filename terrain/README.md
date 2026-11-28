@@ -130,6 +130,31 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 - Checked in headless Chromium only: about 1.4 million triangles in look-around (0.56 million without), no
   texture growth over repeated use. **Not measured on an iPhone.**
 
+## Standing on the ground: horizon, real ground, lines (28 Nov, evening)
+
+- **Horizon** (`src/horizon.js`, data in `public/data/horizon/`): 100 x 100 km of coarse terrain around the map, a
+  200 m mesh in 25 pieces with the earth's curvature and blue haze, so a ground view ends in the real skyline. It
+  is cut out under the map. `?horizon=0` switches it off. About 490,000 triangles before culling.
+- **Photographed ground** (`src/ground.js`, data in `public/data/ground/`, Poly Haven CC0): within 300 m the ground
+  takes its detail from four real materials (grass, scree, rock, snow) and their normal maps, on the **whole** map,
+  not only the detail tiles. The aerial photo picks the material (green = grass, steep = rock, bright and grey =
+  snow, else scree) and keeps the colour. It is generated detail: the kind of ground, not the real stones.
+  `?ground=0` switches it off. Fetched the first time the view comes down to the ground.
+- **Contour lines** fade out in look-around and first person (they are a map's lines, not the ground's).
+- **Resolution**: a still picture is drawn at the screen's full pixel ratio (up to 3), look-around at 2, a moving
+  map at 1.5 as before.
+- **Route lines** sit on the ground as drawn: a point every 6 m, 1 m above a detail tile or 2.5 m above the 10 m
+  map's own 30 m triangles (`geo.meshAt`), instead of 9 m up. They draw from start to finish in 1.4 to 3.2 s.
+
+## The route search, live (`src/search.js`)
+
+`trace_route` shows how it is worked out before it shows the result: the planner's own A* searches (one per
+candidate line: most direct, gentlest, alternative) are replayed on the map in the order the cells were examined.
+Ground it reached lights up behind a bright front, ground it met and had to leave out (too steep, a marked hazard)
+turns red, and a small readout shows the tool call, the slope limit, cells examined and ruled out, and each line's
+length and climb. Nothing in it is made up; it is the real search slowed to about 2.5 s. The tool result arrives
+after it. Reduced motion or `?search=0` skips it. It shows in map-only mode too (the page draws it).
+
 ## Honesty
 
 Nothing the page shows or says contains "safe". The avalanche level and its SLF issue time are on screen at all

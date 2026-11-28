@@ -1,6 +1,7 @@
 // Terrain mesh + one shader that blends the base map (satellite / topo) with the overlays.
 import * as THREE from 'three';
 import { buildAvalancheTextures } from './avalanche.js';
+import { emptyStack } from './ground.js';
 
 const loader = new THREE.TextureLoader();
 
@@ -94,12 +95,18 @@ export const vertexShader = /* glsl */ `
 // Textures are sampled and written as raw sRGB values (no colour-space chunks), which keeps the photo colours.
 export const fragmentShader = /* glsl */ `
   uniform sampler2D uSat, uTopo, uSlope, uTrails, uSki, uAval, uAvalCore, uRelief;
-  uniform float uTopoMix, uSlopeOp, uRoutesOp, uAvalOp, uContourOp;
+  uniform float uTopoMix, uSlopeOp, uRoutesOp, uAvalOp, uContourOp, uStanding;
   uniform vec2 uSweepC;
   uniform float uSlopeR, uRoutesR, uAvalR, uRingR, uRingOp;
   uniform vec3 uSun;
   uniform vec3 uFog;
   uniform float uFogNear, uFogFar;
+  uniform sampler2DArray uMatD, uMatN; // photographed ground, four layers: grass, scree, rock, snow (src/ground.js)
+  uniform vec3 uMatMean[4];          // each layer's average colour
+  uniform float uMatOn;
+  uniform sampler2D uSearch;         // the route search being replayed (src/search.js): rg = when a cell was examined, b = ruled out
+  uniform float uSearchT, uSearchOp;
+  uniform vec3 uSearchCol;
   varying vec2 vUv;
   varying float vDist;
   varying float vElev;
@@ -108,6 +115,7 @@ export const fragmentShader = /* glsl */ `
     uniform sampler2D uPhoto, uRel;  // the tile's 0.5 m photo; rgb = 2 m surface normal, a = baked ambient occlusion
     uniform vec4 uPhotoST;           // scale and offset into the photo (a quarter tile for the 0.24 m photos)
     uniform float uPosts;
+    uniform vec4 uTile;
     varying vec2 vG;
   #else
     uniform sampler2D uHoleMask;     // one texel per detail tile: 1 where that tile is drawn instead of this mesh
@@ -154,6 +162,17 @@ export const fragmentShader = /* glsl */ `
       vec2 puv = vG * uPhotoST.xy + uPhotoST.zw;
       vec3 sat = texture2D(uPhoto, puv, -0.5).rgb;
       sat += (sat - texture2D(uPhoto, puv, 2.0).rgb) * 0.3;
+      vec2 gxz = vG * uTile.z * uTile.w; // metres inside the tile: keeps the grain exact, and its repeats seamless
+      float slopeDeg = degrees(acos(clamp(n.y, 0.0, 1.0)));
+      // On walls the photo, taken from above, is smeared into vertical streaks. There it gives way to its own
+      // blur, and photographed rock laid on from the side (east-west and north-south faces each from their own).
+      float wall = smoothstep(50.0, 68.0, slopeDeg) * (1.0 - uTopoMix) * uMatOn;
+      if (wall > 0.0) {
+        sat = mix(sat, texture2D(uPhoto, puv, 3.5).rgb, wall * 0.6);
+        vec2 side = abs(n.xz) / max(abs(n.x) + abs(n.z), 1e-3);
+        vec3 rock = (texture(uMatD, vec3(vec2(gxz.y, vElev) / 20.0, 2.0)).rgb * side.x + texture(uMatD, vec3(vec2(gxz.x, vElev) / 20.0, 2.0)).rgb * side.y) / uMatMean[2];
+        sat *= mix(vec3(1.0), rock, wall * 0.85);
+      }
     #else
       // Where a detail tile is drawn this mesh steps aside, except for a 4 m rim that closes the seam.
       if (uHoleOn > 0.5) {
@@ -167,6 +186,8 @@ export const fragmentShader = /* glsl */ `
       // Unsharp mask from the mip chain: the photo minus a blurred copy of itself, added back.
       vec3 sat = texture2D(uSat, vUv, -0.5).rgb;
       sat += (sat - texture2D(uSat, vUv, 2.0).rgb) * 0.55;
+      vec2 gxz = vXZ;
+      float slopeDeg = degrees(acos(clamp(n.y, 0.0, 1.0)));
     #endif
     vec3 topo = texture2D(uTopo, vUv, -0.5).rgb;
     vec3 col = mix(sat, topo, uTopoMix);
@@ -183,21 +204,66 @@ export const fragmentShader = /* glsl */ `
     #endif
     col = clamp(col, 0.0, 1.0);
 
+    // The aerial photo ends at 0.25 m a pixel on the detail tiles and 4.5 m elsewhere; seen from the ground that is
+    // a blur. So within about 300 m the ground takes its detail from photographed materials instead (src/ground.js),
+    // on the whole map: grass where the photo is green, rock on steep ground, scree on the rest, snow where it is
+    // white. The aerial photo still decides the colour, so it stays this place and not a generic meadow.
+    float close = (1.0 - smoothstep(140.0, 340.0, vDist)) * (1.0 - uTopoMix);
     #ifdef DETAIL
-      // Right at the feet even the 0.25 m photo runs out. Grain in five sizes, from stones to grit; each size fades
-      // out by itself where it would be smaller than a pixel, so it never shimmers.
+      // Between there and 400 m: grain in five sizes, each fading out where it would be smaller than a pixel.
       if (vDist < 400.0 && uTopoMix < 0.99) {
         float g = fgrain(vXZ * 0.4) * 0.16 + fgrain(vXZ * 1.6) * 0.26 + fgrain(vXZ * 6.0) * 0.36 + fgrain(vXZ * 24.0) * 0.38 + fgrain(vXZ * 80.0) * 0.3;
-        col *= 1.0 + g * 0.34 * (1.0 - uTopoMix);
+        col *= 1.0 + g * 0.34 * (1.0 - uTopoMix) * (1.0 - 0.8 * close);
       }
     #else
       // Close up the 4.5 m photo turns to mush: a little grain keeps the ground reading as ground.
       float nearK = (1.0 - smoothstep(80.0, 800.0, vDist)) * (1.0 - uTopoMix);
       if (nearK > 0.0) {
         float g = grain(vXZ * 0.8) * 0.5 + grain(vXZ * 0.19) * 0.32 + grain(vXZ * 0.045) * 0.18;
-        col *= 1.0 + (g - 0.5) * 0.34 * nearK;
+        col *= 1.0 + (g - 0.5) * 0.34 * nearK * (1.0 - 0.6 * close);
       }
     #endif
+    if (close > 0.0 && uMatOn > 0.5) {
+      float lum = dot(sat, vec3(0.299, 0.587, 0.114));
+      float chroma = max(sat.r, max(sat.g, sat.b)) - min(sat.r, min(sat.g, sat.b));
+      float snowW = smoothstep(0.62, 0.8, lum) * (1.0 - smoothstep(0.08, 0.2, chroma));
+      float grassW = smoothstep(0.015, 0.07, sat.g - max(sat.r, sat.b));
+      float rockW = smoothstep(35.0, 50.0, slopeDeg);
+      float still = smoothstep(0.05, 0.14, lum + slopeDeg * 0.02); // dark and level: a lake, which has no stones
+      // How much of each: rock on steep ground, grass where the photo is green, scree on the rest, snow over all.
+      vec4 w = vec4(grassW * (1.0 - rockW), (1.0 - grassW) * (1.0 - rockW), rockW, 0.0);
+      w = mix(w, vec4(0.0, 0.0, 0.0, 1.0), snowW);
+      // Each material three times: at its real size (the photos are about 2.5 m across) for the ground at your
+      // feet, five times larger, and twenty times larger for the slope across the way. Two of the three are read
+      // at any one distance; the middle one is always there, which also hides the repeat.
+      bool nearBy = vDist < 45.0;
+      vec2 u2 = gxz / 12.5;
+      vec2 uo = nearBy ? gxz / 2.5 : gxz / 50.0;
+      float ko = nearBy ? 0.75 * (1.0 - smoothstep(8.0, 45.0, vDist)) : 0.6 * smoothstep(45.0, 150.0, vDist);
+      vec3 det = vec3(0.0);
+      vec3 own = vec3(0.0);
+      vec2 bump = vec2(0.0);
+      for (int i = 0; i < 4; i++) {
+        if (w[i] < 0.02) continue;
+        float layer = float(i);
+        vec3 m = mix(texture(uMatD, vec3(u2, layer)).rgb, texture(uMatD, vec3(uo, layer)).rgb, ko);
+        det += w[i] * m / uMatMean[i];
+        own += w[i] * m;
+        bump += w[i] * (texture(uMatN, vec3(nearBy ? uo : u2, layer)).xy * 2.0 - 1.0);
+      }
+      float wsum = max(w.x + w.y + w.z + w.w, 1e-3); // (layers under 2 % were skipped)
+      det /= wsum; own /= wsum; bump /= wsum;
+      float k = close * still;
+      // The aerial photo keeps the overall colour; the material gives its detail, and a part of its own colour.
+      float colLum = dot(col, vec3(0.299, 0.587, 0.114));
+      vec3 tinted = col * det;
+      vec3 real = own * (colLum / max(dot(own, vec3(0.299, 0.587, 0.114)), 0.05));
+      col = mix(col, mix(tinted, real, 0.4), k);
+      // Light it with the material's own relief (image up is north, so green points north: against +z).
+      vec3 n2 = normalize(n + vec3(bump.x, 0.0, -bump.y) * 0.9);
+      col *= 1.0 + clamp((max(dot(n2, normalize(uSun)), 0.0) - lambert) * 1.1, -0.35, 0.35) * k;
+      col = clamp(col, 0.0, 1.0);
+    }
 
     vec4 aval = texture2D(uAval, vUv);
     float ra = reveal(uAvalR, sd);
@@ -209,10 +275,23 @@ export const fragmentShader = /* glsl */ `
     col = over(col, texture2D(uTrails, vUv), uRoutesOp * rr);
     col = over(col, texture2D(uSki, vUv), uRoutesOp * rr);
 
+    // The route search, replayed: ground the planner has examined lights up behind a bright front; ground it met
+    // and had to leave out (too steep, or a marked hazard) turns red.
+    if (uSearchOp > 0.0) {
+      vec4 sv = texture2D(uSearch, vUv);
+      float t = (sv.r * 255.0 * 256.0 + sv.g * 255.0) / 65535.0;
+      float seen = step(0.5, sv.a) * step(t, uSearchT);
+      float front = seen * (1.0 - smoothstep(0.0, 0.06, uSearchT - t));
+      vec3 tint = mix(uSearchCol, vec3(1.0, 0.23, 0.19), step(0.5, sv.b));
+      col = mix(col, tint, seen * mix(0.2, 0.42, step(0.5, sv.b)) * uSearchOp);
+      col += tint * front * 0.8 * uSearchOp;
+    }
+
     // Contours: 100 m lines, heavier 500 m index lines. The topo map has its own, so they fade with it.
     // 20 m lines join in close up.
     float c = max(max(contour(100.0, 0.45) * 0.5, contour(500.0, 0.8) * 0.9), contour(20.0, 0.35) * 0.22);
-    col = mix(col, vec3(0.03, 0.05, 0.07), c * uContourOp * (1.0 - 0.8 * uTopoMix) * 0.6);
+    // They are a map's lines: standing on the ground (look-around, first person) they would be stripes on the slopes.
+    col = mix(col, vec3(0.03, 0.05, 0.07), c * uContourOp * (1.0 - 0.8 * uTopoMix) * 0.6 * (1.0 - uStanding));
 
     // The sweep's leading edge: a thin white ring, about two pixels wide at any zoom.
     float ring = 1.0 - smoothstep(0.7, 2.0, abs(sd - uRingR) / max(fwidth(sd), 1e-3));
@@ -225,6 +304,7 @@ export const fragmentShader = /* glsl */ `
 `;
 
 export function buildTerrainMesh(geo, stride = 2) {
+  geo.meshStride = stride; // geo.meshAt() answers for this mesh
   const W = Math.floor((geo.w - 1) / stride) + 1;
   const H = Math.floor((geo.hgt - 1) / stride) + 1;
   const pos = new Float32Array(W * H * 3);
@@ -267,11 +347,14 @@ export function buildTerrainMesh(geo, stride = 2) {
     uSki: { value: EMPTY }, uAval: { value: EMPTY }, uAvalCore: { value: EMPTY }, uRelief: { value: buildReliefTexture(geo) },
     uTopoMix: { value: 0 }, uSlopeOp: { value: 0 }, uRoutesOp: { value: 0 }, uAvalOp: { value: 0 }, uContourOp: { value: 0 },
     uSweepC: { value: new THREE.Vector2() }, uSlopeR: { value: 1e6 }, uRoutesR: { value: 1e6 }, uAvalR: { value: 1e6 },
-    uRingR: { value: 0 }, uRingOp: { value: 0 },
+    uRingR: { value: 0 }, uRingOp: { value: 0 }, uStanding: { value: 0 },
     uSun: { value: new THREE.Vector3(-0.55, 0.62, -0.45) },
     uFog: { value: new THREE.Color(0xccdef0) },
     uFogNear: { value: 12000 }, uFogFar: { value: 46000 },
     uHoleMask: { value: EMPTY }, uHoleBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uHoleOn: { value: 0 },
+    uMatD: { value: emptyStack() }, uMatN: { value: emptyStack() }, uMatOn: { value: 0 },
+    uMatMean: { value: [new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)] },
+    uSearch: { value: EMPTY }, uSearchT: { value: 0 }, uSearchOp: { value: 0 }, uSearchCol: { value: new THREE.Color(0x4cc9ff) },
   };
   const mat = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader });
   const mesh = new THREE.Mesh(g, mat);
@@ -361,6 +444,7 @@ export class Layers {
     step(this.u.uRoutesOp, this.target.routes);
     step(this.u.uAvalOp, this.target.avalanche);
     step(this.u.uContourOp, this.target.contours);
+    step(this.u.uStanding, this.standing ? 1 : 0);
     if (this.sweep) {
       const sw = this.sweep;
       sw.t = Math.min(1, sw.t + dt / 2.6);

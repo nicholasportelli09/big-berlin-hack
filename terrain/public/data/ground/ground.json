@@ -1,0 +1,47 @@
+{
+ "attribution": "Poly Haven (polyhaven.com), CC0",
+ "size": 1024,
+ "normal_size": 512,
+ "materials": [
+  {
+   "name": "grass",
+   "source": "leafy_grass",
+   "page": "https://polyhaven.com/a/leafy_grass",
+   "mean": [
+    0.5919,
+    0.515,
+    0.3499
+   ]
+  },
+  {
+   "name": "scree",
+   "source": "rocks_ground_05",
+   "page": "https://polyhaven.com/a/rocks_ground_05",
+   "mean": [
+    0.4932,
+    0.4549,
+    0.4155
+   ]
+  },
+  {
+   "name": "rock",
+   "source": "rock_face_03",
+   "page": "https://polyhaven.com/a/rock_face_03",
+   "mean": [
+    0.5133,
+    0.4118,
+    0.3156
+   ]
+  },
+  {
+   "name": "snow",
+   "source": "snow_02",
+   "page": "https://polyhaven.com/a/snow_02",
+   "mean": [
+    0.6477,
+    0.6473,
+    0.6555
+   ]
+  }
+ ]
+}
