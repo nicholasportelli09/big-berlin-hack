@@ -27,7 +27,7 @@ path patterns, and `tiles: [{ id, bbox_lv95: [e0,n0,e1,n1], hi }]`. Tile id = `<
 | `photo/{id}.ktx2` | SWISSIMAGE, 2048 x 2048, covers the tile edge to edge, north up. KTX2 Basis ETC1S, sRGB, full mip chain |
 | `photo_hi/{id}_{i}_{j}.ktx2` | only for tiles with `hi: true` (Hörnli trail and ridge, Riffelsee/Gornergrat): four quarters of 500 m, 2048 x 2048 each (0.24 m). `i` = 0 west / 1 east, `j` = 0 north / 1 south |
 
-| `ground_detail.png` | 1024 x 1024 RGBA, tiles seamlessly. Four grey grain patterns around 0.5: R rock, G scree, B meadow, A snow. See below |
+| (ground grain) | replaced by the photographed CC0 materials in `../ground/` (see terrain/README.md); `data/build_ground_detail.py` can rebuild the old procedural one |
 
 ## Close-up ground grain (`ground_detail.png`)
 
