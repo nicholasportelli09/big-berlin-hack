@@ -33,6 +33,13 @@ TOPUP = {
         "someone hurt by a lightning strike, which is incident_type injury",
         "a very short, broken message of two to five words, as said in panic",
     ],
+    "knowledge": [
+        "a question about one specific mountain hazard, spread evenly over all the hazard values in the tool schema (not mostly snow bridges), described by its signs rather than its name",
+        "a first-aid question about one specific condition or technique, spread evenly over all the condition values in the tool schema, described by symptoms or by the technique",
+        "a broken, lost or failing piece of gear, spread evenly over all the item values in the tool schema (avalanche beacons and probes are avalanche_gear; an item not in the list is other), with the problem only when the user says it",
+        "a question about what an alpine term, danger level, signal, rescue number or piece of safety equipment means, spread evenly over all the topic values in the tool schema",
+        "a lookup question whose right value is easy to confuse with a neighbouring value (sprain or fracture, crevasse or snow_bridge, rockfall or loose_moraine, cold or hypothermia)",
+    ],
 }
 
 

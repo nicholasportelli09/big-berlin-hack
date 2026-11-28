@@ -122,6 +122,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | router | it2 | R3 (2,502 rows) | c77e9857-f8d4-4336-8094-3df8f8131ced | 0.568 | 0.962 (within noise of it1, slightly worse: it1 stays best) | 0.99 | 0.05 |
 | router 0.8B | it1 | R2 | 39b0b0f8-e60d-4a5f-bb3a-b17c9ddf066d | 0.216 | **0.942** | 0.99 | 0.02 |
 | controller | it2 | C3 (2,203 rows) | a4d62dee-e3f6-461e-9c30-01f6b741706f | 0.646 | **0.963** (= teacher; best) | 0.96 | 1.25 |
+| knowledge | it1 | K2 (1,839 rows) | 5f830772-643d-4f81-8895-6f58da506110 | 0.557 | **0.865** | 0.974 | 2.58 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -195,3 +196,11 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   seeds written by hand. Test group real_photo: the 25 photos x 2 contexts, labelled with the photo's TRUE class
   (measures the whole camera path; the 0.8B describer caps it). Uploaded V0; generating a second test group
   (150 rows, $1.25) to measure the interpreter itself.
+- 2026-11-28 16:40: knowledge it1 (2B on K2): 0.557 -> 0.865, teacher 0.974: the biggest gap. 26 of 192 wrong:
+  invented enum values (windswept_snow, "hot weather", smashed, fever, burial, a made-up tool), near-miss values
+  in the long enums (snow_bridge over-picked 4x, pressure bandage -> sprain, beacon -> headlamp, GPS watch ->
+  phone), tool mix-ups (caught in an avalanche -> gear fix, transceiver test -> first aid, glacier kit -> fixed
+  sentence). Coverage gap (teacher right): aimed top-up aimed-1 on K2, 700 rows spread evenly over every enum
+  value + confusable neighbours (about $26), then 2B and 0.8B retrains (it2).
+  Budget: by dry-run prices about $165 of Wiktor's $200 is committed (balance shows $193.14: billing lags);
+  asked the coordinator for a friend's account or funds before the larger knowledge run ($56).
