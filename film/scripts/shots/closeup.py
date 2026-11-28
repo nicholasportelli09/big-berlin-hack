@@ -38,9 +38,9 @@ def layout():
     left = Vector((-f.y, f.x, 0.0))
     up = Vector((0, 0, 1))
     eyes = RUST_POS + f * 0.10 + up * 0.72
-    phone = eyes + f * 0.17 + left * 0.165 + up * (-0.025)
+    phone = eyes + f * 0.17 + left * 0.20 + up * (-0.025)
     n = (f + left * 0.22).normalized()
-    cam = phone + n * 0.62 + up * 0.03 + left * (-0.045)
+    cam = phone + n * 0.63 + up * 0.03 + left * (-0.045)
     return f, left, eyes, phone, n, cam
 
 
@@ -129,8 +129,10 @@ def add_rust(eyes, phone, expr, frames):
 
 
 def camera_rig(cam_pos, phone, eyes, frames, push, drift):
-    # frame: phone right of centre, Rust's face left -> aim between them, biased to the phone
-    target = phone.lerp(eyes, 0.36) + Vector((0, 0, 0.02))
+    # frame: phone right of centre, Rust's face left -> aim between them, biased to the phone; the whole
+    # handset stays in frame (03's typing field and send button sit at the very bottom of the screen)
+    target = phone.lerp(eyes, 0.36)
+    target.z = phone.z + 0.004
     cam = C.camera("CamCU", focal=65.0, loc=cam_pos, target=target, fstop=4.5)
     cam.data.dof.focus_object = bpy.data.objects["Phone_Root"]
     cam.data.dof.aperture_blades = 7
@@ -179,7 +181,7 @@ def build(sid):
     PS.set_manifest(man)
     sc.frame_set(1)
     path = I.save_package(sid, frames, SAMPLES, "Phone close-up with Rust: " + cfg["note"] +
-                          ". Screen = graded //seq (do not re-grade).", vram_gb=3.0)
+                          ". Screen = graded //seq (do not re-grade).", vram_gb=3.5, est_s=45.0)
     print(f"TIME build {time.time() - t0:.1f}s")
     return path
 

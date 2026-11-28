@@ -65,7 +65,7 @@ def parse_args(shot):
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     o = dict(shot=shot, blocking=False, stills=[], package=False, proxy=False, terrain=True, engine="EEVEE",
              spp=None, res=(960, 540), fur="none", frames=None, tag="", save_wip=False, sheet=True,
-             overview=False)
+             overview=False, prints=False)
     i = 0
     while i < len(a):
         k = a[i]
@@ -107,6 +107,8 @@ def parse_args(shot):
             o["sheet"] = False
         elif k == "--overview":
             o["overview"] = True
+        elif k == "--prints":
+            o["prints"] = True
         i += 1
     return o
 
@@ -266,12 +268,12 @@ def _ridge_height(X, Y):
     s = ss[idx] + along
     d = dx * T[:, 1] - dy * T[:, 0]                      # + = right of the uphill direction
     zc = P[:, 2] + along * np.interp(s, ss, np.gradient(pts[:, 2], ss))
-    widen = 1.0 + 1.7 * np.exp(-0.5 * (s / 0.65) ** 2)   # the summit pad is rounder and wider
+    widen = 1.0 + 2.2 * np.exp(-0.5 * (s / 0.55) ** 2)   # the summit pad is rounder and wider
     left = d < 0
-    w = np.where(left, 0.30, 0.52) * widen
-    c1 = np.where(left, 1.40, 0.92)
-    c2 = np.where(left, 0.55, 0.36)
-    d0 = np.where(left, 2.2, 3.2)
+    w = np.where(left, 0.22, 0.38) * widen
+    c1 = np.where(left, 1.45, 1.05)
+    c2 = np.where(left, 0.60, 0.40)
+    d0 = np.where(left, 1.8, 2.8)
     ad = np.abs(d)
     drop = w * c1 * (np.sqrt(1.0 + (ad / w) ** 2) - 1.0) + c2 * np.maximum(ad - d0, 0.0) ** 1.55
     # snow surface: soft wind-sculpted undulation (cm near the path, decimetres-metres on the flanks)
@@ -279,9 +281,14 @@ def _ridge_height(X, Y):
     n2 = W.fbm(xs / 1.6, ys / 1.6, 3, seed=302) * 0.030
     n3 = W.fbm(xs / 4.5, ys / 4.5, 4, seed=303) * 0.35 * W.smoothstep(0.9, 3.0, ad)
     n4 = W.fbm(xs / 18.0, ys / 18.0, 4, seed=304) * 2.5 * W.smoothstep(4.0, 16.0, ad)
-    # a small cornice lip on the cloud side of the summit (reads in shots 12-13)
-    lip = 0.05 * np.exp(-0.5 * ((d + 0.55 * widen) / 0.18) ** 2) * np.exp(-0.5 * (s / 1.2) ** 2)
-    z = zc - drop + n1 + n2 + n3 + n4 + lip
+    # wind cornice on the cloud side: a raised lip along the left edge of the crest, then a sharper break
+    # (the lip wanders with the wind: its offset and height vary along the ridge)
+    wob = W.fbm(s / 1.3, 0.0 * s + 7.0, 2, seed=305)
+    lip_d = -(0.20 + 0.10 * wob) * widen
+    lip_h = (0.075 + 0.035 * W.fbm(s / 0.8, 0.0 * s + 3.0, 2, seed=306)) * (1.0 - 0.6 * W.smoothstep(4.0, 9.0, -s))
+    lip = lip_h * np.exp(-0.5 * ((d - lip_d) / 0.07) ** 2)
+    brk = 0.22 * W.smoothstep(0.0, 0.25, -(d - lip_d)) * (d < lip_d)
+    z = zc - drop + n1 + n2 + n3 + n4 + lip - brk
     return z.reshape(shp)
 
 
@@ -300,20 +307,18 @@ def build_ridge(coll, snow_mat):
     return ob
 
 
-# rocks: (s_signed, d, size xyz, sink fraction, seed, yaw deg)
+# rocks: (s_signed, d, half-size xyz (m), sink fraction, seed, yaw deg). make_rock spans +-size.
 ROCKS = [
-    # right flank outcrops along the approach (shot 11 frame right)
-    (-1.55, 0.95, (0.55, 0.42, 0.34), 0.45, 11, 20), (-2.35, 1.10, (0.85, 0.60, 0.48), 0.45, 12, -10),
-    (-0.95, 1.25, (0.45, 0.38, 0.30), 0.50, 13, 40), (-3.40, 1.55, (1.30, 0.85, 0.70), 0.45, 14, 5),
-    (-4.60, 1.40, (0.75, 0.55, 0.42), 0.50, 15, 70), (-1.95, 1.85, (1.10, 0.75, 0.55), 0.50, 16, -30),
-    (-0.45, 1.05, (0.38, 0.30, 0.24), 0.45, 17, 15), (-5.80, 2.10, (1.70, 1.10, 0.80), 0.50, 18, 25),
-    # summit rocks (shots 12-14)
-    (0.75, -0.45, (0.42, 0.34, 0.26), 0.45, 21, 10), (0.95, 0.55, (0.55, 0.45, 0.32), 0.45, 22, -25),
-    (0.20, 1.05, (0.40, 0.32, 0.22), 0.40, 23, 60), (-0.15, -0.95, (0.36, 0.30, 0.20), 0.45, 24, -50),
-    (1.50, 0.05, (0.70, 0.55, 0.40), 0.50, 25, 5), (0.55, 1.45, (0.65, 0.50, 0.40), 0.50, 26, 30),
-    # left flank, snowier and smaller
-    (-1.30, -1.10, (0.40, 0.32, 0.22), 0.55, 31, 0), (-2.80, -1.45, (0.60, 0.45, 0.30), 0.55, 32, 45),
-    (-0.60, -1.25, (0.30, 0.26, 0.18), 0.55, 33, -20),
+    # right flank: buried rock bands below the crest (shot 11 frame right), elongated along the slope
+    (-0.75, 1.00, (0.55, 0.30, 0.26), 0.30, 11, 28), (-1.40, 1.45, (0.85, 0.42, 0.36), 0.30, 12, 18),
+    (-2.30, 1.55, (1.20, 0.55, 0.48), 0.32, 13, 12), (-3.50, 1.90, (1.70, 0.75, 0.65), 0.32, 14, 6),
+    (-2.00, 2.60, (1.30, 0.70, 0.60), 0.32, 15, -8), (-0.15, 1.40, (0.60, 0.40, 0.30), 0.30, 16, 42),
+    (-5.00, 2.60, (2.30, 1.00, 0.90), 0.35, 17, 2), (-4.20, 3.80, (1.90, 1.10, 0.95), 0.35, 18, -15),
+    # summit (shots 12-14): a few blocks around the pad, clear of Rust and the flag
+    (0.95, -0.62, (0.42, 0.30, 0.22), 0.45, 21, 10), (1.20, 0.80, (0.55, 0.40, 0.30), 0.45, 22, -25),
+    (0.35, 1.45, (0.50, 0.36, 0.28), 0.45, 23, 60), (1.85, 0.10, (0.80, 0.55, 0.40), 0.50, 25, 5),
+    # left flank under the cornice, snowier
+    (-1.60, -1.00, (0.45, 0.30, 0.22), 0.60, 31, 0), (-3.20, -1.40, (0.75, 0.45, 0.32), 0.58, 32, 45),
 ]
 
 
@@ -353,7 +358,7 @@ def build_proxy_set(terrain=True):
     if haze is None:
         haze = W.haze_group(sky=dict(elev=SUN_ELEV, rot=SUN_ROT))
     snow = W.snow_material("CR_Snow", sparkle=0.35, ripple_dir=math.radians(30.0), ripple=0.6)
-    rock = W.rock_material("CR_Rock", texset="rock_face_03", scale=0.9, snow_cover=0.75)
+    rock = W.rock_material("CR_Rock", texset="rock_face_03", scale=0.9, snow_cover=0.35)
     ridge = build_ridge(c_crest, snow)
     build_rocks(c_crest, rock)
     deck = W.cloud_deck("Cloud_Deck", c_clouds, DECK_Z, r0=14.0, r1=60000.0, n_ang=1080, n_rings=220, seed=40,
@@ -365,8 +370,8 @@ def build_proxy_set(terrain=True):
 
 
 def crest_blend_ready():
-    if not os.path.exists(CREST_BLEND):
-        return False
+    if not os.path.exists(CREST_BLEND) or time.time() - os.path.getmtime(CREST_BLEND) < 20:
+        return False                     # missing, or still being written
     try:
         with bpy.data.libraries.load(CREST_BLEND, link=False) as (src, dst):
             names = list(src.collections)
@@ -375,10 +380,50 @@ def crest_blend_ready():
         return False
 
 
+def append_crest(wisps=True):
+    """World-builder's crest set (same layout as the proxy): Crest, Clouds, CrestBG + world WK_CrestSky."""
+    t0 = time.time()
+    sc = bpy.context.scene
+    with bpy.data.libraries.load(CREST_BLEND, link=False) as (src, dst):
+        dst.collections = [c for c in src.collections if c in ("Crest", "Clouds", "CrestBG")]
+        dst.worlds = [w for w in src.worlds if w == "WK_CrestSky"]
+    for c in dst.collections:
+        sc.collection.children.link(c)
+    if bpy.data.worlds.get("WK_CrestSky"):
+        sc.world = bpy.data.worlds["WK_CrestSky"]
+    if not wisps:
+        for ob in list(bpy.data.objects):
+            if ob.name.startswith("CloudWisp"):
+                ob.hide_render = ob.hide_viewport = True
+    sun = bpy.data.objects.get("Sun_Crest")
+    log(f"crest.blend appended {time.time() - t0:.1f}s")
+    return dict(ground=["Crest_Snow"], sun=sun, ridge=bpy.data.objects.get("Crest_Snow"),
+                deck=bpy.data.objects.get("CloudDeck"), source="crest.blend")
+
+
 def build_set(opts):
     if not opts["proxy"] and crest_blend_ready():
-        log("crest.blend is ready but the swap is not wired yet: using the proxy (see crest-shots.md)")
-    return build_proxy_set(terrain=opts["terrain"])
+        return append_crest(wisps=opts["engine"] != "EEVEE")
+    info = build_proxy_set(terrain=opts["terrain"])
+    info["source"] = "proxy"
+    return info
+
+
+def set_sun(elev, rot):
+    """Per-shot sun cheat: re-aim the sky texture(s), the WK_Haze aerial-perspective skies and the sun lamp."""
+    for w in bpy.data.worlds:
+        if w.node_tree:
+            for n in w.node_tree.nodes:
+                if n.bl_idname == 'ShaderNodeTexSky':
+                    n.sun_elevation = math.radians(elev)
+                    n.sun_rotation = math.radians(rot)
+    for ng in bpy.data.node_groups:
+        if ng.name.startswith("WK_Haze"):
+            W.set_haze_sky(ng, elev, rot)
+    d = C.sun_dir(elev, rot)
+    for ob in bpy.data.objects:
+        if ob.type == 'LIGHT' and ob.data.type == 'SUN':
+            ob.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
 
 
 # ================================================================ ground queries
@@ -423,7 +468,8 @@ class Ground:
 def load_rust(fur="none"):
     rig = RP.append_rust()
     RP.set_fur(rig, fur)
-    rig.animation_data_clear()
+    if rig.animation_data:              # drop any action but KEEP the drivers (they switch the arm IK)
+        rig.animation_data.action = None
     RP.reset(rig)
     return rig
 
@@ -436,8 +482,10 @@ def rust_objects(rig):
 
 
 def hide_stowed_pennant(rig, hidden=True):
+    """Hide the rolled pennant on the pack (shots 12-13: it is in the snow)."""
     for ob in rust_objects(rig):
-        if "roll" in ob.name.lower():
+        n = ob.name.lower()
+        if "roll" in n or "pennantroll" in n:
             ob.hide_render = ob.hide_viewport = hidden
 
 
@@ -563,6 +611,22 @@ def flag_base(ground):
 
 
 # ================================================================ snow spray (keyed debris, no simulation)
+def spray_material():
+    """Plain bright snow for the kicked-up clumps (the set's snow shader needs its 'rest' attribute)."""
+    m = bpy.data.materials.get("CR_Spray")
+    if m:
+        return m
+    m = bpy.data.materials.new("CR_Spray")
+    m.use_nodes = True
+    p = m.node_tree.nodes.get('Principled BSDF')
+    p.inputs['Base Color'].default_value = (0.90, 0.93, 0.97, 1.0)
+    p.inputs['Roughness'].default_value = 0.45
+    p.inputs['Subsurface Weight'].default_value = 0.3
+    p.inputs['Subsurface Radius'].default_value = (0.5, 0.7, 1.0)
+    p.inputs['Subsurface Scale'].default_value = 0.004
+    return m
+
+
 def snow_spray(name, origin, frame, ground, snow_mat, count=40, speed=(0.6, 1.4), up=(0.5, 1.2),
                spread_dir=None, size=(0.006, 0.016), seed=7, frames_total=72, life=14):
     """Small snow clumps kicked up at `frame` from `origin`: ballistic arcs, drag, then they settle and fade
@@ -593,9 +657,15 @@ def snow_spray(name, origin, frame, ground, snow_mat, count=40, speed=(0.6, 1.4)
         v = dirh * rng.uniform(*speed) * 0.5 + Vector((0, 0, rng.uniform(*up)))
         p = Vector(origin) + dirh * rng.uniform(0.0, 0.05) + Vector((0, 0, 0.01))
         landed_at = None
-        for f in range(frame - 1, min(frames_total, frame + life + 8) + 1):
+        f_end = min(frames_total, frame + life + 8)
+        for f, hid in ((1, True), (frame, False), (frame + life, True)):
+            if f <= frames_total:
+                ob.hide_render = ob.hide_viewport = hid
+                ob.keyframe_insert('hide_render', frame=f)
+                ob.keyframe_insert('hide_viewport', frame=f)
+        for f in range(frame - 1, f_end + 1):
             if f < frame:
-                ob.scale = (0, 0, 0)
+                ob.scale = (r * 0.3,) * 3
             else:
                 if f > frame:
                     for _ in range(4):
@@ -607,12 +677,100 @@ def snow_spray(name, origin, frame, ground, snow_mat, count=40, speed=(0.6, 1.4)
                         v = Vector((0, 0, 0))
                         landed_at = landed_at or f
                 age = f - frame
-                fade = 1.0 - sstep(life * 0.6, life, age)
+                fade = 1.0 - 0.7 * sstep(life * 0.5, life, age)     # shrinks, then hidden (never scale 0)
                 ob.scale = (r * fade,) * 3
             ob.location = p
             ob.keyframe_insert('location', frame=f)
             ob.keyframe_insert('scale', frame=f)
         set_interp(ob, 'LINEAR')
+    return coll
+
+
+# ================================================================ footprints (crampon prints, decals on the snow)
+def trail(s_from, s_to, step=0.20, first='R', toe_out=7.0):
+    """Alternating crampon prints along the crest line from s_from down to s_to (s = metres below the summit):
+    [(x, y, heading, None)] for footprints()."""
+    out = []
+    sb, side = s_from, first
+    while sb <= s_to:
+        d = 0.085 if side == 'R' else -0.085
+        p = path_point(sb, d)
+        hd = spine_at(-sb)[1] + (-toe_out if side == 'R' else toe_out)
+        out.append((p.x, p.y, hd, None))
+        sb += step
+        side = 'L' if side == 'R' else 'R'
+    return out
+
+
+def print_material():
+    """Compacted snow in a crampon print: a touch darker/bluer, 12 tooth pits, soft transparent edge."""
+    m = bpy.data.materials.get("CR_Print")
+    if m:
+        return m
+    m, b = W.new_mat("CR_Print")
+    uv = b.attr("puv")['Vector']
+    u, v, _ = b.sep(uv)
+    # rounded-rectangle mask from the print's own (u, v) in [-1, 1]
+    du = b.math('ABSOLUTE', u)
+    dv = b.math('ABSOLUTE', v)
+    edge = b.math('MAXIMUM', b.math('POWER', du, 3.0), b.math('POWER', dv, 3.0))
+    mask = b.sub(1.0, b.sstep(edge, 0.55, 1.0))
+    # tooth pits: 2 x 6 grid of dark dots
+    tu = b.math('FRACT', b.add(b.mul(u, 1.0), 0.5))
+    tv = b.math('FRACT', b.mul(b.add(v, 1.0), 3.0))
+    pit = b.mul(b.sub(1.0, b.sstep(b.vmath('LENGTH', b.comb(b.sub(tu, 0.5), b.mul(b.sub(tv, 0.5), 0.5), 0.0)),
+                                   0.06, 0.16)), mask)
+    n = b.noise(b.texcoord()['Object'], 60.0, 3.0, 0.6)['Fac']
+    col = b.mix(pit, (0.70, 0.76, 0.84), (0.42, 0.50, 0.62))
+    col = b.mix(b.mul(n, 0.3), col, (0.80, 0.84, 0.90))
+    h = b.add(b.mul(pit, -1.0), b.mul(n, 0.3))
+    snow = b.principled(Base_Color=col, Roughness=0.8, Normal=b.bump(h, strength=0.6, distance=0.004))
+    snow.inputs['Subsurface Weight'].default_value = 0.35
+    snow.inputs['Subsurface Radius'].default_value = (0.55, 0.75, 1.0)
+    snow.inputs['Subsurface Scale'].default_value = 0.015
+    tr = b.N.new('ShaderNodeBsdfTransparent')
+    mx = b.N.new('ShaderNodeMixShader')
+    b.link(b.mul(mask, 0.85), mx.inputs[0])
+    b.link(tr.outputs[0], mx.inputs[1])
+    b.link(snow.outputs[0], mx.inputs[2])
+    b.out(mx.outputs[0])
+    try:
+        m.surface_render_method = 'BLENDED'
+    except Exception:
+        pass
+    return m
+
+
+def footprints(ground, prints, name="Prints"):
+    """prints: [(x, y, heading_deg, show_from_frame or None)]. Each print = a 9 x 17 grid on the snow (1.5 mm
+    above it), boot-sole sized, with a 'puv' attribute for the material; keyed hide_render if it appears."""
+    coll = W.collection(name)
+    mat = print_material()
+    nu, nv = 9, 17
+    for i, (x, y, hd, f_show) in enumerate(prints):
+        fwd = heading_vec(hd)
+        side = Vector((-fwd.y, fwd.x, 0.0))
+        co, puv = [], []
+        for j in range(nv):
+            for k in range(nu):
+                uu = -1.0 + 2.0 * k / (nu - 1)
+                vv = -1.0 + 2.0 * j / (nv - 1)
+                p = Vector((x, y, 0)) + side * (uu * 0.058) + fwd * (vv * 0.125)
+                p.z = ground.z(p.x, p.y) + 0.0015
+                co.append(p[:])
+                puv.append((uu, vv, 0.0))
+        q = W.grid_faces(nv, nu)
+        me = W.mesh_from_arrays(f"{name}.{i:02d}", np.array(co), q)
+        W.set_point_attr(me, "puv", np.array(puv))
+        me.materials.append(mat)
+        ob = W.new_object(f"{name}.{i:02d}", me, coll)
+        ob.visible_shadow = False
+        if f_show is not None:
+            for f, hid in ((1, True), (f_show, False)):
+                ob.hide_render = ob.hide_viewport = hid
+                ob.keyframe_insert('hide_render', frame=f)
+                ob.keyframe_insert('hide_viewport', frame=f)
+            set_interp(ob, 'CONSTANT')
     return coll
 
 
@@ -806,7 +964,7 @@ def package(shot, cam, final_spp=256, est_s_per_frame=None, notes=""):
     cy.blur_glossy = 1.0
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
-    sc.render.use_persistent_data = True
+    sc.render.use_persistent_data = False      # shape-keyed meshes (flag wind, face) must update every frame
     sc.frame_start, sc.frame_end = 1, n
     sc.camera = cam
     sc.render.filepath = "//frames/####.png"
@@ -826,7 +984,7 @@ def package(shot, cam, final_spp=256, est_s_per_frame=None, notes=""):
     bpy.ops.wm.save_mainfile(filepath=path, compress=True)
     info = dict(shot=shot, frames=n, frame_start=1, frame_end=n, fps=FPS, resolution=[1920, 1080],
                 samples=final_spp, adaptive_threshold=0.01, denoise="OIDN (GPU)", motion_blur=True,
-                output="//frames/####.png", est_s_per_frame=est_s_per_frame, est_vram_gb=6,
+                output="//frames/####.png", est_s_per_frame=est_s_per_frame, est_gpu="RTX6000ADA", est_vram_gb=6,
                 size_mb=round(os.path.getsize(path) / 1e6, 1), notes=notes,
                 built=time.strftime("%Y-%m-%d %H:%M"))
     json.dump(info, open(os.path.join(pkg, "shot.json"), "w"), indent=2)

@@ -213,10 +213,10 @@ def eye_mat():
     # radial distance in the iris plane (normalised by eyeball radius)
     rr = b.math('DIVIDE', b.math('SQRT', b.math('ADD', b.math('MULTIPLY', x, x), b.math('MULTIPLY', z, z))), r)
     front = b.math('LESS_THAN', y, 0.0)
-    R_IRIS = 0.86    # sin of iris half-angle (~59 deg): iris fills the opening
+    R_IRIS = 0.77    # sin of iris half-angle (~50 deg): whole round iris visible, lid rests on its top
     iris = b.math('MULTIPLY', b.math('LESS_THAN', rr, R_IRIS), front)
     # pupil: horizontal capsule in (x, z)
-    pw, ph = 0.50 * r, 0.215 * r
+    pw, ph = 0.45 * r, 0.19 * r
     ax = b.math('MAXIMUM', b.math('SUBTRACT', b.math('ABSOLUTE', x), pw - ph), 0.0)
     pd = b.math('SUBTRACT', b.math('SQRT', b.math('ADD', b.math('MULTIPLY', ax, ax), b.math('MULTIPLY', z, z))), ph)
     pupil = b.math('MULTIPLY', b.math('LESS_THAN', pd, 0.0), front)
@@ -361,6 +361,12 @@ def suit_mat():
                  dust)
     lining = b.attr('lining').outputs['Fac']
     seam = b.attr('seam').outputs['Fac']
+    # fold cavities read darker (Cycles pointiness; Eevee ignores it)
+    geo = b.n('ShaderNodeNewGeometry')
+    cav = b.n('ShaderNodeMapRange', inputs={'From Min': 0.43, 'From Max': 0.50, 'To Min': 1.0, 'To Max': 0.0})
+    cav.clamp = True
+    b.link(geo.outputs['Pointiness'], cav.inputs['Value'])
+    base = b.mix(b.math('MULTIPLY', cav.outputs[0], 0.55), base, lin("#5E2614"))
     # stitches: dashes along the seam (cheap: 3D sine product in rest space)
     sx = b.n('ShaderNodeSeparateXYZ')
     b.link(v, sx.inputs[0])

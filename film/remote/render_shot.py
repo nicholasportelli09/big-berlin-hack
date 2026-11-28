@@ -270,8 +270,9 @@ def main():
             print("render_shot: OIDN denoising moved to the GPU", flush=True)
     if a.res_pct:
         scene.render.resolution_percentage = a.res_pct
-    if a.persistent_data:
-        scene.render.use_persistent_data = True
+    # Persistent data is OFF unless asked: with it on, Cycles renders shape-keyed meshes (Rust's face, the flag)
+    # solid black after a few frames (found by gear-builder, 2026-11-28).
+    scene.render.use_persistent_data = bool(a.persistent_data)
     force_png(scene)
 
     r = scene.render

@@ -143,7 +143,7 @@ def head_masks(ob):
     neck = smoothstep(3.30 * U, 3.05 * U, z)
     dens = (1.0 - smoothstep(0.25, 0.75, muz)) * near_eye * (~mouth_v)
     dens = np.clip(dens, 0, 1)
-    L = 0.24 + 0.16 * top + 0.20 * back + 0.18 * neck + 0.30 * tuftness
+    L = 0.20 + 0.16 * top + 0.12 * back + 0.06 * neck + 0.02 * tuftness
     L = L * (0.45 + 0.55 * near_eye) * (1.0 - 0.6 * smoothstep(0.2, 0.7, muz))
     L = np.clip(L, 0.08, 1.0)
     head_dens = dens * (1.0 - beardness)
@@ -163,18 +163,18 @@ def add_fur(objs, mats, quality=1.0):
     for k_, w in mk.items():
         B.vgroup(head, k_, w)
     ch = lambda n: max(2, int(n * quality))
-    _system(head, "Fur_head", m_fur, count=10000, length=0.016, children=ch(24),
-            density_group="head_density", length_group="head_length", normal=0.5, align=(0.0, 0.40, -0.45),
+    _system(head, "Fur_head", m_fur, count=10000, length=0.015, children=ch(24),
+            density_group="head_density", length_group="head_length", normal=0.28, align=(0.0, 0.55, -0.55),
             clump=0.6, clump_shape=0.3, rough1=0.0006, rough_end=0.0008, root_r=0.00015, tip_r=0.00001, seed=3,
             child_radius=0.0035)
     _system(head, "Fur_beard", m_beard, count=700, length=0.019, children=ch(30),
             density_group="beard_density", length_group="beard_length", normal=0.2, align=(0.0, -0.10, -1.0),
             clump=0.92, clump_shape=0.5, rough1=0.0006, rough_end=0.0006, root_r=0.00018, tip_r=0.00001, seed=5,
             child_radius=0.006)
-    _system(head, "Fur_tufts", m_fur, count=1200, length=0.030, children=ch(40),
-            density_group="tuft_density", length_group="tuft_length", normal=0.40, align=(0.0, 0.60, -0.35),
-            clump=0.96, clump_shape=0.6, rough1=0.0004, rough_end=0.0004, root_r=0.00016, tip_r=0.00001, seed=9,
-            child_radius=0.008)
+    _system(head, "Fur_tufts", m_fur, count=900, length=0.011, children=ch(30),
+            density_group="tuft_density", length_group="tuft_length", normal=0.30, align=(0.0, 0.62, -0.35),
+            clump=0.85, clump_shape=0.5, rough1=0.0002, rough_end=0.0002, root_r=0.00016, tip_r=0.00001, seed=9,
+            child_radius=0.004)
     for side, L in ((1, '.L'), (-1, '.R')):
         er = objs['ear' + L]
         ei = np.empty(len(er.data.vertices), dtype=np.float32)

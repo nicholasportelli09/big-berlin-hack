@@ -712,11 +712,12 @@ def mat_boot_upper():
     z = nb.math('SUBTRACT', z, DZ)                                   # heights relative to the design sole
     cy = nb.math('SUBTRACT', 0.024, nb.math('MULTIPLY', z, 0.17))   # shaft centre y(z)
     zr = nb.math('SUBTRACT', z, nb.math('MULTIPLY', nb.math('SUBTRACT', y, cy), 0.16))
-    collar = nb.maprange(zr, 0.1834, 0.1854, 0.0, 1.0)
+    collar = nb.maprange(zr, COLLAR_TOP - 0.0156, COLLAR_TOP - 0.0136, 0.0, 1.0)
     ex = nb.math('DIVIDE', x, 0.0288)
     ey = nb.math('DIVIDE', nb.math('SUBTRACT', y, cy), 0.0328)
     er = nb.math('ADD', nb.math('MULTIPLY', ex, ex), nb.math('MULTIPLY', ey, ey))
-    lining = nb.math('MULTIPLY', nb.maprange(er, 1.02, 0.98, 0.0, 1.0), nb.maprange(zr, 0.166, 0.170, 0.0, 1.0))
+    lining = nb.math('MULTIPLY', nb.maprange(er, 1.02, 0.98, 0.0, 1.0),
+                     nb.maprange(zr, COLLAR_TOP - 0.033, COLLAR_TOP - 0.029, 0.0, 1.0))
     front = nb.maprange(nb.math('SUBTRACT', y, cy), -0.006, -0.014, 0.0, 1.0)
     tongue = nb.math('MULTIPLY', nb.math('MULTIPLY', nb.maprange(ax, 0.0126, 0.0116, 0.0, 1.0), front),
                      nb.maprange(z, 0.093, 0.099, 0.0, 1.0))
@@ -745,7 +746,7 @@ def mat_boot_upper():
     st_welt = nb.math('MULTIPLY', band(dz_r, 0.0032, 0.00055), dash_h)
     st_toe = nb.math('MULTIPLY', band(tcr, 0.905, 0.012), dash_h)
     st_heel = nb.math('MULTIPLY', band(hcr, 0.90, 0.012), dash_v)
-    st_col = nb.math('MULTIPLY', band(zr, 0.1810, 0.00055), dash_h)
+    st_col = nb.math('MULTIPLY', band(zr, COLLAR_TOP - 0.018, 0.00055), dash_h)
     st_face = nb.math('MULTIPLY', nb.math('MULTIPLY', band(ax, 0.0305, 0.00055), dash_v),
                       nb.math('MULTIPLY', front, nb.maprange(z, 0.098, 0.104, 0.0, 1.0)))
     st_flap = nb.math('MULTIPLY', nb.math('MULTIPLY', band(ax, 0.0152, 0.00055), dash_v),
@@ -1106,6 +1107,8 @@ Z_SOLE_BOT, Z_SOLE_TOP = 0.0315, 0.0545
 Z_UP_BOT = 0.048
 Z_RAIL0, Z_RAIL1 = 0.0280, 0.0470
 DZ = Z_SOLE_TOP - 0.0465        # heights of the upper were designed for a 46.5 mm sole top
+COLLAR_TOP = 0.160              # collar height (design units, tilted: z ~0.16 front / 0.175 back); the suit cuff
+                                # (rust.blend, bottom at z 0.143) covers the top 2-3 cm as on the turnaround
 RAND_KNOTS = ([-0.17, -0.145, -0.125, -0.10, -0.072, -0.01, 0.038, 0.0692, 0.09],
               [0.0790, 0.0770, 0.0705, 0.0620, 0.0560, 0.0540, 0.0560, 0.0600, 0.0605])
 
@@ -1144,14 +1147,15 @@ def boot_base(P):
     q = np.sqrt((x / rx) ** 2 + ((y - cy) / ry) ** 2)
     sh = (q - 1.0) * rx
     zr = zs - 0.16 * (y - cy)
-    sh = smax(sh, zr - 0.199, 0.008)
+    sh = smax(sh, zr - COLLAR_TOP, 0.008)
     sh = smax(sh, 0.05 - zs, 0.01)
     d = smin(foot, sh, 0.036)
     # padded collar roll with a crease under it
-    d = d - 0.0032 * sstep(0.1825, 0.1915, zr) + 0.0011 * np.exp(-((zr - 0.1826) / 0.0014) ** 2)
+    c0 = COLLAR_TOP - 0.0165
+    d = d - 0.0032 * sstep(c0, c0 + 0.009, zr) + 0.0011 * np.exp(-((zr - (c0 + 0.0001)) / 0.0014) ** 2)
     # leg opening
     qh = np.sqrt((x / 0.027) ** 2 + ((y - cy) / 0.031) ** 2)
-    hole = smax((qh - 1.0) * 0.027, 0.168 - zr, 0.008)
+    hole = smax((qh - 1.0) * 0.027, (COLLAR_TOP - 0.031) - zr, 0.008)
     d = smax(d, -hole, 0.004)
     return d
 
@@ -1429,7 +1433,7 @@ def build_straps_and_laces(acc, posts):
         axis = S_end - pp
         torus(acc, pp + ez * 0.004, axis, 0.0062, 0.0013, 'hardware', k1=24, k2=8)
     # --- lacing: 3 eyelets + 2 hooks per side -----------------------------------------------------------
-    zs = np.array([0.1065, 0.1200, 0.1335, 0.1470, 0.1625, 0.1775]) + DZ
+    zs = np.array([0.1035, 0.1145, 0.1255, 0.1365, 0.1480]) + DZ
     pts = {}
     for side in (1, -1):
         O = np.stack([np.full(len(zs), side * 0.0195), np.full(len(zs), -0.2), zs], 1)
@@ -1535,7 +1539,7 @@ def buckle_at(acc, p, n, tdir, scale=1.0, mat='hardware'):
 def build_boot_parts(M, h=0.0011):
     t0 = time.time()
     up = MeshAcc()
-    V, Q = sdf_mesh(boot_sdf, (-0.064, -0.152, Z_UP_BOT - 0.004), (0.064, 0.076, 0.226), h)
+    V, Q = sdf_mesh(boot_sdf, (-0.064, -0.152, Z_UP_BOT - 0.004), (0.064, 0.076, COLLAR_TOP + 0.04), h)
     up.add(V, Q[:, ::-1] if False else Q, 'leather', smooth=True)
     print(f"[gear] upper: {len(V)} verts {len(Q)} quads  {time.time() - t0:.1f}s", flush=True)
     V, Q = sdf_mesh(sole_sdf, (-0.062, -0.152, Z_SOLE_BOT - 0.003), (0.062, 0.076, Z_SOLE_TOP + 0.003), h * 0.9)

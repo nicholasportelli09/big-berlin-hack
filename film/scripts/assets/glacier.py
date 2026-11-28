@@ -27,11 +27,11 @@ OUT = os.path.join(W.BLEND, "glacier.blend")
 VANTAGE = (13833.0, 10740.0, 3030.0)   # terrain coords of the set origin (Rothorn shoulder, 3030 m)
 AZ = 222.0                            # real azimuth of local +Y (Matterhorn ~23 deg right of +Y)
 SUN_ELEV, SUN_ROT = 13.0, 71.0        # sun toward (+X, +0.35Y)
-BC = (1.2, 0.3)                       # bridge centre
-BA, BB = 1.15, 0.64                   # bridge half extents (2.3 x 1.3 m, jagged outline)
+BC = (1.35, 0.3)                      # bridge centre (stone on its left lip)
+BA, BB = 1.30, 0.50                   # bridge half extents: a long narrow slot opening, 2.6 x 1.0 m
 SUPER_P = 2.6
 SLOT_YC = 0.30                        # crevasse centre line (y), slot along X
-SLOT_HW = 0.70                        # half width of the slot at the top of the ice (1.4 m):
+SLOT_HW = 0.62                        # half width of the slot at the top of the ice (1.24 m):
                                       # the snow cover overhangs it on both sides (cornices)
 COVER_Z = -0.26                       # underside of the snow cover = top of the ice walls
 LIP_Z = COVER_Z
@@ -59,7 +59,8 @@ def _wob(th):
     c, sn = np.cos(th), np.sin(th)
     return (0.9 * W.fbm(c * 1.3 + 5.0, sn * 1.3 - 2.0, 3, seed=77)
             + 0.55 * W.fbm(c * 4.5 + 1.0, sn * 4.5 + 3.0, 2, seed=78)
-            - 0.45 * np.abs(W.perlin(c * 8.0 + 9.0, sn * 8.0 - 4.0, 79)))
+            - 0.75 * np.abs(W.perlin(c * 8.0 + 9.0, sn * 8.0 - 4.0, 79))
+            - 0.35 * np.abs(W.perlin(c * 17.0 - 3.0, sn * 17.0 + 6.0, 80)))
 
 
 def bridge_dnorm(x, y):
@@ -112,7 +113,7 @@ def ground_height(x, y, sag=True):
     z = z + 0.035 * np.exp(-rs2 / 0.05) + 0.016 * np.exp(-((x + 0.32) / 0.30) ** 2 - (y / 0.11) ** 2) \
         - 0.010 * np.exp(-((x - 0.26) / 0.10) ** 2 - (y / 0.18) ** 2)
     if sag:
-        z = z - 0.032 * W.smoothstep(-0.18, 0.5, bridge_din(x, y))
+        z = z - 0.032 * W.smoothstep(-0.32, 0.42, bridge_din(x, y))
     return z
 
 
@@ -909,21 +910,21 @@ def build_powder(colls, mats):
     rng = np.random.default_rng(21)
     obs = []
     k = 0
-    for (x, y, f0) in ((0.8, -0.22, REL0), (1.5, -0.25, REL0 + 1), (2.0, -0.18, REL0 + 2),
-                       (1.1, 0.82, REL0 + 5), (1.8, 0.8, REL0 + 6)):
+    for (x, y, f0) in ((0.7, -0.12, REL0), (1.45, -0.15, REL0 + 1), (2.2, -0.1, REL0 + 2),
+                       (1.0, 0.72, REL0 + 5), (1.9, 0.7, REL0 + 6)):
         obs.append(_puff(colls, mats, f"Powder_{k:02d}", [
             (f0, (x, y, -0.05), 0.08, 0.0), (f0 + 3, (x, y, 0.05), 0.24, 0.9),
             (f0 + 16, (x - 0.12, y, 0.22), 0.40, 0.0)], 0.2, k))
         k += 1
-    for (x, y, f0, r) in ((0.9, 0.3, REL0 + 7, 0.55), (1.5, 0.35, REL0 + 9, 0.6), (2.1, 0.25, REL0 + 12, 0.5),
-                          (1.2, 0.2, REL0 + 15, 0.7), (0.6, 0.35, REL0 + 19, 0.55), (1.8, 0.3, REL0 + 22, 0.65)):
+    for (x, y, f0, r) in ((0.8, 0.3, REL0 + 7, 0.5), (1.5, 0.32, REL0 + 9, 0.58), (2.25, 0.27, REL0 + 12, 0.5),
+                          (1.15, 0.25, REL0 + 15, 0.62), (0.45, 0.32, REL0 + 19, 0.5), (1.95, 0.3, REL0 + 22, 0.6)):
         dx = rng.uniform(-0.1, 0.1)
         obs.append(_puff(colls, mats, f"Powder_{k:02d}", [
             (f0, (x, y, -0.7), r * 0.35, 0.0), (f0 + 5, (x + dx, y, -0.15), r * 0.85, 0.85),
             (f0 + 14, (x + dx - 0.2, y + 0.05, 0.25), r * 1.15, 0.45),
             (f0 + 32, (x + dx - 0.55, y + 0.12, 0.65), r * 1.6, 0.0)], r, k))
         k += 1
-    for (x, y, f0, r) in ((1.0, 0.3, REL0 + 20, 1.2), (1.6, 0.35, REL0 + 28, 1.1)):
+    for (x, y, f0, r) in ((1.05, 0.3, REL0 + 20, 1.15), (1.85, 0.32, REL0 + 28, 1.05)):
         obs.append(_puff(colls, mats, f"Powder_{k:02d}", [
             (f0, (x, y, -0.2), r * 0.6, 0.0), (f0 + 10, (x - 0.1, y, 0.15), r, 0.13),
             (FRAMES + 4, (x - 0.5, y + 0.1, 0.55), r * 1.4, 0.06)], r, k))

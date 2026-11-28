@@ -380,3 +380,157 @@ def _main3():
 
 if __name__ == "__main__":
     _main3()
+
+
+# ---------------------------------------------------------------- walk preview (owner)
+
+def walk_preview(out_dir, frames=72, res=(960, 540), fur="final", spp=24, single=None):
+    import rust_pose as RP
+    clear_lights_cams()
+    sc = C.setup_render("CYCLES", res, samples=spp)
+    sc.render.use_persistent_data = False
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.03
+    sr = C.sun_rot_for_azimuth(1.0, -0.15)
+    C.world_sky(12, sr)
+    C.sun_lamp(12, sr, strength=45)
+    snow_ground()
+    rig = bpy.data.objects["Rust_rig"]
+    RP.set_fur(rig, fur)
+    RP.reset(rig)
+    x0 = -0.60
+    RP.walk(rig, 1, frames, (x0, 0.0), 90.0, stride=0.17, step_frames=12, expr="smile")
+    RP.blink(rig, 40)
+    v = 0.17 / 12
+    cd = bpy.data.cameras.new("WalkCam")
+    cd.lens = 50
+    cam = bpy.data.objects.new("WalkCam", cd)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    for f in (1, frames):
+        bx = x0 + v * (f - 1)
+        cam.location = (bx + 2.05, -3.05, 0.80)
+        C.look_at(cam, (bx + 0.10, 0.0, 0.44))
+        cam.keyframe_insert('location', frame=f)
+        cam.keyframe_insert('rotation_euler', frame=f)
+    try:
+        from rust_pose import _fcurves
+        for fc in _fcurves(cam.animation_data.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'LINEAR'
+    except Exception as e:
+        print("[review] cam interp", e)
+    sc.frame_start = single or 1
+    sc.frame_end = single or frames
+    os.makedirs(out_dir, exist_ok=True)
+    sc.render.filepath = os.path.join(out_dir, "####")
+    t = time.time()
+    bpy.ops.render.render(animation=True)
+    n = sc.frame_end - sc.frame_start + 1
+    dt = time.time() - t
+    print(f"[review] walk {n} frames in {dt:.1f}s ({dt / n:.2f} s/frame) fur={fur} spp={spp} res={res}", flush=True)
+
+
+def _main4():
+    if opt("--walk"):
+        out = os.path.join(PREV, "_walk")
+        s = opt("--single", None, int)
+        walk_preview(out, int(opt("--frames", 72)), fur=str(opt("--fur", "final")), spp=int(opt("--spp", 24)),
+                     single=s if isinstance(s, int) else None)
+
+
+if __name__ == "__main__":
+    _main4()
+
+
+# ---------------------------------------------------------------- face sheet vs expressions.png
+
+FACE_SET = [("neutral", "stand", 0, 0), ("focused", "stand", 20, -8), ("alarmed", "stand", 0, 0),
+            ("relieved", "stand", 0, 0), ("triumphant", "stand", 22, 6), ("bleat", "bleat", 28, 0)]
+PHONE_SET = ["alarmed", "focused", "smile", "triumphant"]
+
+
+def face_sheet(tag="face_v2", spp=20, fur="final", size=512):
+    import rust_pose as RP
+    clear_lights_cams()
+    studio()
+    sc = engine(False, spp, (size, size))
+    sc.render.use_persistent_data = False
+    rig = bpy.data.objects["Rust_rig"]
+    RP.set_fur(rig, fur)
+    tmp = os.path.join(PREV, "_tmp")
+    os.makedirs(tmp, exist_ok=True)
+    row2, row3 = [], []
+    for i, (ex, body, cam_az, head_turn) in enumerate(FACE_SET):
+        RP.reset(rig)
+        RP.pose(rig, body)
+        RP.expression(rig, ex)
+        if head_turn:
+            rig.pose.bones['head'].rotation_euler.y += math.radians(head_turn)
+        bpy.context.view_layer.update()
+        e = RP.eyes_world(rig)
+        a = math.radians(cam_az)
+        d = 0.80
+        cam = _persp_cam("FaceCam", (e.x - math.sin(a) * d, e.y - math.cos(a) * d, e.z - 0.02),
+                         (e.x, e.y + 0.02, e.z - 0.055), 85)
+        p = os.path.join(tmp, f"face_{i}.png")
+        render(p)
+        over_bg(p, p)
+        row2.append(p)
+    # 65 mm close-ups next to the phone (shots 03/04/06/07 framing), plus a bleat 3/4 medium
+    phone = bpy.data.objects.get("Phone_Root") or RP.append_phone()
+    RP.hold_phone(rig, phone)
+    for j, ex in enumerate(PHONE_SET):
+        RP.reset(rig)
+        RP.pose(rig, "phone_hold")
+        RP.expression(rig, ex)
+        bpy.context.view_layer.update()
+        e = RP.eyes_world(rig)
+        ph = phone.matrix_world.translation
+        fwd = (rig.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()   # the way he faces
+        latv = (rig.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()   # his left
+        mid = e * 0.5 + ph * 0.5
+        cpos = mid + fwd * 0.80 + latv * 0.30 + Vector((0, 0, 0.03))
+        cam = _persp_cam("PhoneCam", tuple(cpos), tuple(mid), 65)
+        p = os.path.join(tmp, f"phoneface_{j}.png")
+        render(p)
+        over_bg(p, p)
+        row3.append(p)
+    kids = [phone] + list(phone.children_recursive)
+    for o in kids:
+        o.hide_render = True
+    RP.reset(rig)
+    RP.pose(rig, "bleat")
+    RP.expression(rig, "bleat")
+    bpy.context.view_layer.update()
+    e = RP.eyes_world(rig)
+    _persp_cam("BleatCam", (e.x - 0.55, e.y - 1.15, e.z - 0.10), (e.x, e.y, e.z - 0.16), 50)
+    p = os.path.join(tmp, "bleat_med.png")
+    render(p)
+    over_bg(p, p)
+    row3.append(p)
+    for o in kids:
+        o.hide_render = False
+    ref = os.path.join(REF, "expressions.png")
+    crops = ";".join(f"[0]crop=512:512:{(i % 3) * 512}:{(i // 3) * 512},scale={size}:{size}[r{i}]"
+                     for i in range(6))
+    refrow = os.path.join(tmp, "ref_expr.png")
+    ff("-i", ref, "-filter_complex", crops + ";" + "".join(f"[r{i}]" for i in range(6)) + "hstack=6", refrow)
+    r2 = os.path.join(tmp, "face_row2.png")
+    ff(*sum([["-i", q] for q in row2], []), "-filter_complex", "hstack=6", r2)
+    r3 = os.path.join(tmp, "face_row3.png")
+    ff(*sum([["-i", q] for q in row3], []), "-filter_complex", f"hstack={len(row3)},pad={size * 6}:{size}:0:0:color=0xB0BED0", r3)
+    out = os.path.join(PREV, f"{tag}_sheet.png")
+    ff("-i", refrow, "-i", r2, "-i", r3, "-filter_complex", "vstack=3", out)
+    small = os.path.join(PREV, f"{tag}_sheet_small.jpg")
+    ff("-i", out, "-vf", "scale=1536:-1", "-q:v", "3", small)
+    print(f"[review] face sheet -> {out}", flush=True)
+
+
+def _main5():
+    if opt("--face"):
+        face_sheet(str(opt("--tag", "face_v2")), int(opt("--spp", 20)), str(opt("--fur", "final")))
+
+
+if __name__ == "__main__":
+    _main5()

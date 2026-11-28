@@ -95,7 +95,7 @@ def bone_specs():
         sp['elbow_pole' + L] = (u(s * 0.75, 1.4, 2.33), u(s * 0.75, 1.6, 2.33), 'chest', False, UPV, False)
     # phone socket in the left palm: Y along the hand, -Z out of the palm front
     w, R, Lh = BD.hand_frame(1)
-    pc = w + R @ np.array([0.0, -0.10 * U, 0.34 * U])
+    pc = w + R @ np.array([0.0, 0.085 * U, 0.33 * U])      # palm surface (front of the hoof)
     sp['phone_socket'] = (pc, pc + R[:, 2] * 0.12 * U, 'hand.L', False, FWD, False)
     # eye target (in front of the face, child of head)
     ce = HD.eye_frame(1)[0]

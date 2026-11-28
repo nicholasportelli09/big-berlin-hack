@@ -17,7 +17,7 @@ still moving at the cut.
 """
 import bpy, sys, os, math, time
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector, Euler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import glacier_common as G  # noqa: E402
@@ -29,7 +29,7 @@ LEFT_FOOT = (1.125, -1.215)        # planted (shot 01's rear boot)
 RIGHT_HOVER = (1.275, -0.90)       # where the front foot is at the cut from 01 (pulled back a little)
 RIGHT_LAND = (1.272, -0.985)
 DIP = Vector((1.25, -0.30, 0.0))   # the faint sag he reads (near half of the bridge)
-UPHILL = Vector((5.5, 9.0, 2.6))   # up the slope, right of +Y: the lit crest / the low sun
+UPHILL = Vector((9.0, 3.5, 2.0))   # uphill-right: the lit slope toward the low sun
 
 
 def mirror(d):
@@ -55,18 +55,18 @@ P_CHECK = dict(ARMS_BAL, **{       # f8: leans in over the front foot, head forw
     'neck': (18, -8, 0), 'head': (26, -16, 4),
     'upper_arm.R': (26, 0, -14), 'forearm.R': (40, 0, 0), 'upper_arm.L': (-8, 0, 12)})
 P_CHECK2 = dict(P_CHECK, **{'neck': (16, -12, 0), 'head': (22, -24, 5), 'chest': (10, -6, 0)})
-P_UP = dict(ARMS_BAL, **{          # f14: straightens, chin up, looks uphill-right toward the lit crest
-    'hips': {'loc': (0.0, 0.002, -0.004), 'rot': (0, -4, 0)}, 'spine': (-2, -5, 0), 'chest': (-5, -10, 0),
-    'neck': (-8, -14, 0), 'head': (-14, -22, -4),
+P_UP = dict(ARMS_BAL, **{          # f14: straightens, chin up, turns to look uphill-right toward the low sun
+    'hips': {'loc': (0.0, 0.002, -0.004), 'rot': (0, -6, 0)}, 'spine': (-2, -8, 0), 'chest': (-6, -14, 0),
+    'neck': (-8, -24, 0), 'head': (-12, -30, -5),
     'upper_arm.L': (0, 0, 7), 'forearm.L': (16, 0, 0), 'upper_arm.R': (6, 0, -7), 'forearm.R': (22, 0, 0)})
-P_DECIDE = dict(P_UP, **{'head': (-9, -18, -2), 'neck': (-6, -12, 0), 'chest': (-3, -6, 0)})
+P_DECIDE = dict(P_UP, **{'head': (-8, -26, -2), 'neck': (-6, -22, 0), 'chest': (-3, -12, 0)})
 P_REACH = {                         # f22: right hoof across to the chest pocket on his left, eyes still uphill
-    'hips': {'loc': (0.003, 0.0, 0.0), 'rot': (2, 2, 0)}, 'spine': (4, 2, 0), 'chest': (4, 4, 0),
-    'neck': (0, -10, 0), 'head': (-2, -16, -2),
+    'hips': {'loc': (0.003, 0.0, 0.0), 'rot': (2, 0, 0)}, 'spine': (4, -2, 0), 'chest': (4, 0, 0),
+    'neck': (0, -18, 0), 'head': (-2, -22, -2),
     'upper_arm.L': (-2, 0, 8), 'forearm.L': (20, 0, 0), 'hand.L': (6, 0, 0),
     '_ik': {'R': {'pos': (0.22, -0.60, 2.78), 'pole': (-0.9, 0.6, 2.2)}},
     'pad_out.R': (24, 0, 0), 'pad_in.R': (30, 0, 0), 'pad_out_tip.R': (20, 0, 0), 'pad_in_tip.R': (24, 0, 0)}
-P_REACH_GLANCE = dict(P_REACH, **{'neck': (8, 2, 0), 'head': (12, 4, 0), 'chest': (5, 6, 0)})
+P_REACH_GLANCE = dict(P_REACH, **{'neck': (8, -4, 0), 'head': (12, -2, 0), 'chest': (5, 4, 0)})
 
 
 def animate(rig, ground):
@@ -84,13 +84,14 @@ def animate(rig, ground):
     ]
     RP.place(rig, (1.2, -1.09, 0.0), HD)
     for f, body, expr, ew, look in keys:
-        RP.pose(rig, body)
-        RP.expression(rig, expr, ew)
-        RP.look_at(rig, look)
-        if f == 14:            # brows lift as he looks up the slope
-            for s in ('.L', '.R'):
-                rig.pose.bones['brow_in' + s].location = (0, 0, 0.004)
-                rig.pose.bones['brow_out' + s].location = (0, 0, 0.003)
+        with G.Unkeyed(rig):
+            RP.pose(rig, body)
+            RP.expression(rig, expr, ew)
+            RP.look_at(rig, look)
+            if f == 14:            # brows lift as he looks up the slope
+                for s in ('.L', '.R'):
+                    rig.pose.bones['brow_in' + s].location = (0, 0, 0.004)
+                    rig.pose.bones['brow_out' + s].location = (0, 0, 0.003)
         G.key_body(rig, f)
     # quick blink on the big head move (lids close as the head comes up)
     G.key_blink(rig, (12, 13))
@@ -117,18 +118,22 @@ CAM_VARIANTS = {
 
 
 def camera(rig):
+    """Rear 3/4 from his right (shot 01's side). Slow orbit toward his right side + push in, Rust held in the
+    left third (aim rotated right of him), still moving at the cut."""
     lens = 28.0
-    b, t = CAM_VARIANTS[os.environ.get("SHOT02_CAM", "v2")]
-    base = Vector(b)
-    tgt = Vector(t)
-    F = (tgt - base)
-    Fh = Vector((F.x, F.y, 0)).normalized()
-    R = Fh.cross(Vector((0, 0, 1))).normalized()
-    k0 = (0.0, tuple(base - R * 0.07 - Fh * 0.02), tuple(tgt - R * 0.05))
-    k1 = (1.0, tuple(base + R * 0.07 + Fh * 0.06 + Vector((0, 0, -0.01))), tuple(tgt + R * 0.09))
+    rust = Vector((1.2, -1.09, 0.42))
+    off = Vector((1.40, -0.81, 0.03))
+    keys = []
+    for t, ang, dist, alpha in ((0.0, -3.0, 1.00, 15.5), (1.0, 4.0, 0.94, 14.0)):
+        o = off.copy()
+        o.rotate(Euler((0, 0, math.radians(ang))))
+        cam = rust + Vector((o.x * dist, o.y * dist, o.z))
+        f0 = Vector((rust.x - cam.x, rust.y - cam.y, 0)).normalized()
+        f0.rotate(Euler((0, 0, -math.radians(alpha))))
+        tgt = cam + f0 * 3.2 + Vector((0, 0, -0.13))
+        keys.append((t, tuple(cam), tuple(tgt)))
     foc = G.focus_empty(rig, 'head', (0, 0.04, 0))
-    cam = G.camera_track("CAM_shot02", lens, [k0, k1], 1, FRAMES, v0=0.8, v1=0.9, fstop=5.6, focus=foc)
-    return cam
+    return G.camera_track("CAM_shot02", lens, keys, 1, FRAMES, v0=0.8, v1=0.9, fstop=5.6, focus=foc)
 
 
 def main():
@@ -140,6 +145,7 @@ def main():
     sc.frame_start, sc.frame_end = 1, FRAMES
     G.load_set(detour_prints=False)
     G.set_sun()
+    G.graze_light(6.0)              # the dip reads (snow-only grazing sun, see glacier_common.graze_light)
     ground = G.Ground()
     G.log(SHOT, f"set {time.time() - t0:.1f}s")
     rig = G.add_rust(a["fur"] or ('final' if a["package"] else 'none'))

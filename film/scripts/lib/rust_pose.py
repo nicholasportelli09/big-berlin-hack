@@ -79,6 +79,8 @@ def _mir_val(v):
 # forward (spine/neck/head flex, shoulder/hip flex, elbow bend, jaw open); knees bend with IK (move feet);
 # +Y on spine/neck/head turns the head to his left; +Z on the left arm raises it sideways.
 # Foot controls ('foot_ctrl.L'): loc (x, y, z) = (toward his right, forward, up) for the left foot.
+# Heel up (roll onto the toes) = +X on 'toe_pivot.*'; toes up (rock on the heel) = +X on 'heel_pivot.*'.
+# World-space helpers read rig.matrix_world: on an animated rig call scene.frame_set(f) first.
 RELAX = sym({'upper_arm.L': (6, 0, -6), 'forearm.L': (14, 0, 0), 'hand.L': (6, 0, 0),
              'pad_out.L': (8, 0, 0), 'pad_in.L': (8, 0, 0), 'pad_out_tip.L': (10, 0, 0), 'pad_in_tip.L': (10, 0, 0)})
 
@@ -90,7 +92,7 @@ POSES = {
         'hips': {'loc': (0, -0.012, 0.05), 'rot': (4, 4, 0)}, 'spine': (6, -3, 0), 'chest': (4, -4, 0),
         'neck': (12, 0, 0), 'head': (14, 4, 0),
         'foot_ctrl.L': {'loc': (0, 0.17, 0.055), 'rot': (8, 0, 0)},
-        'foot_ctrl.R': {'loc': (0, -0.11, 0.0)}, 'toe_pivot.R': (-18, 0, 0),
+        'foot_ctrl.R': {'loc': (0, -0.11, 0.0)}, 'toe_pivot.R': (18, 0, 0),
         'upper_arm.L': (-18, 0, -4), 'forearm.L': (18, 0, 0), 'upper_arm.R': (24, 0, 8), 'forearm.R': (26, 0, 0),
         'hand.L': (6, 0, 0), 'hand.R': (6, 0, 0)},
     # shot 02: checks the dip, knees soft, leaning to look down at the snow ahead
@@ -101,16 +103,16 @@ POSES = {
     'reach_phone': dict(RELAX, **{'spine': (4, 6, 0), 'chest': (3, 8, 0), 'neck': (10, 6, 0), 'head': (16, 10, 0),
                                   '_ik': {'R': {'pos': (0.20, -0.58, 2.75), 'pole': (-0.9, 0.6, 2.2)}}}),
     # shots 03-04/06: phone in the left hoof, screen toward the face, right pad ready to tap
-    'phone_hold': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (12, 0, 0), 'head': (18, 0, 0),
-                   '_phone': {'center': (0.02, -1.02, 3.02)},
+    'phone_hold': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (6, 0, 0), 'head': (8, 0, 0),
+                   '_phone': {'center': (0.02, -1.05, 3.00)},
                    'upper_arm.R': (30, 0, -6), 'forearm.R': (62, 0, 0), 'hand.R': (10, 0, 0),
                    'pad_out.L': (20, 0, 0), 'pad_in.L': (34, 0, 0), 'pad_out_tip.L': (22, 0, 0),
                    'pad_in_tip.L': (30, 0, 0), 'pad_out.R': (-6, 0, 0), 'pad_out_tip.R': (-4, 0, 0),
                    'pad_in.R': (48, 0, 0), 'pad_in_tip.R': (40, 0, 0)},
     # shot 06/07: right outer pad taps the lower third of the screen (use after hold_phone)
-    'phone_tap': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (12, 0, 0), 'head': (18, -2, 0),
-                  '_phone': {'center': (0.02, -1.02, 3.02)},
-                  '_tap': {'point': (0.00, -1.10, 2.86), 'from': (-0.30, -0.45, -0.85)},
+    'phone_tap': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (6, 0, 0), 'head': (9, -2, 0),
+                  '_phone': {'center': (0.02, -1.05, 3.00)},
+                  '_tap': {'on_phone': (0.010, -0.042), 'from': (-0.30, -0.45, -0.85)},
                   'pad_out.L': (20, 0, 0), 'pad_in.L': (34, 0, 0), 'pad_out_tip.L': (22, 0, 0),
                   'pad_in_tip.L': (30, 0, 0), 'pad_out.R': (-14, 0, 6), 'pad_out_tip.R': (-8, 0, 0),
                   'pad_in.R': (60, 0, 0), 'pad_in_tip.R': (50, 0, 0), 'hand.R': (-20, 0, 0)},
@@ -124,12 +126,12 @@ POSES = {
     # shot 09: steps back off the patch, weight shifting onto the rear (right) foot
     'step_back': dict(RELAX, **{'hips': {'loc': (0, -0.015, -0.05), 'rot': (-3, -4, 0)}, 'spine': (-4, 0, 0),
                                 'neck': (6, 0, 0), 'head': (10, 0, 0),
-                                'foot_ctrl.L': {'loc': (0, -0.20, 0.0)}, 'toe_pivot.L': (-14, 0, 0),
+                                'foot_ctrl.L': {'loc': (0, -0.20, 0.0)}, 'toe_pivot.L': (14, 0, 0),
                                 'foot_ctrl.R': {'loc': (-0.02, -0.04, 0.0)}}),
     # shot 10: walking away mid-stride (use with heading); glance_back adds the look over the shoulder
     'walk_away': {'hips': {'loc': (0, -0.015, 0), 'rot': (0, 5, 0)}, 'spine': (5, -3, 0), 'chest': (2, -5, 0),
                   'foot_ctrl.L': {'loc': (0, 0.13, 0.0)}, 'heel_pivot.L': (6, 0, 0),
-                  'foot_ctrl.R': {'loc': (0, -0.12, 0.0)}, 'toe_pivot.R': (-20, 0, 0),
+                  'foot_ctrl.R': {'loc': (0, -0.12, 0.0)}, 'toe_pivot.R': (20, 0, 0),
                   'upper_arm.L': (-20, 0, -4), 'forearm.L': (20, 0, 0), 'upper_arm.R': (26, 0, 6),
                   'forearm.R': (28, 0, 0), 'neck': (4, 0, 0), 'head': (4, 0, 0)},
     'glance_back': {'spine': (2, -10, 0), 'chest': (0, -16, 0), 'neck': (0, -22, 0), 'head': (-4, -30, -6)},
@@ -137,14 +139,14 @@ POSES = {
     'climb_step': {'hips': {'loc': (0, -0.02, 0.06), 'rot': (8, 0, 0)}, 'spine': (12, 0, 0), 'chest': (8, 0, 0),
                    'neck': (-12, 0, 0), 'head': (-14, 0, 0),
                    'foot_ctrl.L': {'loc': (0, 0.24, 0.17), 'rot': (14, 0, 0)},
-                   'foot_ctrl.R': {'loc': (0, -0.10, 0.0)}, 'toe_pivot.R': (-24, 0, 0),
+                   'foot_ctrl.R': {'loc': (0, -0.10, 0.0)}, 'toe_pivot.R': (24, 0, 0),
                    'upper_arm.R': (-10, 0, 42), 'forearm.R': (24, 0, 0), 'hand.R': (10, 0, 0),
                    'upper_arm.L': (38, 0, 6), 'forearm.L': (30, 0, 0)},
     # shot 12: staggered stance, both hoofs stacked on the pole (pole at POLE_XY in rig space)
     'flag_plant': {'hips': {'loc': (0, -0.06, 0.02), 'rot': (10, 8, 0)}, 'spine': (10, 6, 0), 'chest': (6, 8, 0),
                    'neck': (6, 0, 0), 'head': (8, 10, 0),
                    'foot_ctrl.L': {'loc': (-0.01, 0.16, 0.0)}, 'foot_ctrl.R': {'loc': (0.0, -0.14, 0.0)},
-                   'toe_pivot.R': (-16, 0, 0),
+                   'toe_pivot.R': (16, 0, 0),
                    '_ik': {'L': {'pos': (0.26, -0.82, 2.95), 'pole': (1.3, 0.4, 2.4), 'lock': True},
                            'R': {'pos': (0.20, -0.80, 2.45), 'pole': (-1.2, 0.2, 2.1), 'lock': True}},
                    'pad_out.L': (55, 0, 0), 'pad_in.L': (55, 0, 0), 'pad_out_tip.L': (45, 0, 0),
@@ -160,12 +162,12 @@ POSES = {
 
 EXPRESSIONS = {
     'neutral': {},
-    'focused': {'brow_in.L': {'loc': (0.0025, 0, -0.0045)}, 'brow_out.L': {'loc': (0, 0, -0.0012)},
-                'lid_up.L': (-9, 0, 0), 'lid_lo.L': (4, 0, 0), '_props': {'frown': 0.2}},
+    'focused': {'brow_in.L': {'loc': (0.0012, 0, -0.0035)}, 'brow_out.L': {'loc': (0, 0, -0.0008)},
+                'lid_up.L': (-4, 0, 0), 'lid_lo.L': (3, 0, 0), '_props': {'frown': 0.15}},
     'alarmed': {'brow_in.L': {'loc': (0, 0, 0.008)}, 'brow_out.L': {'loc': (0, 0, 0.007)}, 'lid_up.L': (12, 0, 0),
                 'lid_lo.L': (-6, 0, 0), 'jaw': (9, 0, 0), 'ear.L': (0, 0, -14), '_props': {'gasp': 1.0}},
-    'relieved': {'lid_up.L': (-52, 0, 0), 'lid_lo.L': (20, 0, 0), 'brow_in.L': {'loc': (0, 0, 0.003)},
-                 '_props': {'smile': 0.85, 'cheek_puff': 0.2}},
+    'relieved': {'lid_up.L': (-66, 0, 0), 'lid_lo.L': (30, 0, 0), 'brow_in.L': {'loc': (0, 0, 0.004)},
+                 '_props': {'smile': 0.9, 'cheek_puff': 0.15}},
     'triumphant': {'brow_in.L': {'loc': (0, 0, 0.004)}, 'brow_out.L': {'loc': (0, 0, 0.003)}, 'jaw': (6, 0, 0),
                    'lid_lo.L': (6, 0, 0), '_props': {'grin': 1.0}},
     'smile': {'lid_lo.L': (6, 0, 0), '_props': {'smile': 1.0}},
@@ -233,12 +235,19 @@ def pose(rig, name, weight=1.0, reset_body=True):
     bpy.context.view_layer.update()
     for side, t in spec.get('_ik', {}).items():
         solve_arm(rig, side, t['pos'], t.get('pole'), lock=t.get('lock', False), weight=weight)
+    Mp = None
     if '_phone' in spec:
         ph = spec['_phone']
-        phone_to(rig, ph['center'], ph.get('face'), tilt=ph.get('tilt', 0.0))
+        Mp = phone_to(rig, ph['center'], ph.get('face'), tilt=ph.get('tilt', 0.0))
+        # eyes on the phone (head stays up so the face reads; the eyes do the looking)
+        look_at(rig, rig.matrix_world @ Mp.translation)
     if '_tap' in spec:
         tp = spec['_tap']
-        tap_to(rig, tp['point'], tp.get('from', (-0.35, -0.25, -1.0)))
+        if 'on_phone' in tp and Mp is not None:
+            pt = Mp @ Vector((tp['on_phone'][0], tp['on_phone'][1], 0.004))
+            tap_to(rig, pt / U, tp.get('from', (-0.35, -0.25, -1.0)))
+        else:
+            tap_to(rig, tp['point'], tp.get('from', (-0.35, -0.25, -1.0)))
     bpy.context.view_layer.update()
 
 
@@ -445,7 +454,7 @@ def step_cycle(rig, start, path_world, step_frames=12, stride=0.30, surface=None
         pose(rig, 'stand')
         rig.pose.bones['foot_ctrl.' + lead].location = (0, stride * 0.5, 0)
         rig.pose.bones['foot_ctrl.' + trail].location = (0, -stride * 0.5, 0)
-        rig.pose.bones['toe_pivot.' + trail].rotation_euler = (math.radians(-12), 0, 0)
+        rig.pose.bones['toe_pivot.' + trail].rotation_euler = (math.radians(12), 0, 0)
         rig.pose.bones['hips'].location = (0, -bob, 0)
         sw = arm_swing if lead == 'L' else -arm_swing
         rig.pose.bones['upper_arm.L'].rotation_euler.x = math.radians(-sw)
@@ -458,6 +467,98 @@ def step_cycle(rig, start, path_world, step_frames=12, stride=0.30, surface=None
         key(rig, f + step_frames // 2)
         f += step_frames
     return f
+
+
+def _ease(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def walk(rig, start_frame, end_frame, start_xy, heading, stride=0.17, step_frames=12, ground_z=0.0, surface=None,
+         lift=0.040, bob=0.008, sway=0.008, arm_swing=22, twist=5, duty=0.62, key_every=1, expr=None, crouch=0.022):
+    """Walk in a straight line from start_xy along heading (deg, 0 = -Y). Feet stay planted in world space
+    during stance, swing with lift + heel-toe roll; hips bob/sway/twist; arms counter-swing.
+    Keys every `key_every` frames on the rig object (location) and the pose bones. Optional `surface`: feet
+    and body follow its height (ray cast). Returns the end world position (x, y, z).
+    Rust's legs are short (hip-ankle 0.214 m): keep stride <= ~0.18 m (with crouch ~0.02 m) or the IK foot
+    cannot reach the ground."""
+    h = math.radians(heading)
+    fwd = Vector((math.sin(h), -math.cos(h), 0.0))
+    lat = Vector((math.cos(h), math.sin(h), 0.0))      # character's left (+X at heading 0)
+    T = 2 * step_frames
+    v = stride / step_frames
+    st = Vector((start_xy[0], start_xy[1], ground_z))
+    hx = abs(rig.data.bones['foot_ctrl.L'].head_local.x)
+
+    def ground(p):
+        if surface is None:
+            return ground_z
+        inv = surface.matrix_world.inverted()
+        ok, loc, n, _ = surface.ray_cast(inv @ Vector((p.x, p.y, p.z + 3.0)), (inv.to_3x3() @ Vector((0, 0, -1))))
+        return (surface.matrix_world @ loc).z if ok else ground_z
+
+    def body(t):
+        return st + fwd * (v * t)
+
+    def foot_world(t, phase, side):
+        # landing times: phase + k*T ; foot lands at body(t_land) + fwd*stride/2
+        tt = t - phase
+        k = math.floor(tt / T)
+        u_ = (tt - k * T) / T                       # 0..1 within the cycle, 0 = landing
+        land_t = phase + k * T
+        p0 = body(land_t) + fwd * (stride * 0.5) + lat * (side * hx)
+        roll_toe = roll_heel = 0.0
+        if u_ < duty:                               # stance
+            p = p0
+            if u_ > duty - 0.28:
+                roll_toe = 24.0 * _ease((u_ - (duty - 0.28)) / 0.28)
+        else:                                       # swing to the next landing
+            s_ = (u_ - duty) / (1 - duty)
+            p1 = p0 + fwd * (2 * stride)
+            p = p0.lerp(p1, _ease(s_))
+            p = p + Vector((0, 0, lift * math.sin(math.pi * s_) ** 1.2))
+            roll_toe = 24.0 * (1 - _ease(s_ / 0.35)) if s_ < 0.35 else 0.0
+            roll_heel = 12.0 * _ease((s_ - 0.6) / 0.4) if s_ > 0.6 else 0.0
+        p.z += ground(p)
+        return p, roll_toe, roll_heel
+
+    pose(rig, 'stand')
+    if expr:
+        expression(rig, expr)
+    f = start_frame
+    while f <= end_frame:
+        t = f - start_frame
+        bp = body(t)
+        bp.z = ground(bp)
+        place(rig, bp, heading)
+        rig.keyframe_insert('location', frame=f)
+        rig.keyframe_insert('rotation_euler', frame=f)
+        # rig matrix computed here: rig.matrix_world would still hold the keyed value of the current scene frame
+        Mr = Matrix.Translation(bp) @ Matrix.Rotation(h, 4, 'Z')
+        Mri = Mr.inverted()
+        th = 2 * math.pi * t / T                    # left foot lands at t = 0
+        for side, L, ph in ((1, 'L', 0.0), (-1, 'R', T / 2)):
+            p, rt, rh = foot_world(t, ph, side)
+            pb = rig.pose.bones['foot_ctrl.' + L]
+            mw = Matrix.Translation(p) @ Mr.to_3x3().to_4x4() @ pb.bone.matrix_local.to_3x3().to_4x4()
+            pb.matrix = Mri @ mw
+            rig.pose.bones['toe_pivot.' + L].rotation_euler = (math.radians(rt), 0, 0)
+            rig.pose.bones['heel_pivot.' + L].rotation_euler = (math.radians(rh), 0, 0)
+        hp = rig.pose.bones['hips']
+        hp.location = (sway * math.sin(th), -bob * math.cos(2 * th) - crouch, 0.0)
+        hp.rotation_euler = (math.radians(3), math.radians(twist * math.sin(th)), 0)
+        rig.pose.bones['chest'].rotation_euler = (math.radians(2), math.radians(-twist * 1.2 * math.sin(th)), 0)
+        rig.pose.bones['neck'].rotation_euler = (math.radians(2 + 1.5 * math.cos(2 * th)),
+                                                 math.radians(twist * 0.3 * math.sin(th)), 0)
+        a = math.radians(arm_swing) * math.cos(th)
+        rig.pose.bones['upper_arm.L'].rotation_euler = (-a + math.radians(4), 0, math.radians(-6))
+        rig.pose.bones['upper_arm.R'].rotation_euler = (a + math.radians(4), 0, math.radians(6))
+        rig.pose.bones['forearm.L'].rotation_euler = (math.radians(16 + 10 * max(0, -math.cos(th))), 0, 0)
+        rig.pose.bones['forearm.R'].rotation_euler = (math.radians(16 + 10 * max(0, math.cos(th))), 0, 0)
+        key(rig, f)
+        f += key_every
+    end = body(end_frame - start_frame)
+    return (end.x, end.y, ground(end))
 
 
 # ---------------------------------------------------------------- fur level
@@ -504,8 +605,10 @@ def append_phone(path=PHONE, collection="Phone", scene=None):
     return root
 
 
-PHONE_IN_SOCKET = (Matrix.Translation((0.0, 0.020, -0.012)) @
-                   Euler((math.radians(180), 0, math.radians(180)), 'XYZ').to_matrix().to_4x4())
+# Phone_Root (display centre, +Y up the screen, +Z out of the screen) in the phone_socket frame (palm surface of
+# the left hoof; socket Y = toward the pad tips, Z = out of the palm). The hoof cradles the phone's lower-left
+# edge: the display centre sits 26 mm to the right and 45 mm up from the palm, screen facing away from the hoof.
+PHONE_IN_SOCKET = Matrix.Translation((0.026, 0.045, 0.012))
 
 
 def hold_phone(rig, phone_root, local=None):

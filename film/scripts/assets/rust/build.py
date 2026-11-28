@@ -13,6 +13,12 @@ from . import materials as M
 from .design import U, u, J, EYE_R
 
 LOG = []
+GEAR_BLEND = __import__('os').path.expanduser("~/summit-assets/film/blend/gear.blend")
+
+
+def gear_available():
+    import os
+    return os.path.exists(GEAR_BLEND) and "--standin-gear" not in __import__('sys').argv
 
 
 def log(*a):
@@ -77,8 +83,8 @@ def build_head(coll, mats):
     phil = (smoothstep(0.008 * U, 0.003 * U, np.abs(vd[:, 0])) * smoothstep(3.455 * U, 3.47 * U, vd[:, 2]) *
             smoothstep(3.51 * U, 3.495 * U, vd[:, 2]) * smoothstep(-0.46 * U, -0.50 * U, vd[:, 1]))
     nose = np.maximum(nose * 0.8, phil * 0.6)
-    muz = smoothstep(0.055 * U, -0.040 * U, S.ellipsoid(u(0, -0.445, 3.478), u(0.150, 0.130, 0.120))(vd))
-    muz = np.maximum(muz * 0.85, nose)
+    muz = smoothstep(0.060 * U, -0.035 * U, S.ellipsoid(u(0, -0.440, 3.480), u(0.160, 0.140, 0.128))(vd))
+    muz = np.maximum(muz, nose)
     B.set_point_attr(ob, "nose", nose, 'FLOAT')
     B.set_point_attr(ob, "muzzle", muz, 'FLOAT')
     B.store_rest(ob)
@@ -210,6 +216,8 @@ def build_body(coll, mats):
         B.set_point_attr(mitt, "hoof", hoof, 'FLOAT')
         B.store_rest(mitt)
         objs['mitt' + L] = mitt
+        if gear_available():
+            continue
         bp, box = BD.boot_part(side)
         boot, _ = sdf_object("Rust_boot" + L, bp, box, 0.0025, coll, mat=mats['boot'])
         B.store_rest(boot)
@@ -261,6 +269,9 @@ def build_gear(coll, mats, suit_fn):
         dp, box = GR.dring_part(c, n, [0, 0, 1])
         ob, _ = sdf_object("Dring" + L, dp, box, 0.0005, coll, mat=mats['steel'])
         objs['Dring' + L] = ob
+    if gear_available():
+        objs.update(append_gear(coll, suit_fn))
+        return objs
     pp, box = GR.pack_part()
     pack, _ = sdf_object("Rust_pack_standin", pp, box, 0.003, coll, mat=mats['pack'])
     B.store_rest(pack)
@@ -274,6 +285,35 @@ def build_gear(coll, mats, suit_fn):
     B.store_rest(roll)
     objs['roll'] = roll
     return objs
+
+
+def append_gear(coll, suit_fn):
+    """gear-builder's Boots + Pack (with the stowed PennantRoll) from gear.blend, moved into 'Rust'."""
+    with bpy.data.libraries.load(GEAR_BLEND, link=False) as (src, dst):
+        dst.collections = [c for c in src.collections if c in ("Boots", "Pack")]
+    for c in dst.collections:
+        for ob in list(c.all_objects):
+            if ob.name not in coll.objects:
+                coll.objects.link(ob)
+        bpy.data.collections.remove(c)
+    out = {}
+    ax = u(J['ankle'])
+    for side, L in ((1, '.L'), (-1, '.R')):
+        b = bpy.data.objects["Boot" + L]
+        b.parent = None
+        b.matrix_world = Matrix.Translation((side * ax[0], ax[1] - 0.004, 0.0))
+        out['boot' + L] = b
+    pk = bpy.data.objects["Pack"]
+    q = S.project(suit_fn, np.array([u(0, 0.75, 2.56)]), iters=8)[0]
+    pk.parent = None
+    pk.matrix_world = Matrix.Translation((0.0, q[1] + 0.006, q[2]))
+    out['pack'] = pk
+    stub = bpy.data.objects.get("Pack.ShoulderStubs")
+    if stub:
+        stub.hide_render = True
+        stub.hide_viewport = True
+    log("gear.blend boots + pack attached (stand-ins skipped)")
+    return out
 
 
 def build_all():

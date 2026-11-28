@@ -13,7 +13,7 @@ they survive appending, mirroring and scaling. Review stills: `~/summit-assets/f
 
 | Collection | Object | What | Origin / axes |
 | --- | --- | --- | --- |
-| Boots | `Boot.L`, `Boot.R` | leather upper, rubber rand + lugged sole, laces, 4 eyelets + 2 hooks, ankle strap + buckle, instep strap, front strap rings (one mesh each) | crampon contact plane (tooth tips, z = 0) under the ankle; toe -Y; `Boot.L` lateral side +X (Rust's left), `Boot.R` is its mirror |
+| Boots | `Boot.L`, `Boot.R` | leather upper, rubber rand + lugged sole, laces + bow, 4 eyelets + 1 hook, ankle strap + buckle, instep strap, front strap rings (one mesh each) | crampon contact plane (tooth tips, z = 0) under the ankle; toe -Y; `Boot.L` lateral side +X (Rust's left), `Boot.R` is its mirror |
 | Boots | `Boot.L.crampon`, `Boot.R.crampon` (children) | steel frame/rails, 12 points (2 front points ~20 mm past the sole, 2 angled toe points, 8 side/heel points splayed 7 deg), cross bars, linking bar, front bail, heel lever, posts, rivets | same as the parent boot (local identity) |
 | Pack | `Pack` | petrol coated-nylon body + padded lid, woven binding on the lid edge and panel seams, two lid straps, side straps, bottom strap, haul loop, two empty roll loops on the right side | centre of the back panel (the face on Rust's back); body extends to **+Y** (away from Rust), so in rest pose it needs no rotation |
 | Pack | `Pack.buckle.00..03` (children) | linked duplicates of the shared `Buckle` mesh | on the straps |
@@ -24,18 +24,31 @@ they survive appending, mirroring and scaling. Review stills: `~/summit-assets/f
 | GearParts | `Buckle` (hidden) | the shared buckle mesh for anyone who needs one | buckle lies in XY, strap runs along Y |
 
 Sizes: boot 0.21 m heel to toe (0.24 m to the front-point tips), 0.105-0.11 m wide over the crampon, collar top
-0.21 m at the back / 0.19 m at the front, sole top z = 0.0545. Pack 0.20 x 0.25 x 0.10 m (W x H x depth off the
+0.176 m at the back / 0.161 m at the front (lowered 28 Nov 22:00 so the suit cuff, bottom at z 0.143 on rust.blend,
+covers the top 2-3 cm as on the turnaround), sole top z = 0.0545. Pack 0.20 x 0.25 x 0.10 m (W x H x depth off the
 back = 0.48 U). Roll 0.21 m of cloth (+ finial to 0.165 above its centre). Pole 0.88 m + 23 mm finial.
 
-## Attaching to Rust_rig
+## Attaching to Rust_rig (exact recipe used in film/scripts/shots/shot01.py)
 
+| Gear object | Rig bone | Rest-pose placement (rig space) |
+| --- | --- | --- |
+| `Boot.L` (+ child crampon) | `foot.L` | origin at (+0.092, 0, 0): straight under the ankle, on the crampon plane; no rotation |
+| `Boot.R` (+ child crampon) | `foot.R` | origin at (-0.092, 0, 0) |
+| `Pack` (+ children: buckles, ShoulderStubs, PennantRoll) | `chest` (where `Rust_pack_standin` hangs) | origin on the back surface between the shoulder blades; no rotation (body extends +Y) |
+| `Pennant` | hoof IK target (`RP.hand_target`) or the ground | origin = ferrule tip; grip at pole z 0.35-0.60 |
+
+Hide `Rust_boot.*`, `Rust_crampon.*`, `Rust_pack_standin`, `Rust_roll_standin` once the gear is attached.
 Do it in the rest pose, then `matrix_world` keeps everything in place:
 
 ```python
-boot = bpy.data.objects["Boot.L"]                      # Rust's LEFT foot (+X)
-mw = boot.matrix_world.copy()                          # place it first (origin under the ankle, z = crampon plane)
-boot.parent, boot.parent_type, boot.parent_bone = rig, 'BONE', "foot.L"   # your foot bone name
-boot.matrix_world = mw                                 # keep transform
+rig.data.pose_position = 'REST'; bpy.context.view_layer.update()
+for side, sx in (('L', 0.092), ('R', -0.092)):
+    b = bpy.data.objects[f"Boot.{side}"]
+    mw = rig.matrix_world @ Matrix.Translation((sx, 0.0, 0.0))
+    b.parent, b.parent_type, b.parent_bone = rig, 'BONE', f"foot.{side}"
+    b.matrix_parent_inverse = Matrix.Identity(4); bpy.context.view_layer.update()
+    b.matrix_world = mw                                # keep transform
+rig.data.pose_position = 'POSE'
 ```
 
 - **Boots**: the leg goes in through the collar (inner opening ~54 x 62 mm at z 0.17-0.21, centre about

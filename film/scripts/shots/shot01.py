@@ -12,11 +12,12 @@ Package: ~/summit-assets/film/remote/shot-01/shot-01.blend (+ shot.json): everyt
 linked libraries, relative paths only, Cycles final settings, output //frames/####.png (0001-0036).
 
 Layout (glacier.py / LAYOUT): stone at the origin, snow bridge centred (1.2, 0.3) with its faint sag, Rust at
-(1.2, -1.0) walking +Y. His left boot is planted at (1.125, -1.22) with the teeth in the snow; his right boot
-swings in from behind, brakes hard and hangs 3-5 cm above the edge of the patch (front points near y -0.70).
-Camera: near the world-builder's CAM_s01 (50 mm, ~16 cm above the snow) with a slow push in; sun cheated to
-camera right so it rakes across the snow.
-Stand-in lower legs: suit cuffs and shins (only the shins show), baked as absolute shape keys.
+(1.2, -1.0) walking +Y (rust_pose 'step_hover': the LEFT foot is the front one). His right boot is planted at
+(1.29, -1.11) with the teeth in the snow; his left boot swings in from behind, brakes hard and hangs 4-5 cm above
+the edge of the patch. Camera: 50 mm, 15 cm above the snow on his right, boots in profile walking screen-right,
+the stone and the dip just right of the front crampon (the v5 still's composition); slow push in.
+Legs: Rust's real rig + suit (rust_pose) with the gear boots attached to the foot bones (--legs rust, default);
+--legs tubes builds stand-in suit legs (shape keys) when rust.blend is not available.
 """
 import bpy, sys, os, math, json, time
 import numpy as np
@@ -26,8 +27,10 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 sys.path.insert(0, os.path.join(HERE, "..", "assets"))
+sys.path.insert(0, HERE)
 import common as C  # noqa: E402
 import gear as G  # noqa: E402
+import glacier_common as GC  # noqa: E402  (shared glacier-shot helpers: intact bridge set, sun cheat, ground)
 
 FRAMES = 36
 PKG = os.path.join(C.ASSETS, "remote", "shot-01")
@@ -35,24 +38,41 @@ GLACIER = os.path.join(C.BLEND, "glacier.blend")
 GEAR = os.path.join(C.BLEND, "gear.blend")
 PREV = os.path.join(C.PREVIEWS, "gear")
 
-REAR_XY = (1.125, -1.22)          # Rust's left boot, planted (stance foot)
-FRONT_X = 1.275                    # Rust's right boot, swinging in
-# Close to the world-builder's CAM_s01 (2.25, -2.05, 0.13) -> (0.75, -0.2, 0.02), swung a little so the stone
-# sits between the two boots (as in the v5 still) with the dip behind it; sun from camera right.
-CAM0 = (Vector((2.05, -1.75, 0.165)), Vector((0.60, -0.50, 0.020)))
-CAM1 = (Vector((1.965, -1.665, 0.158)), Vector((0.62, -0.52, 0.020)))   # end of the slow push in
-FINAL_SPP = 384
+RIG_XY, STANCE = (1.2, -1.0), 0.092      # Rust's root (between the feet) and half the stance width (rig)
+REAR_BACK = 0.10                                       # rear foot behind the root
+HIPS_LOC = (0.0, -0.075, 0.02)    # hips bone local: y = down (-), z = forward; low enough for the IK to reach both feet
+REAR_XY = (RIG_XY[0] + STANCE, RIG_XY[1] - REAR_BACK)  # right boot, planted (stance foot)
+FRONT_X = RIG_XY[0] - STANCE                         # left boot, swinging in
+# front (left) foot keys: (frame, forward of the rig root, origin height above the rig ground, toe-down deg)
+FRONT_KEYS = [(1, 0.010, 0.090, -8.0), (8, 0.088, 0.081, -3.0), (14, 0.140, 0.070, 2.5), (18, 0.160, 0.0635, 6.5),
+              (21, 0.1655, 0.0610, 7.8), (25, 0.1605, 0.0650, 5.8), (30, 0.1622, 0.0640, 6.4),
+              (36, 0.1616, 0.0645, 6.1)]
+# Camera on Rust's right at boot height: boots in profile walking screen-right, stone + dip right of the front
+# crampon (as in the v5 still); sun from camera right, a little ahead of the camera.
+CAM0 = (Vector((2.20, -1.10, 0.150)), Vector((0.50, -0.70, 0.030)))
+CAM1 = (Vector((2.122, -1.081, 0.145)), Vector((0.50, -0.69, 0.030)))   # end of the slow push in
+FINAL_SPP = 256          # + OIDN; measured on the Mac: 1080p frame 20 at 64 spp + motion blur = 64 s (Metal)
 # Per-shot sun cheat (PRODUCTION.md 3): low warm sun from camera right and a little ahead of the camera, so it
 # rakes across the snow and the faint sag next to the stone reads. The glacier set's own sun is elev 13, rot 71.
-SUN_ELEV, SUN_DIR = 11.5, (0.27, 0.96)
+SUN_ELEV, SUN_DIR = 11.5, (-0.20, 0.98)
 
 
 def args():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    out = {"still": None, "save": True}
+    out = {"still": [], "save": True, "legs": "rust", "blocking": False, "spp": 12, "est": 50.0, "fresh": False}
     for i, v in enumerate(a):
         if v == "--still":
-            out["still"] = int(a[i + 1])
+            out["still"] = [int(x) for x in a[i + 1].split(",") if x]
+        if v == "--legs":
+            out["legs"] = a[i + 1]
+        if v == "--blocking":
+            out["blocking"] = True
+        if v == "--fresh":
+            out["fresh"] = True
+        if v == "--spp":
+            out["spp"] = int(a[i + 1])
+        if v == "--est":
+            out["est"] = float(a[i + 1])
         if v == "--no-save":
             out["save"] = False
     return out
@@ -135,9 +155,8 @@ def animate_boots(rear, front, gz):
     rear.location = (REAR_XY[0], REAR_XY[1], zr)
     rear.rotation_euler = (math.radians(-0.6), 0.0, yaw - math.radians(3.0))
     # front boot: (frame, y, height of the origin above the local snow, toe pitch deg (+ = toe up), roll deg)
-    keys = [(1, -1.115, 0.082, 9.0, -2.0), (8, -0.985, 0.074, 4.0, -1.0), (14, -0.902, 0.063, -2.5, 0.5),
-            (18, -0.871, 0.0555, -6.5, 1.0), (21, -0.8645, 0.0532, -7.8, 0.8), (25, -0.8695, 0.0572, -5.8, 0.3),
-            (30, -0.8678, 0.0560, -6.4, 0.5), (36, -0.8684, 0.0566, -6.1, 0.4)]
+    keys = [(f, RIG_XY[1] + fw, h - 0.008, -p, r) for (f, fw, h, p), r in
+            zip(FRONT_KEYS, (-2.0, -1.0, 0.5, 1.0, 0.8, 0.3, 0.5, 0.4))]
     prev = None
     for f, y, h, pitch, roll in keys:
         z = gz(FRONT_X, y + 0.08) + h
@@ -163,8 +182,9 @@ def boot_matrix_at(ob, f):
         sc = bpy.context.scene
         for ff in range(1, FRAMES + 1):
             sc.frame_set(ff)
-            for o in bpy.data.collections["Boots"].objects:
-                _MATS[(o.name, ff)] = o.matrix_world.copy()
+            for o in bpy.data.objects:
+                if o.name.startswith("Boot."):
+                    _MATS[(o.name, ff)] = o.matrix_world.copy()
     return _MATS[(ob.name, f)]
 
 
@@ -240,8 +260,8 @@ def build_legs(rear, front, mat):
     sc = bpy.context.scene
     legs = []
     for boot, side, knee_keys in (
-            (rear, 'L', [(1, (REAR_XY[0] - 0.01, -1.10, 0.36)), (36, (REAR_XY[0] - 0.01, -1.09, 0.365))]),
-            (front, 'R', [(1, (FRONT_X + 0.01, -1.06, 0.355)), (14, (FRONT_X + 0.012, -0.95, 0.37)),
+            (rear, 'R', [(1, (REAR_XY[0] - 0.01, -1.03, 0.36)), (36, (REAR_XY[0] - 0.01, -1.02, 0.365))]),
+            (front, 'L', [(1, (FRONT_X + 0.01, -1.06, 0.355)), (14, (FRONT_X + 0.012, -0.95, 0.37)),
                           (21, (FRONT_X + 0.012, -0.925, 0.372)), (36, (FRONT_X + 0.012, -0.928, 0.371))])):
         hip = np.array([boot.location.x * 0.4 + 1.2 * 0.6, -1.04, 0.66])
         frames = []
@@ -285,10 +305,58 @@ def build_legs(rear, front, mat):
 
 
 # ----------------------------------------------------------------------------------------------------------
+# Rust's real legs (rust_pose rig) wearing the gear boots
+# ----------------------------------------------------------------------------------------------------------
+
+def build_rust(gz):
+    import rust_pose as RP
+    sc = bpy.context.scene
+    rig = GC.add_rust(fur='none')          # only the shins are in frame
+    RP.place(rig, (RIG_XY[0], RIG_XY[1], 0.0), heading=180)
+    for n in ("Rust_boot.L", "Rust_boot.R", "Rust_crampon.L", "Rust_crampon.R"):
+        o = bpy.data.objects.get(n)
+        if o:
+            o.hide_render = o.hide_viewport = True
+    if bpy.data.objects.get("Boot.L") is None:
+        append(GEAR, colls=("Boots",))
+    print("[shot01] boots:", [o.name for o in bpy.data.objects if o.name.startswith("Boot")], flush=True)
+    rig.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
+    for side, sx in (('L', STANCE), ('R', -STANCE)):
+        b = bpy.data.objects[f"Boot.{side}"]
+        mw = rig.matrix_world @ Matrix.Translation((sx, 0.0, 0.0))
+        b.parent = rig
+        b.parent_type = 'BONE'
+        b.parent_bone = f"foot.{side}"
+        b.matrix_parent_inverse = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        b.matrix_world = mw
+    rig.data.pose_position = 'POSE'
+    bpy.context.view_layer.update()
+    zr = gz(*REAR_XY) - 0.033
+    for f, fw, h, toe in FRONT_KEYS:
+        RP.pose(rig, "step_hover")
+        hp = rig.pose.bones['hips']
+        hp.location = HIPS_LOC
+        pl = rig.pose.bones['foot_ctrl.L']
+        pl.location = (0.0, fw, h)
+        pl.rotation_euler = (math.radians(toe), 0.0, 0.0)
+        pr = rig.pose.bones['foot_ctrl.R']
+        pr.location = (0.0, -REAR_BACK, zr)
+        pr.rotation_euler = (math.radians(-0.6), 0.0, math.radians(3.0))
+        tp = rig.pose.bones.get('toe_pivot.R')
+        if tp:
+            tp.rotation_euler = (math.radians(-3.0), 0.0, 0.0)
+        RP.key(rig, f)
+    sc.frame_set(1)
+    return rig, bpy.data.objects["Boot.R"], bpy.data.objects["Boot.L"]
+
+
+# ----------------------------------------------------------------------------------------------------------
 # contact patch (2 mm snow under the planted boot) and falling snow grains
 # ----------------------------------------------------------------------------------------------------------
 
-def contact_patch(ground, snow_mat, center, size=(0.46, 0.40), step=0.002):
+def contact_patch(ground, snow_mat, center, size=(0.90, 0.70), step=0.0025):
     nx, ny = int(size[0] / step) + 1, int(size[1] / step) + 1
     xs = center[0] - size[0] / 2 + step * np.arange(nx)
     ys = center[1] - size[1] / 2 + step * np.arange(ny)
@@ -297,11 +365,13 @@ def contact_patch(ground, snow_mat, center, size=(0.46, 0.40), step=0.002):
     for i in range(nx):
         for j in range(ny):
             Z[i, j] = ground.z(X[i, j], Y[i, j])
-    # tuck the border under the ground so the patch has no visible edge
-    bx = np.minimum(np.arange(nx), np.arange(nx)[::-1])[:, None]
-    by = np.minimum(np.arange(ny), np.arange(ny)[::-1])[None, :]
+    # sit 0.3 mm above the ground, and sink 1 mm under it over a 4 cm border: no visible edge
+    R0 = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
+    bx = np.minimum(np.arange(nx), np.arange(nx)[::-1])[:, None] * step
+    by = np.minimum(np.arange(ny), np.arange(ny)[::-1])[None, :] * step
     border = np.minimum(bx, by)
-    Z = Z + np.where(border < 3, -0.0015 + 0.0006 * border, 0.0004)
+    t = np.clip(border / 0.04, 0.0, 1.0)
+    Z = Z + (-0.0010 + 0.0013 * (t * t * (3 - 2 * t)))
     V = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
     ii, jj = np.meshgrid(np.arange(nx - 1), np.arange(ny - 1), indexing='ij')
     a = (ii * ny + jj).ravel()
@@ -316,7 +386,7 @@ def contact_patch(ground, snow_mat, center, size=(0.46, 0.40), step=0.002):
     me.update(calc_edges=True)
     me.polygons.foreach_set('use_smooth', np.ones(len(Q), bool))
     rest = me.attributes.new("rest", 'FLOAT_VECTOR', 'POINT')
-    rest.data.foreach_set('vector', V.astype(np.float32).ravel())
+    rest.data.foreach_set('vector', R0.astype(np.float32).ravel())
     me.materials.append(snow_mat)
     ob = bpy.data.objects.new("Snow_ContactPatch", me)
     bpy.context.scene.collection.objects.link(ob)
@@ -475,42 +545,24 @@ def main():
     sc = bpy.context.scene
     sc.render.fps = 24
     sc.frame_start, sc.frame_end = 1, FRAMES
-    append(GLACIER, colls=("Glacier", "Crevasse", "Bridge", "GlacierBG"), worlds=("WK_GlacierSky",))
-    sc.world = bpy.data.worlds["WK_GlacierSky"]
-    rot = C.sun_rot_for_azimuth(*SUN_DIR)
-    for n in sc.world.node_tree.nodes:
-        if n.type == 'TEX_SKY':
-            n.sun_elevation = math.radians(SUN_ELEV)
-            n.sun_rotation = math.radians(rot)
-    sun = bpy.data.objects.get("Sun_Glacier")
-    if sun:
-        d = C.sun_dir(SUN_ELEV, rot)
-        sun.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
-    for o in list(bpy.data.collections["Bridge"].objects):
-        if o.name != "Bridge_Intact":
-            bpy.data.objects.remove(o)
-    # the glacier file is timed for shot 10 (the intact plug hides at its frame 7): before the collapse the
-    # plug stays, the detour prints do not exist yet
-    for o in list(bpy.data.objects):
-        if o.animation_data:
-            print("[shot01] clearing glacier animation on", o.name, flush=True)
-            o.animation_data_clear()
-    for name, hidden in (("Bridge_Intact", False), ("Snow_DetourClean", False), ("Snow_DetourPrints", True)):
-        o = bpy.data.objects.get(name)
-        if o:
-            o.hide_render = o.hide_viewport = hidden
+    GC.load_set(detour_prints=False, crevasse=False)      # LAYOUT.md: static BridgeIntact, no collapse keys
+    GC.set_sun(SUN_ELEV, C.sun_rot_for_azimuth(*SUN_DIR))   # per-shot cheat: every sky texture + the sun lamp
     print(f"[shot01] glacier appended {time.time() - t0:.1f}s", flush=True)
-    ground = Ground(["Snow_Ground", "Bridge_Intact"])
+    ground = GC.Ground()
     gz = ground.z
-    dst = append(GEAR, colls=("Boots",))
-    rear, front = bpy.data.objects["Boot.L"], bpy.data.objects["Boot.R"]
+    snow_mat = bpy.data.materials["WK_Snow"]
+    rig = None
+    if a["legs"] == "rust" and os.path.exists(os.path.expanduser("~/summit-assets/film/blend/rust.blend")):
+        rig, rear, front = build_rust(gz)
+    else:
+        append(GEAR, colls=("Boots",))
+        rear, front = bpy.data.objects["Boot.R"], bpy.data.objects["Boot.L"]
+        animate_boots(rear, front, gz)
+        build_legs(rear, front, mat_suit())
     rear["snow"], front["snow"] = 0.40, 0.45
     rear.children[0]["snow"], front.children[0]["snow"] = 0.75, 0.6
-    animate_boots(rear, front, gz)
-    snow_mat = bpy.data.materials["WK_Snow"]
-    legs = build_legs(rear, front, mat_suit())
     print(f"[shot01] boots + legs {time.time() - t0:.1f}s", flush=True)
-    patch = contact_patch(ground, snow_mat, (REAR_XY[0], REAR_XY[1] + 0.02))
+    patch = contact_patch(ground, snow_mat, (REAR_XY[0] + 0.05, REAR_XY[1] + 0.05))
     G.add_contact(patch, [rear.children[0], rear], depth=0.008, rim=0.009, near=0.002, mid=0.010, far=0.034)
     snow_grains(front, snow_mat, ground)
     planted_crumbs(rear, snow_mat, ground)
@@ -534,24 +586,65 @@ def main():
             "resolution": [1920, 1080], "engine": "CYCLES", "samples": FINAL_SPP,
             "adaptive_threshold": 0.008, "denoiser": "OPENIMAGEDENOISE", "motion_blur": True,
             "output": "//frames/####.png", "camera": "CAM_shot01",
-            "est_vram_gb": 6.0,
+            "est_vram_gb": 6.0, "est_s_per_frame": a["est"],
+            "measured_mac": "frame 20, 1920x1080, 64 spp + motion blur, Metal (M5 Pro, busy machine): 64 s",
             "notes": ("Glacier set + gear appended and packed. Heavy BG: Terrain 2.5M verts, Snow_Ground 641k, "
                       "boots 2x180k. Persistent data OFF (on = shape-keyed meshes render black). AgX Medium High "
                       "Contrast, exposure -3. "
-                      "Stand-in suit legs (shape keys). Snow contact patch under the planted boot uses "
-                      "vertex-weight proximity + displace modifiers (evaluated per frame)."),
+                      + ("Rust rig (rust.blend, fur off: only the shins show) wearing the gear.blend boots on "
+                         "foot.L/R. " if rig else "Stand-in suit legs (shape keys). ")
+                      + "Snow contact patch under the planted boot uses vertex-weight proximity + displace "
+                        "modifiers (evaluated per frame); 46 grains + 70 crumbs keyed."),
         }
         with open(os.path.join(PKG, "shot.json"), "w") as fh:
             json.dump(info, fh, indent=2)
         print("[shot01] saved", path, f"{time.time() - t0:.1f}s", flush=True)
-    if a["still"]:
-        f = a["still"]
+    # everything below only renders (the package was saved above)
+    for f in a["still"]:
         sc.frame_set(f)
         C.setup_render("CYCLES", res=(960, 540), samples=48)
         sc.render.use_motion_blur = True
+        sc.render.use_persistent_data = False
         sc.render.filepath = os.path.join(PREV, f"shot01_f{f:02d}.png")
         bpy.ops.render.render(write_still=True)
         print("[shot01] wrote", sc.render.filepath, f"{time.time() - t0:.1f}s", flush=True)
+    if a["blocking"]:
+        # frame by frame: keeps frames already on disk, retries a frame after a GPU failure (the Mac's GPU memory
+        # is shared with the other shots' renders), falls back to the CPU for that frame
+        out = os.path.join(C.ASSETS, "renders", "blocking", "shot-01")
+        os.makedirs(out, exist_ok=True)
+        if a["fresh"]:
+            for fn in os.listdir(out):
+                if fn.endswith(".png"):
+                    os.remove(os.path.join(out, fn))
+        C.setup_render("CYCLES", res=(960, 540), samples=a["spp"])
+        sc.cycles.adaptive_threshold = 0.05
+        sc.render.use_motion_blur = True
+        sc.render.use_persistent_data = False
+        tb, n = time.time(), 0
+        for f in range(1, FRAMES + 1):
+            path = os.path.join(out, f"{f:04d}.png")
+            if os.path.exists(path) and os.path.getsize(path) > 1000:
+                continue
+            for attempt in range(4):
+                sc.cycles.device = 'CPU' if attempt >= 2 else 'GPU'
+                sc.frame_set(f)
+                sc.render.filepath = path
+                try:
+                    bpy.ops.render.render(write_still=True)
+                except Exception as e:
+                    print(f"[shot01] frame {f} attempt {attempt}: {e}", flush=True)
+                if os.path.exists(path) and os.path.getsize(path) > 1000:
+                    n += 1
+                    break
+                time.sleep(15)
+        spf = (time.time() - tb) / max(n, 1)
+        mp4 = os.path.join(PREV, "shot01_blocking.mp4")
+        import subprocess
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "24", "-i", os.path.join(out, "%04d.png"),
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", mp4], check=False)
+        have = len([x for x in os.listdir(out) if x.endswith(".png")])
+        print(f"[shot01] blocking {have}/{FRAMES} frames ({n} new, {spf:.1f} s/frame) -> {out}, {mp4}", flush=True)
 
 
 if __name__ == "__main__":

@@ -124,13 +124,18 @@ def _node(nt, typ, x, y):
     return n
 
 
-def snow_ground(center, size=9.0, res=220, tilt_to=None, tilt_deg=0.0, seed=4, amp=0.05):
-    """Undulating snow ground (displaced grid, baked into the mesh)."""
+def snow_ground(center, size=9.0, res=220, tilt_to=None, tilt_deg=0.0, seed=4, amp=0.05, grad=None,
+                lumps=0.0, size_y=None, name="SnowGround", mid=0.0):
+    """Undulating snow ground (displaced grid, baked into the mesh). grad=(a, b): z -= a*x + b*y (world
+    slope); lumps: amplitude (m) of 3-6 cm wind-crust lumps (needs ~1 cm grid resolution to show)."""
     import numpy as np
     rng = np.random.default_rng(seed)
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=res, y_subdivisions=res, size=size, location=center)
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=res, y_subdivisions=int(res * (size_y or size) / size),
+                                    size=1.0, location=center)
     g = bpy.context.object
-    g.name = "SnowGround"
+    g.name = name
+    g.scale = (size, size_y or size, 1.0)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     me = g.data
     co = np.zeros(len(me.vertices) * 3)
     me.vertices.foreach_get("co", co)
@@ -150,6 +155,20 @@ def snow_ground(center, size=9.0, res=220, tilt_to=None, tilt_deg=0.0, seed=4, a
         d = np.array(tilt_to[:2], float)
         d /= np.linalg.norm(d)
         z -= np.tan(math.radians(tilt_deg)) * (x * d[0] + y * d[1])
+    if grad is not None:
+        z -= grad[0] * x + grad[1] * y
+    if mid > 0:                       # drifts 15-40 cm: what survives the defocus as light/shadow pattern
+        for k in range(5):
+            fx, fy = rng.uniform(14, 26, 2) * (1.35 ** k)
+            ph = rng.uniform(0, 6.3, 3)
+            z += mid / (1.5 ** k) * np.sin(fx * x + ph[0] + 1.6 * np.sin(fy * 0.5 * y + ph[2])) * \
+                np.cos(fy * y + ph[1] + 0.9 * np.sin(fx * 0.6 * x))
+    if lumps > 0:
+        for k in range(4):
+            fx, fy = rng.uniform(80, 140, 2) * (1.6 ** k)
+            ph = rng.uniform(0, 6.3, 3)
+            z += lumps / (1.9 ** k) * np.sin(fx * x + ph[0] + 1.3 * np.sin(fy * 0.4 * y + ph[2])) * \
+                np.sin(fy * y + ph[1] + 1.1 * np.sin(fx * 0.37 * x))
     co[:, 2] = z
     me.vertices.foreach_set("co", co.ravel())
     me.update()
@@ -157,6 +176,45 @@ def snow_ground(center, size=9.0, res=220, tilt_to=None, tilt_deg=0.0, seed=4, a
         poly.use_smooth = True
     g.data.materials.append(snow_material())
     return g
+
+
+def mid_terrain(origin, view_dir, near=4.0, far=70.0, width=90.0, res=(160, 120), amp=1.6, seed=21,
+                name="MidTerrain"):
+    """Rolling snow terrain between `near` and `far` metres along view_dir (seen soft through the DOF): big
+    sunlit faces and shaded hollows so a background reads as alpine snow, not flat haze."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    v = Vector((view_dir[0], view_dir[1], 0)).normalized()
+    side = Vector((v.y, -v.x, 0))
+    nx, ny = res
+    verts, faces = [], []
+    for j in range(ny + 1):
+        t = j / ny
+        dist = near + (far - near) * t ** 1.4
+        for i in range(nx + 1):
+            u = (i / nx - 0.5) * width * (0.4 + 0.6 * t)
+            p = Vector(origin) + v * dist + side * u
+            h = 0.0
+            for k in range(5):
+                fx, fy = rng.uniform(0.04, 0.09) * (1.9 ** k), rng.uniform(0.03, 0.07) * (1.9 ** k)
+                ph = rng.uniform(0, 6.3)
+                h += amp / (2.0 ** k) * math.sin(fx * p.x + ph + math.sin(fy * p.y)) * math.cos(fy * p.y - ph)
+            h *= min(1.0, (dist - near) / 6.0)            # flat under the actors, hills further out
+            h += 0.04 * dist                                # gently rising away from camera
+            verts.append((p.x, p.y, h - 0.08))
+    for j in range(ny):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            faces.append((a, a + 1, a + nx + 2, a + nx + 1))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.data.materials.append(bpy.data.materials.get("Snow") or snow_material())
+    return ob
 
 
 def rock_material():
@@ -342,7 +400,7 @@ def preview_cycles(sc, res=(960, 540), samples=32, device=None):
         pass
 
 
-def save_package(shot, frames, samples, notes, vram_gb=2.0):
+def save_package(shot, frames, samples, notes, vram_gb=2.0, est_s=None):
     """Pack images, make paths relative, save remote/shot-XX/shot-XX.blend + shot.json."""
     pkg = os.path.join(REMOTE, f"shot-{shot}")
     os.makedirs(pkg, exist_ok=True)
@@ -357,9 +415,11 @@ def save_package(shot, frames, samples, notes, vram_gb=2.0):
     info = dict(shot=shot, file=f"shot-{shot}.blend", frames=[1, frames], fps=24, resolution=[1920, 1080],
                 engine="CYCLES", samples=samples, adaptive_threshold=0.01, denoiser="OPENIMAGEDENOISE",
                 motion_blur=True, output="//frames/####.png", view="AgX / AgX - Medium High Contrast / -3.0",
-                screen_sequence="//seq/####.exr (not packable; ship the seq/ folder)",
+                screen=("phone display = hold stills (packed in the .blend) + short image sequences "
+                        "//seq/runNNNN_####.exr (not packable: ship the seq/ folder), switched per frame by a "
+                        "keyframed slot value; see seq/manifest.json"),
                 seq_files=len([f for f in os.listdir(seq) if f.endswith(".exr")]) if os.path.isdir(seq) else 0,
-                est_vram_gb=vram_gb, ui_set=UI_SET, notes=notes,
+                est_vram_gb=vram_gb, est_s_per_frame=est_s, ui_set=UI_SET, notes=notes,
                 device_note="set Cycles device GPU + OptiX in the runner (preferences are not stored in .blend)")
     with open(os.path.join(pkg, "shot.json"), "w") as f:
         json.dump(info, f, indent=2)

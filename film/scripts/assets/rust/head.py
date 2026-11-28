@@ -126,8 +126,8 @@ def head_design():
         # cheek apples under the eyes so the big eyes sit in the face
         P.add(S.ellipsoid(u(s * 0.175, -0.230, 3.600), u(0.125, 0.085, 0.080), tag='head'), k(0.05))
     # muzzle: shorter, rounder in section, softly tapered
-    P.add(S.round_cone(u(0, -0.190, 3.665), u(0, -0.400, 3.552), 0.165 * U, 0.122 * U, tag='head'), k(0.07))
-    P.add(S.ellipsoid(u(0, -0.365, 3.482), u(0.150, 0.165, 0.092), tag='head'), k(0.06))
+    P.add(S.round_cone(u(0, -0.190, 3.665), u(0, -0.395, 3.550), 0.168 * U, 0.130 * U, tag='head'), k(0.09))
+    P.add(S.ellipsoid(u(0, -0.360, 3.480), u(0.158, 0.168, 0.098), tag='head'), k(0.08))
     # full cheeks
     for s in (1, -1):
         P.add(S.ellipsoid(u(s * 0.205, -0.100, 3.525), u(0.180, 0.200, 0.180), tag='head'), k(0.07))
@@ -200,14 +200,14 @@ HEAD_BOX = (W(u(-0.62, -0.66, 2.86)), W(u(0.62, 0.50, 4.04)))
 # ---------------------------------------------------------------- ears (world)
 
 def ear_frame(side):
-    base = W(u(side * 0.285, 0.060, 3.765))
-    along = np.array([side * 0.86, 0.40, -0.28])
-    inner = np.array([side * 0.30, -0.88, 0.10])
+    base = W(u(side * 0.290, 0.030, 3.790))
+    along = np.array([side * 0.93, 0.24, -0.20])
+    inner = np.array([side * 0.22, -0.95, 0.12])
     R = S.rot_from_axes(x=along, z=inner)   # x: base->tip, z: inner (pink) normal
     return base, R
 
 
-EAR_L = 0.37
+EAR_L = 0.42
 
 
 def ear_bowl_fn():
@@ -280,8 +280,8 @@ def horn_profile_fn(n, rings=11):
 # ---------------------------------------------------------------- brows (world)
 
 def brow_points(side):
-    pts = [u(side * 0.062, -0.348, 3.866), u(side * 0.128, -0.350, 3.900), u(side * 0.208, -0.326, 3.912),
-           u(side * 0.282, -0.266, 3.896)]
+    pts = [u(side * 0.098, -0.346, 3.872), u(side * 0.155, -0.344, 3.902), u(side * 0.225, -0.316, 3.912),
+           u(side * 0.292, -0.256, 3.890)]
     return [W(p) for p in pts]
 
 
@@ -293,7 +293,7 @@ def brow_part(side, head_fn=None):
         n = S.grad(head_fn, P)
         n /= np.linalg.norm(n, axis=1, keepdims=True)
         pts = list(P + n * 0.014 * U)
-    radii = [0.040 * U * HS, 0.043 * U * HS, 0.036 * U * HS, 0.018 * U * HS]
+    radii = [0.036 * U * HS, 0.041 * U * HS, 0.035 * U * HS, 0.017 * U * HS]
     tb = S.tube(pts, radii)
     P = S.Part('brow')
     P.add(S.custom(tb, 'brow', 'brow'))
@@ -305,8 +305,8 @@ def brow_part(side, head_fn=None):
 
 LID_IN = 0.004   # U gap above the eyeball
 LID_T = 0.0085   # U lid thickness
-UP_OPEN = 45.0   # deg: upper lid edge latitude (front) at rest
-LO_OPEN = -52.0  # deg: lower lid edge latitude at rest
+UP_OPEN = 50.5   # deg: upper lid edge latitude (front) at rest - just touching the iris top
+LO_OPEN = -55.0  # deg: lower lid edge latitude at rest
 
 
 def lid_part(side, upper=True):

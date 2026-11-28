@@ -24,7 +24,7 @@ PKG = os.path.join(PKG_DIR, "shot-14.blend")
 BLOCK_DIR = os.path.join(C.ASSETS, "renders", "blocking", "shot-14")
 CREST = os.path.join(C.BLEND, "crest.blend")
 GEAR = os.path.join(C.BLEND, "gear.blend")
-FLAG = (0.62, 0.08)
+FLAG = (0.50, 0.06)                 # crest.FLAG_XY (layout-crest)
 
 # camera: back and up along -Y, easing out (it still drifts at the last frame)
 CAM_KEYS = [(1, (-0.15, -6.2, 1.75), (0.25, 6.0, 0.95)),
@@ -41,25 +41,41 @@ def ease_out(t):
     return 1 - (1 - t) ** 2.2
 
 
+def ground_obj():
+    return bpy.data.objects["Crest_Snow"]
+
+
 def surface_z(x, y):
-    import crest as K
-    return float(K.crest_height(np.array([x]), np.array([y]))[0])
+    g = ground_obj()
+    inv = g.matrix_world.inverted()
+    ok, loc, n, _ = g.ray_cast(inv @ Vector((x, y, 50.0)), inv.to_3x3() @ Vector((0, 0, -1)))
+    return (g.matrix_world @ loc).z if ok else 0.0
 
 
 def add_rust(sc):
+    """Real Rust (rust_pose): standing on the summit pad facing the camera, relaxed after the bleat."""
     try:
         import rust_pose as RP
         rig = RP.append_rust()
-        RP.place(rig, (0.0, 0.0, surface_z(0.0, 0.0)), heading=0)      # facing the camera (-Y)
-        try:
-            RP.pose(rig, "stand")
-            RP.expression(rig, "smile")
-        except Exception as e:
-            print("[shot14] pose warn", e)
+        RP.set_fur(rig, 'final')
+        g = ground_obj()
+        RP.place(rig, (0.0, 0.0, surface_z(0.0, 0.0)), heading=0)      # facing -Y (the camera)
+        RP.pose(rig, 'stand')
+        RP.expression(rig, 'smile')
+        RP.look_at(rig, (0.0, -8.0, 1.6))
+        RP.plant_feet(rig, g)
         RP.key(rig, 1)
+        RP.blink(rig, 26)
+        RP.look_at(rig, (0.6, -9.0, 2.2))
+        RP.expression(rig, 'relieved', weight=0.5)
+        RP.plant_feet(rig, g)
+        RP.key(rig, 60)
+        print("[shot14] real Rust in", flush=True)
         return rig
     except Exception as e:
-        print("[shot14] Rust rig not used:", e)
+        import traceback
+        traceback.print_exc()
+        print("[shot14] Rust rig not used:", e, flush=True)
     import bmesh
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.17)
@@ -86,19 +102,16 @@ def add_flag(sc):
             sc.collection.children.link(coll)
             pole = bpy.data.objects["Pennant"]
             pole.location = (FLAG[0], FLAG[1], z - 0.11)
-            pole.rotation_euler = (0.0, 0.0, math.radians(200))     # flag flies away from the sun, toward -X/-Y
+            pole.rotation_euler = (0.0, 0.0, math.radians(-8))        # flies toward +X (camera right)
             flag = bpy.data.objects.get("Pennant.Flag")
-            if flag and flag.data.shape_keys:
-                sk = flag.data.shape_keys
-                sk.eval_time = 10 * 120
-                sk.keyframe_insert('eval_time', frame=1)
-                sk.eval_time = 10 * 179
-                sk.keyframe_insert('eval_time', frame=FRAMES)
-                for fc in (sk.animation_data.action.fcurves if hasattr(sk.animation_data.action, 'fcurves') else []):
-                    for kp in fc.keyframe_points:
-                        kp.interpolation = 'LINEAR'
+            if flag is not None:
+                import gear as G
+                G.pennant_wind_keys(flag, [(1, 130), (FRAMES, 130 + FRAMES - 1)])
+            print("[shot14] pennant in", flush=True)
             return pole
         except Exception as e:
+            import traceback
+            traceback.print_exc()
             print("[shot14] gear pennant not used:", e)
     import bmesh
     bm = bmesh.new()
@@ -110,13 +123,6 @@ def add_flag(sc):
     pole = bpy.data.objects.new("FlagPole", me)
     sc.collection.objects.link(pole)
     pole.location = (FLAG[0], FLAG[1], z + 0.34)
-    fme = bpy.data.meshes.new("FlagCloth")
-    fme.from_pydata([(0, 0, 0.44), (0, 0, 0.27), (-0.33, -0.06, 0.40), (-0.24, -0.04, 0.355), (-0.33, -0.06, 0.31)],
-                    [], [(0, 2, 3), (0, 3, 1), (1, 3, 4)])
-    fme.materials.append(C.new_material("FlagMat", "#A75434", rough=0.8))
-    fl = bpy.data.objects.new("FlagCloth", fme)
-    sc.collection.objects.link(fl)
-    fl.location = (FLAG[0], FLAG[1], z)
     return pole
 
 
@@ -179,6 +185,13 @@ def build():
 
 def blocking():
     sc = bpy.context.scene
+    rig = bpy.data.objects.get("Rust_rig")
+    if rig is not None:
+        try:
+            import rust_pose as RP
+            RP.set_fur(rig, arg("--fur", "preview"))
+        except Exception as e:
+            print("[shot14] fur", e)
     spp = arg("--spp", 10)
     res = arg("--res", 960)
     sc.render.resolution_x, sc.render.resolution_y = res, res * 9 // 16

@@ -40,7 +40,7 @@ def layout(eyes, f):
     head = eyes - f * 0.07 - up * 0.01
     w = phone - head
     w.z = 0
-    a = (Matrix.Rotation(math.radians(58.0), 3, 'Z') @ w.normalized())
+    a = (Matrix.Rotation(math.radians(63.0), 3, 'Z') @ w.normalized())
     cam = phone - a * 0.76 + up * 0.075
     return phone, cam, head
 
@@ -174,17 +174,25 @@ def mountains(center_dir, dist=1600.0):
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Normal"], sep.inputs[0])
-    mr = nt.nodes.new("ShaderNodeMapRange")
-    mr.inputs["From Min"].default_value = 0.15
-    mr.inputs["From Max"].default_value = 0.42
+    mr = nt.nodes.new("ShaderNodeMapRange")              # snow on everything but the steepest faces
+    mr.inputs["From Min"].default_value = 0.05
+    mr.inputs["From Max"].default_value = 0.30
     nt.links.new(sep.outputs[2], mr.inputs["Value"])
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = 'RGBA'
-    mix.inputs["A"].default_value = C.rgba("#7C8594")
-    mix.inputs["B"].default_value = C.rgba("#F2F5F9")
+    mix.inputs["A"].default_value = C.rgba("#8A93A3")
+    mix.inputs["B"].default_value = C.rgba("#F3F6FA")
     nt.links.new(mr.outputs["Result"], mix.inputs["Factor"])
     nt.links.new(mix.outputs["Result"], p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = 0.8
+    # aerial perspective: add a pale blue haze glow (km away, seen only through heavy defocus)
+    em = nt.nodes.new("ShaderNodeMix")
+    em.data_type = 'RGBA'
+    em.inputs["Factor"].default_value = 1.0
+    em.inputs["A"].default_value = C.rgba("#9FB6D6")
+    em.inputs["B"].default_value = C.rgba("#9FB6D6")
+    nt.links.new(em.outputs["Result"], p.inputs["Emission Color"])
+    p.inputs["Emission Strength"].default_value = 3.2
     m.data.materials.append(mat)
     return m
 
@@ -242,6 +250,11 @@ def build():
     far_snow()
     vd = (phone - cam_pos)
     vd.z = 0
+    I.mid_terrain(RUST_POS, vd.normalized(), near=3.0, far=80.0, amp=1.8)
+    for k, (dd, ss, size) in enumerate(((7.0, -1.8, 0.6), (11.0, 2.5, 0.9), (16.0, -4.0, 1.2), (5.0, 1.2, 0.3))):
+        p_ = RUST_POS + vd.normalized() * dd + Vector((vd.y, -vd.x, 0)).normalized() * ss
+        r_ = I.rock(f"RockMid{k}", (p_.x, p_.y, 0.0), (size, size * 0.7, size * 0.6), 60 + k, rm)
+        r_.location.z += 0.04 * dd - 0.1
     mountains(vd.normalized(), dist=1300.0)
     pkg = os.path.join(I.REMOTE, f"shot-{SHOT}")
     seq = os.path.join(pkg, "seq")
@@ -253,7 +266,7 @@ def build():
     notes = ("Phone insert over the hoof: right pad presses the shutter on 13-14 (shape key 'press'), screen "
              "blink baked into the sequence. Rust's head appended from rust.blend (arms/mitts hidden; the insert "
              "hooves carry the contact). Screen = graded //seq (do not re-grade).")
-    path = I.save_package(SHOT, FRAMES, SAMPLES, notes, vram_gb=3.0)
+    path = I.save_package(SHOT, FRAMES, SAMPLES, notes, vram_gb=3.5, est_s=45.0)
     print(f"TIME build {time.time() - t0:.1f}s")
     return path
 

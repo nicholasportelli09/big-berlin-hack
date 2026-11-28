@@ -45,7 +45,7 @@ RUST_START = Vector((1.2, -1.0, 0.0))  # where shot 01 leaves him
 HEAD_UP = 180.0                        # rust_pose heading that faces +Y (uphill)
 FINAL_SPP = 256
 
-LEG_MAX = 0.2475                       # hip joint -> ankle, a hair under the straight leg (0.2499 m)
+# leg reach is read from the rig in bake_root_and_feet (thigh + shin, 0.214 m in the 19:50 rig)
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -56,7 +56,7 @@ def args():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     out = {"blocking": False, "still": [], "frames": None, "spp": None, "res": None, "fur": None,
            "engine": "CYCLES", "package": False, "save": None, "tag": "", "sheet": True, "mblur": False,
-           "pct": 100}
+           "pct": 100, "device": os.environ.get("FILM_DEVICE", "GPU")}
     i = 0
     while i < len(a):
         v = a[i]
@@ -98,6 +98,9 @@ def args():
             out["sheet"] = False
         elif v == "--mblur":
             out["mblur"] = True
+        elif v == "--device":
+            out["device"] = nxt.upper()
+            i += 1
         i += 1
     return out
 
@@ -159,6 +162,40 @@ def set_sun(elev=SUN_ELEV, rot=SUN_ROT, strength=None):
         if strength is not None:
             sun.data.energy = strength
     return sun
+
+
+SNOW_OBJECTS = ("Snow_Ground", "Snow_DetourClean", "Snow_DetourPrints", "Bridge_Static", "Bridge_Intact")
+
+
+def graze_light(elev=6.0, rot=SUN_ROT, main_elev=SUN_ELEV, main_strength=45.0, color="#FFD9A8"):
+    """Cheat so the faint snow-bridge dip reads: the snow is lit only by a low grazing sun (same azimuth),
+    strength-matched so flat snow keeps its brightness (E * sin(elev) constant); Rust, rocks and the mountains
+    keep the main sun (light linking, Cycles). Side effect: shadows on the snow are longer (low sun)."""
+    sc = bpy.context.scene
+    snow = [bpy.data.objects[n] for n in SNOW_OBJECTS if n in bpy.data.objects]
+    inc = bpy.data.collections.get("LL_SnowInclude") or bpy.data.collections.new("LL_SnowInclude")
+    exc = bpy.data.collections.get("LL_SnowExclude") or bpy.data.collections.new("LL_SnowExclude")
+    for o in snow:
+        if o.name not in inc.objects:
+            inc.objects.link(o)
+        if o.name not in exc.objects:
+            exc.objects.link(o)
+    for co in exc.collection_objects:
+        co.light_linking.link_state = 'EXCLUDE'
+    main = bpy.data.objects.get("Sun_Glacier")
+    if main:
+        main.light_linking.receiver_collection = exc
+    ld = bpy.data.lights.get("Sun_Graze") or bpy.data.lights.new("Sun_Graze", 'SUN')
+    ld.energy = main_strength * math.sin(math.radians(main_elev)) / math.sin(math.radians(elev))
+    ld.color = C.srgb_to_linear(color)
+    ld.angle = math.radians(0.6)
+    g = bpy.data.objects.get("Sun_Graze") or bpy.data.objects.new("Sun_Graze", ld)
+    if g.name not in sc.collection.objects:
+        sc.collection.objects.link(g)
+    d = C.sun_dir(elev, rot)
+    g.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    g.light_linking.receiver_collection = inc
+    return g
 
 
 class Ground:
@@ -296,6 +333,34 @@ def body_bones(rig, exclude=EAR_BONES):
     return [pb.name for pb in rig.pose.bones if pb.name not in FOOT_BONES and pb.name not in exclude]
 
 
+class Unkeyed:
+    """Pose with the action detached. rust_pose.pose()/expression()/look_at() call view_layer.update(), which
+    re-applies the action's keyed values over the new pose; with the action detached the pose survives, and
+    re-attaching it (no update in between) lets key_body() key what was posed."""
+
+    def __init__(self, rig):
+        self.rig = rig
+
+    def __enter__(self):
+        ad = self.rig.animation_data
+        self.act = ad.action if ad else None
+        self.slot = getattr(ad, 'action_slot', None) if ad else None
+        if self.act is not None:
+            ad.action = None
+        return self
+
+    def __exit__(self, *exc):
+        if self.act is not None:
+            ad = self.rig.animation_data
+            ad.action = self.act
+            if self.slot is not None and getattr(ad, 'action_slot', None) != self.slot:
+                try:
+                    ad.action_slot = self.slot
+                except Exception:
+                    pass
+        return False
+
+
 def key_body(rig, frame, interp='BEZIER', exclude=EAR_BONES):
     """Key every bone except the feet (solved per frame in world space) and the ears (keyed on their own)."""
     RP.key(rig, frame, bones=body_bones(rig, exclude), interp=interp)
@@ -379,6 +444,9 @@ class FootTrack:
                     if f < f0 + n:
                         tt = (f - f0) / n
                         toe = deg * (1 - tt) ** 2
+                if 'heel_curve' in o:    # [(frame, heel-up deg)] while planted (rise onto the toes)
+                    fk = [k[0] for k in o['heel_curve']]
+                    heel = max(heel, float(pchip(fk, [k[1] for k in o['heel_curve']], [f])[0]))
                 return x, y, 0.0, hd, 0.0, heel, toe
             if i + 1 < len(hs) and f1 < f < hs[i + 1][0]:
                 g0, g1, x2, y2, hd2, o2 = hs[i + 1]
@@ -405,7 +473,10 @@ class FootTrack:
         return h[2], h[3], 0.0, h[4], 0.0, 0.0, 0.0
 
 
-def foot_world_matrix(ground, x, y, lift, heading, pitch, align=0.6):
+FOOT_SINK = 0.012                      # crampon teeth bite into the snow (m)
+
+
+def foot_world_matrix(ground, x, y, lift, heading, pitch, align=0.6, sink=None):
     hit = ground.hit(x, y)
     p = hit[0] if hit else Vector((x, y, 0.0))
     n = hit[1] if hit else Vector((0, 0, 1))
@@ -419,7 +490,8 @@ def foot_world_matrix(ground, x, y, lift, heading, pitch, align=0.6):
     up2 = q @ n
     xax2 = fwd2.cross(up2)
     m = Matrix((xax2, fwd2, up2)).transposed().to_4x4()
-    m.translation = p + up2 * lift + Vector((0, 0, 1)) * 0.0
+    sk = FOOT_SINK if sink is None else sink
+    m.translation = p + up2 * lift - Vector((0, 0, 1)) * sk * max(0.0, 1.0 - lift / 0.01)
     return m
 
 
@@ -458,11 +530,12 @@ def bake_root_and_feet(rig, sc, ground, root, feet, f0, f1, auto_drop=True, drop
                 tp = rig.pose.bones['toe_pivot.' + s]
                 hp = rig.pose.bones['heel_pivot.' + s]
                 tp.rotation_mode = hp.rotation_mode = 'XYZ'
-                tp.rotation_euler = (math.radians(-heel), 0, 0)
+                tp.rotation_euler = (math.radians(heel), 0, 0)      # toe_pivot +X = heel up (tested)
                 hp.rotation_euler = (math.radians(toe), 0, 0)
                 tp.keyframe_insert('rotation_euler', frame=int(f))
                 hp.keyframe_insert('rotation_euler', frame=int(f))
 
+    leg_max = 0.985 * (rig.data.bones['thigh.L'].length + rig.data.bones['shin.L'].length)
     zoff = extra.copy()
     apply(zoff)
     set_interp(rig, 'LINEAR', path_prefix='location')
@@ -482,10 +555,10 @@ def bake_root_and_feet(rig, sc, ground, root, feet, f0, f1, auto_drop=True, drop
             ank = mw @ rig.pose.bones['foot_ik.' + s].head
             d = hip - ank
             dh = math.hypot(d.x, d.y)
-            if dh >= LEG_MAX:
+            if dh >= leg_max:
                 dz = d.z
             else:
-                dz = d.z - math.sqrt(LEG_MAX ** 2 - dh ** 2)
+                dz = d.z - math.sqrt(leg_max ** 2 - dh ** 2)
             need[i] = max(need[i], dz)
     need = np.maximum(need, 0.0)
     if need.max() > 1e-4:
@@ -634,6 +707,9 @@ def preview_settings(sc, a, spp=12):
         except Exception:
             pass
         sc.render.use_persistent_data = True
+        if a.get("device", "GPU") == "CPU":
+            cy.device = 'CPU'
+            sc.render.threads_mode = 'AUTO'
     sc.render.use_motion_blur = bool(a.get("mblur"))
     sc.render.image_settings.color_mode = 'RGB'
     sc.render.image_settings.color_depth = '8'

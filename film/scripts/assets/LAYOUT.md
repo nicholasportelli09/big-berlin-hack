@@ -57,4 +57,38 @@ pour over the lips · ~30 onward the hole shows the blue lip glow and the dark s
 
 ## 2. Crest set — `~/summit-assets/film/blend/crest.blend` (shots 11–14)
 
-(in progress — see `~/summit-assets/film/status/world.md`)
+Built by `film/scripts/assets/crest.py` on **the layout layout-crest already blocked 11–13 on**
+(`film/scripts/shots/crest_common.py`): same crest line (`spine()`, identical numbers), same vantage, sun and
+flag point, so foot placements, path coordinates and cameras carry over.
+
+- **Origin = the summit pad at snow level** (Rust stands there in 13/14, facing −Y toward the camera).
+  Local +Y = azimuth 222° (same Rothorn vantage + AZ as the glacier set): the Matterhorn ~23° right of +Y,
+  11.9 km away. Summit at 2990 m; **sea of clouds at 2950 m = local z −40** (billowy SSS deck + thin volume
+  wisps where the flanks meet it).
+- **Sun: elevation 13°, sun_rot 62°** (toward +X +0.53Y = camera right for cameras looking ~+Y), lamp 45, #FFD9A8.
+  World `WK_CrestSky` = `common.world_sky(13, 62)`.
+- **Crest line**: climbs from −Y and bends right into the summit (uphill heading 0° below s = 2.8 m, 34° on top),
+  slope ~23–30° over Rust's last steps (shot 11). Left flank (−X) falls to the clouds with a wind/cornice lip;
+  right flank (+X) carries granite steps and big half-buried blocks. `crest.spine()` / `crest.crest_coords()`
+  give (s, d, z) exactly like `crest_common`.
+- **Flag point FLAG_XY = (0.50, 0.06)** (ferrule 0.11 m below the snow), the flag flies toward +X.
+
+### Collections (append, don't link; then `scene.world = bpy.data.worlds["WK_CrestSky"]`)
+| Collection | Contents |
+| --- | --- |
+| `Crest` | `Crest_Snow` (the ground: 2.2 cm grid around the summit and the last 6 m of the climb, coarser out to ±100 m; snow on the crest + ledges, granite on steep risers; ray-cast onto it for feet), `Crest_Rock.00..14` |
+| `Clouds` | `CloudDeck` (random-walk SSS surface, fine near the crest), `CloudWisp_*` (thin Cycles volumes) |
+| `CrestBG` | `Terrain`, `TerrainFar` (real Zermatt heightmap, real terrain within 1.3 km pushed under the clouds), `Sun_Crest` |
+| `CrestCams` | `CAM_s14`, `CAM_s14_end`, `CAM_s12`, `CAM_wide_overview` (recommendations, copy the numbers) |
+
+### Shot 14 (world-builder, `film/scripts/shots/shot14.py`)
+24 mm, continues 13's pullback along −Y and up, settles: Rust ~0.08 of the frame height at the summit, flag on his
+left (+X, frame right), the Matterhorn right of centre, horizon a little below the middle, clean sky above.
+
+## 3. Gotchas (Cycles)
+- **Never hide things with zero scale in Cycles** (keyed scale 0, or zero-scale geometry-nodes instances): the
+  singular instance transforms corrupt the BVH and punch see-through holes in nearby surfaces (found on the
+  glacier: a falling-grain system at scale 0 made the snow bridge transparent). Key `hide_render` instead, or
+  delete the points (geometry nodes Delete Geometry). This also applies to keyed snow-spray clumps.
+- The collapse objects (`Bridge` collection) are animated from frame 1; they belong to shot 10 only.
+- Aerial perspective is in the materials (`WK_Haze` group: camera rays only); keep the cameras' clip end ≥ 120 km.

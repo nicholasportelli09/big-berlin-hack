@@ -50,6 +50,65 @@ def ground_z(x, y):
     return float(np.ravel(z)[0])
 
 
+HOLE = (1.35, 0.3, -0.1)
+
+
+def add_rust(sc):
+    """Real Rust (rust_pose): walks away uphill, the crack stops him, he glances back at the hole, then turns
+    back uphill. Falls back to the capsule placeholder if the rig cannot load."""
+    try:
+        import rust_pose as RP
+        rig = RP.append_rust()
+        RP.set_fur(rig, 'final')
+        ground = bpy.data.objects["Snow_DetourPrints"]
+        end = RP.walk(rig, 1, 27, start_xy=(3.93, 0.95), heading=180, stride=0.16, step_frames=12,
+                      surface=ground, expr='focused')
+        x, y, z = end
+        RP.place(rig, (x, y, z), heading=180)
+        RP.pose(rig, 'stand')
+        RP.expression(rig, 'focused')
+        RP.plant_feet(rig, ground)
+        RP.key(rig, 31)
+        RP.pose(rig, 'walk_away')
+        RP.pose(rig, 'glance_back', reset_body=False)
+        RP.plant_feet(rig, ground)
+        RP.look_at(rig, HOLE)
+        RP.expression(rig, 'alarmed')
+        RP.key(rig, 38)
+        RP.blink(rig, 44)
+        RP.key(rig, 50)
+        RP.pose(rig, 'walk_away')
+        RP.pose(rig, 'glance_back', weight=0.45, reset_body=False)
+        RP.plant_feet(rig, ground)
+        RP.expression(rig, 'relieved')
+        RP.key(rig, 60)
+        print("[shot10] real Rust in", flush=True)
+        return rig
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print("[shot10] Rust rig not used:", e, flush=True)
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.17)
+    for v in bm.verts:
+        v.co.z = v.co.z + (0.67 if v.co.z > 0 else 0.17)
+    me = bpy.data.meshes.new("RustPlaceholder")
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+    me.materials.append(C.new_material("RustPlaceholderMat", "#A75434", rough=0.7))
+    rust = bpy.data.objects.new("RustPlaceholder", me)
+    sc.collection.objects.link(rust)
+    (f0, p0), (f1, p1) = RUST_PATH
+    for f in range(f0, FRAMES + 1, 3):
+        t = ease(min(1.0, (f - f0) / (f1 - f0)))
+        x, y = p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t
+        rust.location = (x, y, ground_z(x, y))
+        rust.keyframe_insert('location', frame=f)
+    return rust
+
+
 def build():
     C.reset()
     sc = bpy.context.scene
@@ -67,27 +126,7 @@ def build():
     sc.frame_start, sc.frame_end = 1, FRAMES
     sc.render.fps = 24
 
-    # Rust placeholder (capsule, origin on the crampon plane)
-    import bmesh
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.17)
-    for v in bm.verts:
-        v.co.z = v.co.z + (0.67 if v.co.z > 0 else 0.17)
-    me = bpy.data.meshes.new("RustPlaceholder")
-    bm.to_mesh(me)
-    bm.free()
-    me.shade_smooth()
-    me.materials.append(C.new_material("RustPlaceholderMat", "#A75434", rough=0.7))
-    rust = bpy.data.objects.new("RustPlaceholder", me)
-    coll = bpy.data.collections.new("Shot10Rust")
-    sc.collection.children.link(coll)
-    coll.objects.link(rust)
-    (f0, p0), (f1, p1) = RUST_PATH
-    for f in range(f0, FRAMES + 1, 3):
-        t = ease(min(1.0, (f - f0) / (f1 - f0)))
-        x, y = p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t
-        rust.location = (x, y, ground_z(x, y))
-        rust.keyframe_insert('location', frame=f)
+    add_rust(sc)
 
     # camera with a gentle push and a decaying rumble from the collapse
     cd = bpy.data.cameras.new("CAM_shot10")
@@ -128,6 +167,7 @@ def build():
     cy.volume_step_rate = 1.0
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
+    sc.render.use_persistent_data = False
     sc.render.filepath = "//frames/####"
     sc.render.image_settings.file_format = 'PNG'
     sc.render.image_settings.color_mode = 'RGB'
@@ -144,9 +184,10 @@ def build():
         "shot": "10", "frames": FRAMES, "fps": 24, "resolution": [1920, 1080], "engine": "CYCLES",
         "samples": 256, "adaptive_threshold": 0.01, "denoise": "OIDN or OptiX", "motion_blur": 0.5,
         "est_vram_gb": 4.5, "output": "//frames/####.png",
-        "notes": "Glacier set appended (no libraries), collapse baked to keyframes (50 slabs), powder = 13 "
+        "notes": "Glacier set appended (no libraries), collapse baked to keyframes (~47 slabs), powder = 13 "
                  "small Cycles volumes, falling grains = geometry nodes driven by the frame (no cache). "
-                 "Terrain 2.9 M verts + ground 0.64 M + cloud deck 0.35 M. Rust is a placeholder capsule.",
+                 "Terrain 2.9 M verts + ground 0.64 M + cloud deck 0.35 M. Real Rust (rust_pose, fur final). "
+                 "Keep render.use_persistent_data OFF (shape-keyed meshes).",
     }
     json.dump(info, open(os.path.join(PKG_DIR, "shot.json"), "w"), indent=2)
     print("[shot10] package", PKG, flush=True)
@@ -154,6 +195,13 @@ def build():
 
 def blocking():
     sc = bpy.context.scene
+    rig = bpy.data.objects.get("Rust_rig")
+    if rig is not None:
+        try:
+            import rust_pose as RP
+            RP.set_fur(rig, arg("--fur", "preview"))
+        except Exception as e:
+            print("[shot10] fur", e)
     spp = arg("--spp", 10)
     res = arg("--res", 960)
     sc.render.resolution_x, sc.render.resolution_y = res, res * 9 // 16

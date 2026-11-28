@@ -58,20 +58,30 @@ def suit_part():
         a, e, w = jm('arm', s), jm('elbow', s), jm('wrist', s)
         ua = (e - a) / np.linalg.norm(e - a)
         side = np.cross(ua, fwd); side /= np.linalg.norm(side)
-        for off, ln in ((0.0, 0.10), (0.06, 0.08)):
-            c = e + ua * off * U + fwd * 0.150 * U
-            P.sub(_groove(c - side * ln * U, c + side * ln * U, 0.015 * U), k(0.014))                # elbow creases
+        fa = (w - e) / np.linalg.norm(w - e)
+        for off, ln, ang in ((-0.05, 0.11, 0.25), (0.02, 0.12, 0.0), (0.08, 0.09, -0.25)):
+            c = e + ua * off * U + fwd * 0.152 * U
+            dirv = side + fa * ang
+            dirv = dirv / np.linalg.norm(dirv)
+            P.sub(_groove(c - dirv * ln * U, c + dirv * ln * U, 0.020 * U), k(0.008))               # elbow creases
+        # armpit / shoulder creases toward the chest
+        sh = jw_ = jm('arm', s)
+        P.sub(_groove(sh + np.array([s * -0.04, -0.20, -0.16]) * U, sh + np.array([s * -0.16, -0.30, -0.30]) * U,
+                      0.016 * U), k(0.010))
         kn = jm('knee', s)
-        for dz, ln in ((0.04, 0.15), (-0.05, 0.13)):
-            c = kn + np.array([0, 0.312 * U, dz * U])
-            P.sub(_groove(c - np.array([ln * U, -0.03 * U, 0]), c + np.array([ln * U, 0.03 * U, 0.01 * U]),
-                          0.018 * U), k(0.02))                                                     # knee back
-        c = kn + np.array([0, -0.29 * U, 0.10 * U])
-        P.sub(_groove(c - np.array([0.10 * U, 0, 0.02 * U]), c + np.array([0.10 * U, 0, -0.02 * U]), 0.013 * U),
-              k(0.012))                                                                             # knee front
+        for dz, ln in ((0.05, 0.16), (-0.03, 0.15), (-0.11, 0.12)):
+            c = kn + np.array([0, 0.318 * U, dz * U])
+            P.sub(_groove(c - np.array([ln * U, -0.04 * U, 0]), c + np.array([ln * U, 0.04 * U, 0.015 * U]),
+                          0.021 * U), k(0.010))                                                    # knee back
+        for dz, ln, tilt in ((0.12, 0.12, 0.03), (-0.14, 0.13, -0.02)):
+            c = kn + np.array([0, -0.305 * U, dz * U])
+            P.sub(_groove(c - np.array([ln * U, 0, tilt * U]), c + np.array([ln * U, 0, -tilt * U]), 0.016 * U),
+                  k(0.009))                                                                         # knee front
         P.sub(_groove(u(s * 0.06, -0.40, 1.47), u(s * 0.26, -0.40, 1.30), 0.014 * U), k(0.013))      # crotch
         P.sub(_groove(u(s * 0.10, -0.43, 1.58), u(s * 0.30, -0.42, 1.44), 0.012 * U), k(0.012))
-        P.sub(_groove(u(s * 0.12, -0.44, 1.93), u(s * 0.38, -0.36, 1.90), 0.013 * U), k(0.012))      # under belt
+        P.sub(_groove(u(s * 0.10, -0.44, 1.93), u(s * 0.38, -0.36, 1.90), 0.017 * U), k(0.009))      # under belt
+        P.sub(_groove(u(s * 0.14, -0.45, 1.84), u(s * 0.40, -0.37, 1.80), 0.015 * U), k(0.009))
+        P.sub(_groove(u(s * 0.08, -0.42, 2.26), u(s * 0.36, -0.36, 2.24), 0.014 * U), k(0.009))      # above belt
     # openings: neck, sleeves, trouser cuffs
     P.sub(S.capsule(u(0, 0.04, 2.86), u(0, 0.00, 3.60), 0.195 * U), k(0.015))
     for s in (1, -1):

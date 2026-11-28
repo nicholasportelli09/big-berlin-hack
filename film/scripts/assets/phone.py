@@ -1,23 +1,31 @@
 """SUMMIT phone + insert hooves -> ~/summit-assets/film/blend/phone.blend
 
-Run (headless, rebuilds from scratch):
-    film/scripts/bl -b --factory-startup -P film/scripts/assets/phone.py            # build + save
-    film/scripts/bl -b --factory-startup -P film/scripts/assets/phone.py -- --preview [names]
+Run (headless, rebuilds from scratch in ~5 s):
+    film/scripts/bl -b --factory-startup -P film/scripts/assets/phone.py
+    film/scripts/bl -b --factory-startup -P film/scripts/assets/phone.py -- --preview --grip08 --tag=vN
 
 Collections in phone.blend
-  Phone  Phone_Root (empty; origin = display centre on the cover-glass surface, +X right, +Y up the
-         screen, +Z out of the screen toward the viewer). Children: Phone_Case (slim graphite case,
-         80 x 166 x 10 mm), Phone_Glass (black cover-glass border), Phone_Display (emissive display +
-         cover-glass reflection, material 'PhoneScreen', takes any image / image sequence, see
-         film/scripts/lib/phone_screen.py), Phone_Buttons, Phone_CamBump (plain back, no marks).
-  HoofL  HoofL_Root (child of Phone_Root): left support hoof holding the phone's left edge in the
-         split-hoof grip of shots 07/08 (mitt, fur cuff of real strands, rust ripstop sleeve).
-  HoofR  HoofR_Root (child of Phone_Root): right tapping hoof, pad tip on HoofR_Target; mitt shape key
-         'press' (0..1) squashes the pad tip on the glass. Move HoofR_Root to animate the reach.
+  Phone  Phone_Root (empty; origin = display centre on the cover-glass surface, +X right, +Y up the screen,
+         +Z out of the screen toward the viewer). Children: Phone_Case (slim graphite case 80 x 166 x 10 mm,
+         side buttons, plain back with camera plateau, no marks), Phone_Glass (black cover-glass border),
+         Phone_Display (emissive display + cover-glass reflection in one surface, material 'PhoneScreen':
+         drive it with film/scripts/lib/phone_screen.py set_source / set_manifest; contact AO darkens the UI
+         where a pad touches the glass).
+  HoofL  HoofL_Root (parent Phone_Root; in phone space): left support hoof gripping the phone's left edge
+         (MITT_LAYOUTS['L_support']: one charcoal mitten body ending in two fused ~35 mm lobes with a carved
+         cleft, pressed onto the edge by a phone-SDF contact projection), ivory cuff fur (70k strands), rust
+         ripstop sleeve.
+  HoofR  HoofR_Root (parent Phone_Root): right tapping hoof built AT contact on the shot-07 shutter
+         (plate px 603, 2362). Shape key 'press' on HoofR_Mitt squashes the pad tip when the root is pushed
+         1.6 mm toward the glass (-Z phone). To tap another button, move HoofR_Root by (target - shutter) in
+         phone mm, see film/scripts/shots/closeup.py retarget_tap.
 
-Units: metres. The display is 73.25 x 159.25 mm (exact 1206:2622 plate aspect), uniform 3.38 mm border,
-continuous (squircle) display corners of an iPhone-16-Pro-class panel (62 pt = 11.3 mm), Dynamic Island is
-part of the plates. No logo, no marks anywhere.
+Using it in a shot: film/scripts/shots/inserts.py append_phone(("HoofL", "HoofR")) appends (no links) and
+re-parents the hoof roots to Phone_Root (appending a hoof collection alone drags in an orphan Phone_Root copy).
+
+Units: metres. Display 73.25 x 159.25 mm (exact 1206:2622 plate aspect), uniform 3.38 mm border, continuous
+(squircle n=3.26) display corners of an iPhone-16-Pro-class panel (62 pt = 11.3 mm). The Dynamic Island is
+part of the plates.
 """
 import bpy, bmesh, math, os, sys, random
 from mathutils import Vector, Matrix, Euler, Quaternion
@@ -312,9 +320,21 @@ def mat_screen():
     m1 = _n(nt, "ShaderNodeMath", (-700, -500), operation='MULTIPLY')
     nt.links.new(gain.outputs[0], m1.inputs[0])
     nt.links.new(bright.outputs[0], m1.inputs[1])
+    # contact shadow: a hoof pad touching the glass darkens the UI under/around it (AO within 4 mm)
+    ao = _n(nt, "ShaderNodeAmbientOcclusion", (-1100, -800))
+    ao.samples = 8
+    ao.only_local = False
+    ao.inputs["Distance"].default_value = 0.004
+    aok = _n(nt, "ShaderNodeMath", (-900, -800), operation='MULTIPLY_ADD')
+    aok.inputs[1].default_value = 0.55
+    aok.inputs[2].default_value = 0.45
+    nt.links.new(ao.outputs["AO"], aok.inputs[0])
+    mk = _n(nt, "ShaderNodeMath", (-700, -700), operation='MULTIPLY')
+    nt.links.new(mask, mk.inputs[0])
+    nt.links.new(aok.outputs[0], mk.inputs[1])
     m2 = _n(nt, "ShaderNodeMath", (-520, -560), operation='MULTIPLY')
     nt.links.new(m1.outputs[0], m2.inputs[0])
-    nt.links.new(mask, m2.inputs[1])
+    nt.links.new(mk.outputs[0], m2.inputs[1])
     em = _n(nt, "ShaderNodeMix", (-350, -250))
     em.data_type = 'RGBA'
     em.blend_type = 'MULTIPLY'

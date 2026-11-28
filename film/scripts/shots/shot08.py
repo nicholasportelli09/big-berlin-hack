@@ -22,10 +22,11 @@ import phone_screen as PS  # noqa: E402
 import inserts as I  # noqa: E402
 
 SHOT, FRAMES, SAMPLES = "08", 96, 512
-SUN_ELEV = 15.0               # low raking sun (contract 12-16): relief, sparkle, blue shadows
+SUN_ELEV = 16.0               # low raking sun (contract 12-16): relief, sparkle, blue shadows
 SUN_AZ = (0.95, 0.30)          # toward the sun: camera right, a little behind the phone (screen stays shaded)
 TILT = 35.0                    # camera looks down at the phone (deg below horizontal)
 DIST0, DIST1 = 0.566, 0.553    # barely moving push (m)
+EST_S = float(os.environ.get("SHOT08_EST_S", "45"))   # est. s/frame on one RTX 6000 Ada (OptiX, 512 spp)
 
 
 def place_phone_and_camera(root):
@@ -55,16 +56,19 @@ def place_phone_and_camera(root):
 
 def build_env(cam):
     sun_rot = C.sun_rot_for_azimuth(*SUN_AZ)
-    g = I.snow_ground(center=(0.1, 2.0, 0.0), size=9.0, res=300, tilt_to=SUN_AZ, tilt_deg=11.0, seed=4,
-                      amp=0.07)
+    # near slope just behind the phone (rises away, falls toward the sun on the right): 1 cm grid, lumps
+    g = I.snow_ground(center=(0.05, 1.05, 0.28), size=2.6, size_y=2.2, res=300, grad=(0.30, -0.46), seed=4,
+                      amp=0.035, lumps=0.016, mid=0.032, name="SnowNear")
+    I.snow_ground(center=(0.1, 4.0, 1.60), size=12.0, res=200, grad=(0.30, -0.46), seed=5, amp=0.12,
+                  name="SnowFar")
     bpy.context.view_layer.update()
     rm = I.rock_material()
-    rocks = [("RockA", (-0.58, 1.95, 0.0), (0.28, 0.20, 0.20), 11),     # top-left cluster (as the still)
-             ("RockB", (-0.92, 2.25, 0.0), (0.40, 0.28, 0.28), 12),
-             ("RockC", (-0.33, 2.35, 0.0), (0.15, 0.11, 0.10), 13),
-             ("RockD", (-0.62, 1.38, 0.0), (0.07, 0.06, 0.05), 14),
-             ("RockE", (-0.44, 1.22, 0.0), (0.04, 0.035, 0.03), 15),
-             ("RockF", (0.62, 2.35, 0.0), (0.30, 0.22, 0.22), 16)]    # warm-lit corner rock, top right
+    rocks = [("RockA", (-0.40, 1.02, 0.0), (0.16, 0.12, 0.11), 11),     # top-left cluster (as the still)
+             ("RockB", (-0.58, 1.14, 0.0), (0.22, 0.16, 0.15), 12),
+             ("RockC", (-0.24, 1.10, 0.0), (0.07, 0.06, 0.05), 13),
+             ("RockD", (-0.46, 0.76, 0.0), (0.04, 0.035, 0.03), 14),
+             ("RockE", (-0.33, 0.69, 0.0), (0.025, 0.02, 0.018), 15),
+             ("RockF", (0.36, 1.13, 0.0), (0.13, 0.10, 0.09), 16)]    # warm-lit corner rock, top right
     for name, loc, size, seed in rocks:
         I.rock(name, loc, size, seed, rm, ground=g)
     I.reflection_proxy(cam)
@@ -92,7 +96,7 @@ def build():
     notes = ("Hero phone insert. Locked 65 mm near-perpendicular, 1.3 cm push. Screen = graded real-app "
              "sequence //seq (scene-linear EXR, already compensated for AgX MHC at exposure -3; do not "
              "re-grade). UI motion blur is baked into the sequence (180-degree shutter).")
-    path = I.save_package(SHOT, FRAMES, SAMPLES, notes, vram_gb=2.0)
+    path = I.save_package(SHOT, FRAMES, SAMPLES, notes, vram_gb=2.5, est_s=EST_S)
     print(f"TIME build {time.time() - t0:.1f}s")
     return path
 

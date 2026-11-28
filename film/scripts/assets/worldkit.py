@@ -512,7 +512,7 @@ def haze_group(sky=None, beta=2.4e-5, scale_h=2000.0, ref_alt=3000.0):
     return ng
 
 
-def set_haze_sky(ng, elev, rot, altitude=None):
+def set_haze_sky(ng, elev, rot, altitude=None, aerosol=None, air=None, ozone=None):
     """Re-aim the sky inside WK_Haze (call after appending into a set with another sun)."""
     for n in ng.nodes:
         if n.bl_idname == 'ShaderNodeTexSky':
@@ -520,6 +520,25 @@ def set_haze_sky(ng, elev, rot, altitude=None):
             n.sun_rotation = math.radians(rot)
             if altitude is not None:
                 n.altitude = altitude
+            if aerosol is not None:
+                n.aerosol_density = aerosol
+            if air is not None:
+                n.air_density = air
+            if ozone is not None:
+                n.ozone_density = ozone
+
+
+SKY_LOOK = dict(aerosol=0.55, air=1.0, ozone=1.4)   # clean high-altitude air: deeper blue zenith, warm horizon
+
+
+def world_look(sun_elev, sun_rot, name):
+    """The film's physical sky with the SKY_LOOK air, matched inside every WK_Haze group."""
+    w = C.world_sky(sun_elev_deg=sun_elev, sun_rot_deg=sun_rot, aerosol=SKY_LOOK['aerosol'],
+                    air=SKY_LOOK['air'], ozone=SKY_LOOK['ozone'], name=name)
+    for ng in bpy.data.node_groups:
+        if ng.name.startswith("WK_Haze"):
+            set_haze_sky(ng, sun_elev, sun_rot, **SKY_LOOK)
+    return w
 
 
 # --------------------------------------------------------------------------------------------
@@ -760,20 +779,29 @@ def make_rock(name, size=(1, 1, 1), seed=0, npts=28, subdiv=2, noise_amp=0.06, f
 # --------------------------------------------------------------------------------------------
 # sea of clouds
 # --------------------------------------------------------------------------------------------
-def cloud_billows(X, Y, spacing, seed=40, amp=1.0):
+def cloud_billows(X, Y, spacing, seed=40, amp=1.0, amp_large=None):
+    """|noise| billows (rounded heaps, sharp creases). `amp` scales the heaps (<= 300 m), `amp_large` the
+    km-scale swell of the deck (defaults to amp)."""
     z = np.zeros_like(X)
-    octs = ((2600.0, 55.0), (900.0, 38.0), (300.0, 22.0), (95.0, 10.0), (32.0, 4.0), (11.0, 1.5), (4.0, 0.5))
+    al = amp if amp_large is None else amp_large
+    # domain warp so the heaps are irregular, and a heap mask: towers in some places, flat sheets in others
+    wx = X + 60.0 * perlin(X / 420.0 + 7.0, Y / 420.0, seed + 50) + 14.0 * perlin(X / 70.0, Y / 70.0 + 3.0, seed + 51)
+    wy = Y + 60.0 * perlin(X / 420.0, Y / 420.0 - 5.0, seed + 52) + 14.0 * perlin(X / 70.0 + 2.0, Y / 70.0, seed + 53)
+    heap = smoothstep(-0.35, 0.55, perlin(X / 650.0 + 1.3, Y / 650.0 - 0.7, seed + 54)) * 0.85 + 0.25
+    octs = ((2600.0, 55.0), (900.0, 38.0), (300.0, 20.0), (110.0, 11.0), (42.0, 7.0), (16.0, 3.8), (6.0, 1.8),
+            (2.4, 0.7))
     for k, (wl, a) in enumerate(octs):
         w = smoothstep(wl / 2.2, wl / 4.5, spacing)
         if np.all(w == 0):
             continue
-        n = np.abs(perlin(X / wl + 3.1 * k, Y / wl - 1.7 * k, seed + k))
-        z = z + a * amp * w * (n * 2.0 - 0.55)
+        n = np.abs(perlin(wx / wl + 3.1 * k, wy / wl - 1.7 * k, seed + k))
+        m = 1.0 if wl >= 900.0 else heap
+        z = z + a * (al if wl >= 900.0 else amp) * w * m * (n * 2.0 - 0.55)
     return z
 
 
 def cloud_deck(name, coll, z_local, r0=60.0, r1=60000.0, n_ang=1440, n_rings=240, seed=40,
-               amp=1.0, holes=None):
+               amp=1.0, holes=None, amp_large=None):
     """Polar-grid deck around the set origin (fine near the set, coarse far away)."""
     q = (r1 / r0) ** (1.0 / n_rings)
     r = r0 * q ** np.arange(n_rings + 1)
@@ -781,7 +809,7 @@ def cloud_deck(name, coll, z_local, r0=60.0, r1=60000.0, n_ang=1440, n_rings=240
     R, TH = np.meshgrid(r, th, indexing='ij')
     X, Y = R * np.sin(TH), R * np.cos(TH)
     spacing = R * (q - 1.0)
-    Z = z_local + cloud_billows(X, Y, spacing, seed, amp)
+    Z = z_local + cloud_billows(X, Y, spacing, seed, amp, amp_large)
     co = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)
     idx = np.arange((n_rings + 1) * n_ang).reshape(n_rings + 1, n_ang)
     nxt = np.roll(idx, -1, axis=1)
@@ -813,7 +841,31 @@ def cloud_material(haze, name="WK_Cloud", mfp=18.0):
     return m
 
 
-def append_terrain(coll, vantage, az_deg, hide_radius=1300.0, deck_alt=DECK_ALT, sun=None):
+def _crop_behind(me, M, keep_behind=2500.0):
+    """Delete terrain faces more than `keep_behind` m behind the set (local y < -keep_behind): every camera
+    of both sets looks roughly along +Y; this halves the BVH and the memory of each shot."""
+    import bmesh
+    n = len(me.vertices)
+    co = np.empty(n * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    R = np.array(M.to_3x3())
+    t = np.array(M.translation)
+    ly = co @ R[1] + t[1]
+    bad = ly < -keep_behind
+    if not bad.any():
+        return
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    kill = [v for v in bm.verts if bad[v.index]]
+    bmesh.ops.delete(bm, geom=kill, context='VERTS')
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+
+
+def append_terrain(coll, vantage, az_deg, hide_radius=1300.0, deck_alt=DECK_ALT, sun=None, crop=True):
     """Append Terrain + TerrainFar from terrain.blend into `coll`, push the real terrain within
     `hide_radius` of the vantage below the cloud deck (the set's own ground replaces it), and place
     it in the set frame. Returns the objects."""
@@ -835,6 +887,8 @@ def append_terrain(coll, vantage, az_deg, hide_radius=1300.0, deck_alt=DECK_ALT,
             co[:, 2] = co[:, 2] * (1 - f) + np.minimum(co[:, 2], deck_alt - 180.0) * f
             me.vertices.foreach_set("co", co.ravel())
             me.update()
+        if crop:
+            _crop_behind(ob.data, M)
         ob.matrix_world = M
         obs.append(ob)
     ng = bpy.data.node_groups.get("WK_Haze")
