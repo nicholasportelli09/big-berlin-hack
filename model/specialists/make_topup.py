@@ -27,6 +27,12 @@ TOPUP = {
         "one short sentence that switches one map layer off and another on, in the order said",
         "a request to bring the map back to the user or centre it on them, which is fly_to my_position alone",
     ],
+    "emergency": [
+        "an emergency where speech recognition misheard a key word (fall heard as full or fault, breathing heard as bleeding or breeding) and the meaning is still clear from the rest",
+        "a medical emergency told in everyday or slang words (passed out, out cold, shaking and jerking, gone blue, not with it)",
+        "someone hurt by a lightning strike, which is incident_type injury",
+        "a very short, broken message of two to five words, as said in panic",
+    ],
 }
 
 

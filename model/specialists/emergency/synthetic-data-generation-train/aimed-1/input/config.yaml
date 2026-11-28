@@ -1,0 +1,59 @@
+# distil labs config for SUMMIT's emergency (context/ARCHITECTURE.md); built by model/specialists/build.py.
+# Values from hackathon.md 'Settings for the weekend'. Student: the one shared base on the phone.
+base:
+  task: chat-completion
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 500
+  max_tool_calls_per_turn: 1
+  mutators:
+  - name: incident
+    values:
+    - "an emergency where speech recognition misheard a key word (fall heard as full or fault, breathing heard as bleeding or breeding) and the meaning is still clear from the rest"
+    - "a medical emergency told in everyday or slang words (passed out, out cold, shaking and jerking, gone blue, not with it)"
+    - "someone hurt by a lightning strike, which is incident_type injury"
+    - "a very short, broken message of two to five words, as said in panic"
+    - "a panicked report of a fall or a slip, also into a crevasse"
+    - "a report of people caught or buried by an avalanche"
+    - "a report of someone hurt without a fall"
+    - "a report of a serious illness happening now (altitude sickness, chest pain, choking, a seizure, a stroke, stove fumes)"
+    - "a group that is lost"
+    - "a group that is stuck and cannot move up or down"
+    - "a group trapped by a storm, whiteout or darkness"
+    - "an emergency that fits no other type"
+    target_distribution: [14, 14, 14, 14, 3, 2, 2, 2, 1, 1, 1, 1]
+  - name: details
+    values:
+    - "the speaker says only what happened, no count or condition"
+    - "the speaker says how many people are in the group"
+    - "the speaker says whether the person is conscious, awake or talking"
+    - "the speaker says whether the person is breathing, possibly with difficulty"
+    - "the speaker names the injured body part or the condition"
+    - "the speaker mentions a companion (my wife, my friend, my partner) without saying how many are in the group"
+    - "the speaker gives several details at once"
+    target_distribution: [2, 1, 1, 1, 2, 2, 2]
+  - name: speech
+    values:
+    - "a clean transcript"
+    - "a transcript with filler words (um, uh, like, okay so) and no punctuation"
+    - "a transcript with a misspelled or anglicised Swiss place name (hornli, zermat, gornegrat, teodul)"
+    - "a short clipped command of one to four words, as said with gloves on in the wind"
+    - "a transcript where speech recognition garbled a Swiss place name (hunley heart for Hörnli hut, bright or for Breithorn, horneux or orli for Hörnli)"
+    target_distribution: [2, 2, 2, 2, 1]
+  - name: language
+    values:
+    - "a message spoken in English"
+    - "a message spoken in German (place names as German speakers say them, such as Hörnlihütte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du Hörnli, Cervin, Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna Hörnli, Cervino, Piccolo Cervino)"
+    target_distribution: [5, 2, 2, 1]
+  validation_instructions: "Work out the correct create_emergency_report call for the user's message yourself from the task description and the tool schema, then compare it with the assistant turn. Reject the example if: (1) incident_type differs from yours; (2) casualties, group_size, injury, conscious or breathing is set but the user did not state or clearly imply it, or the user stated it and it is missing; (3) group_size was taken from the casualties or from a companion; (4) breathing is false for someone breathing with difficulty; (5) injury is not the canonical enum for the stated body part or condition; (6) a value is not the English enum value; (7) there is not exactly one call, or there is text next to it or instead of it (such as 'Emergency report created'); (8) the message is not an emergency happening now; (9) a lightning strike that hurt someone is not incident_type injury. Otherwise accept."

@@ -181,3 +181,17 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 - 2026-11-28 16:30: controller it2 (on C3): 0.915 -> 0.963, equal to the teacher (0.963): best, stop rule met.
   Every aimed error fixed (Rothorn, eye level, off/on, back to my position). Left (3 of 82): "make it bigger" as
   zoom out, "from above" second call still dropped, one Italian route request as a known route.
+- 2026-11-28 16:40: Wiktor (via the bot): credits are not the limit; run jobs side by side, buy lift (larger
+  runs, two alternative top-ups, 2B and 0.8B for every specialist); jobs up to $60 each without asking.
+  Started in parallel: controller 0.8B on C3 (it2-0.8B); emergency alternative A (aimed-1: 500 rows aimed at
+  misheard words, slang, lightning, very short messages) and B (more-1: 1,000 rows of the usual mix), each
+  filtered and trained (it2a / it2b), the better one kept. Adapters downloaded for the iOS engine:
+  ~/summit-assets/models/adapters/{router-it1-2B,controller-it2-2B,emergency-it1-2B} (PEFT LoRA r64/alpha 64,
+  F32, 167 MB; q/k/v/o of the 6 full-attention layers + gate/up/down of all 24 MLP layers).
+- 2026-11-28 16:45: vision interpreter (`vision/build_vision.py`): input = said / describer output / near, goal,
+  came from / today's danger; output = one assess_hazards call; conventions in the task description (hazard
+  from the first shape named; level avoid for crevasse, cornice, serac, avalanche, rockfall; go_around to the
+  goal, else turn_back to where they came from; avalanche at danger 4-5 turn_back; whiteout wait). 20 train
+  seeds written by hand. Test group real_photo: the 25 photos x 2 contexts, labelled with the photo's TRUE class
+  (measures the whole camera path; the 0.8B describer caps it). Uploaded V0; generating a second test group
+  (150 rows, $1.25) to measure the interpreter itself.
