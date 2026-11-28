@@ -35,8 +35,8 @@ generated Swift files, drag the `Summit/` folder in, and add a Run Script phase 
 | `Voice/Pipeline.swift` | `CommandPipeline`: where speech becomes tool calls. `ScriptedPipeline` steps through sample sentences until the real one is wired |
 | `Voice/Speaker.swift` | Reads answers aloud with the system voice (offline) until Gradium Phonon is wired |
 | `Theme/Theme.swift` | Brand tokens, glass, the round map button. Same values as `brand/tokens.css` |
-| `UI/RootView.swift` | Top bar (avalanche level with issue time, SOS), compass, legend, scale, tapped-point chip, zoom rail, the three floating buttons |
-| `UI/AnswerSheet.swift` | The answer card that grows into the sheet: bulletin, route options, layers |
+| `UI/RootView.swift` | Top bar (avalanche level with issue time, SOS), compass, legend, scale, tapped-point chip, the rail (look around, navigation, zoom), the three floating buttons |
+| `UI/AnswerSheet.swift` | The answer card that grows into the sheet: bulletin, routes (the "Where to?" picker, route options, Go / Change / End), layers |
 | `UI/ListeningOverlay.swift` | Dark glass, live transcript, waveform |
 | `UI/EmergencyView.swift` | The red emergency report: position, facts, 144 / 1414 / 112, read aloud, text draft |
 | `UI/CameraCheckView.swift` | Camera hazard check and its result card |

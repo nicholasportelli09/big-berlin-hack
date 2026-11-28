@@ -137,7 +137,7 @@ export function makeSheet({ summit, layers, on }) {
         <button class="btn wide pri" data-act="trace" ${nav.to ? '' : 'disabled'}>${icon.route}Show possible lines</button>
         ${route ? `<button class="btn wide" data-act="back">${icon.back}Back to the lines</button>` : ''}
       </div>
-      <p class="note">Or say it: “Take me to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”</p>`;
+      <p class="note">Or say it: “Find a route to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”</p>`;
   }
 
   function render() {

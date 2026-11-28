@@ -311,7 +311,7 @@ struct WhereTo: View {
             if state.route != nil {
                 WideButton(title: "Back to the lines", symbol: "chevron.left") { state.navEditing = false }
             }
-            Text("Or say it: “Take me to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”")
+            Text("Or say it: “Find a route to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”")
                 .font(Brand.sans(12)).foregroundStyle(Brand.ink3)
             if state.route == nil && !state.storedRoutes.isEmpty {
                 Cap("Stored routes").padding(.top, 6)

@@ -90,6 +90,23 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 - The talk button stays on the emergency and camera screens, so those can be worked by voice alone.
 - Not built: listening without pressing the talk button.
 
+## Navigation (CONTRACT section 2 since 28 Nov, 17:30)
+
+- The **navigation button** on the map (it replaced the person and locate buttons) opens "Where to?" in the Routes
+  tab: To, Through, Keep away, Steepest (any, 25°, 30°, 35°). "Show possible lines" sends one `trace_route` call
+  with `via`, `avoid` and `max_slope_deg`; up to three lines come back (1 white, 2 blue, 3 violet, dashed).
+- **Go with line N** (or "let's go": `ui_action` `start_route`) keeps the chosen line and folds the panel. The
+  line stays on the map in every view, so look-around and navigation work together. **Change** reopens the
+  picker, **End** (or "end navigation") clears the line.
+- `via` and `avoid` take a place name or a list. A place to keep away from is a 400 m circle the planner will not
+  enter (`AVOID_RADIUS` in `src/summit.js`); a route through a place is planned leg by leg (`planVia` in
+  `src/planner.js`).
+- Stored routes each have their own colour (`KNOWN_COLORS`): Hörnli ridge white, Breithorn normal route light
+  blue, Monte Rosa hut trail violet, Gornergrat to Riffelsee blue. No green and nothing from the danger scale.
+- By voice today: destination and steepest slope (the Controller's `trace_route`), option one to three, go,
+  change, end. "Through" and "keep away" by voice need the Controller to learn `via` and `avoid` (TASKS, model
+  lane); the demo voice in the browser and the app's scripted pipeline already show it.
+
 ## Honesty
 
 Nothing the page shows or says contains "safe". The avalanche level and its SLF issue time are on screen at all

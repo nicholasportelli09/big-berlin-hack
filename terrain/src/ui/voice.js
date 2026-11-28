@@ -10,7 +10,7 @@ const call = (name, args) => ({ name, arguments: args });
 export const DEMO = [
   { say: 'Where is it steeper than thirty degrees?', cmds: [call('set_layer', { layer: 'slope', visible: true })] },
   { say: 'What is the avalanche danger here?', cmds: [call('set_layer', { layer: 'slope', visible: false }), call('set_layer', { layer: 'avalanche', visible: true }), call('get_avalanche_forecast', { place: 'my_position' })] },
-  { say: 'Take me to the Gandegg hut', cmds: [call('set_layer', { layer: 'avalanche', visible: false }), call('trace_route', { to: 'Gandegg hut' })] },
+  { say: 'Find a route to the Gandegg hut', cmds: [call('set_layer', { layer: 'avalanche', visible: false }), call('trace_route', { to: 'Gandegg hut' })] },
   { say: 'Option two', cmds: [call('ui_action', { action: 'select_route', option: 2 })] },
   { say: 'Not that way. Go through Trockener Steg, nothing steeper than twenty-five degrees.', cmds: [call('trace_route', { to: 'Gandegg hut', via: 'Trockener Steg', max_slope_deg: 25 })] },
   { say: 'Let’s go', cmds: [call('ui_action', { action: 'start_route' })] },

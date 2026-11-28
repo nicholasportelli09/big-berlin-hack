@@ -34,7 +34,7 @@ final class ScriptedPipeline: CommandPipeline {
         return Turn(transcript: said, calls: [ToolCall(name: "ui_action", arguments: arguments)])
     }
 
-    static let route = Turn(transcript: "Take me to the Gandegg hut",
+    static let route = Turn(transcript: "Find a route to the Gandegg hut",
                             calls: [ToolCall(name: "set_layer", arguments: ["layer": "avalanche", "visible": false]),
                                     ToolCall(name: "trace_route", arguments: ["to": "Gandegg hut"])])
     static let through = Turn(transcript: "Not that way. Go through Trockener Steg, nothing steeper than twenty-five degrees.",
