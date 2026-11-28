@@ -9,6 +9,7 @@ export function makeHud({ summit, director, layers, camera, on }) {
   $('rose').innerHTML = compassRose;
   $('reticle-svg').innerHTML = reticle;
   $('locate').innerHTML = icon.locate;
+  $('pov').innerHTML = icon.pov;
   $('zoom-in').innerHTML = icon.plus;
   $('zoom-out').innerHTML = icon.minus;
   const rose = $('rose').firstElementChild;
@@ -32,6 +33,7 @@ export function makeHud({ summit, director, layers, camera, on }) {
   $('sos').onclick = on.sos;
   $('compass').onclick = () => director.northUp();
   $('locate').onclick = on.locate;
+  $('pov').onclick = on.pov;
   $('zoom-in').onclick = () => director.zoom(0.5);
   $('zoom-out').onclick = () => director.zoom(2);
 

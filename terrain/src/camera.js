@@ -26,6 +26,8 @@ export class CameraDirector {
     this.size = { w: 1, h: 1 };
     this.inset = 0; // px of the bottom covered by the sheet; the optical centre moves up by half of it
     this.insetTarget = 0;
+    this.fp = false; // first-person mode (see firstPerson)
+    this.onMode = null; // (mode: 'fp' | 'map') => void
     this.cover = { top: 0, bottom: 0 }; // px of the screen hidden by the top bar and by the dock + sheet
   }
 
@@ -46,6 +48,8 @@ export class CameraDirector {
   // Animate from the current pose to (P1, T1) along an arc. Resolves true when done, false if interrupted.
   flyArc(P1, T1, opts = {}) {
     this.cancel();
+    if (this.fp && !opts.fp) this.leaveFirstPerson();
+    const clear = opts.clear ?? 60;
     const my = this.token;
     const { p: P0, t: T0 } = this.pose();
     const d = P0.distanceTo(P1) + T0.distanceTo(T1) * 0.5;
@@ -63,7 +67,7 @@ export class CameraDirector {
         T.lerpVectors(T0, T1, easeInOutSine(t));
         P.lerpVectors(P0, P1, e);
         P.y += bump * 4 * e * (1 - e);
-        P.y = Math.max(P.y, this.groundAt(P) + 60);
+        P.y = Math.max(P.y, this.groundAt(P) + clear);
         this.controls.setLookAt(P.x, P.y, P.z, T.x, T.y, T.z, false);
         if (t < 1) requestAnimationFrame(frame);
         else { this.flying = false; resolve(true); }
@@ -150,13 +154,45 @@ export class CameraDirector {
     return this.controls.dollyTo(next, !this.reduced).then(() => true);
   }
 
-  // Eye near the ground at `pos`, looking along heading (deg, 0 = north).
-  firstPerson(pos, headingDeg = 0) {
+  // First person: the eye stands at `pos` (a little above the ground, so the 10 m grid reads) and looks along heading
+  // (deg, 0 = north). The orbit point sits 2 m ahead of the eye, so a drag turns the head instead of moving.
+  async firstPerson(pos, headingDeg = 0) {
     const a = (headingDeg * Math.PI) / 180;
-    const eye = new THREE.Vector3(pos.x, this.geo.heightAt(pos.x, pos.z) + 40, pos.z);
-    const ahead = new THREE.Vector3(pos.x + Math.sin(a) * 800, 0, pos.z - Math.cos(a) * 800);
-    ahead.y = Math.max(this.groundAt(ahead) + 20, eye.y - 60);
-    return this.flyArc(eye, ahead, { bump: 400 });
+    // Stand 30 m up, or higher if a bump right ahead would fill the view (at most 150 m up).
+    const g0 = this.geo.heightAt(pos.x, pos.z);
+    let y = g0 + 30;
+    for (let d = 20; d <= 500; d += 20) {
+      const x = pos.x + Math.sin(a) * d;
+      const z = pos.z - Math.cos(a) * d;
+      if (this.geo.inside(x, z)) y = Math.max(y, this.geo.heightAt(x, z) + 14 - d * 0.04);
+    }
+    const eye = new THREE.Vector3(pos.x, Math.min(y, g0 + 150), pos.z);
+    const ahead = new THREE.Vector3(eye.x + Math.sin(a) * 2, eye.y + 0.1, eye.z - Math.cos(a) * 2);
+    const c = this.controls;
+    c.minDistance = 1;
+    c.maxDistance = 30000;
+    c.minPolarAngle = Math.PI * 0.22;
+    c.maxPolarAngle = Math.PI * 0.8; // may look up at the summits
+    c.truckSpeed = 0;
+    c.azimuthRotateSpeed = c.polarRotateSpeed = -0.45; // drag pulls the view along with the finger, as in a panorama
+    this.fp = true;
+    this.onMode?.('fp');
+    const done = await this.flyArc(eye, ahead, { bump: 300, clear: 26, fp: true });
+    if (done && this.fp) c.minDistance = c.maxDistance = 2; // no zoom while standing here
+    return done;
+  }
+
+  leaveFirstPerson() {
+    if (!this.fp) return;
+    const c = this.controls;
+    this.fp = false;
+    c.minDistance = 120;
+    c.maxDistance = 30000;
+    c.minPolarAngle = 0;
+    c.maxPolarAngle = Math.PI * 0.56;
+    c.truckSpeed = 2;
+    c.azimuthRotateSpeed = c.polarRotateSpeed = 1;
+    this.onMode?.('map');
   }
 
   fitBox(box) {
@@ -243,7 +279,7 @@ export class CameraDirector {
     // Terrain clamp: never go below the ground.
     const p = new THREE.Vector3();
     this.controls.getPosition(p);
-    const floor = this.groundAt(p) + 35;
+    const floor = this.groundAt(p) + (this.fp ? 15 : 35);
     if (p.y < floor) {
       const t = new THREE.Vector3();
       this.controls.getTarget(t);

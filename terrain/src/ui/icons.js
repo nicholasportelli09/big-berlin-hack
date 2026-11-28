@@ -21,6 +21,7 @@ export const icon = {
   check: svg('<path d="M5 12l5 5 9-10"/>'),
   phone: svg('<path d="M6 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  pov: svg('<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>'),
   eye: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
 };
 

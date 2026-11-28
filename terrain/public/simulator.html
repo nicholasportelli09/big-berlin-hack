@@ -119,7 +119,7 @@
   window.addEventListener('resize', fit);
   fit();
 
-  const SCREENS = [['home', 'Home map'], ['listening', 'Listening'], ['answer', 'Spoken answer'], ['bulletin', 'Avalanche bulletin'], ['routes', 'Route options'], ['emergency', 'Emergency report'], ['camera', 'Camera hazard check'], ['camera-result', 'Camera result']];
+  const SCREENS = [['home', 'Home map'], ['listening', 'Listening'], ['answer', 'Spoken answer'], ['bulletin', 'Avalanche bulletin'], ['routes', 'Route options'], ['first-person', 'First-person view'], ['emergency', 'Emergency report'], ['camera', 'Camera hazard check'], ['camera-result', 'Camera result']];
   const screens = document.getElementById('screens');
   for (const [id, name] of SCREENS) {
     const b = document.createElement('button');

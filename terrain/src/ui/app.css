@@ -355,3 +355,6 @@ body[data-voice="listening"] #talk { background: var(--accent); color: var(--acc
 #legend .row b { font-weight: 500; letter-spacing: 0.12em; }
 #readout .l1 { font-size: 13.5px; }
 #busy { font-weight: 400; }
+/* first person: the scale bar means nothing in a ground-level view */
+body[data-view="fp"] #scale { display: none; }
+#pov[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }

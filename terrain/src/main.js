@@ -168,8 +168,15 @@ async function main() {
       bulletin: () => { sheet.setHere({ place: 'Where you are', ...summit.pointInfo(summit.meScene().x, summit.meScene().z) }); sheet.open('bulletin', sheet.state === 'full' ? 'full' : 'half'); },
       sos: () => { post({ type: 'sos' }); run([{ name: 'create_emergency_report', arguments: { incident_type: 'other' } }]); },
       locate: goHome,
+      // Toggle: stand at my position and look around, or back to the view from above.
+      pov: () => (director.fp ? goHome() : apply({ name: 'set_view', arguments: { mode: 'first_person' } })),
     },
   });
+  director.onMode = (mode) => {
+    document.body.dataset.view = mode;
+    $('pov').setAttribute('aria-pressed', String(mode === 'fp'));
+    invalidate();
+  };
   const voice = makeVoice({ native, post, run, reduced });
   const emergency = makeEmergency({ post, speak, on: { closed: invalidate } });
   const hazcam = makeHazcam({ native, post, run, reduced, on: { closed: invalidate } });
@@ -230,6 +237,7 @@ async function main() {
       case 'bulletin': await reset(); return run([{ name: 'get_avalanche_forecast', arguments: { place: 'my_position' } }], 'What is the avalanche danger here?');
       case 'routes': await reset(); return run([{ name: 'trace_route', arguments: { to: 'Hörnli hut' } }], 'Trace a route to the Hörnli hut');
       case 'emergency': return run([{ name: 'create_emergency_report', arguments: { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true } }], 'Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.');
+      case 'first-person': await reset(); sheet.set('peek'); return run([{ name: 'set_view', arguments: { mode: 'first_person' } }], 'Show me the view from where I stand');
       case 'camera': return hazcam.open();
       case 'camera-result': hazcam.open(); return run([{ name: 'assess_hazards', arguments: { hazard: 'crevasse', level: 'avoid', action: 'go_around', reroute_to: 'Hörnli hut' } }]);
       default: return { ok: false, error: `unknown screen: ${name}` };

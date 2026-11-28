@@ -61,7 +61,7 @@ export class Summit {
     Object.assign(this, { geo, layers, director, markers, places, routes, bulletin, ui });
     // Default position until the app sends GPS (Schwarzsee, start of the Hörnli hut trail).
     const sw = places.find((p) => p.name === 'Schwarzsee');
-    this.me = { lat: sw.lat, lon: sw.lon, heading: 225, accuracy_m: null, source: 'default' };
+    this.me = { lat: sw.lat, lon: sw.lon, heading: 245, accuracy_m: null, source: 'default' };
     this.hazards = [];
     this.planner = null;
     this.setPosition(this.me);
@@ -211,7 +211,7 @@ export class Summit {
       case 'top_down': d.topDown(); return { ok: true, say: 'Top-down view.' };
       case 'zoom_in': d.zoom(0.5); return { ok: true, show: 'Zoomed in.' };
       case 'zoom_out': d.zoom(2); return { ok: true, show: 'Zoomed out.' };
-      case 'first_person': d.firstPerson(this.meScene(), this.me.heading ?? 0); return { ok: true, say: 'View from your position.' };
+      case 'first_person': d.firstPerson(this.meScene(), this.me.heading ?? 0); return { ok: true, say: 'View from your position. Drag to look around.' };
       case 'follow_me': {
         const s = this.meScene();
         await d.flyToPoint(new THREE.Vector3(s.x, this.geo.heightAt(s.x, s.z), s.z), 1500);
