@@ -2,7 +2,8 @@
 
 Wiktor wants Summit to also answer hazard, first-aid and broken-gear questions by voice. The eight tools in
 `shared/tools.json` can't route those, so this folder proposes three lookup tools and the rows to train them. The
-contract change is a separate commit in the same PR, so the team can take it or drop it.
+contract change is a separate one-commit PR from `lane/content-tools`, so merging the content packs never changes
+`model/distil/`.
 
 | Tool | Reads | Example |
 | --- | --- | --- |
@@ -27,7 +28,9 @@ python3 data/content/router-extension/build_dataset_b.py     # rebuild after any
 ```
 
 Then upload `data/content/router-extension/dataset-b` instead of `model/distil` (same distil-cli steps as in
-`context/SETUP.md`). `config.yaml` is `model/distil/config.yaml` plus three tool-mutator values and two validation
+`context/SETUP.md`), and merge the `lane/content-tools` PR so the app's `shared/tools.json` matches. After that,
+don't re-run `model/build_distil.py` for dataset A: it would put eleven tools in `model/distil/` with no rows for the
+new three. `config.yaml` is `model/distil/config.yaml` plus three tool-mutator values and two validation
 rules; the task description is `model/build_distil.py`'s with rule 3 narrowed to emergencies happening now and a new
 rule 5 for the lookup tools. `model/eval_local.py` reads `model/distil/`; to score B locally, point its `DATASET` at
 `data/content/router-extension/dataset-b`, and report the team's 50 test rows separately from the 163 new ones.
@@ -62,7 +65,8 @@ rule 5 for the lookup tools. `model/eval_local.py` reads `model/distil/`; to sco
 
 ## Files
 
-- `tools_extension.json`: the three tool definitions (also in `shared/tools.json` in this PR).
+- `tools_extension.json`: the three tool definitions (the `lane/content-tools` PR adds them to `shared/tools.json`;
+  `build_dataset_b.py` adds them itself while they are not there).
 - `seed_train.jsonl`, `seed_test.jsonl`: the rows, in `model/seed/` format (`utterance`, `call`).
 - `build_dataset_b.py`: builds and checks `dataset-b/` (standard library only; imports `model/build_distil.py`).
 - `dataset-b/`: the built dataset.
