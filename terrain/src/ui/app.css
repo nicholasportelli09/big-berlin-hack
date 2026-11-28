@@ -94,9 +94,6 @@ body[data-sheet="half"] #rail, body[data-sheet="full"] #rail, body[data-sheet="h
 
 #reticle { position: fixed; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; display: grid; justify-items: center; }
 #reticle svg { width: 44px; height: 44px; }
-#readout { position: absolute; top: 48px; white-space: nowrap; text-align: center; font: 400 12px/1.35 var(--mono); color: #fff; text-shadow: 0 0 3px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
-#readout b { font: 500 12px/1.35 var(--sans); display: block; }
-#readout small { font-size: 10.5px; color: #dbe3ea; display: block; }
 
 #scale { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--dock) + var(--sab) + var(--peek, 84px) + 14px); pointer-events: none; font: 400 11px/1 var(--mono); color: #fff; text-shadow: 0 0 3px #000, 0 0 5px rgba(0, 0, 0, 0.9); transition: opacity 0.2s; }
 #scale .bar { height: 7px; margin-top: 4px; border: 2px solid #fff; border-top: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
@@ -270,8 +267,6 @@ body.reduced *, body.reduced *::before, body.reduced *::after { animation: none 
 
 /* ---------- additions ---------- */
 #reticle { top: calc(50% - var(--cy, 0px)); }
-#readout .l1 { font-size: 14px; }
-#readout .zone { color: #ffd28a; font: 500 10px/1.5 var(--sans); letter-spacing: 0.1em; }
 .call { font: 400 11.5px/1 var(--mono); color: var(--fg-2); }
 .call .fn { color: var(--accent); } .call .s { color: #a8e68a; } .call .n { color: #ffb86b; }
 .btn { height: var(--tap); padding: 0 18px; border-radius: var(--r-m); font-weight: 500; font-size: 15px; background: var(--panel-2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -362,7 +357,6 @@ body[data-voice="listening"] #talk { background: var(--accent); color: var(--acc
 #hazcam .frame.scan::after { height: 1px; box-shadow: 0 0 12px var(--accent); }
 #hc-back { font-weight: 500; }
 #legend .row b { font-weight: 500; letter-spacing: 0.12em; }
-#readout .l1 { font-size: 13.5px; }
 #busy { font-weight: 400; }
 /* first person: the scale bar means nothing in a ground-level view */
 body[data-view="fp"] #scale { display: none; }
@@ -397,11 +391,16 @@ body::before { display: none; }
 #sos { width: 56px; height: 56px; border-radius: var(--r-m); border: 0; font: 600 14px/1 var(--sans); letter-spacing: 0.1em; box-shadow: 0 6px 18px rgba(226, 35, 26, 0.35); }
 
 /* compass, right rail */
-#compass { width: var(--tap); height: var(--tap); top: calc(var(--sat) + 74px); right: 14px; padding: 0; }
-/* The dial fills the button exactly, so ring, north mark and number share one centre. */
+/* The compass is one control: the dial (direction as a letter and in degrees) and under it the altitude. */
+#compass { width: var(--tap); height: auto; top: calc(var(--sat) + 74px); right: 14px; padding: 0 0 9px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; }
+#compass .dial { position: relative; width: var(--tap); height: var(--tap); display: grid; place-items: center; }
+/* The dial fills its square exactly, so ring, north mark and letters share one centre. */
 #compass svg { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
-#compass .brg { display: block; width: 100%; text-align: center; padding-left: 0.5ch; }
-#compass .brg { font: 400 11px/1 var(--mono); color: var(--fg); text-shadow: none; }
+#compass .brg { position: relative; display: grid; justify-items: center; gap: 2px; color: var(--fg); text-shadow: none; }
+#compass .brg b { font: 500 13px/1 var(--sans); letter-spacing: 0.02em; }
+#compass .brg .num { font: 400 9.5px/1 var(--mono); color: var(--fg-2); padding-left: 0.5ch; }
+#compass .alt { font: 400 10.5px/1 var(--mono); color: var(--fg); white-space: nowrap; margin-top: -1px; }
+#compass.pinned .alt::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 3px; vertical-align: 1px; }
 #rail { right: 14px; gap: 10px; bottom: calc(var(--base) + var(--peek, 84px) + 12px); }
 #rail > button { width: var(--tap); height: var(--tap); border-radius: 50%; }
 #rail .zoom { border-radius: 28px; }
@@ -409,16 +408,10 @@ body::before { display: none; }
 #rail .zoom button + button { border-top: 1px solid rgba(10, 10, 11, 0.12); }
 #rail svg, #dock svg { stroke-width: 1.5; }
 #nav[aria-pressed="true"], #look[aria-pressed="true"], #dock .side[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-body[data-view="look"] #scale, body[data-view="look"] #readout, body[data-view="look"] #rail .zoom { display: none; }
+body[data-view="look"] #scale, body[data-view="look"] #rail .zoom { display: none; }
 #scale { left: 16px; bottom: calc(var(--base) + var(--peek, 84px) + 14px); }
 #scale .bar { border-width: 1.5px; height: 6px; }
 
-/* the tapped point (there is no crosshair) */
-#readout { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--base) + var(--peek, 84px) + 50px); top: auto; padding: 8px 12px; border-radius: var(--r-s); text-align: left; white-space: nowrap; font: 400 13px/1.35 var(--mono); color: var(--fg); text-shadow: none; }
-#readout[hidden] { display: none; }
-#readout small { font-size: 10.5px; color: var(--fg-2); display: block; }
-#readout .zone { color: #8a4b00; display: block; }
-body[data-sheet="half"] #readout, body[data-sheet="full"] #readout, body[data-view="fp"] #readout { display: none; }
 
 /* legend */
 #legend { top: calc(var(--sat) + 76px); left: 14px; }

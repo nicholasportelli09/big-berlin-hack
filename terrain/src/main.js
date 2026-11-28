@@ -283,7 +283,7 @@ async function main() {
         if (emergency.isOpen) emergency.close();
         else if (hazcam.isOpen) hazcam.close();
         else if (sheet.state !== 'peek') sheet.set('peek');
-        else if (!$('readout').hidden) hud.pin(null);
+        else if (hud.pinned()) hud.pin(null);
         else if (director.looking || director.fp) goHome();
         return { ok: true };
       case 'call_rescue': {

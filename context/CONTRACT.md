@@ -177,6 +177,8 @@ type PageEvent =
   // open_layers, open_routes, expand_panel, close, call_rescue, read_report, text_report, open_camera,
   // take_photo, retake_photo, stop_speaking
   | { type: "view"; bearing; scale_m; scale_px; mode: "map" | "first_person" | "look_around" }   // new mode value
+  // 28 Nov 21:30, optional: `view` also carries `altitude_m`, the position's altitude on the map in metres
+  // (the app shows it under the compass). Older pages leave it out.
 ```
 
 `call_rescue` opens the phone's call prompt; iOS still asks the user to confirm. Listening without pressing the
