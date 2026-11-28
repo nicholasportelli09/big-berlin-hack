@@ -68,6 +68,28 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 - `{ type: 'camera', state: 'open' | 'shutter' | 'close' }`
 - `{ type: 'call', number }`, `{ type: 'sms', body }`, `{ type: 'speak', text }` from the emergency screen
 
+## Look around, and a spoken command for every touch (28 Nov, not in CONTRACT yet: waiting for Wiktor's answer)
+
+- **Look around**: the phone button on the map (or `window.summit.ui.look(true | false)`) puts the camera at the
+  user's position, 12 m above the ground, and turns it with the phone. The app sends the phone's orientation with
+  `window.summit.ui.orient({ heading, pitch, roll })` (degrees; heading clockwise from north, pitch up, roll
+  clockwise); `ios/Summit/Map/Motion.swift` does that from CoreMotion. Without readings a drag turns the view. The
+  simulator has a "Phone orientation" box (drag pad, arrow keys, roll slider) that sends the same call. The `view`
+  event's `mode` is then `"look_around"`. Labels behind a ridge are hidden in this mode and in first person.
+- **`ui_action`**: one tool for everything a finger can do that the model tools do not cover:
+  `{ "name": "ui_action", "arguments": { "action": "...", "option": 2 } }`. Actions: `north_up`, `look_around`,
+  `map_view`, `turn_left`, `turn_right`, `tilt_up`, `tilt_down`, `move_left`, `move_right`, `move_forward`,
+  `move_back`, `open_layers`, `open_routes`, `expand_panel`, `close`, `select_route` (option 1 to 3),
+  `clear_route`, `contours_on`, `contours_off`, `call_rescue` (option 144, 1414 or 112), `read_report`,
+  `text_report`, `open_camera`, `take_photo`, `retake_photo`, `stop_speaking`. In map-only mode the page does the
+  map ones and passes the rest to the app as `{ type: "ui", what: "action", data: { action, option } }`.
+- **Fixed phrases** (`src/phrases.js`): short commands in English, German, French and Italian, matched without a
+  model. `window.summit.match(text)` returns the `ui_action` call or `null`; `window.summit.say(text)` also runs
+  it. The app checks every transcript there first; anything that does not match goes to the router. Sentences
+  over eight words are never matched, except a call for rescue.
+- The talk button stays on the emergency and camera screens, so those can be worked by voice alone.
+- Not built: listening without pressing the talk button.
+
 ## Honesty
 
 Nothing the page shows or says contains "safe". The avalanche level and its SLF issue time are on screen at all
