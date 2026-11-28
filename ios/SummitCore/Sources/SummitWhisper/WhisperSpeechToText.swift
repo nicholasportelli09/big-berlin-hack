@@ -53,18 +53,36 @@ public actor WhisperSpeechToText: SpeechToText {
         let kit = try await instance()
         let input = try AudioResampler.resample(audio, to: 16_000)
         guard input.samples.count >= 1_600 else { throw VoiceError.noSpeech }  // under 0.1 s
+        // WhisperKit's own defaults (as whisperkit-cli) except language, prompt and special tokens: with
+        // suppressBlank or withoutTimestamps forced on, the place-name prompt made it stop after the first word
+        // on Gradium's voice ("fly").
         let options = DecodingOptions(
             verbose: false, task: .transcribe, language: settings.language, temperature: 0,
             usePrefillPrompt: true, detectLanguage: settings.language == nil, skipSpecialTokens: true,
-            withoutTimestamps: true, promptTokens: promptTokens, suppressBlank: true)
-        let results = try await kit.transcribe(audioArray: input.samples, decodeOptions: options)
-        let raw = results.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+            promptTokens: promptTokens)
+        // Push-to-talk: the user meant to speak, so an empty answer is retried. Tested on Gradium's voice, Whisper
+        // base sometimes returns nothing: its no-speech gate drops the speech, or the place-name prompt makes it
+        // stop at once. Each step runs only when the one before came back empty.
+        var ungated = options
+        ungated.noSpeechThreshold = nil
+        var unprompted = options
+        unprompted.promptTokens = nil
+        var results: [TranscriptionResult] = []
+        for attempt in [options, ungated, unprompted] {
+            results = try await kit.transcribe(audioArray: input.samples, decodeOptions: attempt)
+            if !Self.text(of: results).isEmpty { break }
+        }
+        let raw = Self.text(of: results)
         let text = Transcript.normalise(raw)
         guard !text.isEmpty else { throw VoiceError.noSpeech }
         let d = ContinuousClock.now - start
         return Transcript(text: text, raw: raw, language: results.first?.language,
                           audioSeconds: audio.seconds,
                           milliseconds: Int(d.components.seconds * 1000 + d.components.attoseconds / 1_000_000_000_000_000))
+    }
+
+    static func text(of results: [TranscriptionResult]) -> String {
+        results.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func instance() async throws -> WhisperKit {

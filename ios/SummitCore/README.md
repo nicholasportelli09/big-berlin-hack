@@ -9,7 +9,7 @@ cd ios/SummitCore
 swift build                                   # Mac (needs the Metal toolchain once: xcodebuild -downloadComponent MetalToolchain)
 swift run summit-models status                # which model files are here, per engine
 swift run summit-models download llama.cpp    # or: download mlx  (sha256-checked, from Hugging Face)
-swift test --no-parallel                      # 34 tests; the real-model ones skip when files are missing
+swift test --no-parallel                      # 48 tests; real-model and Gradium ones skip when files / key are missing
 xcodebuild -scheme SummitCore -destination 'generic/platform=iOS' -derivedDataPath .build/xcode build   # iPhone
 ```
 
@@ -64,6 +64,34 @@ llama.cpp maps the weights from the file, so iOS does not count them against the
 them into GPU buffers, which count. On an 8 GB iPhone that makes llama.cpp the default; MLX decodes about 3x
 faster. Decide on the phone with real numbers.
 
+## Voice: speech in and out
+
+```
+microphone -> WhisperSpeechToText (WhisperKit base, offline) -> transcript -> TaskRouter -> specialist -> tool
+tool's stored text -> FallbackSpeech -> GradiumSpeech (online)  or  PhononSpeech (offline) -> audio chunks -> app plays them
+```
+
+| Module | What | Files |
+|---|---|---|
+| `SummitWhisper` | `WhisperSpeechToText(folder:settings:)`, `transcribe(AudioChunk) -> Transcript` (lowercased like the training data) | `voice/whisperkit` (`openai_whisper-base` + tokenizer), import from `~/summit-assets/ios/whisperkit` |
+| `SummitPhonon` | `PhononSpeech(folder:)`, Phonon 31M on the Neural Engine, 24 kHz chunks | `voice/phonon-31m-en`, import from `~/summit-assets/ios/Models` |
+| `SummitGradium` | `GradiumSpeech(apiKey:)`, Gradium API over a WebSocket, 48 kHz chunks | none; key from the app (Keychain) or `GRADIUM_API_KEY` |
+| `SummitVoice` | `FallbackSpeech(online:offline:connectivity:)`: Gradium when online, Phonon on no signal, an error, or no audio within 1.5 s; never repeats a half-spoken sentence; applies the no-"safe" rule | `AudioResampler` for any rate |
+
+```sh
+swift run summit-models import whisper-base-coreml ~/summit-assets/ios/whisperkit
+swift run summit-models import phonon-31m-en ~/summit-assets/ios/Models
+```
+
+Play the chunks with `PhononPlayer` (from the `ptts` package) or AVAudioEngine; each chunk carries its sample rate.
+WhisperKit is primed with place names (`Settings.vocabulary`), which makes it write "hörnli". It retries an empty
+result without the no-speech gate, then without the prompt (push-to-talk means the user did speak).
+
+Measured on the MacBook Air M2 (not the iPhone): Phonon first audio 15-18 ms, about 20x real time; WhisperKit
+0.26-0.31 s per command after a one-time 10 s Core ML compile; Gradium first audio 0.4-1.9 s over Wi-Fi. Round trip
+Phonon -> WhisperKit on the four demo commands: 3 of 4 word-perfect, "thirty" comes back as "30". Gradium -> WhisperKit:
+5 of 5 takes recognised, sometimes with a leading "the" or "we".
+
 ### Importing Aristé's trained models
 
 distil labs exports a Hugging Face PEFT adapter folder (`adapter_config.json`, `adapter_model.safetensors`).
@@ -95,7 +123,8 @@ interfaces and `Package.swift` are shared: change them only through the integrat
 | `SummitInference` | `InferenceEngine` interface, `ModelManager`, `ModelConfig`, `ModelStore`, `ModelDownloader`, `PromptBuilder`, `ToolCallParser`, `GrammarBuilder`, `TaskRouter`, `SpecialistRunner`, `EngineCheck`, metrics | Agent 1 | done |
 | `SummitLlama` | `LlamaEngine` | Agent 1 | done, tested on base models |
 | `SummitMLX` | `MLXEngine`, PEFT adapter remap | Agent 1 | done, tested on base models |
-| `SummitVoice` | `SpeechToText`, `TextToSpeech`, `FallbackSpeech` (Gradium API online, Phonon offline) | Agent 2 | interfaces only |
+| `SummitVoice` | `SpeechToText`, `TextToSpeech`, `FallbackSpeech`, `AudioResampler` | Agent 2 | done |
+| `SummitWhisper` / `SummitPhonon` / `SummitGradium` | WhisperKit in, Phonon out offline, Gradium out online | Agent 2 | done, tested on the Mac |
 | `SummitTools` | `ToolHandler`, `ToolRegistry`, `MapTools` (done), `LocationProvider`, `PlaceholderTools` | Agents 3, 4 | interfaces only |
 | `SummitVision` | `ImageDescriber`, `InterpreterInput` | Agent 5 | interfaces; `ManagerDescriber` runs the describer on either engine |
 | `SummitPartners` | `ResearchClient` (Tavily), `ReportSender` (Vonage), `ReportOutbox` | Agent 6 | interfaces only |
