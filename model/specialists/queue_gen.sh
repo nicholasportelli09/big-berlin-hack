@@ -1,6 +1,6 @@
 #!/bin/sh
 # Run synthetic train-row generations one after another on one distil account.
-# Usage: sh model/specialists/queue_gen.sh [profile] <name>:<run>:<rows> [...]
+# Usage: sh model/specialists/queue_gen.sh [profile] <name>:<run>:<rows>[:<parent-dataset-id>] [...]
 #   e.g. sh model/specialists/queue_gen.sh - router:smoke-1:128 emergency:smoke-1:128
 #   rows = train_generation_target for this run (128 for a smoke). The parent is the Dataset in
 #   model/specialists/<name>/dataset_id.txt (smokes) or PARENT=<id> for a full run on another parent.
@@ -12,10 +12,12 @@ P="$1"; shift
 status() { distil dataset status --output json "$1" 2>/dev/null | jq -r '.status // empty'; }
 for item in "$@"; do
   name=$(echo "$item" | cut -d: -f1); run=$(echo "$item" | cut -d: -f2); rows=$(echo "$item" | cut -d: -f3)
-  parent="${PARENT:-$(cat "model/specialists/$name/dataset_id.txt")}"
+  parent=$(echo "$item" | cut -d: -f4)
+  [ -n "$parent" ] || parent="${PARENT:-$(cat "model/specialists/$name/dataset_id.txt")}"
   d="model/specialists/$name/synthetic-data-generation-train/$run"
   mkdir -p "$d/input" "$d/output"
-  sed "s/train_generation_target: [0-9]*/train_generation_target: $rows/" "model/specialists/$name/upload/config.yaml" > "$d/input/config.yaml"
+  [ -f "$d/input/config.yaml" ] || cp "model/specialists/$name/upload/config.yaml" "$d/input/config.yaml"
+  sed -i '' "s/train_generation_target: [0-9]*/train_generation_target: $rows/" "$d/input/config.yaml"
   cp "model/specialists/$name/upload/job_description.json" "$d/input/job_description.json"
   price=$(distil dataset generate-synthetic-data-train --dry-run --config "$d/input/config.yaml" --job-description "$d/input/job_description.json" "$parent" 2>&1 | grep 'Estimated Cost' | awk '{print $3}')
   while :; do

@@ -107,3 +107,22 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   argument mix; 8 of 8 sampled right); fly_to+set_view 18%; fixed sentence only 2% of rows vs 10% of the test
   set: first top-up candidate if the student misses no-map messages. Router training started on R2 ($0.04);
   emergency (E2) and controller (C2) trainings queued behind it.
+
+## Ledger, per model (each on its own frozen test set; scores from `distil slm metrics`, base = Qwen3.5-2B untrained)
+
+| Model | Iteration | Trained on | SLM | Base | Tuned | Teacher | Cost $ |
+|---|---|---|---|---|---|---|---|
+| router | it1 | R2 (1,958 rows) | ade38438-521a-4748-993e-f695c55d82dc | 0.555 | **0.973** | 0.99 | 0.04 |
+| controller | it1 | C2 (1,650 rows) | 067fcce1-ac88-46cc-80b9-5fc899467308 | 0.646 | **0.915** | 0.96 | 0.94 |
+| emergency | it1 | E2 (1,466 rows) | 8f459c07-239f-4a41-a5ff-391db4086a76 | | running | 0.83 | 0.33 |
+
+- 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
+  where the teacher is right = coverage gaps):
+  - router it1 (8 of 292 wrong): indirect knowledge questions (a first-aid how-to and a gear complaint -> none;
+    "show me" + a first-aid technique -> controller; heading asked in German -> vision), seizure slang ->
+    none, steep-slope location -> knowledge, a known-route question -> two labels.
+  - controller it1 (7 of 82 wrong): Rothorn read as Rotenboden (2), everyday view words (eye level -> top_down;
+    back to my location -> zoom out; "from above" second call dropped; extra overview call), an off/on pair
+    swapped.
+  One change per model: an aimed top-up (`make_topup.py`, new values of the first mutator at about 75% of the
+  weight, wording written fresh, no test row quoted). Smokes queued on R2 and C2.

@@ -1,0 +1,47 @@
+"""Write the config for an aimed top-up: new values of a model's first mutator, weighted up (hackathon.md).
+
+Run: python3 model/specialists/make_topup.py <name> <run>
+Writes model/specialists/<name>/synthetic-data-generation-train/<run>/input/config.yaml with the model's
+config from build.py, where the first mutator gets the TOPUP values (about 70% of the weight) on top of its
+usual values. queue_gen.sh keeps an existing input/config.yaml and only sets the row count. No test row is
+quoted in a value; the failure modes come from the error analysis in LOG.md.
+"""
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import build  # noqa: E402
+
+TOPUP = {
+    "router": [
+        "a message whose correct label is knowledge: an indirect complaint about a piece of gear that never asks a question (my crampon keeps slipping off, this rope is a mess)",
+        "a message whose correct label is knowledge: a first-aid how-to, also when it starts with 'show me' or 'tell me' (show me how to splint a finger, tell me how to treat a blister)",
+        "a message whose correct label is emergency, said with everyday words for a medical emergency (passed out, gone blue, shaking and jerking, collapsed)",
+        "a message whose correct label is knowledge: the user asks which way they are facing or where they are, in German, French or Italian",
+        "a message whose correct label is controller: the user asks where the steep or dangerous slopes are, which the slope layer shows",
+    ],
+    "controller": [
+        "a request that names Rothorn or Rotenboden, two different places with similar names, to fly to, show or draw a route to",
+        "a request for a camera view in everyday words (at eye level, straight from above, closer, further back), alone or after a place or a known route, so the view is its own set_view call",
+        "one short sentence that switches one map layer off and another on, in the order said",
+        "a request to bring the map back to the user or centre it on them, which is fly_to my_position alone",
+    ],
+}
+
+
+def main() -> int:
+    name, run = sys.argv[1], sys.argv[2]
+    mname, values, weights = build.FIRST[name]
+    new = TOPUP[name]
+    # about 70% of the weight on the new values, the rest on the usual mix
+    build.FIRST[name] = (mname, new + values, [14] * len(new) + [max(1, w) for w in weights])
+    d = HERE / name / "synthetic-data-generation-train" / run / "input"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "config.yaml").write_text(build.config_yaml(name))
+    print(f"wrote {d / 'config.yaml'}: {len(new)} aimed values weighted 14 each, {len(values)} usual values")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

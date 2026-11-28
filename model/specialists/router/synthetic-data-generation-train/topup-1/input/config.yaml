@@ -1,0 +1,50 @@
+# distil labs config for SUMMIT's router (context/ARCHITECTURE.md); built by model/specialists/build.py.
+# Values from hackathon.md 'Settings for the weekend'. Student: the one shared base on the phone.
+base:
+  task: question-answering
+  student_model_name: Qwen3.5-2B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  llm_num_parallel_requests: 32
+tuning:
+  num_train_epochs: 3
+  per_device_train_batch_size: 16
+  gradient_accumulation_steps: 1
+  learning_rate: 0.0002
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  train_generation_target: 1500
+  mutators:
+  - name: case
+    values:
+    - "a message whose correct label is knowledge: an indirect complaint about a piece of gear that never asks a question (my crampon keeps slipping off, this rope is a mess)"
+    - "a message whose correct label is knowledge: a first-aid how-to, also when it starts with 'show me' or 'tell me' (show me how to splint a finger, tell me how to treat a blister)"
+    - "a message whose correct label is emergency, said with everyday words for a medical emergency (passed out, gone blue, shaking and jerking, collapsed)"
+    - "a message whose correct label is knowledge: the user asks which way they are facing or where they are, in German, French or Italian"
+    - "a message whose correct label is controller: the user asks where the steep or dangerous slopes are, which the slope layer shows"
+    - "a message whose correct label is controller: a request to move or change the 3D map"
+    - "a message whose correct label is controller: a request for a walking route to a place, around a hazard or avoiding steep slopes"
+    - "a message whose correct label is emergency: someone is hurt, ill, caught, buried, lost, stuck or trapped by weather right now"
+    - "a message whose correct label is knowledge: a question about today's avalanche danger, a place's terrain, the user's position or what an alpine term means"
+    - "a message whose correct label is knowledge: a question about a hazard, first aid for a minor or stable problem, or broken or lost gear"
+    - "a message on the border between emergency and knowledge: a minor or stable problem asked about (knowledge), or one happening now that is life-threatening or getting worse (emergency)"
+    - "a message whose correct label is vision: the user asks to look at, check or scan something with the camera"
+    - "a message whose correct label is none: small talk, the weather or a general question"
+    - "one sentence with a map request and a question, labelled 'controller knowledge' or 'knowledge controller' in the order said"
+    target_distribution: [14, 14, 14, 14, 14, 3, 1, 3, 4, 4, 2, 1, 1, 2]
+  - name: speech
+    values:
+    - "a clean transcript"
+    - "a transcript with filler words (um, uh, like, okay so) and no punctuation"
+    - "a transcript with a misspelled or anglicised Swiss place name (hornli, zermat, gornegrat, teodul)"
+    - "a short clipped command of one to four words, as said with gloves on in the wind"
+    - "a transcript where speech recognition garbled a Swiss place name (hunley heart for Hörnli hut, bright or for Breithorn, horneux or orli for Hörnli)"
+    target_distribution: [2, 2, 2, 1, 1]
+  - name: language
+    values:
+    - "a message spoken in English"
+    - "a message spoken in German (place names as German speakers say them, such as Hörnlihütte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du Hörnli, Cervin, Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna Hörnli, Cervino, Piccolo Cervino)"
+    target_distribution: [5, 2, 2, 1]
+  validation_instructions: "Decide the label yourself from the task description before reading the answer. Reject the example if your label differs, if the answer is anything other than one label or two labels separated by one space, if emergency or none is combined with another label, if a two-part sentence does not keep the order it was said, or if the message names its own label or says which assistant should handle it."
