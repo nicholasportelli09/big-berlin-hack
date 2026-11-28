@@ -26,6 +26,9 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
     /// Cache state after each role's constant prompt prefix, keyed by prefix tokens and adapter (see
     /// `PromptBuilder.cacheablePrefix`). Copied before use, so the saved state is never modified.
     private var snapshots: [SnapshotKey: CacheSnapshot] = [:]
+    /// PROTOTYPE: llama.cpp's vocabulary for grammar-constrained decoding, when the model folder has
+    /// `grammar-vocab.gguf` (llama.cpp's models/ggml-vocab-qwen35.gguf). Without it MLX checks after only.
+    private var grammarVocabulary: GrammarVocabulary?
 
     struct SnapshotKey: Hashable {
         let prefix: [Int]
@@ -60,7 +63,11 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         } catch {
             throw EngineError.loadFailed("\(directory.lastPathComponent): \(error)")
         }
-        set { $0.container = loaded; $0.modelName = directory.lastPathComponent }
+        let vocabularyFile = directory.appending(path: "grammar-vocab.gguf")
+        let vocabulary = !files.vision && FileManager.default.fileExists(atPath: vocabularyFile.path)
+            && ProcessInfo.processInfo.environment["SUMMIT_MLX_GRAMMAR"] != "0"
+            ? GrammarVocabulary(url: vocabularyFile) : nil
+        set { $0.container = loaded; $0.modelName = directory.lastPathComponent; $0.grammarVocabulary = vocabulary }
         return LoadReport(engine: kind, model: directory.lastPathComponent, milliseconds: millisecondsSince(start),
                           memory: snapshot())
     }
@@ -70,7 +77,7 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         if let container = old.0, let adapter = old.1 {
             await container.perform { context in context.model.unload(adapter: adapter.value) }
         }
-        set { $0.container = nil; $0.adapter = nil; $0.modelName = ""; $0.snapshots = [:] }
+        set { $0.container = nil; $0.adapter = nil; $0.modelName = ""; $0.snapshots = [:]; $0.grammarVocabulary = nil }
         Memory.clearCache()
     }
 
@@ -107,6 +114,17 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         let started = ContinuousClock.now
         let adapterURL = get { $0.adapter?.url }
         let known = get { $0.snapshots }
+        // PROTOTYPE: decode under the same grammar llama.cpp uses, when the vocabulary is there.
+        let components: GenerationComponents
+        if let constraint = request.constraint, let vocabulary = get(\.grammarVocabulary) {
+            let gbnf = try GrammarBuilder.gbnf(for: constraint)
+            guard vocabulary.accepts(gbnf) else { throw EngineError.badConstraint("llama.cpp rejected the grammar") }
+            components = GenerationComponents(logitProcessorFactory: {
+                GrammarLogitProcessor(vocabulary: vocabulary, state: GrammarState(vocabulary, gbnf: gbnf)!)
+            })
+        } else {
+            components = GenerationComponents()
+        }
         let result: (tokens: [Int], promptTokens: Int, prefill: Double, decode: Double, reused: Int,
                      newSnapshot: (SnapshotKey, CacheSnapshot)?) =
             try await container.perform(nonSendable: request.input) { context, input in
@@ -150,7 +168,7 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                 var tokens: [Int] = []
                 var prefill = 0.0, decode = 0.0
                 let (stream, task) = try generateTokensTask(input: lmInput, cache: cache, parameters: parameters,
-                                                            context: context)
+                                                            context: context, components: components)
                 defer { task.cancel() }
                 tokenLoop: for await event in stream {
                     switch event {
