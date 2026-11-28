@@ -105,6 +105,29 @@ final class SpokenLog: @unchecked Sendable {
         #expect(log.all.isEmpty)  // phonon did not speak the sentence again
     }
 
+    @Test func afterAnOnlineFailureTheOfflineVoiceIsUsedAtOnce() async throws {
+        let log = SpokenLog()
+        let speech = speech(.failBeforeAudio, log: log)
+        _ = try await speech.synthesize("one")
+        let start = ContinuousClock.now
+        let second = try await speech.synthesize("two").report
+        #expect(second.voice == "phonon" && second.fallbackReason == "online voice failed recently")
+        #expect(ContinuousClock.now - start < .milliseconds(100))
+    }
+
+    @Test func lateOnlineAudioIsDroppedNotMixedIn() async throws {
+        // Online sends its first chunk after the deadline: nothing of it may reach the player.
+        let log = SpokenLog()
+        let heard = SpokenLog()
+        let speech = FallbackSpeech(online: FakeVoice(name: "gradium", behaviour: .silentFor(.milliseconds(300)), log: log),
+                                    offline: FakeVoice(name: "phonon", behaviour: .ok, log: log),
+                                    connectivity: FixedConnectivity(online: true), firstAudioTimeout: .milliseconds(100))
+        let r = try await speech.speak("x") { _ in heard.add("chunk") }
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(r.voice == "phonon")
+        #expect(heard.all.count == 1)  // only phonon's chunk
+    }
+
     @Test func bannedWordsAreNeverSpoken() async throws {
         let log = SpokenLog()
         _ = try await speech(.ok, log: log).synthesize("this slope is safe")
@@ -163,6 +186,16 @@ final class SpokenLog: @unchecked Sendable {
                              score * 100, command, heard.text, spoken.audioSeconds,
                              spoken.timeToFirstAudioMilliseconds, spoken.totalMilliseconds, heard.milliseconds)
         }
+        // A one-word command under 1 s (WhisperKit skips the last second of every clip unless it is padded).
+        let padded = try await tts.synthesize("Zermatt.").audio
+        // Trim Phonon's leading and trailing silence so the clip is just the word.
+        let loud = padded.samples.indices.filter { abs(padded.samples[$0]) > 0.02 }
+        let short = AudioChunk(samples: Array(padded.samples[(loud.first ?? 0)...(loud.last ?? 0)]),
+                               sampleRate: padded.sampleRate)
+        let heardShort = try await stt.transcribe(short)
+        report += String(format: "  short clip %.2f s (trimmed from %.2f s) -> %@\n", short.seconds, padded.seconds, heardShort.text)
+        #expect(short.seconds < 1.0)
+        #expect(heardShort.text.contains("zermatt"))
         await stt.unload()
         print(report)
         try VoicePaths.save(report)
@@ -182,6 +215,7 @@ final class SpokenLog: @unchecked Sendable {
         print("gradium: \(audio.seconds) s at \(audio.sampleRate) Hz, \(audio.samples.count) samples, peak \(peak), rms \(rms), first audio \(report.timeToFirstAudioMilliseconds) ms, total \(report.totalMilliseconds) ms")
         try WAV.write(audio, to: VoicePaths.package.appending(path: ".build/engine-reports/gradium.wav"))
         #expect(audio.seconds > 0.4)
+        #expect(audio.sampleRate == 24_000)  // resampled from Gradium's 48 kHz, same as Phonon
         if VoicePaths.hasVoices {
             let stt = WhisperSpeechToText(folder: VoicePaths.whisper,
                                           settings: .init(language: "en", vocabulary: "Hörnli hut, Matterhorn, Zermatt."))
@@ -218,6 +252,19 @@ enum WAV {
         for s in audio.samples { withUnsafeBytes(of: Int16(max(-1, min(1, s)) * 32767).littleEndian) { d.append(contentsOf: $0) } }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try d.write(to: url)
+    }
+}
+
+@Suite struct StreamingResample {
+    @Test func chunkedOutputMatchesTheLengthOfTheWhole() throws {
+        let rate = 48_000
+        let tone = (0..<(rate * 2)).map { Float(sin(2 * Double.pi * 300 * Double($0) / Double(rate))) * 0.5 }
+        let r = try StreamingResampler(from: rate, to: 24_000)
+        var out: [Float] = []
+        var i = 0
+        while i < tone.count { let n = min(3_841, tone.count - i); out += try r.process(Array(tone[i..<(i + n)])); i += n }
+        out += try r.finish()
+        #expect(abs(out.count - 48_000) < 64)
     }
 }
 
