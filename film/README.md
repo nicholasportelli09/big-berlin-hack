@@ -13,6 +13,8 @@ This folder holds only scripts, small previews and notes.
 | End-card text overlay | `~/summit-assets/film/animatic/endcard_text.png`, built by `film/scripts/endcard_overlay.py` |
 | Rendered shots (swap-in) | `~/summit-assets/film/renders/final/shot-XX/####.png` or `shot-XX.mp4` |
 | Small previews | `film/previews/` |
+| Shared Blender helpers (scale, colour, calibrated sky/sun) | `film/scripts/lib/common.py` |
+| State, plans and gotchas for the next worker | `film/HANDOFF.md` |
 
 ## Rebuild the cut
 
