@@ -1,0 +1,6 @@
+Your account is already running as many jobs as it can at once.
+
+Add funds with `distil billing manage` to lift the limit and run jobs in parallel.
+Need a trial, volume pricing, or something else? Contact us at contact@distillabs.ai.
+
+Or wait for a running job to finish and try again.
