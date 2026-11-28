@@ -1,0 +1,23 @@
+{
+  "about": "SLF warning region (EAWS id, as in slf_bulletin.json regions[].regionID) for each place in terrain/public/data/places.json, from the place's lat/lon and terrain/public/data/slf_regions.geojson. Computed 2026-11-28. Re-run if places.json changes. For my_position, look up the GPS point in slf_regions.geojson the same way.",
+  "places": {
+    "Matterhorn": "CH-4222",
+    "Hörnli hut": "CH-4222",
+    "Zermatt": "CH-4222",
+    "Gornergrat": "CH-4224",
+    "Breithorn": "CH-4224",
+    "Monte Rosa hut": "CH-4224",
+    "Klein Matterhorn": "CH-4224",
+    "Schwarzsee": "CH-4222",
+    "Theodul pass": "CH-4224",
+    "Riffelsee": "CH-4224",
+    "Trockener Steg": "CH-4224",
+    "Furi": "CH-4222",
+    "Riffelberg": "CH-4222",
+    "Rotenboden": "CH-4222",
+    "Gandegg hut": "CH-4224",
+    "Furggsattel": "CH-4224",
+    "Kleiner Pollux": "CH-4224",
+    "Rothorn": "CH-4222"
+  }
+}
