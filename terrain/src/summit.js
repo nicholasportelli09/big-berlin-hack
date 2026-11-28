@@ -287,7 +287,10 @@ export class Summit {
       for (const o of opts) for (let k = 0; k < o.points.length; k += 8) box.expandByPoint(new THREE.Vector3(o.points[k].x, o.points[k].y, o.points[k].z));
       this.markers.removeRoute('route');
       for (let i = 0; i < 3; i++) this.markers.removeRoute(`trace${i}`);
-      if (!this.director.looking && !this.director.fp) this.director.fitBox(box);
+      // The view for it: close on that ground, from an angle, looking from the start towards the goal, so the search
+      // rolls away across the screen. Nothing else is on the screen meanwhile, so the whole screen is used.
+      const towards = (Math.atan2(b.x - a.x, a.z - b.z) * 180) / Math.PI;
+      if (!this.director.looking && !this.director.fp) this.director.fitBox(box, { pitch: 30, towards, full: true, max: 14000, ahead: 0.3 });
       const args = { to, ...(from !== 'my_position' && { from }), ...(list(via).length && { via }), ...(list(avoid).length && { avoid }), ...(avoid_marked_hazards && { avoid_marked_hazards }), ...(max_slope_deg && { max_slope_deg }) };
       await this.search.play(searches, this.planner, { call: `trace_route ${JSON.stringify(args)}`, found: opts.length });
     }
