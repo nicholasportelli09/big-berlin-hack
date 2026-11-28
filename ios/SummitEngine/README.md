@@ -87,7 +87,7 @@ The backend applies sparse LoRA tensors through llama.cpp. A macOS Metal smoke u
      ./summit-iphone-benchmark.jsonl
    ```
 
-The model lane can append the resulting JSONL line to `model/results.jsonl`. The standalone app measures the engine stack. To capture the app's overall process footprint, call `SummitBenchmark.runSuite(in:)` from the SUMMIT app while the other app components are loaded, keeping its normal inference engine unloaded to avoid a second set of weights.
+The model lane can append the resulting JSONL line to `model/results.jsonl`. Use an `iphone16pro-` label for benchmark rows. The pitch reader uses `base-` and `tuned-` prefixes for accuracy rows, which have a different schema. The standalone app measures the engine stack. To capture the app's overall process footprint, call `SummitBenchmark.runSuite(in:)` from the SUMMIT app while the other app components are loaded, keeping its normal inference engine unloaded to avoid a second set of weights.
 
 The report includes file bytes, cold load time, per-request and per-stage time to first generated token, decode throughput, end-to-end latency, a sampled process `phys_footprint` peak at 10 ms intervals, and the process lifetime peak reported by Darwin. The total time to first token starts before loading. Decode throughput excludes first-token latency and is weighted by decoded tokens and time; it is absent for single-token output. In-process measurements include other allocations; the model sizes reflect file bytes.
 
