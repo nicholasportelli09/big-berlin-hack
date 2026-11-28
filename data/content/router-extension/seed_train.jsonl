@@ -193,3 +193,7 @@
 {"utterance": "my dad's face is drooping and he can't lift his arm", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
 {"utterance": "carbon monoxide in the hut two people are drowsy and confused", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 2, "injury": "other"}}}
 {"utterance": "my partner's asthma is really bad and the inhaler isn't working", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
+{"utterance": "which crampons should i buy for the breithorn", "call": null}
+{"utterance": "how do i tie a clove hitch", "call": null}
+{"utterance": "what should i pack for a glacier tour", "call": null}
+{"utterance": "is the gornergrat train running today", "call": null}

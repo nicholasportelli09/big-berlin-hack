@@ -14,13 +14,13 @@ The enum values are the entry ids in those packs (see `data/content/SCHEMA.md`).
 
 ## Dataset B, ready to upload
 
-`dataset-b/` is the team's seed set from `model/seed/` (100 train, 50 test, untouched) plus 356 rows for the
+`dataset-b/` is the team's seed set from `model/seed/` (100 train, 50 test, untouched) plus 362 rows for the
 lookup tools and their boundaries, in the same format as `model/distil/`:
 
 | | Rows | Team seed | This folder |
 | --- | --- | --- | --- |
-| train | 295 | 100 | 195 |
-| test | 211 | 50 | 161 |
+| train | 299 | 100 | 199 |
+| test | 213 | 50 | 163 |
 
 ```sh
 python3 data/content/router-extension/build_dataset_b.py     # rebuild after any change to model/seed or shared/tools.json
@@ -30,7 +30,7 @@ Then upload `data/content/router-extension/dataset-b` instead of `model/distil` 
 `context/SETUP.md`). `config.yaml` is `model/distil/config.yaml` plus three tool-mutator values and two validation
 rules; the task description is `model/build_distil.py`'s with rule 3 narrowed to emergencies happening now and a new
 rule 5 for the lookup tools. `model/eval_local.py` reads `model/distil/`; to score B locally, point its `DATASET` at
-`data/content/router-extension/dataset-b`, and report the team's 50 test rows separately from the 161 new ones.
+`data/content/router-extension/dataset-b`, and report the team's 50 test rows separately from the 163 new ones.
 
 ## Routing rules (in the task description)
 
@@ -42,6 +42,8 @@ rule 5 for the lookup tools. `model/eval_local.py` reads `model/distil/`; to sco
   problems. "i twisted my ankle but i can still walk on it" is `get_first_aid` `sprain`; the team's "i twisted my
   ankle and can't walk down" stays an emergency.
 - A photo or "look at this" is `analyze_camera`; the bulletin for a place is `get_avalanche_forecast`.
+- Shopping, packing and knot-tying questions stay no-tool, like the team's "how do i tie a figure eight knot"
+  (six rows such as "which crampons should i buy for the breithorn").
 
 ## How the rows were made and checked
 

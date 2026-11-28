@@ -159,3 +159,5 @@
 {"utterance": "my husband's speech is slurred and one side of his face has dropped", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
 {"utterance": "he's been fitting for five minutes", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
 {"utterance": "she has asthma and can barely talk and her inhaler isn't helping", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
+{"utterance": "what's the best ice axe for a beginner", "call": null}
+{"utterance": "what should i eat before a long ski tour", "call": null}
