@@ -265,7 +265,7 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 | router | 0.654 | **0.976** (it3) | 292 | 0.05 s |
 | controller | 0.683 | **0.976** (it2) | 82 | 0.32 s |
 | emergency | 0.348 | **0.826** (it1) | 23 | 0.62 s |
-| knowledge | 0.589 | **0.906** (it1) | 192 | 0.69 s |
+| knowledge | 0.589 | **0.906** (it1; it2b scores 0.880 here) | 192 | 0.69 s |
 | **end to end through the router** | **0.449** (every model base) | **0.904** (all four tuned) | 292 seed test rows | 1.03 s |
 
 - 2026-11-28 17:00: vision smoke-1 (account 2, $1.05): 213 new rows, 0 of 212 break the rules for their own hazard,
@@ -298,3 +298,8 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 - 2026-11-28 17:40: vision interpreter it1 (2B, account 2): base 0.166 -> tuned 0.867 on 241 test rows. Generated
   descriptions 188/191 (0.98, above the teacher's 0.97); real photos 21/50 (0.42, teacher 0.44): the 0.8B describer
   caps that group, not the interpreter. Adapter converted: adapters-gguf/vision-it1-2B-f16.gguf.
+- 2026-11-28 17:40: on llama.cpp, knowledge it2b scores 0.880 vs it1 0.906 (distil said the opposite: 0.885 vs
+  0.865; the two evaluations differ by about ±0.02-0.04). Lift is judged on the phone's runtime (criterion 1),
+  so knowledge it1 ships; end to end 0.904 with it1 vs 0.887 with it2b. Shipped set: router-it3, controller-it2,
+  emergency-it1, knowledge-it1, vision-it1 (adapters-gguf/). Final table sent to the coordinator as the pitch
+  slide numbers; the earlier "it2b replaces it1" message was corrected in the same reply.
