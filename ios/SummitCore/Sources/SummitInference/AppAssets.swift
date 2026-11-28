@@ -19,6 +19,8 @@ public enum AppAssets {
     public static let folderName = "SummitAssets"
     public static let manifestName = "assets-manifest.json"
     public static let secretsName = "secrets.json"
+    /// The Tavily pre-trip briefing fetched on the Mac before departure (`summit-models research`), if any.
+    public static let briefingPath = "research/trip-briefing.json"
 
     public struct Manifest: Codable, Sendable, Equatable {
         public let engine: EngineKind
@@ -63,8 +65,8 @@ public enum AppAssets {
             guard fm.fileExists(atPath: dest.appending(path: manifestName).path) else {
                 throw BuildError.notOurFolder(dest.path)
             }
-            // Keep secrets.json (written by a separate step), replace everything else.
-            for item in try fm.contentsOfDirectory(atPath: dest.path) where item != secretsName {
+            // Keep secrets.json and the research briefing (written by separate steps), replace everything else.
+            for item in try fm.contentsOfDirectory(atPath: dest.path) where item != secretsName && item != "research" {
                 try fm.removeItem(at: dest.appending(path: item))
             }
         }
@@ -103,6 +105,11 @@ public enum AppAssets {
         var shipped = config
         shipped.engine = engine
         try fm.createDirectory(at: dest.appending(path: "Config"), withIntermediateDirectories: true)
+        // The research query list (so the phone can refresh the briefing with signal).
+        let research = repoRoot.appending(path: "ios/SummitCore/Config/trip-research.json")
+        if fm.fileExists(atPath: research.path) {
+            try fm.copyItem(at: research, to: dest.appending(path: "Config/trip-research.json"))
+        }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try encoder.encode(shipped).write(to: dest.appending(path: "Config/summit-models.json"))

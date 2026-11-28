@@ -30,34 +30,12 @@ public enum PartnerError: Error, Equatable {
     case offline
     case missingKey(String)
     case failed(String)
+    /// A phone number that cannot be normalised to E.164 (the text says why, in plain words).
+    case invalidNumber(String)
 }
 
-/// Reports wait here until there is signal, then go out in order. Nothing is lost if sending fails.
-public actor ReportOutbox {
-    public private(set) var pending: [EmergencyReport] = []
-    private let sender: ReportSender
-    private let connectivity: Connectivity
-    private let contacts: [String]
-
-    public init(sender: ReportSender, connectivity: Connectivity, contacts: [String]) {
-        self.sender = sender; self.connectivity = connectivity; self.contacts = contacts
-    }
-
-    public func enqueue(_ report: EmergencyReport) { pending.append(report) }
-
-    /// Sends what it can; returns how many went out. Call on start, on every network change, and after enqueue.
-    @discardableResult
-    public func flush() async -> Int {
-        guard !contacts.isEmpty, await connectivity.isOnline() else { return 0 }
-        var sent = 0
-        while let next = pending.first {
-            do { try await sender.send(next, to: contacts) } catch { break }
-            pending.removeFirst()
-            sent += 1
-        }
-        return sent
-    }
-}
+// ReportOutbox (the persisted, per-number outbox) lives in Outbox/ReportOutbox.swift; the Vonage sender in
+// Vonage/VonageSMSSender.swift; NWPathMonitor-backed Connectivity in Network/NetworkConnectivity.swift.
 
 public struct UnavailableResearch: ResearchClient {
     public init() {}

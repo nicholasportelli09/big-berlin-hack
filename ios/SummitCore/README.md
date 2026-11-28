@@ -78,6 +78,27 @@ came from / today's SLF level 1-5, or `unknown` when the bulletin is not current
 Measured end to end on the base 2B model (llama.cpp, Mac): 1-6 s per turn; with the trained adapters the router
 picks better (the base model sent "twisted ankle, what do I do" to emergency).
 
+## Online extras: Tavily briefing and Vonage sharing (only with signal)
+
+```sh
+swift run summit-models research --env ../../.env.local --out ../App/SummitAssets   # pre-trip briefing into the app
+```
+
+```swift
+let briefing = summit.tripBriefing()                                  // shipped or refreshed; nil if none
+let cards = briefing?.cards(now: .now) ?? []                          // dated, sourced, "not checked by the team"
+try await summit.refreshTripBriefing(connectivity: net)               // with signal (Tavily key from the app)
+let outbox = try summit.makeOutbox(connectivity: net)                 // Vonage key from the app
+try await outbox.enqueue(report, contacts: summit.trustedContacts())  // only after the user confirms
+net.start(); net.flushOnReconnect(outbox)                             // sends when signal returns, once per number
+```
+
+`net` is one `NetworkConnectivity` (NWPathMonitor). Tested live once (28 Nov): Tavily search parsed; one Vonage SMS
+delivered (status 0). The briefing is pre-trip context (huts, lifts, snow report, closures) with source links, not
+current conditions: web search cannot give today's crevasse or weather state (MeteoSwiss pages are interactive),
+and avalanche danger stays the SLF bulletin. A first live run returned forecasts for Texas and stock-photo pages;
+the region / exclude terms, blocked sites and boilerplate filters now drop those.
+
 ## Two inference engines, one interface
 
 | | llama.cpp (`SummitLlama`) | MLX Swift (`SummitMLX`) |
@@ -191,7 +212,7 @@ interfaces and `Package.swift` are shared: change them only through the integrat
 | `SummitWhisper` / `SummitPhonon` / `SummitGradium` | WhisperKit in, Phonon out offline, Gradium out online | Agent 2 | done, tested on the Mac |
 | `SummitTools` | `ToolRegistry.summit`, `PositionTools` + `CoreLocationProvider`, `KnowledgeTools`, `AvalancheTools` + `BulletinStore` + `BulletinRefresher` / `BulletinAutoRefresh` (the bulletin refreshes itself when online and due), `EmergencyTools`, `HazardTools`, `MapTools` / `PageTools`; foundation: `PlaceIndex`, `Geo` (LV95), `TerrainGrid`, `ContentPacks` | Agents 3, 4, 5 | done, 63 tests |
 | `SummitVision` | `ImageDescriber`, `InterpreterInput` (the `shared/specialists.json` input format) | Agent 5 | done; `ManagerDescriber` runs the describer on either engine |
-| `SummitPartners` | `ResearchClient` (Tavily), `ReportSender` (Vonage), `ReportOutbox` | Agent 6 | interfaces only |
+| `SummitPartners` | `TavilyClient`, `TripBriefing(Builder)`, `VonageSMSSender`, `ReportOutbox` (on disk, once per number), `TrustedContacts`, `NetworkConnectivity` | Agent 6 | done, 58 tests, live-tested |
 | `SummitCore` | `SummitApp` (from the app bundle), `SummitPipeline` (one turn), `SummitEngines` (engine from config) | integration | done |
 | `summit-models` | Mac tool: status, download, import, sha256 | Agent 1 | done |
 

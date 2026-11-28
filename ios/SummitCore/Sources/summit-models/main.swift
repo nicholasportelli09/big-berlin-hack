@@ -1,5 +1,7 @@
 import Foundation
 import SummitInference
+import SummitContract
+import SummitPartners
 
 // summit-models: manage the on-device model files from the Mac.
 //
@@ -10,6 +12,7 @@ import SummitInference
 //   swift run summit-models sha256 <file>
 //   swift run summit-models bundle llama.cpp|mlx --out <dir>   build <dir>/SummitAssets for the iPhone app
 //   swift run summit-models secrets --env <.env.local> --out <dir>/SummitAssets   API keys into the app
+//   swift run summit-models research --env <.env.local> --out <dir>/SummitAssets  pre-trip Tavily briefing
 //
 // Options: --models <dir> (default $SUMMIT_MODELS_DIR or ~/summit-assets/models/summit),
 //          --config <file> (default Config/summit-models.json). HF_TOKEN is used for private repos.
@@ -26,7 +29,7 @@ let positional: [String] = {
     var skip = false
     for a in arguments {
         if skip { skip = false; continue }
-        if ["--models", "--config", "--out", "--env", "--repo"].contains(a) { skip = true; continue }
+        if ["--models", "--config", "--out", "--env", "--repo", "--research"].contains(a) { skip = true; continue }
         out.append(a)
     }
     return out
@@ -114,6 +117,24 @@ do {
         try secrets.write(to: folder.appending(path: AppAssets.secretsName))
         // Names only, never values.
         print("wrote \(AppAssets.secretsName) with: \(secrets.presentNames.isEmpty ? "no keys" : secrets.presentNames.joined(separator: ", "))")
+    case "research":
+        guard let out = option("--out") else { fail("research --env <file> --out <SummitAssets>") }
+        var key = environment["TAVILY_API_KEY"] ?? ""
+        if let env = option("--env") {
+            let vars = SummitSecrets.parseEnvFile(try String(contentsOf: URL(fileURLWithPath: env), encoding: .utf8))
+            key = vars["TAVILY_API_KEY"] ?? key
+        }
+        guard !key.isEmpty else { fail("no TAVILY_API_KEY (in --env file or the environment)") }
+        let folder = URL(fileURLWithPath: out)
+        let config = try TripResearchConfig.load(from: URL(fileURLWithPath: option("--research")
+            ?? "Config/trip-research.json"))
+        let file = folder.appending(path: AppAssets.briefingPath)
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let briefing = try await TripBriefingBuilder(searcher: TavilyClient(apiKey: key), config: config)
+            .refresh(saveTo: file, connectivity: FixedConnectivity(online: true))
+        print("wrote \(file.path): \(briefing.items.count) topics, \(briefing.items.reduce(0) { $0 + $1.notes.count }) snippets")
+        for item in briefing.items { print("  \(item.title): \(item.notes.count) sources") }
+        for e in briefing.errors { print("  failed \(e.id): \(e.message)") }
     case "sha256":
         guard positional.count >= 2 else { fail("sha256 <file>") }
         print(try ModelDownloader.sha256(of: URL(fileURLWithPath: positional[1])))
