@@ -5,8 +5,10 @@ Serve a model first (Wi-Fi can be off), e.g.:
     --chat-template-kwargs '{"enable_thinking": false}'
 Then:  python3 model/eval_local.py --label base-2B [--port 8080] [--show]
 Results are appended to model/results.jsonl so the pitch slide uses measured numbers only.
-A row is correct when the tool name and every argument match exactly (no-tool rows: no call and the fixed
-reply). Stdlib only.
+A row is correct when every call matches exactly, in order: tool name and every argument (two-command rows need
+both calls; no-tool rows: no call and the fixed reply). Scores are also reported per group of test rows
+(model/test_groups.json, written by build_distil.py): team = the hand-written 50, lookup, two_calls.
+Stdlib only.
 """
 
 from __future__ import annotations
@@ -62,27 +64,34 @@ def main() -> None:
 
     job = json.loads((DATASET / "job_description.json").read_text())
     rows = [json.loads(l) for l in (DATASET / "test.jsonl").read_text().splitlines() if l.strip()]
+    gpath = ROOT / "test_groups.json"
+    groups = json.loads(gpath.read_text()) if gpath.exists() else ["all"] * len(rows)
+    if len(groups) != len(rows):
+        raise SystemExit("model/test_groups.json is out of date: run python3 model/build_distil.py")
     per_tool: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    per_group: dict[str, list[int]] = defaultdict(lambda: [0, 0])
     name_ok = correct = 0
     latencies = []
-    for row in rows:
+    for row, group in zip(rows, groups):
         user = row["messages"][0]["content"]
         ref_msg = row["messages"][1]
         ref = [c["function"] for c in ref_msg.get("tool_calls", [])]
-        key = ref[0]["name"] if ref else "no_tool"
+        key = "two_calls" if len(ref) > 1 else (ref[0]["name"] if ref else "no_tool")
         t0 = time.perf_counter()
         out = ask(a.port, job["task_description"], job["tools"], user, a.max_tokens)
         latencies.append(time.perf_counter() - t0)
         got = parse_calls(out)
         if ref:
-            ok = len(got) == 1 and got[0]["name"] == ref[0]["name"] and got[0]["arguments"] == ref[0]["arguments"]
-            name_ok += len(got) == 1 and got[0]["name"] == ref[0]["name"]
+            ok = got == [{"name": c["name"], "arguments": c["arguments"]} for c in ref]
+            name_ok += [c["name"] for c in got] == [c["name"] for c in ref]
         else:
             ok = not got and (out.get("content") or "").strip() == ref_msg["content"]
             name_ok += not got
         correct += ok
         per_tool[key][0] += ok
         per_tool[key][1] += 1
+        per_group[group][0] += ok
+        per_group[group][1] += 1
         if a.show and not ok:
             print(f"MISS {user!r}\n  want {ref or ref_msg['content']}\n  got  {got or out.get('content')}")
 
@@ -94,6 +103,7 @@ def main() -> None:
         "n": n,
         "exact_match": round(correct / n, 3),
         "tool_name_match": round(name_ok / n, 3),
+        "per_group": {k: f"{v[0]}/{v[1]}" for k, v in per_group.items()},
         "per_tool": {k: f"{v[0]}/{v[1]}" for k, v in sorted(per_tool.items())},
         "median_latency_s": round(latencies[n // 2], 3),
     }

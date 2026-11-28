@@ -1,0 +1,49 @@
+{"utterance": "zeig mir die hänge steiler als dreissig grad", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}, "lang": "de"}
+{"utterance": "lawinenkarte ausblenden", "call": {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": false}}, "lang": "de"}
+{"utterance": "ähm satellitenbild an bitte", "call": {"name": "set_layer", "arguments": {"layer": "satellite", "visible": true}}, "lang": "de"}
+{"utterance": "flieg zur hörnlihütte", "call": {"name": "fly_to", "arguments": {"place": "Hörnli hut"}}, "lang": "de"}
+{"utterance": "bring mich zum kleinen matterhorn", "call": {"name": "fly_to", "arguments": {"place": "Klein Matterhorn"}}, "lang": "de"}
+{"utterance": "wie ist die lawinengefahr hier", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}, "lang": "de"}
+{"utterance": "lawinenbulletin für zermatt", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Zermatt"}}, "lang": "de"}
+{"utterance": "wie steil ist es hier", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}, "lang": "de"}
+{"utterance": "wie hoch ist das breithorn", "call": {"name": "get_terrain_info", "arguments": {"place": "Breithorn"}}, "lang": "de"}
+{"utterance": "zeig die normalroute aufs breithorn", "call": {"name": "show_route", "arguments": {"route": "Breithorn normal route"}}, "lang": "de"}
+{"utterance": "rauszoomen", "call": {"name": "set_view", "arguments": {"mode": "zoom_out"}}, "lang": "de"}
+{"utterance": "von oben anschauen", "call": {"name": "set_view", "arguments": {"mode": "top_down"}}, "lang": "de"}
+{"utterance": "schau dir mal den hang mit der kamera an", "call": {"name": "analyze_camera", "arguments": {}}, "lang": "de"}
+{"utterance": "notfall mein freund ist gestürzt er ist bewusstlos wir sind zu dritt", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "group_size": 3, "conscious": false}}, "lang": "de"}
+{"utterance": "wie wird das wetter morgen", "call": null, "lang": "de", "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "montre les pentes de plus de trente degrés", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}, "lang": "fr"}
+{"utterance": "affiche la carte topographique", "call": {"name": "set_layer", "arguments": {"layer": "topo", "visible": true}}, "lang": "fr"}
+{"utterance": "vole vers la cabane du hörnli", "call": {"name": "fly_to", "arguments": {"place": "Hörnli hut"}}, "lang": "fr"}
+{"utterance": "va au cervin", "call": {"name": "fly_to", "arguments": {"place": "Matterhorn"}}, "lang": "fr"}
+{"utterance": "quel est le danger d'avalanche ici", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}, "lang": "fr"}
+{"utterance": "bulletin d'avalanche pour le gornergrat", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Gornergrat"}}, "lang": "fr"}
+{"utterance": "quelle est l'altitude ici", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}, "lang": "fr"}
+{"utterance": "montre le sentier de la cabane monte rosa", "call": {"name": "show_route", "arguments": {"route": "Monte Rosa hut trail"}}, "lang": "fr"}
+{"utterance": "zoom avant", "call": {"name": "set_view", "arguments": {"mode": "zoom_in"}}, "lang": "fr"}
+{"utterance": "regarde cette pente avec la caméra", "call": {"name": "analyze_camera", "arguments": {}}, "lang": "fr"}
+{"utterance": "urgence mon ami est tombé il a la jambe cassée on est deux", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "group_size": 2, "injury": "leg"}}, "lang": "fr"}
+{"utterance": "raconte moi une blague", "call": null, "lang": "fr", "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."}
+{"utterance": "mostra i pendii ripidi", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}, "lang": "it"}
+{"utterance": "nascondi i percorsi", "call": {"name": "set_layer", "arguments": {"layer": "routes", "visible": false}}, "lang": "it"}
+{"utterance": "vola alla capanna hörnli", "call": {"name": "fly_to", "arguments": {"place": "Hörnli hut"}}, "lang": "it"}
+{"utterance": "andiamo al piccolo cervino", "call": {"name": "fly_to", "arguments": {"place": "Klein Matterhorn"}}, "lang": "it"}
+{"utterance": "pericolo valanghe qui", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}, "lang": "it"}
+{"utterance": "quanto è ripido qui", "call": {"name": "get_terrain_info", "arguments": {"place": "my_position"}}, "lang": "it"}
+{"utterance": "vista dall'alto", "call": {"name": "set_view", "arguments": {"mode": "top_down"}}, "lang": "it"}
+{"utterance": "emergenza valanga il mio compagno è sepolto", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "avalanche", "casualties": 1, "injury": "buried"}}, "lang": "it"}
+{"utterance": "wo sind wir genau", "lang": "de", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "mein steigeisen ist gebrochen", "lang": "de", "call": {"name": "get_gear_fix", "arguments": {"item": "crampon", "problem": "broken"}}}
+{"utterance": "was bedeutet lawinenstufe drei", "lang": "de", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_3_considerable"}}}
+{"utterance": "wie überquere ich eine schneebrücke", "lang": "de", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "snow_bridge"}}}
+{"utterance": "ich habe mich an der hand geschnitten wie stoppe ich die blutung", "lang": "de", "call": {"name": "get_first_aid", "arguments": {"condition": "bleeding"}}}
+{"utterance": "flieg zum gornergrat und zeig die steilen hänge", "lang": "de", "calls": [{"name": "fly_to", "arguments": {"place": "Gornergrat"}}, {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}]}
+{"utterance": "donne moi nos coordonnées gps", "lang": "fr", "call": {"name": "get_my_position", "arguments": {"info": "coordinates"}}}
+{"utterance": "que veut dire danger marqué", "lang": "fr", "call": {"name": "get_alpine_info", "arguments": {"topic": "level_3_considerable"}}}
+{"utterance": "ma frontale ne marche plus", "lang": "fr", "call": {"name": "get_gear_fix", "arguments": {"item": "headlamp", "problem": "not_working"}}}
+{"utterance": "comment éviter les chutes de pierres", "lang": "fr", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "rockfall"}}}
+{"utterance": "je crois que je me suis fait une entorse à la cheville", "lang": "fr", "call": {"name": "get_first_aid", "arguments": {"condition": "sprain"}}}
+{"utterance": "vole au gornergrat et montre la carte des avalanches", "lang": "fr", "calls": [{"name": "fly_to", "arguments": {"place": "Gornergrat"}}, {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": true}}]}
+{"utterance": "dove siamo", "lang": "it", "call": {"name": "get_my_position", "arguments": {"info": "location"}}}
+{"utterance": "vola a zermatt e mostra i percorsi", "lang": "it", "calls": [{"name": "fly_to", "arguments": {"place": "Zermatt"}}, {"name": "set_layer", "arguments": {"layer": "routes", "visible": true}}]}
