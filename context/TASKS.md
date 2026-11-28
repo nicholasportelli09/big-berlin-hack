@@ -7,7 +7,7 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`.
 
 | Lane | Person + agent | Branch | Owns (paths) |
 |---|---|---|---|
-| model | Wiktor / Claude Code | `lane/model` | `model/` (distil labs data, training config, eval scripts, exported GGUF stays out of git) |
+| model | Aristé (Wiktor approves paid jobs) | `lane/model` | `model/` (distil labs data, training config, eval scripts, exported GGUF stays out of git) |
 | terrain | _name / agent_ | `lane/terrain` | `terrain/` (Three.js page that runs in the WKWebView and in a desktop browser) |
 | ios | _name / agent_ | `lane/ios` | `ios/` (SwiftUI app, audio, whisper, llama.cpp, TTS, JS bridge) |
 | data | _name / agent_ | `lane/data` | `data/` (fetch + preprocess scripts; outputs go to `terrain/public/data/` via the script, see CONTRACT) |
@@ -23,8 +23,8 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | distil login + Slack credits | model | Nicholas | todo | needs a browser, before 10:00 |
 | Install Xcode after macOS update, Apple ID, iPhone Developer Mode | ios | Nicholas | todo | Xcode 27.2 needs macOS 26.6+ |
 | Gradium API key into `.env.local` | ios | | todo | |
-| Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | Wiktor + Claude Code | doing | branch `lane/model`; first thing Saturday |
-| Import first trained model, `model/eval_local.py` vs base | model | | todo | Saturday evening; commands in SETUP.md |
+| Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | Aristé | doing | branch `lane/model`; teacher check done (0.99, run log `model/summit-voice/log.md`), restart needed for the new tools; full plan in `context/MODEL-TRAINING.md` |
+| Import first trained model, `model/eval_local.py` vs base | model | Aristé | todo | Saturday evening; commands in SETUP.md |
 | `routes.geojson` for the 4 enum routes | data | Claude (cloud, for Wiktor) | review | branch `lane/routes`: OpenStreetMap lines from `lane/prep` plus sourced grade, time, gear and dangers; see `data/routes/README.md` |
 | Terrain page: grid + texture + overlays + `window.summit.apply(cmd)` | terrain | | todo | reference render: `~/summit-assets/web/render-test/` |
 | iOS shell: WKWebView via WKURLSchemeHandler, bridge | ios | | todo | see CONTRACT section 2 |
