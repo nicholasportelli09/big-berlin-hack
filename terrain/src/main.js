@@ -10,6 +10,7 @@ import { Horizon } from './horizon.js';
 import { loadGround } from './ground.js';
 import { Buildings } from './buildings.js';
 import { Scatter } from './scatter.js';
+import { Trees } from './trees.js';
 import { SearchView } from './search.js';
 import { MapFx, SLOPE_CLASSES } from './fx.js';
 import { Markers } from './markers.js';
@@ -106,13 +107,16 @@ async function main() {
   const buildings = new Buildings({ geo, scene, base: mesh, invalidate });
   const scatter = new Scatter({ geo, scene, base: mesh, invalidate }); // grass and stones around the user, from the ground
   if (params.get('buildings') !== '0') buildings.init();
+  // Every tree the lidar saw (data/trees/), at its real place and size. Arrives after the first frame.
+  const trees = new Trees({ geo, scene, base: mesh, invalidate });
+  if (params.get('trees') !== '0') trees.init();
 
   const director = new CameraDirector(camera, canvas, geo);
   director.wake = () => wake();
   const markers = new Markers(scene, geo);
   markers.arrows = params.get('arrows') !== '0'; // the band with arrowheads on the line being followed, from the ground
   markers.guide.setStyle(+params.get('arrowstyle') || 1); // which arrows, while the look is being chosen
-  detail.onChange = () => { markers.reseat(); scatter.stale = true; }; // route lines, grass and stones sit on the fine ground
+  detail.onChange = () => { markers.reseat(); scatter.stale = true; trees.reseat(); }; // route lines, grass and stones sit on the fine ground
   markers.addPlaces(places);
   layers.sweepFrom = () => director.probe() || summit.meScene();
   const applyMotion = () => {
@@ -335,7 +339,7 @@ async function main() {
 
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
-    _detail: detail, _horizon: horizon, _buildings: buildings, _scatter: scatter, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
+    _detail: detail, _horizon: horizon, _buildings: buildings, _scatter: scatter, _trees: trees, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
@@ -459,6 +463,7 @@ async function main() {
       markers.declutter(camera, director.size.w, director.size.h, director.lookLive || director.fp ? (p) => director.blocked(camera.position, p) : null);
     } else if (hudDue) dirty = true; // come back for the HUD once the throttle allows
     frames++;
+    trees.update(camera);
     renderer.render(scene, camera);
   };
   wake = () => {
