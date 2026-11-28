@@ -51,7 +51,7 @@ private struct BenchView: View {
         var code: Int32 = 0
         do {
             let file = ProcessInfo.processInfo.arguments.contains("-snapshot-check")
-                ? try await SnapshotCheck.run(engine: engine, output: output)
+                ? try await SnapshotCheck.run(engine: engine, output: output, configName: config)
                 : try await CoreBench.run(engine: engine, output: output, configName: config)
             status = "Saved \(file.lastPathComponent)"
         } catch {
@@ -345,6 +345,7 @@ enum SnapshotCheck {
     struct Report: Codable {
         let kind: String
         let engine: String
+        let base: String
         let machine: String
         let at: Date
         let rows: [Row]
@@ -359,11 +360,12 @@ enum SnapshotCheck {
                        "show me the hornli ridge route", "take me to zermatt avoiding steep slopes"]),
     ]
 
-    static func run(engine kind: EngineKind, output: String?) async throws -> URL {
+    static func run(engine kind: EngineKind, output: String?, configName: String?) async throws -> URL {
         let models = URL.documentsDirectory.appending(path: "SummitCoreModels", directoryHint: .isDirectory)
         let repo = Bundle.main.resourceURL!.appending(path: "Repo", directoryHint: .isDirectory)
         let resources = SummitResources(root: repo, modelsDirectory: models)
-        let config = try ModelConfig.load(from: repo.appending(path: "Config/summit-models.json"))
+        let config = try ModelConfig.load(from: configName.map { models.appending(path: $0) }
+                                              ?? repo.appending(path: "Config/summit-models.json"))
         let schema = try resources.loadSchema()
         let catalog = try resources.loadCatalog()
 
@@ -405,7 +407,8 @@ enum SnapshotCheck {
         var machine = utsname()
         uname(&machine)
         let name = withUnsafeBytes(of: &machine.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
-        let report = Report(kind: "summitcore_snapshot_check", engine: kind.rawValue, machine: name, at: Date(),
+        let report = Report(kind: "summitcore_snapshot_check", engine: kind.rawValue,
+                            base: (try? config.models(for: kind).textBase) ?? "?", machine: name, at: Date(),
                             rows: rows, identical: rows.filter(\.identical).count, total: rows.count)
         let folder = URL.documentsDirectory.appending(path: "SummitCoreBench", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

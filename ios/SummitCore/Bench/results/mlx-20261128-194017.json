@@ -1,0 +1,91 @@
+{
+  "at" : "2026-11-28T18:43:08Z",
+  "base" : "qwen3.5-2b-mlx-6bit-text",
+  "engine" : "mlx",
+  "identical" : 10,
+  "kind" : "summitcore_snapshot_check",
+  "machine" : "iPhone17,1",
+  "rows" : [
+    {
+      "fresh" : "controller",
+      "identical" : true,
+      "input" : "fly to the hornli hut",
+      "reused_tokens" : 0,
+      "role" : "router",
+      "with_snapshot" : "controller"
+    },
+    {
+      "fresh" : "emergency",
+      "identical" : true,
+      "input" : "my friend fell into a crevasse he is not responding",
+      "reused_tokens" : 579,
+      "role" : "router",
+      "with_snapshot" : "emergency"
+    },
+    {
+      "fresh" : "knowledge",
+      "identical" : true,
+      "input" : "whats the avalanche danger at the hornli hut",
+      "reused_tokens" : 579,
+      "role" : "router",
+      "with_snapshot" : "knowledge"
+    },
+    {
+      "fresh" : "none",
+      "identical" : true,
+      "input" : "tell me a joke",
+      "reused_tokens" : 579,
+      "role" : "router",
+      "with_snapshot" : "none"
+    },
+    {
+      "fresh" : "knowledge",
+      "identical" : true,
+      "input" : "zeig mir die lawinengefahr",
+      "reused_tokens" : 579,
+      "role" : "router",
+      "with_snapshot" : "knowledge"
+    },
+    {
+      "fresh" : "<tool_call>\n<function=fly_to>\n<parameter=place>\nHörnli hut\n<\/parameter>\n<\/function>\n<\/tool_call>\n<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n<\/parameter>\n<parameter=visible>\nTrue\n<\/parameter>\n<\/function>\n<\/tool_call>",
+      "identical" : true,
+      "input" : "fly to the hornli hut and show the slopes",
+      "reused_tokens" : 0,
+      "role" : "controller",
+      "with_snapshot" : "<tool_call>\n<function=fly_to>\n<parameter=place>\nHörnli hut\n<\/parameter>\n<\/function>\n<\/tool_call>\n<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n<\/parameter>\n<parameter=visible>\nTrue\n<\/parameter>\n<\/function>\n<\/tool_call>"
+    },
+    {
+      "fresh" : "<tool_call>\n<function=set_view>\n<parameter=mode>\nzoom_out\n<\/parameter>\n<\/function>\n<\/tool_call>",
+      "identical" : true,
+      "input" : "zoom out",
+      "reused_tokens" : 2019,
+      "role" : "controller",
+      "with_snapshot" : "<tool_call>\n<function=set_view>\n<parameter=mode>\nzoom_out\n<\/parameter>\n<\/function>\n<\/tool_call>"
+    },
+    {
+      "fresh" : "<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n<\/parameter>\n<parameter=visible>\nFalse\n<\/parameter>\n<\/function>\n<\/tool_call>",
+      "identical" : true,
+      "input" : "hide the slope layer",
+      "reused_tokens" : 2019,
+      "role" : "controller",
+      "with_snapshot" : "<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n<\/parameter>\n<parameter=visible>\nFalse\n<\/parameter>\n<\/function>\n<\/tool_call>"
+    },
+    {
+      "fresh" : "<tool_call>\n<function=show_route>\n<parameter=route>\nHörnli ridge\n<\/parameter>\n<\/function>\n<\/tool_call>",
+      "identical" : true,
+      "input" : "show me the hornli ridge route",
+      "reused_tokens" : 2019,
+      "role" : "controller",
+      "with_snapshot" : "<tool_call>\n<function=show_route>\n<parameter=route>\nHörnli ridge\n<\/parameter>\n<\/function>\n<\/tool_call>"
+    },
+    {
+      "fresh" : "<tool_call>\n<function=trace_route>\n<parameter=to>\nZermatt\n<\/parameter>\n<parameter=max_slope_deg>\n30\n<\/parameter>\n<\/function>\n<\/tool_call>",
+      "identical" : true,
+      "input" : "take me to zermatt avoiding steep slopes",
+      "reused_tokens" : 2019,
+      "role" : "controller",
+      "with_snapshot" : "<tool_call>\n<function=trace_route>\n<parameter=to>\nZermatt\n<\/parameter>\n<parameter=max_slope_deg>\n30\n<\/parameter>\n<\/function>\n<\/tool_call>"
+    }
+  ],
+  "total" : 10
+}
