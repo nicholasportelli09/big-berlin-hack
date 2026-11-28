@@ -181,18 +181,32 @@ async function main() {
     summit, director, layers, camera, markers,
     on: {
       invalidate,
-      view: bare ? (v) => post({ type: 'view', ...v, mode: director.fp ? 'first_person' : 'map' }) : null,
+      view: bare ? (v) => post({ type: 'view', ...v }) : null,
+      mode: () => (director.looking ? 'look_around' : director.fp ? 'first_person' : 'map'),
       bulletin: () => { sheet.setHere({ place: 'Where you are', ...summit.pointInfo(summit.meScene().x, summit.meScene().z) }); sheet.open('bulletin', sheet.state === 'full' ? 'full' : 'half'); },
       sos: () => { post({ type: 'sos' }); run([{ name: 'create_emergency_report', arguments: { incident_type: 'other' } }]); },
       locate: goHome,
       // Toggle: stand at my position and look around, or back to the view from above.
       pov: () => (director.fp ? goHome() : apply({ name: 'set_view', arguments: { mode: 'first_person' } })),
+      look: () => lookAround(!director.looking),
     },
   });
   director.onMode = (mode) => {
     document.body.dataset.view = mode;
     $('pov').setAttribute('aria-pressed', String(mode === 'fp'));
+    $('look').setAttribute('aria-pressed', String(mode === 'look'));
+    hud.tick(); // tells the app the new mode
     invalidate();
+  };
+  // Look around: stand at my position; the view turns with the phone (ui.orient), like looking through it.
+  const lookAround = (on) => {
+    if (!on) return director.looking ? goHome() : Promise.resolve(true);
+    if (director.looking) return Promise.resolve(true);
+    if (!bare) {
+      sheet.setAnswer({ text: 'Looking around from where you stand. Turn and tilt the phone. Possible view only: check the real terrain yourself.' });
+      if (sheet.state !== 'peek') sheet.set('peek');
+    }
+    return director.lookAround(summit.meScene(), summit.me.heading ?? 0);
   };
   const voice = makeVoice({ native, post, run, reduced });
   const emergency = makeEmergency({ post, speak, on: { closed: invalidate } });
@@ -235,10 +249,13 @@ async function main() {
       home: () => goHome(),
       zoom: (factor) => director.zoom(factor),
       pin: (on) => { if (!on) hud.pin(null); invalidate(); },
+      // Look-around mode: on/off, and the phone's orientation in degrees ({ heading, pitch, roll }).
+      look: (on) => lookAround(on !== false),
+      orient: (o) => director.orient(o),
     },
     get state() {
       const { p, t } = director.pose();
-      return { camera: p.toArray(), target: t.toArray(), me: summit.me, hazards: summit.hazards.length, sheet: sheet.state, voice: document.body.dataset.voice, mode: document.body.dataset.mode, frames };
+      return { camera: p.toArray(), target: t.toArray(), me: summit.me, hazards: summit.hazards.length, view: document.body.dataset.view || 'map', orientation: director.lastOrient, sheet: sheet.state, voice: document.body.dataset.voice, mode: document.body.dataset.mode, frames };
     },
   };
 
@@ -261,6 +278,7 @@ async function main() {
       case 'routes': await reset(); return run([{ name: 'trace_route', arguments: { to: 'Hörnli hut' } }], 'Trace a route to the Hörnli hut');
       case 'emergency': return run([{ name: 'create_emergency_report', arguments: { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true } }], 'Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.');
       case 'first-person': await reset(); sheet.set('peek'); return run([{ name: 'set_view', arguments: { mode: 'first_person' } }], 'Show me the view from where I stand');
+      case 'look-around': await reset(); return lookAround(true);
       case 'camera': return hazcam.open();
       case 'camera-result': hazcam.open(); return run([{ name: 'assess_hazards', arguments: { hazard: 'crevasse', level: 'avoid', action: 'go_around', reroute_to: 'Hörnli hut' } }]);
       default: return { ok: false, error: `unknown screen: ${name}` };
@@ -293,8 +311,8 @@ async function main() {
   let asleep = false;
   const hidden = () => document.hidden || document.body.dataset.mode !== 'map'; // emergency and camera screens cover the map
   const tick = (now) => {
-    // Flights and fades run at 30 frames a second; only a finger on the map gets every frame.
-    if (!director.touching && now - lastDraw < 30) return;
+    // Flights and fades run at 30 frames a second; only a finger on the map (or looking around) gets every frame.
+    if (!director.touching && !director.lookLive && now - lastDraw < 30) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const moved = director.update(dt);
     const fading = layers.tick(dt);
@@ -316,7 +334,7 @@ async function main() {
       hudAt = now;
       hudDue = false;
       hud.tick();
-      markers.declutter(camera, director.size.w, director.size.h);
+      markers.declutter(camera, director.size.w, director.size.h, director.lookLive || director.fp ? (p) => director.blocked(camera.position, p) : null);
     } else if (hudDue) dirty = true; // come back for the HUD once the throttle allows
     frames++;
     renderer.render(scene, camera);

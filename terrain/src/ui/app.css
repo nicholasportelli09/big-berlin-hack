@@ -405,7 +405,8 @@ body::before { display: none; }
 #rail .zoom button { width: var(--tap); height: var(--tap); }
 #rail .zoom button + button { border-top: 1px solid rgba(10, 10, 11, 0.12); }
 #rail svg, #dock svg { stroke-width: 1.5; }
-#pov[aria-pressed="true"], #dock .side[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+#pov[aria-pressed="true"], #look[aria-pressed="true"], #dock .side[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+body[data-view="look"] #scale, body[data-view="look"] #readout, body[data-view="look"] #rail .zoom, body[data-view="look"] #pov { display: none; }
 #scale { left: 16px; bottom: calc(var(--base) + var(--peek, 84px) + 14px); }
 #scale .bar { border-width: 1.5px; height: 6px; }
 

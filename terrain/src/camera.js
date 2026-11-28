@@ -7,6 +7,8 @@ CameraControls.install({ THREE });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+const rad = (d) => (d * Math.PI) / 180;
+const EYE = 12; // m above the ground in look-around mode: clear of the 30 m mesh, still "where I stand"
 
 export class CameraDirector {
   constructor(camera, dom, geo) {
@@ -39,7 +41,7 @@ export class CameraDirector {
       if (!e.ctrlKey) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (this.fp) return;
+      if (this.fp || this.looking) return;
       this.cancel();
       this.anchor();
       const { p, t } = this.pose();
@@ -63,6 +65,24 @@ export class CameraDirector {
     this.fp = false; // first-person mode (see firstPerson)
     this.onMode = null; // (mode: 'fp' | 'map') => void
     this.cover = { top: 0, bottom: 0 }; // px of the screen hidden by the top bar and by the dock + sheet
+    // Look-around mode (see lookAround): the camera stands at my position and turns with the phone.
+    this.looking = false; // the mode is on (also while flying in)
+    this.lookLive = false; // the phone's orientation drives the camera right now
+    this.look = null; // { eye, heading, pitch, roll, to: { heading, pitch, roll }, sensor }
+    this.lastOrient = null; // last orientation the phone reported, also outside the mode
+    // Without a motion sensor (desktop browser, Xcode simulator) a drag turns the view instead.
+    let drag = null;
+    dom.addEventListener('pointerdown', (e) => { if (this.lookLive && !this.look.sensor) drag = { x: e.clientX, y: e.clientY }; });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag || !this.lookLive) return;
+      const L = this.look;
+      L.to.heading = (L.to.heading - (e.clientX - drag.x) * 0.22 + 360) % 360;
+      L.to.pitch = clamp(L.to.pitch + (e.clientY - drag.y) * 0.18, -85, 85);
+      drag = { x: e.clientX, y: e.clientY };
+      this.wake?.();
+    });
+    window.addEventListener('pointerup', () => { drag = null; });
+    window.addEventListener('pointercancel', () => { drag = null; });
   }
 
   cancel() {
@@ -75,7 +95,7 @@ export class CameraDirector {
   // Keep the pivot on the ground: move the orbit point to the terrain under the crosshair without moving the
   // view. Zooming and turning then always happen around what the user is looking at.
   anchor() {
-    if (this.flying || this.fp || this.follow) return;
+    if (this.flying || this.fp || this.looking || this.follow) return;
     const hit = this.probe();
     if (!hit || hit.dist < this.controls.minDistance || hit.dist > this.controls.maxDistance) return;
     const { p, t } = this.pose();
@@ -95,6 +115,7 @@ export class CameraDirector {
   flyArc(P1, T1, opts = {}) {
     this.cancel();
     if (this.fp && !opts.fp) this.leaveFirstPerson();
+    if (this.looking && !opts.look) this.leaveLook();
     const clear = opts.clear ?? 60;
     const my = this.token;
     const { p: P0, t: T0 } = this.pose();
@@ -157,6 +178,18 @@ export class CameraDirector {
     return min;
   }
 
+  // True when the ground hides T from P. Steps are short near the eye, where a small rise hides a lot.
+  blocked(P, T) {
+    const dist = P.distanceTo(T);
+    for (let t = 12; t < dist * 0.97; t += Math.min(60, t * 0.1)) {
+      const f = t / dist;
+      const x = P.x + (T.x - P.x) * f;
+      const z = P.z + (T.z - P.z) * f;
+      if (this.geo.inside(x, z) && P.y + (T.y - P.y) * f < this.geo.heightAt(x, z) - 3) return true;
+    }
+    return false;
+  }
+
   // Azimuth with a clear view of the target, as close as possible to the current one.
   clearAzimuth(target, distance, pitch) {
     const { p, t } = this.pose();
@@ -203,6 +236,7 @@ export class CameraDirector {
   // First person: the eye stands at `pos` (a little above the ground, so the 10 m grid reads) and looks along heading
   // (deg, 0 = north). The orbit point sits 2 m ahead of the eye, so a drag turns the head instead of moving.
   async firstPerson(pos, headingDeg = 0) {
+    this.leaveLook();
     const a = (headingDeg * Math.PI) / 180;
     // Stand 30 m up, or higher if a bump right ahead would fill the view (at most 150 m up).
     const g0 = this.geo.heightAt(pos.x, pos.z);
@@ -243,6 +277,65 @@ export class CameraDirector {
     this.onMode?.('map');
   }
 
+  // Look around: the eye is where the user stands and the view turns with the phone, like looking through it.
+  // Orientation comes from orient() (the phone's motion sensors, or the simulator's controls); until the first
+  // reading arrives, a drag turns the view.
+  async lookAround(pos, headingDeg = 0) {
+    this.leaveFirstPerson();
+    const o = this.lastOrient;
+    const start = { heading: o?.heading ?? headingDeg, pitch: o?.pitch ?? 0, roll: o?.roll ?? 0 };
+    const eye = new THREE.Vector3(pos.x, this.geo.heightAt(pos.x, pos.z) + EYE, pos.z);
+    const a = rad(start.heading);
+    const ahead = new THREE.Vector3(eye.x + Math.sin(a) * 300, eye.y + Math.tan(rad(clamp(start.pitch, -40, 40))) * 300, eye.z - Math.cos(a) * 300);
+    this.looking = true;
+    this.look = { eye, heading: start.heading, pitch: clamp(start.pitch, -40, 40), roll: 0, to: start, sensor: !!o?.sensor };
+    this.onMode?.('look');
+    this.controls.maxPolarAngle = Math.PI * 0.8; // may arrive looking up
+    const done = await this.flyArc(eye, ahead, { bump: 300, clear: EYE - 2, look: true });
+    if (!done || !this.looking) return done;
+    this.controls.enabled = false; // the phone turns the view now, not the map gestures
+    this.camera.near = 3;
+    this.camera.fov = 62; // about what the phone's own camera sees in portrait
+    this.camera.updateProjectionMatrix();
+    this.lookLive = true;
+    this.wake?.();
+    return true;
+  }
+
+  // { heading (deg, 0 = north, clockwise), pitch (deg, 0 = level, up is positive), roll (deg, clockwise) }.
+  // Missing fields keep their value. Readings are remembered outside the mode, so it starts in the right direction.
+  orient(o = {}, sensor = true) {
+    const last = this.lookLive ? this.look.to : this.lastOrient ?? { heading: 0, pitch: 0, roll: 0 };
+    const next = {
+      heading: Number.isFinite(o.heading) ? ((o.heading % 360) + 360) % 360 : last.heading,
+      pitch: Number.isFinite(o.pitch) ? clamp(o.pitch, -85, 85) : last.pitch,
+      roll: Number.isFinite(o.roll) ? clamp(o.roll, -90, 90) : last.roll,
+    };
+    this.lastOrient = { ...next, sensor };
+    if (!this.looking) return;
+    this.look.to = next;
+    this.look.sensor = sensor;
+    this.wake?.();
+  }
+
+  leaveLook() {
+    if (!this.looking) return;
+    const live = this.lookLive;
+    this.looking = this.lookLive = false;
+    this.controls.enabled = true;
+    this.controls.maxPolarAngle = Math.PI * 0.56;
+    if (live) {
+      this.camera.near = 20;
+      this.camera.fov = 50;
+      this.camera.updateProjectionMatrix();
+      // Hand the pose back to the map controls: same place, same direction.
+      const d = this.camera.getWorldDirection(new THREE.Vector3());
+      const e = this.look.eye;
+      this.controls.setLookAt(e.x, e.y, e.z, e.x + d.x * 300, e.y + d.y * 300, e.z + d.z * 300, false);
+    }
+    this.onMode?.('map');
+  }
+
   fitBox(box) {
     const c = new THREE.Vector3();
     const s = new THREE.Vector3();
@@ -262,6 +355,7 @@ export class CameraDirector {
 
   // Compass bearing the camera looks along (deg, 0 = north, clockwise).
   bearing() {
+    if (this.lookLive) return this.look.heading;
     const deg = (this.controls.azimuthAngle * 180) / Math.PI;
     return (((360 - deg) % 360) + 360) % 360;
   }
@@ -313,6 +407,25 @@ export class CameraDirector {
       this.applyInset();
       insetMoved = true;
     }
+    if (this.lookLive) {
+      const L = this.look;
+      const k = this.reduced ? 1 : Math.min(1, dt * 12);
+      const dh = ((L.to.heading - L.heading + 540) % 360) - 180;
+      const dp = L.to.pitch - L.pitch;
+      const dr = L.to.roll - L.roll;
+      const moving = Math.abs(dh) + Math.abs(dp) + Math.abs(dr) > 0.03;
+      if (moving) {
+        L.heading = (L.heading + dh * k + 360) % 360;
+        L.pitch += dp * k;
+        L.roll += dr * k;
+      }
+      const fresh = !L.drawn;
+      L.drawn = true;
+      this.camera.position.copy(L.eye);
+      this.camera.rotation.set(rad(L.pitch), -rad(L.heading), -rad(L.roll), 'YXZ');
+      this.camera.updateMatrixWorld();
+      return moving || fresh || insetMoved;
+    }
     if (this.follow) {
       const f = this.follow();
       if (f) {
@@ -328,7 +441,7 @@ export class CameraDirector {
     // Terrain clamp: never go below the ground.
     const p = new THREE.Vector3();
     this.controls.getPosition(p);
-    const floor = this.groundAt(p) + (this.fp ? 15 : 35);
+    const floor = this.groundAt(p) + (this.looking ? EYE - 2 : this.fp ? 15 : 35);
     if (p.y < floor) {
       const t = new THREE.Vector3();
       this.controls.getTarget(t);

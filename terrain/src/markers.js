@@ -133,7 +133,8 @@ export class Markers {
   }
 
   // Hide labels that would overlap a more important one. Cheap: 18 labels, run a few times a second.
-  declutter(camera, w, h) {
+  // `hidden(position)`: optional test for labels behind a ridge (used when standing on the ground).
+  declutter(camera, w, h, hidden = null) {
     const kept = [];
     const v = new THREE.Vector3();
     let changed = false;
@@ -144,6 +145,7 @@ export class Markers {
       const x = (v.x * 0.5 + 0.5) * w;
       const y = (-v.y * 0.5 + 0.5) * h;
       const box = { x0: x - 12 * k, y0: y - 14 * k, x1: x + s.userData.w * 0.7 * k, y1: y + 28 * k };
+      if (show && hidden) show = !hidden(s.position);
       if (show) show = !kept.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0);
       if (show) kept.push(box);
       if (s.visible !== show) { s.visible = show; changed = true; }

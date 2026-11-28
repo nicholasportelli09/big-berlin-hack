@@ -9,6 +9,7 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
   $('rose').innerHTML = compassRose;
   $('locate').innerHTML = icon.locate;
   $('pov').innerHTML = icon.pov;
+  $('look').innerHTML = icon.look;
   $('zoom-in').innerHTML = icon.plus;
   $('zoom-out').innerHTML = icon.minus;
   const rose = $('rose').firstElementChild;
@@ -33,6 +34,7 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
   $('compass').onclick = () => director.northUp();
   $('locate').onclick = on.locate;
   $('pov').onclick = on.pov;
+  $('look').onclick = on.look;
   $('zoom-in').onclick = () => director.zoom(0.5);
   $('zoom-out').onclick = () => director.zoom(2);
 
@@ -46,12 +48,19 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
   legend();
 
   let sent = '';
+  let scale = { scale_m: 0, scale_px: 0 };
+  const tellView = (brg) => {
+    if (!on.view) return;
+    const v = { bearing: brg, ...scale, mode: on.mode?.() ?? 'map' };
+    const key = JSON.stringify(v);
+    if (key !== sent) { sent = key; on.view(v); }
+  };
   function tick() {
     const brg = Math.round(director.bearing()) % 360;
     rose.style.transform = `rotate(${-director.bearing()}deg)`;
     $('brg').textContent = String(brg).padStart(3, '0') + '°';
     const hit = director.probe();
-    if (!hit) { $('scale').style.visibility = 'hidden'; return; }
+    if (!hit) { $('scale').style.visibility = 'hidden'; return tellView(brg); } // looking at the sky
 
     // Scale bar: metres per pixel at the centre of the view.
     const mpp = (2 * hit.dist * Math.tan((camera.fov * Math.PI) / 360)) / director.size.h;
@@ -59,11 +68,8 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
     $('scale').style.visibility = '';
     $('scale-bar').style.width = `${Math.max(12, Math.round(m / mpp))}px`;
     $('scale-txt').textContent = m >= 1000 ? `${m / 1000} km` : `${m} m`;
-    if (on.view) {
-      const v = { bearing: brg, scale_m: m, scale_px: Math.max(12, Math.round(m / mpp)) };
-      const key = JSON.stringify(v);
-      if (key !== sent) { sent = key; on.view(v); }
-    }
+    scale = { scale_m: m, scale_px: Math.max(12, Math.round(m / mpp)) };
+    tellView(brg);
   }
 
   // No crosshair on the map: tap a point and its numbers show in a small chip; tap the chip to put it away.

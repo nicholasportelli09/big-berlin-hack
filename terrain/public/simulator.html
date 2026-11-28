@@ -14,7 +14,7 @@
   html, body { height: 100%; }
   body { background: radial-gradient(120% 90% at 50% 30%, #13263a 0%, var(--bg1) 45%, var(--bg0) 100%); color: var(--text); font: 14px/1.4 var(--sans); overflow: hidden; }
   #stage { height: 100%; display: grid; grid-template-columns: minmax(220px, 300px) auto minmax(260px, 380px); gap: 28px; justify-content: center; align-items: center; padding: 20px; }
-  .col { align-self: stretch; display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 8px 0; }
+  .col { position: relative; z-index: 2; align-self: stretch; display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 8px 0; }
   .word { font-weight: 800; letter-spacing: .32em; font-size: 16px; }
   .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
   h2 { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
@@ -31,6 +31,22 @@
   #log { flex: 1; min-height: 60px; overflow: auto; font: 11.5px/1.5 var(--mono); color: #c8d4df; white-space: pre-wrap; word-break: break-word; }
   #log .t { color: var(--muted); } #log .ok { color: #a8e68a; } #log .bad { color: #ff8a80; } #log .ev { color: var(--ice); }
   .note { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  /* Phone orientation: stands in for the motion sensors of a real phone */
+  #pad { position: relative; height: 120px; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.3); cursor: grab; touch-action: none; overflow: hidden; user-select: none; outline: none; }
+  #pad:active { cursor: grabbing; }
+  #pad:focus-visible { border-color: rgba(127,227,255,.6); }
+  #pad .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 11.5px; color: var(--muted); pointer-events: none; }
+  #pad .hz { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(255,255,255,.22); pointer-events: none; }
+  #pad .tape { position: absolute; left: 0; right: 0; top: 10px; font: 11px var(--mono); color: #c8d4df; text-align: center; pointer-events: none; }
+  #orient .vals { display: flex; justify-content: space-between; font: 12px var(--mono); margin-top: 10px; color: #c8d4df; }
+  #orient .vals b { color: #fff; font-weight: 600; }
+  #orient .steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+  #orient .steps button { text-align: center; padding: 8px 4px; font-size: 12px; }
+  #orient input[type=range] { flex: 1; accent-color: #ff5a1f; }
+  #look-toggle { width: 100%; text-align: center; }
+  #look-toggle.on { background: #ff5a1f; border-color: #ff5a1f; color: #0a0a0b; }
+  #fit { transform: perspective(1800px) rotateX(calc(var(--tilt, 0) * 0.3deg)) rotate(calc(var(--roll, 0) * 1deg)); transition: transform .15s ease-out; }
+
 
   /* iPhone 15: 393 x 852 pt screen, Dynamic Island, home indicator */
   #fit { width: calc(417px * var(--k, 1)); height: calc(876px * var(--k, 1)); }
@@ -89,6 +105,20 @@
   </div>
 
   <div class="col">
+    <div class="box" id="orient">
+      <h2>Phone orientation · stands in for the motion sensors</h2>
+      <button id="look-toggle">Look around: off</button>
+      <div id="pad" tabindex="0" aria-label="Drag to turn and tilt the phone. Arrow keys work too.">
+        <div class="tape" id="o-tape"></div><div class="hz"></div>
+        <div class="hint" id="o-hint">Drag here to turn and tilt the phone</div>
+      </div>
+      <div class="vals"><span>Heading <b id="o-h">245°</b></span><span>Tilt <b id="o-p">0°</b></span><span>Roll <b id="o-r">0°</b></span></div>
+      <label style="margin-top:6px">Roll <input type="range" id="o-roll" min="-45" max="45" value="0" step="1"></label>
+      <div class="steps">
+        <button data-d="-1,0">Turn left</button><button data-d="0,1">Tilt up</button><button data-d="1,0">Turn right</button>
+        <button id="o-north">Face north</button><button data-d="0,-1">Tilt down</button><button id="o-level">Level</button>
+      </div>
+    </div>
     <div class="box">
       <h2>Send a tool call · window.summit.apply(cmd)</h2>
       <div class="wrap" id="presets"></div>
@@ -119,7 +149,7 @@
   window.addEventListener('resize', fit);
   fit();
 
-  const SCREENS = [['home', 'Home map'], ['listening', 'Listening'], ['answer', 'Spoken answer'], ['bulletin', 'Avalanche bulletin'], ['routes', 'Route options'], ['first-person', 'First-person view'], ['emergency', 'Emergency report'], ['camera', 'Camera hazard check'], ['camera-result', 'Camera result']];
+  const SCREENS = [['home', 'Home map'], ['listening', 'Listening'], ['answer', 'Spoken answer'], ['bulletin', 'Avalanche bulletin'], ['routes', 'Route options'], ['first-person', 'First-person view'], ['look-around', 'Look around (phone orientation)'], ['emergency', 'Emergency report'], ['camera', 'Camera hazard check'], ['camera-result', 'Camera result']];
   const screens = document.getElementById('screens');
   for (const [id, name] of SCREENS) {
     const b = document.createElement('button');
@@ -163,6 +193,72 @@
   document.getElementById('send').onclick = () => {
     try { send(JSON.parse(document.getElementById('json').value)); } catch (e) { log('bad', 'not valid JSON: ' + e.message); }
   };
+
+  // ---- Phone orientation: what the motion sensors would report. Feeds window.summit.ui.orient(). ----
+  const el = (id) => document.getElementById(id);
+  const o = { heading: 245, pitch: 0, roll: 0, set: false };
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const paint = () => {
+    const h = Math.round(o.heading) % 360;
+    el('o-h').textContent = String(h).padStart(3, '0') + '° ' + dirs[Math.round(h / 45) % 8];
+    el('o-p').textContent = (o.pitch > 0 ? '+' : '') + Math.round(o.pitch) + '°';
+    el('o-r').textContent = (o.roll > 0 ? '+' : '') + Math.round(o.roll) + '°';
+    el('o-tape').textContent = [-30, 0, 30].map((d) => String(Math.round((h + d + 360) % 360)).padStart(3, '0') + '°').join('     ·     ');
+    document.documentElement.style.setProperty('--tilt', o.pitch.toFixed(1));
+    document.documentElement.style.setProperty('--roll', o.roll.toFixed(1));
+  };
+  const move = (dh, dp, roll) => {
+    o.heading = (o.heading + dh + 360) % 360;
+    o.pitch = Math.max(-80, Math.min(80, o.pitch + dp));
+    if (roll != null) o.roll = roll;
+    o.set = true;
+    paint();
+    app()?.ui.orient({ heading: o.heading, pitch: o.pitch, roll: o.roll });
+  };
+  const looking = () => app()?.state.view === 'look';
+  const pad = el('pad');
+  let last = null;
+  pad.addEventListener('pointerdown', (e) => { last = { x: e.clientX, y: e.clientY }; pad.setPointerCapture(e.pointerId); pad.focus(); });
+  pad.addEventListener('pointermove', (e) => {
+    if (!last) return;
+    move((e.clientX - last.x) * 0.5, (last.y - e.clientY) * 0.4);
+    last = { x: e.clientX, y: e.clientY };
+  });
+  pad.addEventListener('pointerup', () => { last = null; });
+  pad.addEventListener('pointercancel', () => { last = null; });
+  // Step buttons repeat while held, so the phone turns smoothly.
+  let held = 0;
+  for (const b of document.querySelectorAll('#orient [data-d]')) {
+    const [dh, dp] = b.dataset.d.split(',').map(Number);
+    const stop = () => { clearInterval(held); held = 0; };
+    b.addEventListener('pointerdown', () => { stop(); move(dh * 3, dp * 2); held = setInterval(() => move(dh * 3, dp * 2), 40); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  }
+  el('o-roll').oninput = (e) => move(0, 0, Number(e.target.value));
+  el('o-level').onclick = () => { el('o-roll').value = 0; o.pitch = 0; move(0, 0, 0); };
+  el('o-north').onclick = () => { o.heading = 0; move(0, 0); };
+  window.addEventListener('keydown', (e) => {
+    if (/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName)) return;
+    const k = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    move(k[0], k[1]);
+  });
+  el('look-toggle').onclick = () => {
+    if (!app()) return;
+    const on = !looking();
+    if (on) app().ui.orient({ heading: o.heading, pitch: o.pitch, roll: o.roll });
+    app().ui.look(on);
+  };
+  setInterval(() => {
+    const on = looking();
+    el('look-toggle').textContent = 'Look around: ' + (on ? 'on' : 'off');
+    el('look-toggle').classList.toggle('on', !!on);
+    el('o-hint').textContent = on ? 'Drag here (or arrow keys) to turn and tilt the phone' : 'Turn on look around first: the phone button on the map, or the button above';
+    // Until this panel has moved the phone, it starts from the direction the app thinks you face.
+    if (!o.set && app()?.state.me?.heading != null) { o.heading = app().state.me.heading; paint(); }
+  }, 300);
+  paint();
 
   document.getElementById('opt-motion').onchange = (e) => app()?.ui.reducedMotion(e.target.checked);
   document.getElementById('opt-speech').onchange = (e) => app()?.ui.speech(e.target.checked);

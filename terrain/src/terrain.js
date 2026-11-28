@@ -99,6 +99,14 @@ const fragmentShader = /* glsl */ `
     return line * (1.0 - smoothstep(0.18, 0.4, df));
   }
 
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float grain(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+
   // A layer that was just switched on spreads out from uSweepC: 1 inside its radius, 0 outside.
   float reveal(float r, float d) { return 1.0 - smoothstep(r - 260.0, r, d); }
 
@@ -121,6 +129,13 @@ const fragmentShader = /* glsl */ `
     col = (col - 0.5) * 1.1 + 0.5;
     col = mix(vec3(dot(col, vec3(0.299, 0.587, 0.114))), col, 1.12);
     col = clamp(col, 0.0, 1.0);
+
+    // Close up the 4.5 m photo turns to mush: a little grain keeps the ground reading as ground.
+    float nearK = (1.0 - smoothstep(80.0, 800.0, vDist)) * (1.0 - uTopoMix);
+    if (nearK > 0.0) {
+      float g = grain(vXZ * 0.8) * 0.5 + grain(vXZ * 0.19) * 0.32 + grain(vXZ * 0.045) * 0.18;
+      col *= 1.0 + (g - 0.5) * 0.34 * nearK;
+    }
 
     vec4 aval = texture2D(uAval, vUv);
     float ra = reveal(uAvalR, sd);
