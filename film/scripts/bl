@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Run Blender while holding one of the film's shared slots (default 2).
+
+Every film worker runs Blender through this wrapper so the machine never has more than two Blender
+processes at once (the model lane shares the GPU and the 24 GB RAM). Usage is the same as Blender:
+
+    film/scripts/bl -b --factory-startup -P film/scripts/assets/glacier.py -- --preview
+    FILM_BL_NOTE="shot14 final" film/scripts/bl -b ~/summit-assets/film/blend/shot14.blend -a
+
+It waits (polling every 2 s) until a slot is free, and also while free memory is below 12 %.
+Set FILM_BL_HEAVY=1 for final / long renders: those also wait while the model lane is measuring
+(eval_llama, llama-bench, SummitBench), because the model lane's numbers are the team's top priority.
+Locks are flock()s on ~/summit-assets/film/.locks/blender-slot-N.lock: they free themselves if the
+wrapper dies. `film/scripts/bl --status` shows who holds the slots.
+"""
+import fcntl, os, subprocess, sys, time
+
+SLOTS = int(os.environ.get("FILM_BLENDER_SLOTS", "2"))
+LOCKDIR = os.path.expanduser("~/summit-assets/film/.locks")
+BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
+os.makedirs(LOCKDIR, exist_ok=True)
+
+
+def mem_free_pct():
+    try:
+        out = subprocess.run(["memory_pressure"], capture_output=True, text=True, timeout=10).stdout
+        for line in out.splitlines():
+            if "free percentage" in line:
+                return int(line.split(":")[1].strip().rstrip("%"))
+    except Exception:
+        pass
+    return 100
+
+
+MEASURING = "eval_llama|llama-bench|SummitBench|run_eval|bench_"
+
+
+def model_lane_measuring():
+    try:
+        out = subprocess.run(["pgrep", "-fl", MEASURING], capture_output=True, text=True, timeout=10).stdout
+        return [l for l in out.splitlines() if l.strip() and "pgrep" not in l]
+    except Exception:
+        return []
+
+
+if sys.argv[1:2] == ["--status"]:
+    for i in range(SLOTS):
+        p = os.path.join(LOCKDIR, f"blender-slot-{i}.lock")
+        f = open(p, "a+")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            print(f"slot {i}: free")
+            fcntl.flock(f, fcntl.LOCK_UN)
+        except BlockingIOError:
+            f.seek(0)
+            print(f"slot {i}: BUSY  {f.read().strip()}")
+        f.close()
+    print(f"memory free: {mem_free_pct()}%")
+    m = model_lane_measuring()
+    print("model lane measuring:", "yes (heavy renders wait)" if m else "no")
+    for l in m:
+        print("   ", l[:160])
+    sys.exit(0)
+
+HEAVY = os.environ.get("FILM_BL_HEAVY", "") not in ("", "0")
+
+t0 = time.time()
+held = None
+last_note = 0
+while held is None:
+    if HEAVY and model_lane_measuring():
+        if time.time() - last_note > 300:
+            print(f"[bl] heavy render waiting for the model lane's measurement to finish "
+                  f"({time.time() - t0:.0f}s)", file=sys.stderr, flush=True)
+            last_note = time.time()
+        time.sleep(30)
+        continue
+    if mem_free_pct() >= 12:
+        for i in range(SLOTS):
+            f = open(os.path.join(LOCKDIR, f"blender-slot-{i}.lock"), "a+")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                f.close()
+                continue
+            f.seek(0)
+            f.truncate()
+            note = os.environ.get("FILM_BL_NOTE", "")
+            f.write(f"pid {os.getpid()} since {time.strftime('%H:%M:%S')} {note} :: {' '.join(sys.argv[1:])[:300]}\n")
+            f.flush()
+            held = f
+            break
+    if held is None:
+        if time.time() - last_note > 60:
+            print(f"[bl] waiting for a Blender slot ({time.time() - t0:.0f}s)", file=sys.stderr, flush=True)
+            last_note = time.time()
+        time.sleep(2)
+
+waited = time.time() - t0
+if waited > 5:
+    print(f"[bl] got a slot after {waited:.0f}s", file=sys.stderr, flush=True)
+try:
+    rc = subprocess.run([BLENDER] + sys.argv[1:]).returncode
+except KeyboardInterrupt:
+    rc = 130
+sys.exit(rc)

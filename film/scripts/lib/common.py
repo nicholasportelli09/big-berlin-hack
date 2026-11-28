@@ -31,7 +31,7 @@ U = GOAT_HEIGHT / 4.0
 def model_lane_busy():
     """True while the model lane's llama-server or eval runs: keep renders small then."""
     try:
-        out = subprocess.run(["pgrep", "-fl", "llama-server|eval_llama|llama-bench"],
+        out = subprocess.run(["pgrep", "-fl", "llama-server|eval_llama|llama-bench|SummitBench"],
                              capture_output=True, text=True).stdout
         return bool(out.strip())
     except Exception:
