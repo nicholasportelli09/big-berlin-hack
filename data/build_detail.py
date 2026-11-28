@@ -112,8 +112,8 @@ def main():
     (OUT / "ao").mkdir(exist_ok=True)
     PNG_TMP.mkdir(parents=True, exist_ok=True)
     z, gap = mosaic()
-    lo, hi = float(np.floor(z.min())), float(np.ceil(z.max()))
-    print(f"2 m grid {z.shape[1]}x{z.shape[0]}, {lo}-{hi} m, {gap:.1%} filled from the 10 m grid")
+    lo, top = float(np.floor(z.min())), float(np.ceil(z.max()))
+    print(f"2 m grid {z.shape[1]}x{z.shape[0]}, {lo}-{top} m, {gap:.1%} filled from the 10 m grid")
     ao = ambient_occlusion(z)
     tiles = []
     for e in range(E0, E1, TILE_M):
@@ -121,7 +121,7 @@ def main():
             tid = f"{e // 1000}_{n // 1000}"
             c, r = (e - E0) // CELL, (N1 - n - TILE_M) // CELL
             sl = (slice(r, r + N), slice(c, c + N))
-            u16 = np.round((z[sl] - lo) / (hi - lo) * 65535).astype("<u2")
+            u16 = np.round((z[sl] - lo) / (top - lo) * 65535).astype("<u2")
             u16.tofile(OUT / "height" / f"{tid}.bin")
             Image.fromarray(np.round(ao[sl] * 255).astype(np.uint8), "L").save(OUT / "ao" / f"{tid}.png", optimize=True)
             hi = tid in HI_TILES
@@ -139,7 +139,7 @@ def main():
             tiles.append({"id": tid, "bbox_lv95": [e, n, e + TILE_M, n + TILE_M], "hi": hi})
             print("tile", tid, "hi" if hi else "")
     index = {
-        "bbox_lv95": [E0, N0, E1, N1], "tile_m": TILE_M, "grid": N, "cell_m": CELL, "min_m": lo, "max_m": hi,
+        "bbox_lv95": [E0, N0, E1, N1], "tile_m": TILE_M, "grid": N, "cell_m": CELL, "min_m": lo, "max_m": top,
         "height": "height/{id}.bin", "ao": "ao/{id}.png", "photo": "photo/{id}.ktx2", "photo_px": PHOTO,
         "photo_hi": "photo_hi/{id}_{i}_{j}.ktx2", "photo_hi_px": PHOTO_HI,
         "border_filled_share": round(gap, 4), "tiles": tiles,

@@ -9,7 +9,7 @@
  "grid": 501,
  "cell_m": 2,
  "min_m": 1783.0,
- "max_m": false,
+ "max_m": 4478.0,
  "height": "height/{id}.bin",
  "ao": "ao/{id}.png",
  "photo": "photo/{id}.ktx2",
