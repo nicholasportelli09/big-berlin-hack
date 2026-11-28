@@ -50,7 +50,9 @@ private struct BenchView: View {
         status = "Running \(engine.rawValue)…"
         var code: Int32 = 0
         do {
-            let file = try await CoreBench.run(engine: engine, output: output, configName: config)
+            let file = ProcessInfo.processInfo.arguments.contains("-snapshot-check")
+                ? try await SnapshotCheck.run(engine: engine, output: output)
+                : try await CoreBench.run(engine: engine, output: output, configName: config)
             status = "Saved \(file.lastPathComponent)"
         } catch {
             status = "Failed: \(error)"
@@ -278,5 +280,97 @@ enum CoreBench {
             }
             monitor.start(queue: DispatchQueue(label: "SummitCoreBench.network"))
         }
+    }
+}
+
+/// Saved prefixes must not change answers. Qwen3.5's linear-attention state is updated in place, so a snapshot
+/// that shares its arrays with the live cache would be corrupted by the first request that restores it. One
+/// manager answers several different requests in a row from each role's snapshot; each request is then answered
+/// again by a fresh manager, as its first request (no snapshot), and the two outputs are compared.
+enum SnapshotCheck {
+    struct Row: Codable {
+        let role: String
+        let input: String
+        let withSnapshot: String
+        let reusedTokens: Int
+        let fresh: String
+        let identical: Bool
+    }
+
+    struct Report: Codable {
+        let kind: String
+        let engine: String
+        let machine: String
+        let at: Date
+        let rows: [Row]
+        let identical: Int
+        let total: Int
+    }
+
+    static let cases: [(role: ModelRole, inputs: [String])] = [
+        (.router, ["fly to the hornli hut", "my friend fell into a crevasse he is not responding",
+                   "whats the avalanche danger at the hornli hut", "tell me a joke", "zeig mir die lawinengefahr"]),
+        (.controller, ["fly to the hornli hut and show the slopes", "zoom out", "hide the slope layer",
+                       "show me the hornli ridge route", "take me to zermatt avoiding steep slopes"]),
+    ]
+
+    static func run(engine kind: EngineKind, output: String?) async throws -> URL {
+        let models = URL.documentsDirectory.appending(path: "SummitCoreModels", directoryHint: .isDirectory)
+        let repo = Bundle.main.resourceURL!.appending(path: "Repo", directoryHint: .isDirectory)
+        let resources = SummitResources(root: repo, modelsDirectory: models)
+        let config = try ModelConfig.load(from: repo.appending(path: "Config/summit-models.json"))
+        let schema = try resources.loadSchema()
+        let catalog = try resources.loadCatalog()
+
+        func prompt(_ role: ModelRole, _ input: String) throws -> String {
+            if role == .router {
+                return PromptBuilder.render(system: try resources.text(catalog.router.promptPath), user: input)
+            }
+            let spec = catalog.specialists[role]!
+            return PromptBuilder.render(system: try resources.text(spec.promptPath), user: input,
+                                        tools: try schema.definitions(for: spec.tools))
+        }
+        func answer(_ manager: ModelManager, _ role: ModelRole, _ input: String) async throws -> GenerationResult {
+            try await manager.generate(GenerationRequest(role: role, prompt: try prompt(role, input), maxTokens: 128))
+        }
+
+        // 1. One manager: the first input of each role makes its snapshot, the rest restore it, in a row.
+        var withSnapshot: [String: (text: String, reused: Int)] = [:]
+        let shared = try SummitEngines.makeManager(config: config, modelsDirectory: models, engine: kind)
+        for item in cases {
+            for input in item.inputs {
+                let result = try await answer(shared, item.role, input)
+                withSnapshot["\(item.role.rawValue)|\(input)"] = (result.text, result.metrics?.reusedPromptTokens ?? 0)
+            }
+        }
+        await shared.unloadAll()
+
+        // 2. Each input again as the first request of a fresh manager: no snapshot exists yet.
+        var rows: [Row] = []
+        for item in cases {
+            for input in item.inputs {
+                let fresh = try SummitEngines.makeManager(config: config, modelsDirectory: models, engine: kind)
+                let result = try await answer(fresh, item.role, input)
+                await fresh.unloadAll()
+                let saved = withSnapshot["\(item.role.rawValue)|\(input)"]!
+                rows.append(Row(role: item.role.rawValue, input: input, withSnapshot: saved.text,
+                                reusedTokens: saved.reused, fresh: result.text, identical: saved.text == result.text))
+            }
+        }
+        var machine = utsname()
+        uname(&machine)
+        let name = withUnsafeBytes(of: &machine.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let report = Report(kind: "summitcore_snapshot_check", engine: kind.rawValue, machine: name, at: Date(),
+                            rows: rows, identical: rows.filter(\.identical).count, total: rows.count)
+        let folder = URL.documentsDirectory.appending(path: "SummitCoreBench", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appending(path: output ?? "\(kind.rawValue)-snapshot-check.json")
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.keyEncodingStrategy = .convertToSnakeCase
+        try encoder.encode(report).write(to: file, options: .atomic)
+        print("SUMMITCORE snapshot check: \(report.identical)/\(report.total) identical")
+        return file
     }
 }
