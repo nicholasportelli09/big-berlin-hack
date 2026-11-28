@@ -5,7 +5,8 @@ the token is never printed or committed). Staged files: ~/summit-assets/hf-stagi
 mlx/<role>/adapter_config.json + adapter_model.safetensors, README.md, LICENSE files).
 Run: ~/summit-assets/tools/venv/bin/python model/specialists/publish_hf.py <namespace/repo> [--private]
 Then it fills `source` (repo, revision, path/size/sha256 per file, from /api/models/<repo>?blobs=true) of the ten
-adapter artifacts in <main checkout>/ios/SummitCore/Config/summit-models.json and changes nothing else.
+adapter artifacts in ios/SummitCore/Config/summit-models.json OF THE CHECKOUT IT RUNS FROM (merge origin/main into it
+first so the config is current) and changes nothing else.
 """
 import json
 import sys
@@ -14,7 +15,7 @@ from pathlib import Path
 from huggingface_hub import HfApi
 
 STAGE = Path.home() / "summit-assets/hf-staging/summit-adapters"
-CONFIG = Path.home() / "orca/big-berlin-hack/ios/SummitCore/Config/summit-models.json"
+CONFIG = Path(__file__).resolve().parents[2] / "ios/SummitCore/Config/summit-models.json"
 ROLES = ["router", "controller", "emergency", "knowledge", "vision"]
 
 
