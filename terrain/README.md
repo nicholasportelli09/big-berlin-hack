@@ -146,6 +146,20 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 - **Route lines** sit on the ground as drawn: a point every 6 m, 1 m above a detail tile or 2.5 m above the 10 m
   map's own 30 m triangles (`geo.meshAt`), instead of 9 m up. They draw from start to finish in 1.4 to 3.2 s.
 
+- **Buildings** (`src/buildings.js`, data in `public/data/buildings.json`, OpenStreetMap, ODbL): 2,715 outlines
+  pushed up into houses in one mesh (about 45,000 triangles). Most get a ridged roof along their long side; roofs
+  take the aerial photo's colour, walls are plaster and timber with windows. `?buildings=0` switches them off.
+- **Grass and stones** (`src/scatter.js`): in look-around and first person, up to 12,000 tufts of grass (within 34 m)
+  and 600 stones (within 60 m) stand around the user as real shapes, two instanced meshes. Where they go follows the
+  aerial photo's colour and the slope: green and gentle grows grass, grey and bare gets stones, snow, water and
+  walls get nothing. Colours come from the photo. About 600,000 triangles while standing. `?scatter=0` switches
+  them off.
+- **Standing on the line** (`Summit.stand()`): a traced line starts exactly at the position, and when the position
+  is within 60 m of the line being followed, look-around and first person stand on the line and face along it.
+- **Arrows** (`src/guide.js`): from the ground the line being followed is a band painted on the ground with a row
+  of arrows above it that point the way (within 200 m; further off the plain line). `?arrows=0` switches them off.
+  They move, so the map keeps drawing while standing with a route on; not with reduced motion.
+
 ## The route search, live (`src/search.js`)
 
 `trace_route` shows how it is worked out before it shows the result: the planner's own A* searches (one per

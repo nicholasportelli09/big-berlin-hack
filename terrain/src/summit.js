@@ -60,6 +60,7 @@ export function aspectArc(aspects) {
 }
 
 const AVOID_RADIUS = 400; // m kept clear around a place the user wants to stay away from
+const SNAP = 60; // m: a position this close to the line being followed stands on it in the ground views
 
 export class Summit {
   constructor({ geo, layers, director, markers, places, routes, bulletin, ui }) {
@@ -227,7 +228,7 @@ export class Summit {
       case 'top_down': d.topDown(); return { ok: true, say: 'Top-down view.' };
       case 'zoom_in': d.zoom(0.5); return { ok: true, show: 'Zoomed in.' };
       case 'zoom_out': d.zoom(2); return { ok: true, show: 'Zoomed out.' };
-      case 'first_person': d.firstPerson(this.meScene(), this.me.heading ?? 0); return { ok: true, say: 'View from your position. Drag to look around.' };
+      case 'first_person': { const s = this.stand(); d.firstPerson(s, s.heading); return { ok: true, say: 'View from your position. Drag to look around.' }; }
       case 'follow_me': {
         const s = this.meScene();
         await d.flyToPoint(new THREE.Vector3(s.x, this.geo.heightAt(s.x, s.z), s.z), 1500);
@@ -247,6 +248,7 @@ export class Summit {
     const pts = f.geometry.coordinates.map(([lon, lat, el]) => ({ ...this.geo.latLonToScene(lat, lon), y: el }));
     const color = KNOWN_COLORS[this.routes.features.indexOf(f) % KNOWN_COLORS.length];
     const box = this.markers.addRoute(pts, { id: 'route', color: new THREE.Color(color).getHex(), main: true });
+    this.shown = pts;
     this.ui?.onRoute?.({ kind: 'known', title: p.name, color, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
     this.director.fitBox(box);
     return { ok: true, say: p.spoken_summary || `Showing the ${p.name}.`, show: `${p.name}, ${p.length_km} km. Check conditions yourself.`, acts: ['Route shown'] };
@@ -271,6 +273,12 @@ export class Summit {
     const searches = []; // what the planner did, for the live view
     const opts = this.routeOptions(a, b, max_slope_deg, hazards, vias, searches);
     this.ui?.busy?.(null);
+    // The planner works on 20 m cells; the line itself starts and ends exactly at the two places, so a line from
+    // my position leaves from under my feet, not from the middle of the nearest cell.
+    for (const o of opts) {
+      o.points[0] = { x: a.x, z: a.z, y: this.geo.heightAt(a.x, a.z) };
+      o.points[o.points.length - 1] = { x: b.x, z: b.z, y: this.geo.heightAt(b.x, b.z) };
+    }
     // Show the search itself before its result: the map turns to the ground in question, then the planner's own
     // steps are replayed on it (src/search.js). Skipped with reduced motion.
     if (this.search && searches.length && !this.reduced?.()) {
@@ -291,6 +299,7 @@ export class Summit {
     const how = `${viaTxt}${limitTxt}${avoidTxt}${hzTxt}`;
     if (!opts.length) return { ok: true, say: `No line found to ${theName(b)}${how}.` };
     this.markers.removeRoute('route');
+    this.shown = null;
     this.traced = { a, b, opts, selected: 0, vias, avoids, going: false };
     this.drawTraced(true, true);
     const first = opts[0];
@@ -326,15 +335,45 @@ export class Summit {
     return out;
   }
 
-  // Compass heading from my position along the first 150 m of the chosen line (null without one that starts
-  // here): where look-around faces first when no sensor says otherwise, so the line is in view.
-  routeHeading() {
+  // The line being followed: the chosen traced line, else the known route on show. Null without one.
+  guideLine() {
     const t = this.traced;
-    if (!t || t.a.kind !== 'me') return null;
+    return t ? t.opts[t.selected].points : this.shown || null;
+  }
+
+  // Where the ground views (look-around, first person) stand and face first: { x, z, heading }. GPS wanders by more
+  // than a path is wide, so within SNAP metres of the line being followed the eye stands on the line itself, at the
+  // nearest point, and looks along it the way it runs. Otherwise: the position as it is, and its own heading.
+  stand() {
     const me = this.meScene();
-    const pts = t.opts[t.selected].points;
-    const p = pts.find((q) => Math.hypot(q.x - me.x, q.z - me.z) >= 150) || pts[pts.length - 1];
-    return ((Math.atan2(p.x - me.x, -(p.z - me.z)) * 180) / Math.PI + 360) % 360;
+    const free = { x: me.x, z: me.z, heading: this.me.heading ?? 0, onLine: false };
+    const pts = this.guideLine();
+    if (!pts || pts.length < 2) return free;
+    let best = null;
+    for (let k = 1; k < pts.length; k++) {
+      const a = pts[k - 1];
+      const b = pts[k];
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const l2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((me.x - a.x) * dx + (me.z - a.z) * dz) / l2));
+      const x = a.x + dx * t;
+      const z = a.z + dz * t;
+      const d = Math.hypot(me.x - x, me.z - z);
+      if (!best || d < best.d) best = { d, x, z, k, t };
+    }
+    if (best.d > SNAP) return free;
+    // Face the point 80 m further along the line (at its end: the way the last stretch runs).
+    let left = 80;
+    let p = { x: best.x, z: best.z };
+    let q = p;
+    for (let k = best.k; k < pts.length && left > 0; k++) {
+      const step = Math.hypot(pts[k].x - q.x, pts[k].z - q.z);
+      q = step > left ? { x: q.x + ((pts[k].x - q.x) * left) / step, z: q.z + ((pts[k].z - q.z) * left) / step } : pts[k];
+      left -= step;
+    }
+    if (Math.hypot(q.x - p.x, q.z - p.z) < 5) { p = pts[pts.length - 2]; q = pts[pts.length - 1]; }
+    return { x: best.x, z: best.z, heading: ((Math.atan2(q.x - p.x, -(q.z - p.z)) * 180) / Math.PI + 360) % 360, onLine: true };
   }
 
   // "Go": keep the chosen line and drop the others. The line stays on the map in every view, look-around too.
@@ -517,6 +556,7 @@ export class Summit {
     this.markers.removeRoute('route');
     for (let i = 0; i < 3; i++) this.markers.removeRoute(`trace${i}`);
     this.traced = null;
+    this.shown = null;
     this.ui?.onRoute?.(null);
     return { ok: true };
   }

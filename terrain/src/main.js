@@ -8,6 +8,8 @@ import { CameraDirector } from './camera.js';
 import { Detail } from './detail.js';
 import { Horizon } from './horizon.js';
 import { loadGround } from './ground.js';
+import { Buildings } from './buildings.js';
+import { Scatter } from './scatter.js';
 import { SearchView } from './search.js';
 import { Markers } from './markers.js';
 import { Summit } from './summit.js';
@@ -99,10 +101,16 @@ async function main() {
     horizon.init();
   }
 
+  // Zermatt, the hamlets and the huts as boxes (data/buildings.json, OpenStreetMap). They arrive after the first frame.
+  const buildings = new Buildings({ geo, scene, base: mesh, invalidate });
+  const scatter = new Scatter({ geo, scene, base: mesh, invalidate }); // grass and stones around the user, from the ground
+  if (params.get('buildings') !== '0') buildings.init();
+
   const director = new CameraDirector(camera, canvas, geo);
   director.wake = () => wake();
   const markers = new Markers(scene, geo);
-  detail.onChange = () => markers.reseat(); // route lines sit lower on the fine ground
+  markers.arrows = params.get('arrows') !== '0'; // the band with arrowheads on the line being followed, from the ground
+  detail.onChange = () => { markers.reseat(); scatter.stale = true; }; // route lines, grass and stones sit on the fine ground
   markers.addPlaces(places);
   layers.sweepFrom = () => director.probe() || summit.meScene();
   const applyMotion = () => {
@@ -234,7 +242,8 @@ async function main() {
       sheet.setAnswer({ text: 'Looking around from where you stand. Turn and tilt the phone. Possible view only: check the real terrain yourself.' });
       if (sheet.state !== 'peek') sheet.set('peek');
     }
-    return director.lookAround(summit.meScene(), summit.routeHeading() ?? summit.me.heading ?? 0);
+    const at = summit.stand(); // on the line being followed, facing along it, when the position is close to it
+    return director.lookAround(at, at.heading);
   };
   const RESCUE = { 144: 'rescue in Valais', 1414: 'Rega air rescue', 112: 'the emergency number' };
   async function uiAction(action, option) {
@@ -316,7 +325,7 @@ async function main() {
 
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
-    _detail: detail, _horizon: horizon, _gl: renderer, // for tests: which detail tiles are in, and what a frame costs
+    _detail: detail, _horizon: horizon, _buildings: buildings, _scatter: scatter, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
@@ -410,7 +419,9 @@ async function main() {
     // Photographed ground for the last metres: fetched the first time the view comes down to it.
     if (params.get('ground') !== '0' && (layers.standing || director.detailOn())) loadGround(renderer, mesh.material.uniforms, invalidate);
     const fading = layers.tick(dt);
-    const drawing = markers.tick(dt);
+    markers.setStanding(layers.standing);
+    if (scatter.update(dt, layers.standing && params.get('scatter') !== '0', layers.standing ? director.detailFocus() : null)) dirty = true;
+    const drawing = markers.tick(dt); // also true while the arrowheads on the line being followed are moving
     if (moved) hudDue = true;
     const prMove = director.lookLive ? PR_LOOKING : PR_MOVING;
     if (moved && pr !== prMove) renderer.setPixelRatio((pr = prMove));

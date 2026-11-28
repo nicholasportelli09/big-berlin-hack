@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { Guide } from './guide.js';
 
 const SANS = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
@@ -118,6 +119,9 @@ export class Markers {
     this.me = null;
     this.drawing = []; // route tubes that are still drawing themselves
     this.reduced = false;
+    this.guide = new Guide(scene, geo); // the band with arrowheads along the main line, seen from the ground
+    this.standing = false; // look-around or first person
+    this.arrows = true;
   }
 
   addPlaces(places) {
@@ -254,13 +258,16 @@ export class Markers {
     const coarse = new Float32Array(pts.length * 3);
     pts.forEach((p, k) => { coarse[k * 3] = p.x; coarse[k * 3 + 2] = p.z; });
     const geom = new LineGeometry();
-    geom.setPositions(this.seat(coarse));
+    const low = main && this.arrows && this.standing; // the band is on show: the line lies in its middle
+    geom.setPositions(this.seat(coarse, low));
     const g = new THREE.Group();
     const line = (opts, o) => {
       const l = new Line2(geom, new LineMaterial({ transparent: true, depthWrite: false, ...opts }));
       l.computeLineDistances();
       l.renderOrder = o;
       l.frustumCulled = false;
+      l.userData.solid = opts.depthTest !== false; // the band replaces these from the ground; the see-through one stays
+      l.visible = !(low && l.userData.solid);
       g.add(l);
     };
     const dash = main ? {} : { dashed: true, dashSize: 120, gapSize: 45 };
@@ -278,7 +285,9 @@ export class Markers {
     g.name = id;
     g.userData.geom = geom;
     g.userData.coarse = coarse;
+    g.userData.main = main;
     this.routes.add(g);
+    if (main && this.arrows) this.guide.set(flat, color, id);
     const total = pts.length - 1;
     geom.instanceCount = total;
     if (animate && !this.reduced) {
@@ -287,20 +296,29 @@ export class Markers {
       const secs = Math.min(3.2, Math.max(1.4, flat.getLength() / 2600));
       const tags = g.children.filter((o) => o.userData.at != null);
       tags.forEach((o) => { o.visible = false; });
-      this.drawing.push({ geom, total, t: 0, secs, tags });
+      this.drawing.push({ geom, total, t: 0, secs, tags, guide: main && this.arrows });
+      if (main && this.arrows) this.guide.reach(0);
     }
     return new THREE.Box3().setFromPoints(v);
   }
 
   // Heights for a line's points: just above the ground as it is drawn there. On a 2 m detail tile that is 1 m up;
   // on the 10 m map 2.5 m above its mesh of 30 m triangles (not above the finer grid, which the mesh cuts through).
-  seat(coarse) {
+  // `low`: the main line while its band of arrowheads is on show, lying in the band's middle.
+  seat(coarse, low = false) {
     const out = new Float32Array(coarse);
     for (let k = 0; k < out.length; k += 3) {
       const fine = this.geo.fine?.(out[k], out[k + 2]);
-      out[k + 1] = fine != null ? fine + 1 : this.geo.meshAt(out[k], out[k + 2]) + 2.5;
+      out[k + 1] = fine != null ? fine + (low ? 0.35 : 1) : this.geo.meshAt(out[k], out[k + 2]) + (low ? 1 : 2.5);
     }
     return out;
+  }
+
+  // Standing on the ground or back above the map: from the ground the main line is the band with arrowheads.
+  setStanding(on) {
+    if (this.standing === on) return;
+    this.standing = on;
+    this.reseat();
   }
 
   // The set of detail tiles on screen changed: seat every route line again.
@@ -308,8 +326,10 @@ export class Markers {
     for (const g of this.routes.children) {
       const { geom, coarse } = g.userData;
       if (!geom || !coarse) continue;
+      const low = g.userData.main && this.arrows && this.standing;
+      for (const l of g.children) if (l.userData.solid != null) l.visible = !(low && l.userData.solid);
       // Only the heights change, so they are written into the line's own buffer (start, end per segment).
-      const y = this.seat(coarse);
+      const y = this.seat(coarse, low);
       const data = geom.attributes.instanceStart.data;
       for (let i = 0, n = y.length / 3 - 1; i < n; i++) {
         data.array[i * 6 + 1] = y[i * 3 + 1];
@@ -317,6 +337,7 @@ export class Markers {
       }
       data.needsUpdate = true;
     }
+    this.guide.reseat();
   }
 
   removeRoute(id) {
@@ -326,15 +347,18 @@ export class Markers {
     old.traverse((o) => { o.material?.map?.dispose(); o.material?.dispose?.(); });
     old.userData.geom?.dispose();
     this.routes.remove(old);
+    if (this.guide.id === id) this.guide.clear();
   }
 
   // Advance the self-drawing route lines. Returns true while something is still moving.
   tick(dt) {
-    if (!this.drawing.length) return false;
+    const flowing = this.guide.tick(dt, this.standing, this.reduced);
+    if (!this.drawing.length) return flowing;
     for (const d of this.drawing) {
       d.t = Math.min(1, d.t + dt / (d.secs || 1.1));
       const k = d.t * d.t * (3 - 2 * d.t); // eases away from the start and into the finish
       d.geom.instanceCount = d.t >= 1 ? d.total : Math.floor(d.total * k);
+      if (d.guide) this.guide.reach(k);
       d.tags?.forEach((o) => { if (k >= o.userData.at) o.visible = true; });
     }
     this.drawing = this.drawing.filter((d) => d.t < 1);
