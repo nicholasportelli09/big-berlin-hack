@@ -4,8 +4,13 @@ Change it only in a small commit to `main`, and note the change in `context/DECI
 
 ## 1. Tool schema (model <-> app). Source of truth: `shared/tools.json`
 
-Eight tools: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`, `get_terrain_info`,
-`analyze_camera`, `create_emergency_report`. The model's whole output for one utterance is ONE tool call:
+Eleven tools. App actions: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`,
+`get_terrain_info`, `analyze_camera`, `create_emergency_report`. Lookups that read saved, sourced advice from
+`data/content/` (PR #2): `get_hazard_advice` (`hazard`), `get_first_aid` (`condition`), `get_gear_fix` (`item`,
+optional `problem`); the app reads the card's `spoken_summary` aloud (see `data/content/SCHEMA.md`).
+
+The model's output for one utterance is ONE tool call, or TWO when the user asks for two separate things in one
+sentence ("fly to the hörnli hut and show the steep slopes"). Run them in order. An emergency is always alone.
 
 ```json
 {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}
