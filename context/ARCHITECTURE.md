@@ -1,5 +1,10 @@
 # Architecture: a task router and small specialist models, all on the iPhone
 
+> **Update 28 Nov, 16:00 (Nicholas):** the team's overview diagram is `context/img/system-overview.png`. It adds a
+> trained **Vision SLM for crevasse recognition** (the describer + interpreter below is the stand-in until it is
+> trained), and two online-only extras: **Tavily** (pre-trip research, cached for offline) and **Vonage** (share
+> incident reports with trusted contacts when signal returns). ASR is WhisperKit; Kroko is dropped.
+
 Decided 28 Nov, 13:30 (Wiktor). Replaces the "one model, one tool call" plan. `context/MODEL-TRAINING.md` still
 holds the how-to (settings, languages, two-command sentences, real recordings); its 13 tools and seed rows are
 reused here, split across the specialists. Phone only: no laptop in the demo. The front end is SwiftUI.

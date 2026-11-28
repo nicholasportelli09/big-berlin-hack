@@ -12,6 +12,8 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`.
 | ios | _name / agent_ | `lane/ios` | `ios/` (SwiftUI app, audio, whisper, llama.cpp, TTS, JS bridge) |
 | data | _name / agent_ | `lane/data` | `data/` (fetch + preprocess scripts; outputs go to `terrain/public/data/` via the script, see CONTRACT) |
 | pitch | _name / agent_ | `lane/pitch` | `pitch/` (slides, demo script, video) |
+| vision | _name / agent_ | `lane/vision` | `vision/` (crevasse photos + manifest with licences, distil vision config, eval vs base) |
+| online | _name / agent_ | `lane/online` | `online/` (Tavily pre-trip research + cache format, Vonage incident sharing) |
 
 Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTRACT.md`, root config.
 
@@ -19,6 +21,11 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 
 | Task | Lane | Owner | Status | Notes |
 |---|---|---|---|---|
+| **New 28 Nov:** collect crevasse / no-hazard photos (open licence, credit per photo, test and train split by source) | vision | | todo | start now, it is the slow part; ~50-100 per class. 25 hazard photos already on `lane/content` (`data/content/hazard-photos/`) |
+| **New:** crevasse vision model on distil (`visual_task: true`, Qwen3.5 vision student, Kimi K3 teacher) + eval vs base | vision | | todo | distil-cli `references/visual-tasks.md`; label output, start `crevasse` vs `none` |
+| Decide the specialist models | all | Nicholas | done | 16:00: Controller, Emergency, Vision, Knowledge (`context/img/system-overview.png`) |
+| **New:** Tavily pre-trip research: fetch for the demo region, cache as a local file the Knowledge path can read offline | online | | todo | API key in `.env.local` as `TAVILY_API_KEY`; cache format goes in CONTRACT |
+| **New:** Vonage: send the incident report to trusted contacts when signal returns | online | | todo | `VONAGE_API_KEY` / `VONAGE_API_SECRET` in `.env.local`; never needed offline |
 | Pre-event setup (data, dataset, baselines, assets) | all | Claude (prep) | done | see `context/SETUP.md` |
 | distil login + Slack credits | model | Nicholas | todo | needs a browser, before 10:00 |
 | Install Xcode after macOS update, Apple ID, iPhone Developer Mode | ios | Nicholas | todo | Xcode 27.2 needs macOS 26.6+ |
