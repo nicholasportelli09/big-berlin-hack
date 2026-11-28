@@ -1,6 +1,10 @@
 """Build the distil labs Dataset folder model/distil/ from shared/tools.json + model/seed/*.jsonl.
 
 Run: python3 model/build_distil.py
+Seed files per split (train, test), in this order: <split>.jsonl (the team's hand-written rows; test.jsonl is
+frozen), lookup_<split>.jsonl (the three lookup tools and their boundaries, from data/content/router-extension/),
+multi_<split>.jsonl (two commands in one sentence). A seed row has "call" (one call, or null for the fixed reply)
+or "calls" (a list of two). Also writes model/test_groups.json: the group of each test row, for eval_local.py.
 Validates every seed call against the tool schema (names, enums, types, required) so uploads don't bounce.
 Format follows github.com/distil-labs/hackathon examples/tool-calling (chat-completion, tools per row).
 """
@@ -21,7 +25,8 @@ NO_TOOL_REPLY = "I can help with the map, the avalanche bulletin, terrain and em
 TASK_DESCRIPTION = (
     "You are SUMMIT, the offline voice assistant of a mountain app for the Zermatt / Matterhorn region. "
     "The user's message is a speech-recognition transcript: lowercase, little punctuation, filler words, "
-    "misspelled place names. Answer with exactly one tool call that does what the user asked. "
+    "misspelled place names. Answer with the tool call that does what the user asked: exactly one, or two "
+    "when the user asks for two separate things in one sentence, in the order they were said. "
     "Rules: (1) Map place and route names to the canonical enum value in the tool schema "
     "('hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). "
     "Use 'my_position' when the user says here, where I am, this slope, or names no place. "
@@ -29,13 +34,24 @@ TASK_DESCRIPTION = (
     "get_avalanche_forecast; asking to see avalanche danger ON THE MAP calls set_layer avalanche. "
     "Questions about altitude, steepness, slope angle or which way a slope faces call get_terrain_info; asking "
     "to see steep slopes on the map calls set_layer slope. "
-    "(3) Any report of a person hurt, ill, caught, buried, lost, stuck or trapped by weather calls "
-    "create_emergency_report. Fill only the fields the user states or clearly implies; never guess a count, "
+    "(3) Anything happening now that is life-threatening or getting worse calls create_emergency_report: a "
+    "person who fell, is caught or buried, is hanging in a crevasse, has collapsed or is not responding, is "
+    "not breathing, is bleeding heavily, cannot move or walk, or is seriously ill, or a group that is lost, "
+    "stuck or trapped by weather. Serious illness happening now (vomiting with altitude sickness, choking, a "
+    "seizure, signs of a stroke, a bad asthma attack, stove fumes) is incident_type illness, with injury "
+    "other when the condition is not in the injury list. An emergency is always one call on its own. Fill only the fields the user states or clearly implies; never guess a count, "
     "injury, consciousness or breathing that was not said. "
     "(4) Asking to look at, check or scan something in front of them with the camera calls analyze_camera. "
-    "(5) If no tool fits (small talk, weather, general questions), do not call a tool and reply exactly: "
+    "(5) Three lookup tools read saved, sourced advice aloud. get_hazard_advice: the user asks how to "
+    "recognise or deal with a mountain hazard described in words. get_first_aid: the user asks how to treat a "
+    "minor or stable injury or illness, their own mild symptoms, or how to do a first-aid technique such as "
+    "CPR or the recovery position. get_gear_fix: a piece of equipment is broken, lost, loose, wet, frozen or "
+    "not working and the user wants a fix or a substitute. A photo or the camera is still analyze_camera, and "
+    "the bulletin for a place is still get_avalanche_forecast. Use the value other when nothing else in an "
+    "enum fits. "
+    "(6) If no tool fits (small talk, weather, general questions), do not call a tool and reply exactly: "
     f"\"{NO_TOOL_REPLY}\" "
-    "Answer with the tool call only."
+    "Answer with the tool calls only."
 )
 
 
@@ -60,14 +76,21 @@ def check_call(call: dict) -> list[str]:
     return errs
 
 
+def calls_of(seed: dict) -> list[dict]:
+    if "calls" in seed:
+        return seed["calls"]
+    return [] if seed["call"] is None else [seed["call"]]
+
+
 def to_row(seed: dict) -> dict:
     user = {"role": "user", "content": seed["utterance"]}
-    if seed["call"] is None:
+    calls = calls_of(seed)
+    if not calls:
         assistant = {"role": "assistant", "content": seed.get("reply", NO_TOOL_REPLY)}
     else:
         assistant = {
             "role": "assistant",
-            "tool_calls": [{"id": "call_1", "type": "function", "function": seed["call"]}],
+            "tool_calls": [{"id": f"call_{i}", "type": "function", "function": c} for i, c in enumerate(calls, 1)],
         }
     return {"messages": [user, assistant], "tools": TOOLS}
 
@@ -76,17 +99,30 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     seen: dict[str, str] = {}
     errors: list[str] = []
+    groups: list[str] = []
     for split in ("train", "test"):
-        rows = [json.loads(line) for line in (SEED / f"{split}.jsonl").read_text().splitlines() if line.strip()]
-        for r in rows:
-            u = r["utterance"].strip().lower()
-            if u in seen:
-                errors.append(f"duplicate utterance in {seen[u]} and {split}: {u}")
-            seen[u] = split
-            if r["call"] is not None:
-                errors += [f"{split}: {e} <- {r['utterance']}" for e in check_call(r["call"])]
+        rows, counts = [], {}
+        for group, name in (("team", f"{split}.jsonl"), ("lookup", f"lookup_{split}.jsonl"),
+                            ("two_calls", f"multi_{split}.jsonl")):
+            path = SEED / name
+            part = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+            counts[group] = len(part)
+            for r in part:
+                u = " ".join(r["utterance"].lower().split())
+                if u in seen:
+                    errors.append(f"duplicate utterance in {seen[u]} and {split}/{group}: {u}")
+                seen[u] = f"{split}/{group}"
+                calls = calls_of(r)
+                if len(calls) > 2:
+                    errors.append(f"{split}/{group}: more than two calls <- {r['utterance']}")
+                for c in calls:
+                    errors += [f"{split}/{group}: {e} <- {r['utterance']}" for e in check_call(c)]
+                if split == "test":
+                    groups.append(group)
+            rows += part
         (OUT / f"{split}.jsonl").write_text("".join(json.dumps(to_row(r), ensure_ascii=False) + "\n" for r in rows))
-        print(f"{split}: {len(rows)} rows")
+        print(f"{split}: {len(rows)} rows ({', '.join(f'{k} {v}' for k, v in counts.items())})")
+    (ROOT / "model" / "test_groups.json").write_text(json.dumps(groups) + "\n")
     job = {"task_description": TASK_DESCRIPTION, "tools": TOOLS}
     (OUT / "job_description.json").write_text(json.dumps(job, indent=2, ensure_ascii=False) + "\n")
     if errors:

@@ -1,5 +1,6 @@
 # distil labs config for SUMMIT's voice-command model (chat-completion = tool calling).
 # Values from github.com/distil-labs/hackathon hackathon.md "Settings for the weekend" (tool calls row).
+# Tools: 11 (8 app actions + 3 lookups); up to two calls per sentence (decided 28 Nov, Wiktor).
 # Train two students at once on the same Dataset: Qwen3.5-2B (accuracy) and Qwen3.5-0.8B (phone-sized).
 base:
   task: chat-completion
@@ -15,7 +16,7 @@ evaluation:
   llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
 synthgen:
   train_generation_target: 1500
-  max_tool_calls_per_turn: 1
+  max_tool_calls_per_turn: 2
   mutators:
   - name: tool
     values:
@@ -28,7 +29,11 @@ synthgen:
     - a spoken request that calls analyze_camera
     - a panicked spoken emergency that calls create_emergency_report
     - a spoken message where no tool fits and the assistant replies with the fixed sentence
-    target_distribution: [3, 3, 2, 2, 3, 2, 1, 4, 1]
+    - a spoken question about a mountain hazard that calls get_hazard_advice
+    - a spoken first-aid question or a minor injury that calls get_first_aid
+    - a spoken report of broken, lost or failing gear that calls get_gear_fix
+    - one spoken sentence that asks for two separate map or information actions, so the assistant makes two tool calls in the order they were said
+    target_distribution: [3, 3, 2, 2, 3, 2, 1, 4, 1, 3, 3, 3, 2]
   - name: speech
     values:
     - a clean transcript
@@ -37,11 +42,17 @@ synthgen:
     - a short clipped command of one to four words, as said with gloves on in the wind
     target_distribution: [2, 2, 2, 1]
   validation_instructions: >-
-    Work out the correct tool call for the user's message yourself from the task description and the tool
+    Work out the correct tool call or calls for the user's message yourself from the task description and the tool
     schema, then compare it with the assistant turn. Reject the example if any of these holds:
     (1) the tool name differs from yours; (2) a place or route is not the canonical enum value for what the
     user said, or a named place was replaced by my_position or the reverse; (3) create_emergency_report has a
     casualties, group_size, injury, conscious or breathing value the user did not state or clearly imply;
     (4) avalanche danger questions were sent to set_layer, or map display requests to get_avalanche_forecast;
     (5) a message where no tool fits was answered with a tool call, or with anything other than the exact
-    fixed sentence; (6) there is more than one tool call or any text next to the tool call. Otherwise accept.
+    fixed sentence; (6) there are two tool calls when the user asked for only one thing, one call when the user clearly asked
+    for two separate things, more than two calls, two calls in a different order from the request, an emergency
+    combined with another call, or any text next to the tool calls; (7) a question about a mountain hazard, a
+    minor or stable injury or illness, a first-aid technique, or broken, lost or failing gear did not call
+    get_hazard_advice, get_first_aid or get_gear_fix, or its hazard, condition, item or problem value does not
+    fit what the user said; (8) something happening now that is life-threatening or getting worse called a
+    lookup tool instead of create_emergency_report. Otherwise accept.

@@ -1,0 +1,199 @@
+{"utterance": "how do we get across a snow bridge without falling in", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "snow_bridge"}}}
+{"utterance": "theres cracks all over the glacier ahead how do we get around the crevasses", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "crevasse"}}}
+{"utterance": "um how do you spot hidden crevices under fresh snow", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "crevasse"}}}
+{"utterance": "were on the ridge and the snow sticks out over the edge what do we do about the cornish", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "cornice"}}}
+{"utterance": "how far back from a cornice should i stay", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "cornice"}}}
+{"utterance": "the snow just went whumpf under us and cracks shot out what does that mean", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "avalanche"}}}
+{"utterance": "its getting warm and the snow is wet and slushy is that a problem", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "wet_snow_glide"}}}
+{"utterance": "there are big glide cracks in the slope above the path", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "wet_snow_glide"}}}
+{"utterance": "rocks keep coming down the couloir what should we do", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "rockfall"}}}
+{"utterance": "we have to walk under some sir racks how do we do it", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "icefall_serac"}}}
+{"utterance": "the slope is bare ice how do i stop myself if i slip", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "slip_hard_snow_ice"}}}
+{"utterance": "how do i self arrest with my axe", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "slip_hard_snow_ice"}}}
+{"utterance": "thunder in the distance and were still on the ridge", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "lightning"}}}
+{"utterance": "my hair is standing up and my ice axe is buzzing", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "lightning"}}}
+{"utterance": "the wind is so strong we can barely stand up", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "storm_wind"}}}
+{"utterance": "its minus twenty with the wind chill how do we cope with the cold", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "cold"}}}
+{"utterance": "the sun on the glacier is brutal and its boiling hot", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "sun_heat"}}}
+{"utterance": "the rocks keep moving under my feet on the more rain", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "loose_moraine"}}}
+{"utterance": "we need to cross the meltwater stream how should we do it", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "glacier_stream"}}}
+{"utterance": "its getting dark and were still hours from the hut", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "darkness_bivouac"}}}
+{"utterance": "we might have to spend the night out here what do we do", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "darkness_bivouac"}}}
+{"utterance": "is there anything dangerous i should watch out for around here", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "other"}}}
+{"utterance": "i cut my hand on a rock how do i stop the bleeding", "call": {"name": "get_first_aid", "arguments": {"condition": "bleeding"}}}
+{"utterance": "i think i broke my finger", "call": {"name": "get_first_aid", "arguments": {"condition": "fracture"}}}
+{"utterance": "how do i splint a broken wrist with what we have", "call": {"name": "get_first_aid", "arguments": {"condition": "fracture"}}}
+{"utterance": "i twisted my ankle but i can still walk on it", "call": {"name": "get_first_aid", "arguments": {"condition": "sprain"}}}
+{"utterance": "she banged her head on a rock and feels a bit dizzy", "call": {"name": "get_first_aid", "arguments": {"condition": "head_injury"}}}
+{"utterance": "my friend is shivering really hard and cant get warm", "call": {"name": "get_first_aid", "arguments": {"condition": "hypothermia"}}}
+{"utterance": "uh hypo thermia what are the signs", "call": {"name": "get_first_aid", "arguments": {"condition": "hypothermia"}}}
+{"utterance": "my toes are white and numb", "call": {"name": "get_first_aid", "arguments": {"condition": "frostbite"}}}
+{"utterance": "frost nip on my nose what do i do", "call": {"name": "get_first_aid", "arguments": {"condition": "frostbite"}}}
+{"utterance": "pounding headache and i feel sick since we got up here", "call": {"name": "get_first_aid", "arguments": {"condition": "altitude_sickness"}}}
+{"utterance": "how do i know if its altitude sickness", "call": {"name": "get_first_aid", "arguments": {"condition": "altitude_sickness"}}}
+{"utterance": "im completely exhausted and my legs are gone", "call": {"name": "get_first_aid", "arguments": {"condition": "exhaustion"}}}
+{"utterance": "my eyes are burning and feel gritty after the glacier", "call": {"name": "get_first_aid", "arguments": {"condition": "snow_blindness"}}}
+{"utterance": "my face is badly sunburned", "call": {"name": "get_first_aid", "arguments": {"condition": "sunburn"}}}
+{"utterance": "i feel dizzy and i havent had anything to drink all day", "call": {"name": "get_first_aid", "arguments": {"condition": "dehydration"}}}
+{"utterance": "its really hot and he feels faint and sick", "call": {"name": "get_first_aid", "arguments": {"condition": "heat_illness"}}}
+{"utterance": "i have a huge blister on my heel", "call": {"name": "get_first_aid", "arguments": {"condition": "blisters"}}}
+{"utterance": "i burned my hand on the stove", "call": {"name": "get_first_aid", "arguments": {"condition": "burns"}}}
+{"utterance": "we pulled him out after he was hanging in his harness what should we watch for", "call": {"name": "get_first_aid", "arguments": {"condition": "suspension_trauma"}}}
+{"utterance": "what first aid do you give after a lightning strike", "call": {"name": "get_first_aid", "arguments": {"condition": "lightning_injury"}}}
+{"utterance": "how do we look after someone after we dig them out of an avalanche", "call": {"name": "get_first_aid", "arguments": {"condition": "avalanche_victim"}}}
+{"utterance": "how do i put someone in the recovery position", "call": {"name": "get_first_aid", "arguments": {"condition": "unresponsive_breathing"}}}
+{"utterance": "how do you do cpr", "call": {"name": "get_first_aid", "arguments": {"condition": "cpr"}}}
+{"utterance": "how fast should the chest compressions be", "call": {"name": "get_first_aid", "arguments": {"condition": "cpr"}}}
+{"utterance": "im shaky and weak and havent eaten i think its my blood sugar", "call": {"name": "get_first_aid", "arguments": {"condition": "low_blood_sugar"}}}
+{"utterance": "got stung by a bee and my hand is swelling up", "call": {"name": "get_first_aid", "arguments": {"condition": "allergic_reaction"}}}
+{"utterance": "how do i tell if someone has hurt their spine", "call": {"name": "get_first_aid", "arguments": {"condition": "spine_injury"}}}
+{"utterance": "what are the signs of a heart attack", "call": {"name": "get_first_aid", "arguments": {"condition": "chest_pain"}}}
+{"utterance": "my friend feels unwell but i dont know whats wrong", "call": {"name": "get_first_aid", "arguments": {"condition": "other"}}}
+{"utterance": "my crampon strap just snapped", "call": {"name": "get_gear_fix", "arguments": {"item": "crampon", "problem": "broken"}}}
+{"utterance": "the crampon keeps coming off my boot", "call": {"name": "get_gear_fix", "arguments": {"item": "crampon", "problem": "loose"}}}
+{"utterance": "my crampon fits really badly on these boots", "call": {"name": "get_gear_fix", "arguments": {"item": "crampon", "problem": "loose"}}}
+{"utterance": "snow keeps balling up under my cramp ons", "call": {"name": "get_gear_fix", "arguments": {"item": "crampon", "problem": "wet_or_frozen"}}}
+{"utterance": "i dropped my ice axe down the slope", "call": {"name": "get_gear_fix", "arguments": {"item": "ice_axe", "problem": "lost"}}}
+{"utterance": "my pole snapped in half", "call": {"name": "get_gear_fix", "arguments": {"item": "trekking_pole", "problem": "broken"}}}
+{"utterance": "i left my harness at the hut", "call": {"name": "get_gear_fix", "arguments": {"item": "harness", "problem": "lost"}}}
+{"utterance": "theres a cut in the rope sheath", "call": {"name": "get_gear_fix", "arguments": {"item": "rope", "problem": "damaged"}}}
+{"utterance": "i lost a carabiner", "call": {"name": "get_gear_fix", "arguments": {"item": "carabiner", "problem": "lost"}}}
+{"utterance": "my karabiner gate is iced up and wont close", "call": {"name": "get_gear_fix", "arguments": {"item": "carabiner", "problem": "wet_or_frozen"}}}
+{"utterance": "the ATC fell into the crevasse", "call": {"name": "get_gear_fix", "arguments": {"item": "belay_device", "problem": "lost"}}}
+{"utterance": "we dont have any prussik cord", "call": {"name": "get_gear_fix", "arguments": {"item": "prusik_cord", "problem": "lost"}}}
+{"utterance": "my sling looks really frayed", "call": {"name": "get_gear_fix", "arguments": {"item": "sling", "problem": "damaged"}}}
+{"utterance": "the sole of my boot is coming off", "call": {"name": "get_gear_fix", "arguments": {"item": "boot", "problem": "damaged"}}}
+{"utterance": "my boot lace snapped", "call": {"name": "get_gear_fix", "arguments": {"item": "boot", "problem": "broken"}}}
+{"utterance": "the wind took one of my gloves", "call": {"name": "get_gear_fix", "arguments": {"item": "gloves", "problem": "lost"}}}
+{"utterance": "my gloves are soaked and freezing", "call": {"name": "get_gear_fix", "arguments": {"item": "gloves", "problem": "wet_or_frozen"}}}
+{"utterance": "i sat on my sunglasses and broke them", "call": {"name": "get_gear_fix", "arguments": {"item": "eyewear", "problem": "broken"}}}
+{"utterance": "i lost my goggles", "call": {"name": "get_gear_fix", "arguments": {"item": "eyewear", "problem": "lost"}}}
+{"utterance": "my head torch died", "call": {"name": "get_gear_fix", "arguments": {"item": "headlamp", "problem": "not_working"}}}
+{"utterance": "the hip belt buckle on my backpack broke", "call": {"name": "get_gear_fix", "arguments": {"item": "backpack", "problem": "broken"}}}
+{"utterance": "one of the tent poles snapped", "call": {"name": "get_gear_fix", "arguments": {"item": "tent", "problem": "broken"}}}
+{"utterance": "the stove wont light in this cold", "call": {"name": "get_gear_fix", "arguments": {"item": "stove", "problem": "not_working"}}}
+{"utterance": "my skins arent sticking anymore", "call": {"name": "get_gear_fix", "arguments": {"item": "skins", "problem": "not_working"}}}
+{"utterance": "the toe piece on my binding broke", "call": {"name": "get_gear_fix", "arguments": {"item": "ski_binding", "problem": "broken"}}}
+{"utterance": "the zip on my jacket broke", "call": {"name": "get_gear_fix", "arguments": {"item": "jacket_clothing", "problem": "broken"}}}
+{"utterance": "we have no tent or bivvy bag for tonight", "call": {"name": "get_gear_fix", "arguments": {"item": "shelter", "problem": "lost"}}}
+{"utterance": "our water bottles are frozen solid", "call": {"name": "get_gear_fix", "arguments": {"item": "water", "problem": "wet_or_frozen"}}}
+{"utterance": "my phone battery is dying in the cold", "call": {"name": "get_gear_fix", "arguments": {"item": "phone", "problem": "not_working"}}}
+{"utterance": "a rock hit my helmet and now its cracked", "call": {"name": "get_gear_fix", "arguments": {"item": "helmet", "problem": "damaged"}}}
+{"utterance": "my avalanche transceiver wont turn on", "call": {"name": "get_gear_fix", "arguments": {"item": "avalanche_gear", "problem": "not_working"}}}
+{"utterance": "something on my gear broke and i dont know how to fix it", "call": {"name": "get_gear_fix", "arguments": {"item": "other", "problem": "broken"}}}
+{"utterance": "need some help with my harness", "call": {"name": "get_gear_fix", "arguments": {"item": "harness"}}}
+{"utterance": "can you tell me what to do about my headlamp", "call": {"name": "get_gear_fix", "arguments": {"item": "headlamp"}}}
+{"utterance": "theres something up with my tent", "call": {"name": "get_gear_fix", "arguments": {"item": "tent"}}}
+{"utterance": "my partner fell into a crevasse and isnt answering", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "conscious": false}}}
+{"utterance": "she collapsed and isnt breathing", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "breathing": false}}}
+{"utterance": "he fell and hit his head hes unconscious but breathing", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "injury": "head", "conscious": false, "breathing": true}}}
+{"utterance": "a rock hit my friend and his leg is badly broken", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "injury", "casualties": 1, "injury": "leg"}}}
+{"utterance": "were lost in the fog near the theodul pass", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "lost"}}}
+{"utterance": "point the camera at this snow bridge and tell me what you see", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "whats the avalanche danger above schwarzsee today", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "Schwarzsee"}}}
+{"utterance": "is the avalanche risk high where we are", "call": {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}}
+{"utterance": "we go on the glacier now how far apart we should walk on the rope because of crivast", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "crevasse"}}}
+{"utterance": "the only way over the cravas is a thin bridge of snow will it hold us", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "snow_bridge"}}}
+{"utterance": "theres a long crack along the ridge a few steps back from the edge is the cornish about to break off", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "cornice"}}}
+{"utterance": "a slab just broke away on the slope right next to ours nobody got caught is it still ok to go on", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "avalanche"}}}
+{"utterance": "it didnt freeze last night and im sinking in up to my knees should we still go up", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "wet_snow_glide"}}}
+{"utterance": "uh ibex on the ridge above our road are sending stones down what do we do", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "rockfall"}}}
+{"utterance": "do seracs fall less in the early morning when its still cold", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "icefall_serac"}}}
+{"utterance": "the snow is so hard i cant kick a step in should we put the crampons on now", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "slip_hard_snow_ice"}}}
+{"utterance": "the cloud is coming down fast on the glacier should we keep going or stop and wait", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "whiteout_fog"}}}
+{"utterance": "the clouds are building up into huge dark towers over the hornley hot and its not even noon should we turn back", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "lightning"}}}
+{"utterance": "on the col we have to shout to hear each other over the wind what should we do", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "storm_wind"}}}
+{"utterance": "Tomorrow morning is minus 15 at the start. How much layers I should wear?", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "cold"}}}
+{"utterance": "It's 30 degrees in the valley today. Is it better to start the climb to the hut really early?", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "sun_heat"}}}
+{"utterance": "is it ok to take a shortcut straight down the more rain instead of following the path", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "loose_moraine"}}}
+{"utterance": "theres a big ice cave where the meltwater pours out of the glacier can we walk inside it", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "glacier_stream"}}}
+{"utterance": "Can we still climb down to the Harnley Hot in the dark with our head torches?", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "darkness_bivouac"}}}
+{"utterance": "ok so theres a herd of cows with calves right on the path and the mothers look a bit angry how do we get past", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "other"}}}
+{"utterance": "quick my nose is bleeding in this dry air how do i stop it", "call": {"name": "get_first_aid", "arguments": {"condition": "bleeding"}}}
+{"utterance": "How can you tell if a bone is broken or just bruised?", "call": {"name": "get_first_aid", "arguments": {"condition": "fracture"}}}
+{"utterance": "how do i tape up a sprained ankle", "call": {"name": "get_first_aid", "arguments": {"condition": "sprain"}}}
+{"utterance": "i whacked my head on the low beam at the hornley hot and now there's a lump", "call": {"name": "get_first_aid", "arguments": {"condition": "head_injury"}}}
+{"utterance": "how do i use a sleeping bag to warm up someone who is hypothermic", "call": {"name": "get_first_aid", "arguments": {"condition": "hypothermia"}}}
+{"utterance": "should i rub my frozen fingers or put them in warm water", "call": {"name": "get_first_aid", "arguments": {"condition": "frostbite"}}}
+{"utterance": "ok so i slept badly at the hut and woke up with a dull headache and no appetite is that the altitude", "call": {"name": "get_first_aid", "arguments": {"condition": "altitude_sickness"}}}
+{"utterance": "i am too much tired every step is hard what i should do now", "call": {"name": "get_first_aid", "arguments": {"condition": "exhaustion"}}}
+{"utterance": "since we did the bright horn yesterday my eyelids are puffy and light hurts my eyes", "call": {"name": "get_first_aid", "arguments": {"condition": "snow_blindness"}}}
+{"utterance": "The back of my neck is red and stinging from the sun. What can I put on it?", "call": {"name": "get_first_aid", "arguments": {"condition": "sunburn"}}}
+{"utterance": "um my pee is really dark and ive got a bit of a headache am i dehydrated", "call": {"name": "get_first_aid", "arguments": {"condition": "dehydration"}}}
+{"utterance": "im overheating on this climb sweating buckets and feeling a bit woozy", "call": {"name": "get_first_aid", "arguments": {"condition": "heat_illness"}}}
+{"utterance": "should i pop the blister on my little toe or leave it", "call": {"name": "get_first_aid", "arguments": {"condition": "blisters"}}}
+{"utterance": "splashed boiling water from the pot on my wrist what do i do", "call": {"name": "get_first_aid", "arguments": {"condition": "burns"}}}
+{"utterance": "how long can someone hang in a harness before it gets dangerous", "call": {"name": "get_first_aid", "arguments": {"condition": "suspension_trauma"}}}
+{"utterance": "is a person still electric after a lightning strike or can i touch them", "call": {"name": "get_first_aid", "arguments": {"condition": "lightning_injury"}}}
+{"utterance": "once you uncover the face of an avalanche victim what do you check first", "call": {"name": "get_first_aid", "arguments": {"condition": "avalanche_victim"}}}
+{"utterance": "in the recovery position which arm goes up and which knee do you bend", "call": {"name": "get_first_aid", "arguments": {"condition": "unresponsive_breathing"}}}
+{"utterance": "How many rescue breaths do I give after the 30 pushes?", "call": {"name": "get_first_aid", "arguments": {"condition": "cpr"}}}
+{"utterance": "uh how many glucose tablets should i take if my sugar goes low", "call": {"name": "get_first_aid", "arguments": {"condition": "low_blood_sugar"}}}
+{"utterance": "ate some trail mix and now theres an itchy rash all over my arms", "call": {"name": "get_first_aid", "arguments": {"condition": "allergic_reaction"}}}
+{"utterance": "can you move someone with a possible neck injury or should you wait", "call": {"name": "get_first_aid", "arguments": {"condition": "spine_injury"}}}
+{"utterance": "Should someone with chest pain take an aspirin?", "call": {"name": "get_first_aid", "arguments": {"condition": "chest_pain"}}}
+{"utterance": "uh i only brought one crampon the other one is still at the apartment in zermatt", "call": {"name": "get_gear_fix", "arguments": {"item": "crampon", "problem": "lost"}}}
+{"utterance": "I just broke the pick on my ice axe.", "call": {"name": "get_gear_fix", "arguments": {"item": "ice_axe", "problem": "broken"}}}
+{"utterance": "um my pole keeps sliding shorter every time i lean on it coming down to schwarz see", "call": {"name": "get_gear_fix", "arguments": {"item": "trekking_pole", "problem": "loose"}}}
+{"utterance": "the belay loop on my harness is getting really fuzzy and worn", "call": {"name": "get_gear_fix", "arguments": {"item": "harness", "problem": "damaged"}}}
+{"utterance": "Our 30 meter rope got soaked and now it's frozen stiff.", "call": {"name": "get_gear_fix", "arguments": {"item": "rope", "problem": "wet_or_frozen"}}}
+{"utterance": "the groove on my ATC is worn really sharp", "call": {"name": "get_gear_fix", "arguments": {"item": "belay_device", "problem": "damaged"}}}
+{"utterance": "my prussik loop is a solid block of ice", "call": {"name": "get_gear_fix", "arguments": {"item": "prusik_cord", "problem": "wet_or_frozen"}}}
+{"utterance": "dropped my only long sling while i was racking up", "call": {"name": "get_gear_fix", "arguments": {"item": "sling", "problem": "lost"}}}
+{"utterance": "my boots froze rock hard overnight and i cant get my feet in", "call": {"name": "get_gear_fix", "arguments": {"item": "boot", "problem": "wet_or_frozen"}}}
+{"utterance": "my glove have a big hole in the hand", "call": {"name": "get_gear_fix", "arguments": {"item": "gloves", "problem": "damaged"}}}
+{"utterance": "on the way up the bright horn my goggles fogged up and now theyre frozen on the inside", "call": {"name": "get_gear_fix", "arguments": {"item": "eyewear", "problem": "wet_or_frozen"}}}
+{"utterance": "my head torch slides down over my eyes all the time", "call": {"name": "get_gear_fix", "arguments": {"item": "headlamp", "problem": "loose"}}}
+{"utterance": "so i put my pack down for a second to grab a snack and it rolled off down the more rain and now i cant find it", "call": {"name": "get_gear_fix", "arguments": {"item": "backpack", "problem": "lost"}}}
+{"utterance": "the wind tore our tent fly last night", "call": {"name": "get_gear_fix", "arguments": {"item": "tent", "problem": "damaged"}}}
+{"utterance": "ok so our stove pump doesnt build any pressure", "call": {"name": "get_gear_fix", "arguments": {"item": "stove", "problem": "not_working"}}}
+{"utterance": "my skins are icing up and getting heavy with snow", "call": {"name": "get_gear_fix", "arguments": {"item": "skins", "problem": "wet_or_frozen"}}}
+{"utterance": "Hey Summit, can you help me with my binding?", "call": {"name": "get_gear_fix", "arguments": {"item": "ski_binding"}}}
+{"utterance": "i ripped my pants open on my crampons", "call": {"name": "get_gear_fix", "arguments": {"item": "jacket_clothing", "problem": "damaged"}}}
+{"utterance": "our tarp blew off the ridge above the hornley hot", "call": {"name": "get_gear_fix", "arguments": {"item": "shelter", "problem": "lost"}}}
+{"utterance": "my water bottle slipped out of my hand and went down a crivast", "call": {"name": "get_gear_fix", "arguments": {"item": "water", "problem": "lost"}}}
+{"utterance": "my phone wont charge anymore no matter what cable i use", "call": {"name": "get_gear_fix", "arguments": {"item": "phone", "problem": "not_working"}}}
+{"utterance": "helmet buckle broke", "call": {"name": "get_gear_fix", "arguments": {"item": "helmet", "problem": "broken"}}}
+{"utterance": "The handle of my avalanche shovel snapped.", "call": {"name": "get_gear_fix", "arguments": {"item": "avalanche_gear", "problem": "broken"}}}
+{"utterance": "is there a gear fix for snowshoes", "call": {"name": "get_gear_fix", "arguments": {"item": "other"}}}
+{"utterance": "help help my mate fell on the scramble his leg is bent the wrong way and he cant move", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "fall", "casualties": 1, "injury": "leg"}}}
+{"utterance": "jammed my finger in a crack on the climb its sore and a bit swollen but i can still bend it", "call": {"name": "get_first_aid", "arguments": {"condition": "sprain"}}}
+{"utterance": "hold on im pointing the phone at the sir racks above the track what do you make of them", "call": {"name": "analyze_camera", "arguments": {}}}
+{"utterance": "hey summit how do i spot wind loaded slopes before we ski into them", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "avalanche"}}}
+{"utterance": "the cloud just came down on us and i can only see the next marker pole hows the best way to not lose the path", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "whiteout_fog"}}}
+{"utterance": "we climbed into a dead end above the icefall and cant get back down send a helicopter", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "stuck"}}}
+{"utterance": "A lightning bolt knocked my friend down. He's awake, but his arm is all burned.", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "injury", "casualties": 1, "injury": "arm", "conscious": true}}}
+{"utterance": "there is thunderstorm coming over the valley we must crouch down or keep walking", "call": {"name": "get_hazard_advice", "arguments": {"hazard": "lightning"}}}
+{"utterance": "slab let go and buried one of us we cant see him anywhere", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "avalanche", "casualties": 1, "injury": "buried"}}}
+{"utterance": "ok so take the map over to rotten boden", "call": {"name": "fly_to", "arguments": {"place": "Rotenboden"}}}
+{"utterance": "get rid of the steepness colours", "call": {"name": "set_layer", "arguments": {"layer": "slope", "visible": false}}}
+{"utterance": "can you put the ski touring tracks on the map", "call": {"name": "set_layer", "arguments": {"layer": "routes", "visible": true}}}
+{"utterance": "lose the topo map for now", "call": {"name": "set_layer", "arguments": {"layer": "topo", "visible": false}}}
+{"utterance": "show the map from directly overhead like a drone", "call": {"name": "set_view", "arguments": {"mode": "top_down"}}}
+{"utterance": "please lock the map on me while i am skiing down", "call": {"name": "set_view", "arguments": {"mode": "follow_me"}}}
+{"utterance": "What's the difficulty of the Hunley ridge?", "call": {"name": "show_route", "arguments": {"route": "Hörnli ridge"}}}
+{"utterance": "is the monte rosa hut trail too much for a beginner", "call": {"name": "show_route", "arguments": {"route": "Monte Rosa hut trail"}}}
+{"utterance": "Is the Harnley Hot above 3,000 meters?", "call": {"name": "get_terrain_info", "arguments": {"place": "Hörnli hut"}}}
+{"utterance": "how do i help someone who is choking", "call": {"name": "get_first_aid", "arguments": {"condition": "choking"}}}
+{"utterance": "what do you do when somebody chokes on their food", "call": {"name": "get_first_aid", "arguments": {"condition": "choking"}}}
+{"utterance": "Where do I hit on the back if someone is choking?", "call": {"name": "get_first_aid", "arguments": {"condition": "choking"}}}
+{"utterance": "what are the signs of carbon monoxide poisoning", "call": {"name": "get_first_aid", "arguments": {"condition": "carbon_monoxide"}}}
+{"utterance": "can the stove in the snow hole make us sick", "call": {"name": "get_first_aid", "arguments": {"condition": "carbon_monoxide"}}}
+{"utterance": "i've had a pounding headache since we cooked in the tent", "call": {"name": "get_first_aid", "arguments": {"condition": "carbon_monoxide"}}}
+{"utterance": "what are the warning signs of a stroke", "call": {"name": "get_first_aid", "arguments": {"condition": "stroke"}}}
+{"utterance": "how do you do the fast test for a stroke", "call": {"name": "get_first_aid", "arguments": {"condition": "stroke"}}}
+{"utterance": "what do i do if someone has a seizure", "call": {"name": "get_first_aid", "arguments": {"condition": "seizure"}}}
+{"utterance": "my friend has epilepsy what should i do if he has a fit up here", "call": {"name": "get_first_aid", "arguments": {"condition": "seizure"}}}
+{"utterance": "should you put something in their mouth during a fit", "call": {"name": "get_first_aid", "arguments": {"condition": "seizure"}}}
+{"utterance": "how do i help someone having an asthma attack", "call": {"name": "get_first_aid", "arguments": {"condition": "breathing_difficulty"}}}
+{"utterance": "my chest is tight from my asthma in this cold air", "call": {"name": "get_first_aid", "arguments": {"condition": "breathing_difficulty"}}}
+{"utterance": "I forgot my inhaler and I'm a bit wheezy.", "call": {"name": "get_first_aid", "arguments": {"condition": "breathing_difficulty"}}}
+{"utterance": "help my friend is choking on food", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
+{"utterance": "she's having a fit and it won't stop", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
+{"utterance": "my dad's face is drooping and he can't lift his arm", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
+{"utterance": "carbon monoxide in the hut two people are drowsy and confused", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 2, "injury": "other"}}}
+{"utterance": "my partner's asthma is really bad and the inhaler isn't working", "call": {"name": "create_emergency_report", "arguments": {"incident_type": "illness", "casualties": 1, "injury": "other"}}}
+{"utterance": "which crampons should i buy for the breithorn", "call": null}
+{"utterance": "how do i tie a clove hitch", "call": null}
+{"utterance": "what should i pack for a glacier tour", "call": null}
+{"utterance": "is the gornergrat train running today", "call": null}

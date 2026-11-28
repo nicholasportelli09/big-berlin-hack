@@ -1,0 +1,16 @@
+{"utterance": "fly to the matterhorn and show the avalanche danger on the map", "calls": [{"name": "fly_to", "arguments": {"place": "Matterhorn"}}, {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": true}}]}
+{"utterance": "take me to the monte rosa hut and how steep is it there", "calls": [{"name": "fly_to", "arguments": {"place": "Monte Rosa hut"}}, {"name": "get_terrain_info", "arguments": {"place": "Monte Rosa hut"}}]}
+{"utterance": "satellite off topo on", "calls": [{"name": "set_layer", "arguments": {"layer": "satellite", "visible": false}}, {"name": "set_layer", "arguments": {"layer": "topo", "visible": true}}]}
+{"utterance": "show the hornli ridge and zoom in", "calls": [{"name": "show_route", "arguments": {"route": "Hörnli ridge"}}, {"name": "set_view", "arguments": {"mode": "zoom_in"}}]}
+{"utterance": "whats the avalanche risk at the breithorn and fly me there", "calls": [{"name": "get_avalanche_forecast", "arguments": {"place": "Breithorn"}}, {"name": "fly_to", "arguments": {"place": "Breithorn"}}]}
+{"utterance": "um go to rotenboden and switch the slopes on", "calls": [{"name": "fly_to", "arguments": {"place": "Rotenboden"}}, {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}]}
+{"utterance": "follow me and show the routes", "calls": [{"name": "set_view", "arguments": {"mode": "follow_me"}}, {"name": "set_layer", "arguments": {"layer": "routes", "visible": true}}]}
+{"utterance": "fly to trockener steg then overview", "calls": [{"name": "fly_to", "arguments": {"place": "Trockener Steg"}}, {"name": "set_view", "arguments": {"mode": "overview"}}]}
+{"utterance": "how steep is this slope and whats the avalanche danger here", "calls": [{"name": "get_terrain_info", "arguments": {"place": "my_position"}}, {"name": "get_avalanche_forecast", "arguments": {"place": "my_position"}}]}
+{"utterance": "show the gornergrat to riffelsee route from above", "calls": [{"name": "show_route", "arguments": {"route": "Gornergrat to Riffelsee"}}, {"name": "set_view", "arguments": {"mode": "top_down"}}]}
+{"utterance": "turn on the hiking routes and turn off the avalanche layer", "calls": [{"name": "set_layer", "arguments": {"layer": "routes", "visible": true}}, {"name": "set_layer", "arguments": {"layer": "avalanche", "visible": false}}]}
+{"utterance": "go to zermat and whats the avalanche bulletin there", "calls": [{"name": "fly_to", "arguments": {"place": "Zermatt"}}, {"name": "get_avalanche_forecast", "arguments": {"place": "Zermatt"}}]}
+{"utterance": "fly to the rothorn and first person", "calls": [{"name": "fly_to", "arguments": {"place": "Rothorn"}}, {"name": "set_view", "arguments": {"mode": "first_person"}}]}
+{"utterance": "show the slope map and the topo map", "calls": [{"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}, {"name": "set_layer", "arguments": {"layer": "topo", "visible": true}}]}
+{"utterance": "riffelberg please and zoom out", "calls": [{"name": "fly_to", "arguments": {"place": "Riffelberg"}}, {"name": "set_view", "arguments": {"mode": "zoom_out"}}]}
+{"utterance": "show me the breithorn normal route and how steep is the breithorn", "calls": [{"name": "show_route", "arguments": {"route": "Breithorn normal route"}}, {"name": "get_terrain_info", "arguments": {"place": "Breithorn"}}]}
