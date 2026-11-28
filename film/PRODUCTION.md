@@ -5,6 +5,19 @@ Worktree: `/Users/aristeguillochet/orca/workspaces/big-berlin-hack/launch-film`.
 **Finished film due Sun 29 Nov 12:00 Berlin.** Always keep a shippable cut; a rendered shot replaces its still
 only after the lead approves it.
 
+## 000. SCHEDULE after the outage (resume 21:55) — freezes so the cloud renders get final assets
+
+| Time | What |
+| --- | --- |
+| ~23:00 | first 3D previews (done 22:00) · shot 11 / 02 / 03 / 04 playblasts (done) |
+| 00:30 | **gear freeze** (boots, crampons, pack, pennant): after this only bug fixes |
+| 01:00 | **glacier freeze** (glacier.blend); shot 14 blocking |
+| 01:30 | **Rust look freeze** (rust.blend: face, fur, suit, gear swapped in) and **crest freeze** (crest.blend) |
+| 02:00 | full 3D blocking cut of all 14 shots (every shot has renders/blocking/shot-XX) |
+| 02:00–04:30 | refine + package (re-run shot scripts so they pick up the frozen assets); hero shots first |
+| from ~03:00 | cloud renders in order 08, 10, 11, 13–14, 01, 12, 09, 07, 06, 02, 05, 03–04 |
+| 10:30 | final cut + sound · 12:00 delivery |
+
 ## 00. CHANGE 19:20 (Wiktor): the film is REAL 3D ANIMATION in all 14 shots
 
 - No animated stills in the final film. Every shot = the 3D goat moving in the 3D world, a 3D phone with the real
