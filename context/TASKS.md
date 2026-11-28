@@ -25,7 +25,7 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Gradium API key into `.env.local` | ios | | todo | |
 | Upload `model/distil` + teacher eval + first training run (2B and 0.8B) | model | | todo | first thing Saturday |
 | Import first trained model, `model/eval_local.py` vs base | model | | todo | Saturday evening; commands in SETUP.md |
-| `routes.geojson` for the 4 enum routes | data | | todo | trace from `trails.png` / swisstopo |
+| `routes.geojson` for the 4 enum routes | data | Claude (cloud, for Wiktor) | review | branch `lane/routes`: OpenStreetMap lines from `lane/prep` plus sourced grade, time, gear and dangers; see `data/routes/README.md` |
 | Terrain page: grid + texture + overlays + `window.summit.apply(cmd)` | terrain | | todo | reference render: `~/summit-assets/web/render-test/` |
 | iOS shell: WKWebView via WKURLSchemeHandler, bridge | ios | | todo | see CONTRACT section 2 |
 | iOS: push-to-talk -> WhisperKit -> llama.cpp -> tool call -> webview / Phonon | ios | | todo | |
