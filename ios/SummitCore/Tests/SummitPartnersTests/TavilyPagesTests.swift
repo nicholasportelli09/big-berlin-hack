@@ -325,13 +325,20 @@ enum Pages {
         #expect(await auto.refreshIfDue(connectivity: FixedConnectivity(online: true)) == .updated)
     }
 
-    @Test func steadySignalStillRetriesAndAStoppedNetworkCanStartAgain() async throws {
+    /// Waits for a condition instead of a fixed time: a loaded Mac must not fail the test.
+    func until(_ condition: () async -> Bool) async throws {
+        for _ in 0..<3000 where await !condition() { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(await condition())
+    }
+
+    @Test(.timeLimit(.minutes(2))) func steadySignalStillRetriesAndAStoppedNetworkCanStartAgain() async throws {
         let calls = Calls()
         let network = NetworkConnectivity()
         network.receive(online: true)
         let auto = BriefingAutoRefresh(stored: { nil }, refresh: { await calls.add(); throw PartnerError.failed("x") },
                                        now: { Date() })
         await auto.start(network: network, every: .milliseconds(20))
+        try await until { await calls.n >= 1 }
         try await Task.sleep(for: .milliseconds(150))
         #expect(await calls.n == 1)  // checked often, sent once: the half hour between tries holds
         network.stop()
@@ -340,7 +347,7 @@ enum Pages {
         let later = BriefingAutoRefresh(stored: { nil }, refresh: { await second.add(); throw PartnerError.failed("x") })
         network.receive(online: true)
         await later.start(network: network, every: .milliseconds(20))
-        try await Task.sleep(for: .milliseconds(100))
+        try await until { await second.n >= 1 }
         #expect(await second.n == 1)
         await later.stop()
         await auto.stop()
