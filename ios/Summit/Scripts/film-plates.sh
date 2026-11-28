@@ -48,7 +48,7 @@ rm -f "$out"/*.request
 watcher=$!
 trap 'kill $watcher 2>/dev/null || true; xcrun simctl status_bar "$udid" clear' EXIT INT TERM
 
-log="$out/film-plates.log"
+mkdir -p "$app/out"; log="$app/out/film-plates.log"
 status=0
 cd "$app"
 TEST_RUNNER_SUMMIT_SCREENSHOT_DIR="$out" TEST_RUNNER_SUMMIT_FILM_PHOTO="$photo" TEST_RUNNER_SUMMIT_FILM_TAPS=1 \
