@@ -17,3 +17,4 @@ wrong, ask a human.
 | 2026-11-27 | Claude (prep) | Speech recognition: WhisperKit `openai_whisper-base` (Core ML), tested offline. whisper.cpp not set up | WhisperKit worked end to end on the Mac; Core ML runs on the Neural Engine |
 | 2026-11-27 | Claude (prep) | The test set (`model/seed/test.jsonl`, 50 rows) is hand-written and frozen; never train on it | It is the "beats the base model" proof |
 | 2026-11-27 | Claude (prep) | Web view loads `heightmap_u16.bin`, not the 16-bit PNG | Browsers decode PNG to 8 bit (~12 m terraces) |
+| 2026-11-28 | Wiktor + Claude (model) | The first distil upload uses `main`'s 8 tools and `model/distil/` (100 train / 50 test); `lane/content`'s lookup tools (`get_hazard_advice`, `get_first_aid`, `get_gear_fix`) stay out of the model for now | Training starts now on a measured baseline and the frozen test set; adding tools after the teacher check means a restart |
