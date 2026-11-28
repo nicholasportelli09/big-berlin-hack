@@ -1,5 +1,5 @@
 {
- "_comment": "Which engine runs and which files each model role needs. Paths are relative to the models directory. Adapters have no source: Aristé's trained files are imported (ModelStore.importArtifact). A missing adapter = the plain base model runs. Override the engine with SUMMIT_ENGINE=llama.cpp|mlx.",
+ "_comment": "Which engine runs and which files each model role needs. Paths are relative to the models directory. Adapters have no source: Aristé's trained files are imported (ModelStore.importArtifact). A missing adapter = the plain base model runs. Override the engine with SUMMIT_ENGINE=llama.cpp|mlx. Voice models (WhisperKit, Phonon) are shared by both engines and imported from ~/summit-assets/ios (whisperkit/, Models/): summit-models import whisper-base-coreml|phonon-31m-en <folder>.",
  "engine": "llama.cpp",
  "engines": {
   "llama.cpp": {
@@ -49,6 +49,10 @@
     "model": "qwen3.5-0.8b-mlx-4bit"
    }
   }
+ },
+ "voice": {
+  "speech_to_text": "whisper-base-coreml",
+  "text_to_speech": "phonon-31m-en"
  },
  "artifacts": {
   "qwen3.5-2b-gguf-q4km": {
@@ -263,6 +267,16 @@
    "engine": "mlx",
    "kind": "adapter",
    "path": "mlx/adapters/vision",
+   "source": null
+  },
+  "whisper-base-coreml": {
+   "kind": "speech_to_text",
+   "path": "voice/whisperkit",
+   "source": null
+  },
+  "phonon-31m-en": {
+   "kind": "text_to_speech",
+   "path": "voice/phonon-31m-en",
    "source": null
   }
  }

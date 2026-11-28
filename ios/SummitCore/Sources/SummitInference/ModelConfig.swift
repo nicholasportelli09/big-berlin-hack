@@ -6,7 +6,18 @@ import SummitContract
 public struct ModelConfig: Codable, Sendable, Equatable {
     public var engine: EngineKind
     public var engines: [String: EngineModels]
+    /// Speech models, shared by both engines (they run on Core ML, not on llama.cpp or MLX).
+    public var voice: VoiceModels?
     public var artifacts: [String: Artifact]
+
+    public struct VoiceModels: Codable, Sendable, Equatable {
+        /// Artifact id of the speech-recognition model folder (WhisperKit).
+        public var speechToText: String?
+        /// Artifact id of the offline voice folder (Gradium Phonon).
+        public var textToSpeech: String?
+
+        enum CodingKeys: String, CodingKey { case speechToText = "speech_to_text", textToSpeech = "text_to_speech" }
+    }
 
     public struct EngineModels: Codable, Sendable, Equatable {
         /// The shared base model every text role runs on.
@@ -31,8 +42,12 @@ public struct ModelConfig: Codable, Sendable, Equatable {
     }
 
     public struct Artifact: Codable, Sendable, Equatable {
-        public enum Kind: String, Codable, Sendable { case model, adapter, projector }
-        public var engine: EngineKind
+        public enum Kind: String, Codable, Sendable {
+            case model, adapter, projector
+            case speechToText = "speech_to_text", textToSpeech = "text_to_speech"
+        }
+        /// nil for voice models, which both engines share.
+        public var engine: EngineKind?
         public var kind: Kind
         /// Relative to the models directory. A file (GGUF) or a directory (MLX model or adapter).
         public var path: String
@@ -55,9 +70,13 @@ public struct ModelConfig: Codable, Sendable, Equatable {
         public var sha256: String?
     }
 
-    public init(engine: EngineKind, engines: [String: EngineModels], artifacts: [String: Artifact]) {
-        self.engine = engine; self.engines = engines; self.artifacts = artifacts
+    public init(engine: EngineKind, engines: [String: EngineModels], voice: VoiceModels? = nil,
+                artifacts: [String: Artifact]) {
+        self.engine = engine; self.engines = engines; self.voice = voice; self.artifacts = artifacts
     }
+
+    /// The voice artifacts in use (both engines need them to run offline).
+    public var voiceArtifactIDs: [String] { [voice?.speechToText, voice?.textToSpeech].compactMap { $0 } }
 
     public static func load(from url: URL) throws -> ModelConfig {
         try JSONDecoder().decode(ModelConfig.self, from: Data(contentsOf: url))
@@ -86,12 +105,25 @@ public struct ModelConfig: Codable, Sendable, Equatable {
         for role in ModelRole.allCases {
             if let r = m.roles[role.rawValue] { ids += [r.model, r.adapter].compactMap { $0 } }
         }
+        ids += voiceArtifactIDs
         var seen = Set<String>()
         return ids.filter { seen.insert($0).inserted }
     }
 
     /// Checks every reference points at an artifact of the right engine and kind.
     public func validate() throws {
+        if let stt = voice?.speechToText {
+            let a = try artifact(stt)
+            guard a.engine == nil, a.kind == .speechToText else {
+                throw ConfigError.wrongArtifact(id: stt, expected: "speech_to_text (no engine)")
+            }
+        }
+        if let tts = voice?.textToSpeech {
+            let a = try artifact(tts)
+            guard a.engine == nil, a.kind == .textToSpeech else {
+                throw ConfigError.wrongArtifact(id: tts, expected: "text_to_speech (no engine)")
+            }
+        }
         for (name, models) in engines {
             guard let engine = EngineKind(rawValue: name) else { throw ConfigError.noEngineEntry(name) }
             func check(_ id: String, _ kind: Artifact.Kind) throws {

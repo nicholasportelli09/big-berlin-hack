@@ -59,15 +59,24 @@ public struct ModelStore: Sendable {
     /// A hand-imported artifact is complete when its format's key files are there.
     static func looksComplete(_ root: URL, artifact: ModelConfig.Artifact) -> Bool {
         let fm = FileManager.default
+        func has(_ relative: String) -> Bool { fm.fileExists(atPath: root.appending(path: relative).path) }
+        func hasSafetensors() -> Bool {
+            ((try? fm.contentsOfDirectory(atPath: root.path)) ?? []).contains { $0.hasSuffix(".safetensors") }
+        }
         switch (artifact.engine, artifact.kind) {
+        case (_, .speechToText):
+            // WhisperKit: the Core ML model folder and its tokenizer, side by side.
+            return has("openai_whisper-base/AudioEncoder.mlmodelc")
+                && has("tokenizers/models/openai/whisper-base/tokenizer.json")
+        case (_, .textToSpeech):
+            // Phonon: an exported Core ML bundle with its manifest.
+            return has("bundle.json")
         case (.llamaCpp, _):
             return (try? GGUF.isGGUF(root)) == true
         case (.mlx, .adapter):
-            return fm.fileExists(atPath: root.appending(path: "adapter_config.json").path)
-                && ((try? fm.contentsOfDirectory(atPath: root.path)) ?? []).contains { $0.hasSuffix(".safetensors") }
-        case (.mlx, _):
-            return fm.fileExists(atPath: root.appending(path: "config.json").path)
-                && ((try? fm.contentsOfDirectory(atPath: root.path)) ?? []).contains { $0.hasSuffix(".safetensors") }
+            return has("adapter_config.json") && hasSafetensors()
+        case (.mlx, _), (nil, _):
+            return has("config.json") && hasSafetensors()
         }
     }
 
@@ -119,9 +128,11 @@ public struct ModelStore: Sendable {
 
     static func expectedFormat(_ a: ModelConfig.Artifact) -> String {
         switch (a.engine, a.kind) {
+        case (_, .speechToText): return "a folder with openai_whisper-base/ and tokenizers/ (WhisperKit)"
+        case (_, .textToSpeech): return "an exported Phonon Core ML folder with bundle.json"
         case (.llamaCpp, _): return "a .gguf file"
         case (.mlx, .adapter): return "a folder with adapter_config.json and .safetensors"
-        case (.mlx, _): return "a folder with config.json and .safetensors"
+        case (.mlx, _), (nil, _): return "a folder with config.json and .safetensors"
         }
     }
 }

@@ -19,6 +19,9 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ml-explore/mlx-swift-lm", exact: "3.33.0"),
         .package(url: "https://github.com/huggingface/swift-transformers", .upToNextMinor(from: "1.3.0")),
+        // Voice: the same versions as ~/summit-assets/ios/spm-prefetch.
+        .package(url: "https://github.com/argmaxinc/argmax-oss-swift", exact: "1.1.1"),
+        .package(url: "https://github.com/gradium-ai/xn-ptts.git", exact: "0.7.1"),
     ],
     targets: [
         // Shared types: tool calls, the tool schema (shared/tools.json), specialists, app actions, data paths.
@@ -45,8 +48,16 @@ let package = Package(
             ]
         ),
         .executableTarget(name: "summit-models", dependencies: ["SummitInference"]),
-        // Speech in (WhisperKit / Kroko) and speech out (Gradium Phonon offline, Gradium API online).
+        // Voice interfaces: speech in, speech out, online-with-offline fallback, resampling.
         .target(name: "SummitVoice", dependencies: ["SummitContract"]),
+        // Speech in, offline: WhisperKit (Core ML, openai_whisper-base).
+        .target(name: "SummitWhisper", dependencies: [
+            "SummitVoice", .product(name: "WhisperKit", package: "argmax-oss-swift"),
+        ]),
+        // Speech out, offline: Gradium Phonon (Core ML on the Neural Engine).
+        .target(name: "SummitPhonon", dependencies: ["SummitVoice", .product(name: "ptts", package: "xn-ptts")]),
+        // Speech out, online: Gradium API over a WebSocket (no extra dependency).
+        .target(name: "SummitGradium", dependencies: ["SummitVoice"]),
         // Local tools the models call: map, GPS, terrain, SLF bulletin, knowledge packs, emergency report.
         .target(name: "SummitTools", dependencies: ["SummitContract"]),
         // Photo -> description interface and the vision interpreter's input.
@@ -57,7 +68,8 @@ let package = Package(
         .target(
             name: "SummitCore",
             dependencies: ["SummitContract", "SummitInference", "SummitLlama", "SummitMLX", "SummitVoice",
-                           "SummitTools", "SummitVision", "SummitPartners"]
+                           "SummitWhisper", "SummitPhonon", "SummitGradium", "SummitTools", "SummitVision",
+                           "SummitPartners"]
         ),
         .testTarget(
             name: "SummitCoreTests",
@@ -68,6 +80,10 @@ let package = Package(
         // the model files are not on the machine (SUMMIT_MODELS_DIR, default ~/summit-assets/models/summit).
         .testTarget(name: "SummitLlamaTests", dependencies: ["SummitLlama", "SummitInference", "SummitContract"]),
         .testTarget(name: "SummitMLXTests", dependencies: ["SummitMLX", "SummitInference", "SummitContract"]),
+        // Voice: Phonon -> WhisperKit round trip, fallback, Gradium live (only with GRADIUM_API_KEY set).
+        .testTarget(name: "SummitVoiceTests", dependencies: [
+            "SummitVoice", "SummitWhisper", "SummitPhonon", "SummitGradium", "SummitInference", "SummitContract",
+        ]),
         // Engine selection through configuration (builds both engines).
         .testTarget(name: "SummitEngineTests", dependencies: ["SummitCore"]),
     ]

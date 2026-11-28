@@ -45,7 +45,15 @@ func tempStore(engine: EngineKind, present: [String]) throws -> ModelStore {
     for id in present {
         let a = try modelConfig.artifact(id)
         let url = dir.appending(path: a.path)
-        if a.engine == .llamaCpp {
+        if a.kind == .speechToText || a.kind == .textToSpeech {
+            for file in a.kind == .speechToText
+                ? ["openai_whisper-base/AudioEncoder.mlmodelc", "tokenizers/models/openai/whisper-base/tokenizer.json"]
+                : ["bundle.json"] {
+                let f = url.appending(path: file)
+                try FileManager.default.createDirectory(at: f.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try Data("{}".utf8).write(to: f)
+            }
+        } else if a.engine == .llamaCpp {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data("GGUF....".utf8).write(to: url)
         } else {
@@ -79,7 +87,11 @@ extension ModelConfig {
         try modelConfig.validate()
         for engine in EngineKind.allCases {
             let ids = try modelConfig.artifactIDs(for: engine)
-            #expect(ids.allSatisfy { (try? modelConfig.artifact($0).engine) == engine })
+            #expect(ids.allSatisfy { id in
+                let a = try? modelConfig.artifact(id)
+                return a?.engine == engine || (a?.engine == nil && modelConfig.voiceArtifactIDs.contains(id))
+            })
+            #expect(ids.contains("whisper-base-coreml") && ids.contains("phonon-31m-en"))
             #expect(try modelConfig.models(for: engine).vision != nil)
         }
     }
@@ -103,7 +115,10 @@ extension ModelConfig {
     }
 
     @Test func offlineReadinessTreatsAdaptersAsOptional() throws {
-        let store = try tempStore(engine: .mlx, present: ["qwen3.5-2b-mlx-4bit", "qwen3.5-0.8b-mlx-4bit"])
+        let partial = try tempStore(engine: .mlx, present: ["qwen3.5-2b-mlx-4bit", "qwen3.5-0.8b-mlx-4bit"])
+        #expect(try partial.offlineReadiness(for: .mlx).missing == ["whisper-base-coreml", "phonon-31m-en"])
+        let store = try tempStore(engine: .mlx, present: ["qwen3.5-2b-mlx-4bit", "qwen3.5-0.8b-mlx-4bit",
+                                                          "whisper-base-coreml", "phonon-31m-en"])
         let r = try store.offlineReadiness(for: .mlx)
         #expect(r.ready)
         #expect(r.adapters.values.allSatisfy { !$0 })
