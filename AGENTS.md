@@ -37,6 +37,10 @@ Agents reach it through the MCP server `hackathon`.
 - Simplest thing that works. No new libraries unless they save real time. Small files, clear names.
 - Commit small and often: `feat: ...`, `fix: ...`, `chore: ...`, `docs: ...`.
 - Secrets only in `.env.local` (gitignored). Add the variable *name* to `.env.example`. Never commit keys.
+- **Model lane: the app runs each specialist with the system prompt in `shared/prompts/<name>.txt`, and it must be
+  the exact `TASK` prompt the model was trained with.** After changing any `TASK` (in `model/specialists/build.py` or
+  `vision/build_vision.py`) or freezing a new one: push `lane/model`, then run `python3 scripts/sync_prompts.py` on
+  `main` and push it (`--check` fails when they differ). A mismatched prompt silently lowers accuracy on the phone.
 
 ## 3. When you finish a chunk (or your human is about to close the session)
 1. Update your row in `context/TASKS.md` (status, branch).

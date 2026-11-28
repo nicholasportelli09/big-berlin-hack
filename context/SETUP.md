@@ -17,7 +17,7 @@ at most 2 minutes, a public GitHub repo and an Aikido screenshot).
 | Fine-tune import path | rehearsed end to end with a dummy LoRA on 0.8B: merge -> GGUF f16 -> Q8_0 -> llama-server -> eval (same score as base, as expected). ~2 min | steps below |
 | Speech in | WhisperKit `openai_whisper-base` (Core ML) + tokenizer stored locally; transcribed a Phonon clip word for word in 2 s on this Mac | `~/summit-assets/ios/whisperkit/` |
 | Speech out | Phonon 31m (English, Apache 2.0): CLI on Mac 6.3 s audio in 0.57 s; iOS Swift package + Core ML model folder ready | `~/summit-assets/ios/` |
-| Gradium online API | Python SDK `gradium` 0.6.5 installed; **no API key yet** | `~/summit-assets/tools/gradium-venv` |
+| Gradium online API | Python SDK `gradium` 0.6.5 installed; key in the main checkout's `.env.local` (28 Nov: 20,000 credits, one TTS call returned 5.5 s of 48 kHz audio in 2.9 s) | `~/summit-assets/tools/gradium-venv` |
 | 3D terrain data | swissALTI3D 2 m -> 10 m grid 1800x1400 (14 x 18 km, Zermatt/Matterhorn, 1460-4476 m), Italian side filled from Copernicus GLO-30; SWISSIMAGE 4000 px; slope, trails, ski-touring overlays | `terrain/public/data/` |
 | Offline 3D render | three.js 0.187.0 renders the grid + texture + slope overlay from local files (screenshots `context/img/`) | reference page `~/summit-assets/web/render-test/` |
 | Avalanche data | SLF bulletin of 27 Nov 16:00 (valid to 28 Nov 16:00): Zermatt **considerable (3)**, wind slab + persistent weak layers; 149 region polygons | `terrain/public/data/slf_*` |
@@ -54,7 +54,7 @@ or copy it from Nicholas by AirDrop / USB.
 3. **iPhone:** iOS 18+ (Phonon needs it), Settings -> Privacy & Security -> Developer Mode on, connect by cable,
    trust the Mac. iPhone 15 Pro or newer for the 2B model.
 4. **Gradium API key:** sign up at https://gradium.ai (free plan: 20k credits/month), put the key in `.env.local`
-   as `GRADIUM_API_KEY` (key starts `gd_`). Test: `~/summit-assets/tools/gradium-venv/bin/python` with the SDK.
+   as `GRADIUM_API_KEY` (keys now start `gsk_`). Done 28 Nov. Test: `~/summit-assets/tools/gradium-venv/bin/python` with the SDK.
 5. **Rive:** files from a free account play a short Rive splash; decide whether we use Rive or plain SwiftUI motion.
 
 ## Saturday morning, in this order

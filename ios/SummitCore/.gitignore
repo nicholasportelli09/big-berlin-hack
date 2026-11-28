@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+models/
+
+# the iPhone app bundle: gigabytes of models and the API keys (secrets.json), built by summit-models bundle
+SummitAssets/
+secrets.json

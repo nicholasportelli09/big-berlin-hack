@@ -4,6 +4,9 @@
 > The settings, languages, two-command sentences, real recordings and seed rows below still apply, split across
 > the specialists by `model/specialists/build.py` on `lane/model`. Where this file says "the model" or "13 tools",
 > read "each specialist" and its own tools.
+> **Update 28 Nov (Nicholas, after talking to distil labs):** we now DO train a distil vision model for crevasse / glacier
+> hazard recognition, as one of 3-4 specialist models. See `context/BRIEF.md` (Models) and `context/DECISIONS.md`.
+> Where this file says otherwise, those win.
 
 The full plan for training Summit's voice-command model with distil labs. **The model lane (Aristé) does all of
 it**: the five upgrades below and the whole training. Wiktor approves every paid job. Paste everything below the
@@ -179,7 +182,7 @@ The rules the model must learn (in `task_description`):
 
 ## 2. Decisions already made (don't reopen)
 
-- Students: Qwen3.5-2B (accuracy, laptop; the demo model, trained first) and Qwen3.5-0.8B (iPhone 15, 6 GB).
+- Students (updated 28 Nov, phone only): every specialist is a LoRA adapter on ONE shared Qwen3.5-2B base that runs on the **iPhone 16 Pro (A18 Pro, 8 GB)**, offline, with the vision image part (mmproj). Qwen3.5-0.8B versions of each specialist are trained too, as the fallback if the 2B stack doesn't fit or is too slow on the phone, and their lift is reported the same way.
 - Teacher and judge: `zai.glm-5.3-low-thinking` (never change the judge).
 - `model/seed/test.jsonl` (50 hand-written rows) is frozen; never train on any test file.
 - Don't train on lane/prep's old upload `b01c48d5…` or `c14bb11a`.
@@ -304,14 +307,27 @@ the budget is spent, or the next training wouldn't finish before Sunday morning.
 
 ## 7. What "done" means
 
-- The student **matches or beats the teacher** (distil's target; never call the teacher's score a limit) and
-  **clearly beats the base model** on the test set, overall and on the team's 50.
-- The tuned 2B and 0.8B GGUFs run offline with llama.cpp, scored with `model/eval_local.py`, rows appended to
-  `model/results.jsonl`.
-- The pitch slide uses **only measured numbers** (`model/results.jsonl`, `distil slm metrics`): base vs teacher vs
-  tuned 2B vs tuned 0.8B (exact match, right tool, emergencies, two-command sentences, German/French, real
-  recordings, per test group, latency, file size), plus one iteration that worked and one that didn't. The vision model is
-  presented as an open-source model, not something we trained.
+Wiktor's two criteria come first (28 Nov):
+
+1. **Lift over the untrained base model** is the headline. For every specialist (router, controller, emergency,
+   knowledge, vision interpreter) and end to end through the router, report base vs fine-tuned on the same
+   held-out test set, with the same quantization and the same runtime (llama.cpp, same GGUF settings).
+   Re-measure the base on the current test sets so the comparison is fair. `distil slm metrics` (base vs tuned
+   on distil's servers) is the first reading; the llama.cpp re-measurement on the Mac and on the phone is the
+   number for the slide. The teacher and cloud-model comparison stays, below the lift.
+2. **It runs on an iPhone 16 Pro (A18 Pro, 8 GB), offline**, proven on the device, not only on the Mac: the
+   whole stack loaded together (base GGUF + adapters + mmproj), file sizes, peak memory, tokens per second, time
+   to first token and end-to-end latency per request, with Wi-Fi off. If the 2B stack doesn't fit or is too slow,
+   say so early and switch to the 0.8B students, with their lift.
+
+Also:
+- Each student **matches or beats its teacher** where it can (distil's target; never call the teacher's score
+  a limit).
+- The pitch slide uses **only measured numbers** (`model/results.jsonl`, `model/specialists/LOG.md`, `distil slm
+  metrics`, the on-device measurements): base vs tuned per specialist and end to end, then the teacher, per test
+  group (team 50, languages, two-command sentences, real recordings), latency and file size on the iPhone, plus
+  one iteration that worked and one that didn't. The vision describer is presented as an open-source model used
+  as is, not something we trained.
 
 ## 8. Bookkeeping (AGENTS.md)
 
