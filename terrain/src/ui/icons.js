@@ -29,10 +29,11 @@ export const icon = {
   eye: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
 };
 
-// Compass rose: tick ring, north needle and N (accent). The HUD rotates it against the camera bearing.
+// Compass rose: a quiet ring of twelve short ticks and a small north mark (accent) on the rim, clear of the letters
+// in the middle. The HUD rotates it against the camera bearing.
 export const compassRose = `<svg viewBox="-30 -30 60 60" aria-hidden="true">
-  <g stroke="rgba(10,10,11,0.4)" stroke-width="1">
-    ${Array.from({ length: 24 }, (_, i) => `<path d="M0 -28v${i % 6 === 0 ? 5 : 2.5}" transform="rotate(${i * 15})"/>`).join('')}
+  <g stroke="rgba(10,10,11,0.28)" stroke-width="1">
+    ${Array.from({ length: 11 }, (_, i) => `<path d="M0 -27.5v${(i + 1) % 3 === 0 ? 4 : 2.2}" transform="rotate(${(i + 1) * 30})"/>`).join('')}
   </g>
-  <path d="M0 -29.5l4.2 7.5h-8.4z" fill="#ff5a1f"/>
+  <path d="M0 -29l3.3 6h-6.6z" fill="#ff5a1f"/>
   </svg>`;
