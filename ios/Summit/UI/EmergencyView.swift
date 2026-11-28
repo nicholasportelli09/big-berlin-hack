@@ -51,6 +51,9 @@ struct EmergencyView: View {
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(Brand.sosLine, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).fill(Brand.sos.opacity(0.06))
+                        .shadow(color: Brand.sos.opacity(0.3), radius: 11))
+                    .hudTicks(Color.white.opacity(0.7), glow: Color(hex: 0xFF786E, opacity: 0.8))
 
                     HStack(spacing: 8) {
                         fact("People hurt", r.casualties.map { String($0) } ?? "Not stated")

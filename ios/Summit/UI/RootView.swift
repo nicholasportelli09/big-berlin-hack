@@ -113,6 +113,7 @@ struct TopBar: View {
             }
             .buttonStyle(.plain)
             .glass(.panel, in: RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous))
+            .hudTicks()
             .accessibilityLabel("Avalanche danger. \(title). \(sub). Open details.")
 
             Button { state.sos() } label: {
@@ -121,7 +122,8 @@ struct TopBar: View {
                     .foregroundStyle(.white)
                     .frame(width: Brand.tap, height: Brand.tap)
                     .background(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).fill(Brand.sos))
-                    .shadow(color: Brand.sos.opacity(0.35), radius: 9, y: 6)
+                    .overlay(RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous).stroke(Color.white.opacity(0.55), lineWidth: 1))
+                    .shadow(color: Brand.sos.opacity(0.45), radius: 10, y: 4)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Emergency")
@@ -280,6 +282,7 @@ struct ReadoutChip: View {
             }
             .buttonStyle(.plain)
             .glass(.panel, in: RoundedRectangle(cornerRadius: Brand.radiusS, style: .continuous))
+            .hudTicks()
             .accessibilityLabel("Point details. Tap to close.")
         }
     }
@@ -361,7 +364,13 @@ struct TalkButton: View {
             .background(Circle().fill(listening ? Brand.orange : Color.clear))
             .glass(.button, in: Circle())
             .overlay(Circle().stroke(Brand.orange, lineWidth: 1.5))
-            .overlay(Circle().stroke(Brand.orange.opacity(0.1), lineWidth: 6).padding(-4))
+            // holo halo: an orange glow behind, a thin ring and a dashed ring around; both turn orange while listening
+            .background(Circle().fill(Brand.orange.opacity(listening ? 0.55 : 0.28)).blur(radius: listening ? 18 : 12).allowsHitTesting(false))
+            .overlay(Circle().stroke(listening ? Brand.orange.opacity(0.8) : Color.white.opacity(0.6), lineWidth: 1)
+                .shadow(color: listening ? Brand.orange.opacity(0.6) : Brand.holoGlow, radius: 5)
+                .padding(-12).allowsHitTesting(false))
+            .overlay(Circle().stroke(listening ? Brand.orange.opacity(0.5) : Color.white.opacity(0.38), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                .padding(-26).allowsHitTesting(false))
             .scaleEffect(pressedAt == nil ? 1 : 0.96)
             .contentShape(Circle())
             .gesture(

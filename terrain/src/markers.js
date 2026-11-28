@@ -33,7 +33,9 @@ function symbol(ctx, kind, cx, cy) {
   ctx.fill();
 }
 
-// Map-style label: symbol on the spot, name with a dark halo, elevation in thin mono type.
+// Map-style label, holo glass: a glowing ring on the ground, a thin leader line up, then the symbol and the name
+// with a dark halo, elevation in thin mono type. The sprite is anchored at the ring, so the tag floats above its spot.
+const LEAD = 44; // leader length in canvas px (2x)
 function placeLabel(p) {
   const big = p.kind === 'peak';
   const nameFont = `500 ${big ? 44 : 36}px ${SANS}`;
@@ -46,7 +48,30 @@ function placeLabel(p) {
   ctx.font = elevFont;
   const wElev = ctx.measureText(elev).width;
   c.width = Math.ceil(44 + Math.max(wName, wElev) + 12);
-  c.height = 104;
+  c.height = 104 + LEAD;
+  const gy = c.height - 14; // ground ring centre
+  // leader + ground ring, white with a cold glow
+  ctx.save();
+  ctx.shadowColor = 'rgba(190, 232, 255, 0.95)';
+  ctx.shadowBlur = 10;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(18, gy, 15, 6, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  const grad = ctx.createLinearGradient(0, 50, 0, gy);
+  grad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+  grad.addColorStop(1, 'rgba(255, 255, 255, 0.35)');
+  ctx.strokeStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(18, 50);
+  ctx.lineTo(18, gy - 6);
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.ellipse(18, gy, 4, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
   symbol(ctx, p.kind, 18, 34);
   ctx.lineJoin = 'round';
   ctx.textBaseline = 'middle';
@@ -61,7 +86,7 @@ function placeLabel(p) {
   ctx.strokeText(elev, 42, 78);
   ctx.fillStyle = '#d5dde4';
   ctx.fillText(elev, 42, 78);
-  return spriteFrom(c, 18, 34);
+  return spriteFrom(c, 18, gy);
 }
 
 // Small filled tag with a pointer: route numbers and hazard marks.
@@ -126,7 +151,7 @@ export class Markers {
       if (!this.geo.inside(x, z)) continue;
       const s = placeLabel(p);
       s.position.set(x, this.geo.heightAt(x, z) + 12, z);
-      s.userData = { place: p, w: s.material.map.image.width / 2 };
+      s.userData = { place: p, w: s.material.map.image.width / 2, up: (s.material.map.image.height - 14 - 34) / 2 };
       this.places.add(s);
     }
     this.places.children.sort((a, b) => (PRIORITY[a.userData.place.kind] ?? 9) - (PRIORITY[b.userData.place.kind] ?? 9) || b.userData.place.elevation_m - a.userData.place.elevation_m);
@@ -144,7 +169,8 @@ export class Markers {
       let show = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
       const x = (v.x * 0.5 + 0.5) * w;
       const y = (-v.y * 0.5 + 0.5) * h;
-      const box = { x0: x - 12 * k, y0: y - 14 * k, x1: x + s.userData.w * 0.7 * k, y1: y + 28 * k };
+      const up = s.userData.up * k; // the name floats above the ground ring on its leader line
+      const box = { x0: x - 12 * k, y0: y - up - 14 * k, x1: x + s.userData.w * 0.7 * k, y1: y - up + 28 * k };
       if (show && hidden) show = !hidden(s.position);
       if (show) show = !kept.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0);
       if (show) kept.push(box);
@@ -265,6 +291,11 @@ export class Markers {
     const dash = main ? {} : { dashed: true, dashSize: 120, gapSize: 45 };
     const w = main ? 4.5 : 3.2; // wide enough for the colour of an alternative to read
     line({ color, linewidth: w, opacity: main ? 0.3 : 0.2, depthTest: false, ...dash }, order - 1); // seen through the terrain
+    // holo glow: soft passes of the route's own colour under the casing, wide and faint to narrow and brighter
+    const glow = main ? 1 : 0.7;
+    line({ color, linewidth: w + 14, opacity: 0.06 * glow }, order - 0.7);
+    line({ color, linewidth: w + 9, opacity: 0.1 * glow }, order - 0.6);
+    line({ color, linewidth: w + 5, opacity: 0.18 * glow }, order - 0.5);
     line({ color: 0x0a0a0b, linewidth: w + 2.5, opacity: main ? 0.9 : 0.75, ...dash }, order); // casing
     line({ color, linewidth: w, opacity: 1, ...dash }, order + 0.5);
     if (label) {

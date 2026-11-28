@@ -490,3 +490,34 @@ body[data-mode="emergency"] #listen, body[data-mode="camera"] #listen { z-index:
 .btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .route .no { border: 1.5px solid rgba(10, 10, 11, 0.8); }
 .known-sw { display: inline-block; width: 22px; height: 6px; border-radius: 3px; margin-right: 8px; vertical-align: middle; border: 1px solid rgba(10, 10, 11, 0.7); }
+
+/* ================= holo glass (design/holographic): foil rim, cold glow, HUD corner ticks, talk halo ================= */
+:root {
+  --holo-rim: linear-gradient(135deg, #fff 0%, rgba(170, 228, 255, 0.95) 28%, rgba(255, 255, 255, 0.55) 52%, rgba(214, 196, 255, 0.9) 78%, #fff 100%);
+  --holo-glow: 0 0 0 0.5px rgba(255, 255, 255, 0.6), 0 0 18px rgba(190, 232, 255, 0.42);
+  --holo-tick: rgba(255, 255, 255, 0.95);
+}
+.panel, #sheet, #legend .row, #compass, #rail > button, #rail .zoom, #dock .side { border-color: transparent; box-shadow: var(--glass-shine), var(--glass-shadow), var(--holo-glow); }
+.panel::before, #sheet::before, #legend .row::before, #rail .zoom::before, #dock .side::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: var(--holo-rim); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+#avy, #legend .row, #rail > button, #rail .zoom, #dock .side { position: relative; }
+/* small corner brackets 5px outside the cards that matter */
+#avy::after, #readout::after, .em-pos::after {
+  content: ""; position: absolute; inset: -5px; pointer-events: none; --t: var(--holo-tick);
+  background:
+    linear-gradient(var(--t), var(--t)) top left / 10px 1px, linear-gradient(var(--t), var(--t)) top left / 1px 10px,
+    linear-gradient(var(--t), var(--t)) top right / 10px 1px, linear-gradient(var(--t), var(--t)) top right / 1px 10px,
+    linear-gradient(var(--t), var(--t)) bottom left / 10px 1px, linear-gradient(var(--t), var(--t)) bottom left / 1px 10px,
+    linear-gradient(var(--t), var(--t)) bottom right / 10px 1px, linear-gradient(var(--t), var(--t)) bottom right / 1px 10px;
+  background-repeat: no-repeat; filter: drop-shadow(0 0 3px rgba(190, 232, 255, 0.9)); }
+.em-pos { position: relative; box-shadow: 0 0 22px rgba(226, 35, 26, 0.18); }
+.em-pos::after { --t: rgba(255, 255, 255, 0.7); filter: drop-shadow(0 0 3px rgba(255, 120, 110, 0.8)); }
+#sos { box-shadow: var(--glass-shadow), 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 16px rgba(226, 35, 26, 0.45); }
+/* talk: orange ring and glow, plus a thin halo ring that turns orange while listening */
+#talk { box-shadow: 0 0 22px rgba(255, 90, 31, 0.45), var(--glass-shine), var(--glass-shadow); outline: 1px solid rgba(255, 255, 255, 0.55); outline-offset: 11px; }
+body[data-voice="listening"] #talk { box-shadow: 0 0 34px rgba(255, 90, 31, 0.75), var(--glass-shadow); outline-color: rgba(255, 140, 90, 0.8); }
+body[data-mode="emergency"] #talk, body[data-mode="camera"] #talk { outline: none; }
+#wave { filter: drop-shadow(0 0 4px rgba(255, 90, 31, 0.8)); }
+@media (prefers-reduced-transparency: reduce) { .panel::before, #sheet::before, #legend .row::before, #rail .zoom::before, #dock .side::before { display: none; } }
+#sheet::before { inset: 0; }

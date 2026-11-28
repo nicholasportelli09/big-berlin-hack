@@ -24,6 +24,15 @@ enum Brand {
     // main: liquid glass / white
     static let snow = Color(hex: 0xF4F6F8)
     static let glassEdge = Color.white.opacity(0.62)
+    // holo glass (design/holographic): foil rim and cold glow on every glass shape
+    static let holoGlow = Color(hex: 0xBEE8FF, opacity: 0.7)
+    static let holoRim = LinearGradient(
+        stops: [.init(color: .white, location: 0),
+                .init(color: Color(hex: 0xAAE4FF, opacity: 0.95), location: 0.28),
+                .init(color: Color.white.opacity(0.55), location: 0.52),
+                .init(color: Color(hex: 0xD6C4FF, opacity: 0.9), location: 0.78),
+                .init(color: .white, location: 1)],
+        startPoint: .topLeading, endPoint: .bottomTrailing)
     // secondary: orange, one accent per screen
     static let orange = Color(hex: 0xFF5A1F)
     static let orangeInk = Color(hex: 0xC2410C) // orange text on white or glass
@@ -92,18 +101,64 @@ enum GlassKind {
 
 extension View {
     /// Liquid glass on iOS 26, a thin material with a white tint and rim before that. Never a dark plate.
-    @ViewBuilder
+    /// Every glass shape also gets the holo rim and its cold glow (design/holographic).
     func glass<S: Shape>(_ kind: GlassKind, in shape: S) -> some View {
+        self.modifier(GlassBase(kind: kind, shape: shape))
+            .modifier(HoloRim(shape: shape))
+    }
+
+    /// Small HUD corner brackets just outside a card. Only on the cards that matter (danger chip, point readout,
+    /// emergency position), never everywhere.
+    func hudTicks(_ color: Color = .white, glow: Color = Brand.holoGlow) -> some View {
+        overlay(HUDTicks().stroke(color, lineWidth: 1).shadow(color: glow, radius: 3).padding(-5).allowsHitTesting(false))
+    }
+}
+
+private struct GlassBase<S: Shape>: ViewModifier {
+    let kind: GlassKind
+    let shape: S
+    @ViewBuilder
+    func body(content: Content) -> some View {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
-            self.background(shape.fill(Color.white.opacity(kind.tint)))
+            content.background(shape.fill(Color.white.opacity(kind.tint)))
                 .glassEffect(.regular, in: shape)
         } else {
-            self.modifier(MaterialGlass(kind: kind, shape: shape))
+            content.modifier(MaterialGlass(kind: kind, shape: shape))
         }
         #else
-        self.modifier(MaterialGlass(kind: kind, shape: shape))
+        content.modifier(MaterialGlass(kind: kind, shape: shape))
         #endif
+    }
+}
+
+/// Holo glass: a 1 pt foil rim (white with a pale ice and lilac sheen) and a soft cold glow around the shape.
+/// The glow is a blurred stroke behind the glass, so text and icons on top cast no glow. Off with Reduce Transparency.
+private struct HoloRim<S: Shape>: ViewModifier {
+    let shape: S
+    @Environment(\.accessibilityReduceTransparency) private var reduce
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if reduce {
+            content.overlay(shape.stroke(Brand.glassEdge, lineWidth: 1).allowsHitTesting(false))
+        } else {
+            content
+                .background(shape.stroke(Brand.holoGlow, lineWidth: 3).blur(radius: 7).allowsHitTesting(false))
+                .overlay(shape.stroke(Brand.holoRim, lineWidth: 1).allowsHitTesting(false))
+        }
+    }
+}
+
+/// Eight short lines, two at each corner.
+struct HUDTicks: Shape {
+    var length: CGFloat = 10
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let l = length
+        for (x, y, dx, dy) in [(r.minX, r.minY, l, l), (r.maxX, r.minY, -l, l), (r.minX, r.maxY, l, -l), (r.maxX, r.maxY, -l, -l)] {
+            p.move(to: CGPoint(x: x + dx, y: y)); p.addLine(to: CGPoint(x: x, y: y)); p.addLine(to: CGPoint(x: x, y: y + dy))
+        }
+        return p
     }
 }
 
@@ -114,7 +169,6 @@ private struct MaterialGlass<S: Shape>: ViewModifier {
         content
             .background(shape.fill(Color.white.opacity(kind.tint)))
             .background(shape.fill(.ultraThinMaterial))
-            .overlay(shape.stroke(Brand.glassEdge, lineWidth: 1))
             .shadow(color: .black.opacity(0.16), radius: 12, y: 6)
     }
 }
