@@ -37,7 +37,7 @@ specialists in that order, and each does only its own part. An emergency is alwa
 | Controller | transcript | 1–2 calls: `fly_to`, `set_layer`, `set_view`, `show_route`, `trace_route` | Qwen3.5-2B | yes |
 | Emergency | transcript | exactly 1 call: `create_emergency_report` | Qwen3.5-2B | yes |
 | Knowledge | transcript | 1–2 calls: `get_avalanche_forecast`, `get_terrain_info`, `get_hazard_advice`, `get_first_aid`, `get_gear_fix`, `get_my_position`, `get_alpine_info` | Qwen3.5-2B | yes |
-| Vision describer | photo | a plain description of the scene | Qwen3.5-0.8B (sees images) | no, used as is |
+| Vision describer | photo | three lines: ground, shapes, people (`shared/prompts/vision_describer.txt`) | Qwen3.5-0.8B (sees images); the 2B base is next to test | no, used as is. Measured on the 25 test photos: names the right hazard shape in 9/25 (`model/specialists/LOG.md`), so it is the weak link |
 | Vision interpreter | transcript + description + context | 1 call: `assess_hazards` | Qwen3.5-2B | yes (text only) |
 | ASR | audio | transcript | WhisperKit `openai_whisper-base` (tested offline) | no |
 | Voice out | text | speech | Gradium Phonon (on device) | no |
