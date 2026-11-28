@@ -1,0 +1,102 @@
+MISS 'which bits are over thirty degrees' (router: knowledge)
+  want [{'name': 'set_layer', 'arguments': {'layer': 'slope', 'visible': True}}]
+  got  [{'name': 'get_terrain_info', 'arguments': {'place': 'my_position'}}]
+MISS 'the rope core is showing through the sheath' (router: knowledge)
+  want [{'name': 'get_gear_fix', 'arguments': {'item': 'rope', 'problem': 'damaged'}}]
+  got  [{'name': 'get_gear_fix', 'arguments': {'item': 'rope', 'problem': 'loose'}}]
+MISS 'What should I do if I get caught in an avalanche?' (router: knowledge)
+  want [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'avalanche'}}]
+  got  [{'name': 'get_first_aid', 'arguments': {'condition': 'avalanche_victim'}}]
+MISS 'ok so can we stop for lunch here under the big ice cliff or should we keep moving' (router: none)
+  want [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'icefall_serac'}}]
+  got  I can help with the map, the avalanche bulletin, terrain and emergencies.
+MISS "The snowfield gets deeper near the top and it's frozen solid with a big drop below. How do we cross?" (router: knowledge)
+  want [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'slip_hard_snow_ice'}}]
+  got  [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'wet_snow_glide'}}]
+MISS 'hey summit its cloudy today do i still need sun cream and glasses on the glacier' (router: none)
+  want [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'sun_heat'}}]
+  got  I can help with the map, the avalanche bulletin, terrain and emergencies.
+MISS 'we chose to wait for daylight up here where is the best place to sit it out' (router: none)
+  want [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'darkness_bivouac'}}]
+  got  I can help with the map, the avalanche bulletin, terrain and emergencies.
+MISS 'A big white guard dog is barking at us next to the sheep. What should we do?' (router: vision)
+  want [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'other'}}]
+  got  [{'name': 'analyze_camera', 'arguments': {}}]
+MISS 'how do i put on a pressure bandage' (router: knowledge)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'bleeding'}}]
+  got  [{'name': 'get_first_aid', 'arguments': {'condition': 'sprain'}}]
+MISS 'stubbed my toe really hard on a boulder now its purple and swollen might be cracked' (router: knowledge)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'fracture'}}]
+  got  [{'name': 'get_first_aid', 'arguments': {'condition': 'sprain'}}]
+MISS "I'm absolutely knackered after 12 hours on the go. How do I recover before tomorrow?" (router: none)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'exhaustion'}}]
+  got  I can help with the map, the avalanche bulletin, terrain and emergencies.
+MISS 'how do i mix a rehydration drink if i only have salt and sugar' (router: knowledge)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'dehydration'}}]
+  got  []
+MISS 'how to use an epipen' (router: knowledge)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'allergic_reaction'}}]
+  got  [{'name': 'get_first_aid', 'arguments': {'condition': 'other'}}]
+MISS 'uh hey summit i think im coming down with something im feverish and achy all over' (router: knowledge)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'other'}}]
+  got  [{'name': 'get_first_aid', 'arguments': {'condition': 'altitude_sickness'}}]
+MISS 'ugh this prussik is giving me grief' (router: knowledge)
+  want [{'name': 'get_gear_fix', 'arguments': {'item': 'prusik_cord'}}]
+  got  [{'name': 'get_gear_fix', 'arguments': {'item': 'prusik_cord', 'problem': 'loose'}}]
+MISS 'hey summit got a sling problem' (router: knowledge)
+  want [{'name': 'get_gear_fix', 'arguments': {'item': 'sling'}}]
+  got  [{'name': 'get_gear_fix', 'arguments': {'item': 'sling', 'problem': 'lost'}}]
+MISS 'my beacon just failed the group check we are about to leave' (router: knowledge)
+  want [{'name': 'get_gear_fix', 'arguments': {'item': 'avalanche_gear', 'problem': 'not_working'}}]
+  got  [{'name': 'get_gear_fix', 'arguments': {'item': 'headlamp', 'problem': 'not_working'}}]
+MISS 'hey summit the battery on my gps watch is totally flat' (router: knowledge)
+  want [{'name': 'get_gear_fix', 'arguments': {'item': 'other', 'problem': 'not_working'}}]
+  got  [{'name': 'get_gear_fix', 'arguments': {'item': 'phone', 'problem': 'not_working'}}]
+MISS "My brother took a full on the rocks. There's bone sticking out of his shin." (router: emergency)
+  want [{'name': 'create_emergency_report', 'arguments': {'incident_type': 'fall', 'casualties': 1, 'injury': 'leg'}}]
+  got  [{'name': 'create_emergency_report', 'arguments': {'incident_type': 'injury', 'casualties': 1, 'injury': 'leg'}}]
+MISS 'My husband was struck by lightning and I sent breathing.' (router: emergency)
+  want [{'name': 'create_emergency_report', 'arguments': {'incident_type': 'injury', 'casualties': 1, 'breathing': False}}]
+  got  [{'name': 'create_emergency_report', 'arguments': {'incident_type': 'injury', 'casualties': 1, 'breathing': True}}]
+MISS 'ok hes free from the snow now and talking to us what do we watch for after a burial' (router: knowledge)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'avalanche_victim'}}]
+  got  [{'name': 'get_hazard_advice', 'arguments': {'hazard': 'avalanche'}}]
+MISS 'make it bigger i cant read the names' (router: controller)
+  want [{'name': 'set_view', 'arguments': {'mode': 'zoom_in'}}]
+  got  [{'name': 'set_view', 'arguments': {'mode': 'zoom_out'}}]
+MISS 'how many back blows before the stomach thrusts' (router: knowledge)
+  want [{'name': 'get_first_aid', 'arguments': {'condition': 'choking'}}]
+  got  [{'name': 'get_first_aid', 'arguments': {'condition': 'other'}}]
+MISS "he's been fitting for five minutes" (router: knowledge)
+  want [{'name': 'create_emergency_report', 'arguments': {'incident_type': 'illness', 'casualties': 1, 'injury': 'other'}}]
+  got  [{'name': 'get_gear_fix', 'arguments': {'item': 'crampon', 'problem': 'loose'}}]
+MISS "she has asthma and can barely talk and her inhaler isn't helping" (router: emergency)
+  want [{'name': 'create_emergency_report', 'arguments': {'incident_type': 'illness', 'casualties': 1, 'injury': 'other'}}]
+  got  [{'name': 'create_emergency_report', 'arguments': {'incident_type': 'illness', 'casualties': 1, 'injury': 'other', 'conscious': True}}]
+MISS 'show the gornergrat to riffelsee route from above' (router: controller)
+  want [{'name': 'show_route', 'arguments': {'route': 'Gornergrat to Riffelsee'}}, {'name': 'set_view', 'arguments': {'mode': 'top_down'}}]
+  got  [{'name': 'show_route', 'arguments': {'route': 'Gornergrat to Riffelsee'}}]
+MISS 'what do we need to bring for a glacier' (router: knowledge)
+  want [{'name': 'get_alpine_info', 'arguments': {'topic': 'glacier_travel_gear'}}]
+  got  []
+MISS 'welche exposition hat dieser hang' (router: knowledge)
+  want [{'name': 'get_terrain_info', 'arguments': {'place': 'my_position'}}]
+  got  [{'name': 'get_terrain_info', 'arguments': {'place': 'Matterhorn'}}]
+{
+  "model": "e2e",
+  "label": "tuned-all-4-specialists",
+  "at": "2026-11-28T16:18:08+00:00",
+  "n": 292,
+  "exact_match": 0.904,
+  "per_group": {
+    "team": "49/50",
+    "lookup": "139/163",
+    "two_calls": "15/16",
+    "info": "19/20",
+    "lang": "32/33",
+    "route": "10/10"
+  },
+  "median_latency_s": 1.029,
+  "median_gen_tok_s": 47.1,
+  "median_prompt_tok_s": 304.1
+}

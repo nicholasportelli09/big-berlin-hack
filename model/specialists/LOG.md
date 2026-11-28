@@ -258,7 +258,8 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 | router | 0.654 | **0.976** (it3) | 292 | 0.05 s |
 | controller | 0.683 | **0.976** (it2) | 82 | 0.32 s |
 | emergency | 0.348 | **0.826** (it1) | 23 | 0.62 s |
-| end to end, every model base | 0.449 | | 292 seed test rows | 0.33 s |
+| knowledge | 0.589 | **0.906** (it1) | 192 | 0.69 s |
+| **end to end through the router** | **0.449** (every model base) | **0.904** (all four tuned) | 292 seed test rows | 1.03 s |
 
 - 2026-11-28 17:00: vision smoke-1 (account 2, $1.05): 213 new rows, 0 of 212 break the rules for their own hazard,
   212 / 213 in the four-line format, every hazard present. Generation prompt now pins canonical English place
@@ -274,3 +275,6 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   then a Metal assert during shutdown; not a model problem). End to end so far, llama.cpp Q4: every model base 0.449
   (team 36/50) -> router + controller + emergency tuned, knowledge base 0.719 (team 45/50, two-call 12/16, lang
   27/33, route 10/10). Knowledge base 0.589 on its 192 rows. Rerun on port 8093 with all four adapters running.
+- 2026-11-28 17:15: end to end on llama.cpp with all four adapters: 0.449 -> 0.904 (team 36/50 -> 49/50, two-call
+  5 -> 15 of 16, lang 18 -> 32 of 33, info 12 -> 19 of 20, route 5 -> 10 of 10, lookup 55 -> 139 of 163). Knowledge
+  0.589 -> 0.906 on its own. Controller 0.8B it2 (C3): 0.390 -> 0.927. Numbers sent to the coordinator.
