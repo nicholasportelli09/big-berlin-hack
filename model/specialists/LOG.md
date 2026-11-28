@@ -22,6 +22,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | C1 | Dataset (upload) | 9aeb2f8d-fe2f-401a-8421-f1f028be6d1f | controller | same rows, job description v2 (frozen) | 0 | done |
 | R2 | Dataset (filtered upload) | 7a23b3b6-17b4-458c-a17d-f0756140e3da | router | full-1 (1,500 generated on R1) filtered: 1,958 train kept of 1,958 | 0.48 | done |
 | E2 | Dataset (filtered upload) | 445b815e-51d4-4d70-a933-cc12335387de | emergency | full-1 (1,500 generated on E1) filtered: 1,466 kept of 1,555 (89 text answers dropped) | 8.38 | done |
+| C2 | Dataset (filtered upload) | eaa49fe0-e32a-4f5e-9f46-f0dee94ffc95 | controller | full-1 (1,500 generated on C1) filtered: 1,650 kept of 1,653 (3 text answers dropped) | 22.21 | done |
 | K0 | Dataset (upload) | 681351b1-5f2e-4913-9bd9-4502ee84b363 | knowledge | 264 train / 192 test, 7 tools, v1 (on Wiktor's account; re-upload on the knowledge account) | 0 | done |
 
 ## Prices (dry runs, 28 Nov 13:35)
@@ -102,3 +103,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   injury in 52 of 53 rows, 150 messages of 6 words or fewer, fields stated vs left out follow v2; a few debatable
   rows (stove fumes without injury other, "barely answering" as conscious false). Trainings queued on
   Qwen3.5-2B: router on R2, then emergency on E2 (`queue_train.sh`).
+- 2026-11-28 15:10: controller full-1 ($22.21): 1,650 of 1,653 rows kept -> C2. trace_route 17% (335 rows, every
+  argument mix; 8 of 8 sampled right); fly_to+set_view 18%; fixed sentence only 2% of rows vs 10% of the test
+  set: first top-up candidate if the student misses no-map messages. Router training started on R2 ($0.04);
+  emergency (E2) and controller (C2) trainings queued behind it.
