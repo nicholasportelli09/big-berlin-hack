@@ -234,3 +234,11 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   round 2 (2 runs, about $6.56) running there. real_photo stays capped by the 0.8B describer (about 0.42).
 - 2026-11-28 16:49: emergency alternative B upload hit a TLS error ("EPROTO"); generation and filter were done
   (2,425 kept of 2,494, 69 text answers dropped); upload and training retried.
+- 2026-11-28 16:55: adapters switch per request in llama.cpp (b12359) on ONE Q4_K_M base: llama-server with
+  --lora-init-without-apply and three adapters (router-it3, controller-it2, emergency-it1); each request sets every
+  adapter's scale (all 0 = base, one at 1 = that specialist). Router with its adapter answered in 0.43 s at 104
+  tokens/s on the Mac. Lift batch running: base vs tuned per specialist + end to end through the router
+  (`eval_llama.py`, results in model/specialists/results.jsonl).
+- 2026-11-28 16:56: vision teacher round 2 (v2) on account 2: real_photo 22/50 + generated 185/191 and 186/191
+  (overall 0.859 / 0.863, was 0.81 / 0.82): kept and frozen. Targets: generated 0.97, real_photo 0.44 (describer-
+  capped). V1 (account 2) already carries v2; vision smoke-1 queued there.

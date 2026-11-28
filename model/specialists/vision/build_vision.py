@@ -159,6 +159,10 @@ def main() -> int:
         lines.append(f"    target_distribution: {json.dumps(weights)}")
     lines.append(f"  validation_instructions: {json.dumps(VALIDATE, ensure_ascii=False)}")
     (out / "config.yaml").write_text("\n".join(lines) + "\n")
+    full = out / "test_full.jsonl"   # 50 real-photo rows + the generated test rows (see LOG.md)
+    if full.exists():
+        real = {r["messages"][0]["content"] for r in test}
+        groups = ["real_photo" if json.loads(l)["messages"][0]["content"] in real else "generated" for l in full.open()]
     (HERE / "test_groups.json").write_text(json.dumps(groups) + "\n")
     for r in train + test:
         errs = build.check_call(r["messages"][1]["tool_calls"][0]["function"])

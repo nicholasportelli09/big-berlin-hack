@@ -1,0 +1,1 @@
+{"model": "router", "label": "base-2B-q4", "at": "2026-11-28T15:55:40+00:00", "n": 292, "exact_match": 0.654, "per_group": {"team": "43/50", "lookup": "92/163", "two_calls": "10/16", "info": "13/20", "lang": "24/33", "route": "9/10"}, "median_latency_s": 0.048, "median_gen_tok_s": 127.0, "median_prompt_tok_s": 683.9}

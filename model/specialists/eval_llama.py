@@ -34,13 +34,27 @@ DEFAULTS = {name: {k: v["default"] for k, v in t["function"]["parameters"]["prop
             for name, t in build.TOOLS.items()}
 
 
+_N_ADAPTERS: dict[str, int] = {}
+
+
+def n_adapters(port: str) -> int:
+    if port not in _N_ADAPTERS:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/lora-adapters", timeout=10) as r:
+                _N_ADAPTERS[port] = len(json.load(r))
+        except Exception:
+            _N_ADAPTERS[port] = 0
+    return _N_ADAPTERS[port]
+
+
 def ask(port: str, system: str, user: str, tools: list | None, lora: int | None, max_tokens: int = 256) -> tuple[dict, dict, float]:
     body = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "temperature": 0, "max_tokens": max_tokens}
     if tools:
         body["tools"] = tools
-    if lora is not None:
-        body["lora"] = [{"id": lora, "scale": 1.0}]
+    n = n_adapters(port)
+    if n:  # every adapter's scale is set on every request: all 0 = the plain base, one at 1 = that specialist
+        body["lora"] = [{"id": i, "scale": 1.0 if i == lora else 0.0} for i in range(n)]
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     t = time.perf_counter()
