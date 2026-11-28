@@ -1,0 +1,11 @@
+{
+ "prompt_file": "shared/prompts/controller.txt",
+ "user": "fly to the hornli hut and show the slopes",
+ "tools": [
+  "fly_to",
+  "set_layer",
+  "set_view",
+  "show_route",
+  "trace_route"
+ ]
+}

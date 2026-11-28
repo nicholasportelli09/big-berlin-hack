@@ -17,7 +17,7 @@ at most 2 minutes, a public GitHub repo and an Aikido screenshot).
 | Fine-tune import path | rehearsed end to end with a dummy LoRA on 0.8B: merge -> GGUF f16 -> Q8_0 -> llama-server -> eval (same score as base, as expected). ~2 min | steps below |
 | Speech in | WhisperKit `openai_whisper-base` (Core ML) + tokenizer stored locally; transcribed a Phonon clip word for word in 2 s on this Mac | `~/summit-assets/ios/whisperkit/` |
 | Speech out | Phonon 31m (English, Apache 2.0): CLI on Mac 6.3 s audio in 0.57 s; iOS Swift package + Core ML model folder ready | `~/summit-assets/ios/` |
-| Gradium online API | Python SDK `gradium` 0.6.5 installed; **no API key yet** | `~/summit-assets/tools/gradium-venv` |
+| Gradium online API | Python SDK `gradium` 0.6.5 installed; key in the main checkout's `.env.local` (28 Nov: 20,000 credits, one TTS call returned 5.5 s of 48 kHz audio in 2.9 s) | `~/summit-assets/tools/gradium-venv` |
 | 3D terrain data | swissALTI3D 2 m -> 10 m grid 1800x1400 (14 x 18 km, Zermatt/Matterhorn, 1460-4476 m), Italian side filled from Copernicus GLO-30; SWISSIMAGE 4000 px; slope, trails, ski-touring overlays | `terrain/public/data/` |
 | Offline 3D render | three.js 0.187.0 renders the grid + texture + slope overlay from local files (screenshots `context/img/`) | reference page `~/summit-assets/web/render-test/` |
 | Avalanche data | SLF bulletin of 27 Nov 16:00 (valid to 28 Nov 16:00): Zermatt **considerable (3)**, wind slab + persistent weak layers; 149 region polygons | `terrain/public/data/slf_*` |
@@ -42,16 +42,19 @@ or copy it from Nicholas by AirDrop / USB.
 
 ## Needs a human (could not be done unattended)
 
-1. **distil labs login:** `distil signup` (or `distil auth`) opens a browser. Then `distil whoami`, post the account
-   email in #general on the distil Slack for +$150 credits
-   (https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g),
-   `distil billing balance`.
+1. **distil labs accounts + credits ($50 signup + $150 hackathon top-up each):** DONE 2026-11-28: all members signed up, team form sent. Still to do: `distil auth` on the model laptop.
+   - Every team member signs up at https://distillabs.ai/ first.
+   - Then ONE person fills in this form for the whole team (distil adds $150 to each account):
+     https://docs.google.com/forms/d/e/1FAIpQLSdDfW9XfNQ2c-JhXEwU8w2AXVawR_bIu6WqijEVVzDrCCgp7A/viewform
+     (hackathon.md still says "post your email in #general on Slack"; the organisers' newer message says the form.
+     If the credits don't show, ask in #general: https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g)
+   - On the model laptop: `distil auth` (opens a browser), then `distil whoami` and `distil billing balance`.
 2. **Xcode:** after the macOS update, App Store -> Xcode -> Get (~15 GB incl. iOS platform). Open it once, install
    the iOS platform, Settings -> Accounts -> add Apple ID.
 3. **iPhone:** iOS 18+ (Phonon needs it), Settings -> Privacy & Security -> Developer Mode on, connect by cable,
    trust the Mac. iPhone 15 Pro or newer for the 2B model.
 4. **Gradium API key:** sign up at https://gradium.ai (free plan: 20k credits/month), put the key in `.env.local`
-   as `GRADIUM_API_KEY` (key starts `gd_`). Test: `~/summit-assets/tools/gradium-venv/bin/python` with the SDK.
+   as `GRADIUM_API_KEY` (keys now start `gsk_`). Done 28 Nov. Test: `~/summit-assets/tools/gradium-venv/bin/python` with the SDK.
 5. **Rive:** files from a free account play a short Rive splash; decide whether we use Rive or plain SwiftUI motion.
 
 ## Saturday morning, in this order
@@ -60,7 +63,7 @@ or copy it from Nicholas by AirDrop / USB.
 2. Model lane, first thing (training takes ~30 min for 2B; start before anything else):
    ```sh
    distil whoami                                   # logged in?
-   # In Claude Code: "Use the distil-cli skill. Upload model/distil as the root Dataset, run the teacher
+   # In Claude Code (hackathon.md auto-loads as the distil-hackathon skill): "Use the distil-cli skill. Upload model/distil as the root Dataset, run the teacher
    # evaluation, smoke 128 rows, then generate 1500 and train Qwen3.5-2B and Qwen3.5-0.8B in parallel."
    ```
    Read 15-20 generated rows before the full generation. Keep the test set frozen; label fixes go in a log.
@@ -68,11 +71,12 @@ or copy it from Nicholas by AirDrop / USB.
    ```sh
    A=~/summit-assets; V=model/.venv/bin/python        # venv already has torch/transformers/peft/gguf
    distil slm download --destination my-model <slm-id> && tar -xf my-model/model.tar -C my-model
-   $V $A/reference/distil-hackathon/examples/tools/merge.py my-model my-model-merged
+   $V model/tools/merge.py my-model my-model-merged
    $V $A/tools/llama.cpp-src/convert_hf_to_gguf.py my-model-merged --outfile my-model-f16.gguf --outtype f16
    llama-quantize my-model-f16.gguf my-model.gguf Q4_K_M          # Q8_0 for the 0.8B
    llama-server -m my-model.gguf --jinja --port 8080 --chat-template-kwargs '{"enable_thinking": false}'
-   python3 model/eval_local.py --label tuned-2B-it1             # compare with the base rows in results.jsonl
+   python3 model/eval_local.py --label tuned-2B-it1
+   model/.venv/bin/python model/tools/score_local.py model/distil   # distil's own local check (exact match)             # compare with the base rows in results.jsonl
    rm -rf my-model-merged my-model-f16.gguf                     # frees ~5 GB
    ```
    The `model/.venv` is created by `uv venv --python 3.12 model/.venv && uv pip install --python model/.venv/bin/python torch transformers peft accelerate openai gguf`.

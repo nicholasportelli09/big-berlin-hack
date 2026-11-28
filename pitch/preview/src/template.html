@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SUMMIT Pitch Preview</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 27 13 9l5 8 3-4 8 14z' fill='none' stroke='%237fe3ff' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="labels"></div>
+
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26 L13 9 L17 15 L20 11 L29 26 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.6 13 L13 9 L15.2 12.6 L13.4 12 Z" fill="currentColor"/></svg>
+      <div>
+        <div class="word">SUMMIT</div>
+        <div class="sub">Zermatt &middot; Matterhorn &middot; 252 km² of terrain on the phone</div>
+      </div>
+    </div>
+    <div class="status">
+      <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-6z" fill="currentColor"/></svg>Airplane mode</span>
+      <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h3v-3H2zm5 0h3v-7H7zm5 0h3V9h-3zm5 0h3V4h-3z" fill="currentColor" opacity=".28"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2"/></svg>No signal</span>
+      <span class="pill live"><i></i>All AI on device</span>
+    </div>
+  </header>
+
+  <section id="hero" class="hero">
+    <div class="kicker">Offline AI for the Alps</div>
+    <h1>SUMMIT</h1>
+    <p>Talk to the mountain. No signal needed.</p>
+  </section>
+
+  <div id="voice" class="voice">
+    <div class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+    <div class="wave" id="wave"></div>
+    <div class="vtext">
+      <div class="vlabel" id="vlabel">Listening</div>
+      <div class="transcript" id="transcript"></div>
+    </div>
+  </div>
+
+  <div id="call" class="call">
+    <div class="clabel"><span>Tool call</span><span id="cmeta">on-device model &middot; no network</span></div>
+    <code id="callcode"></code>
+  </div>
+
+  <div id="reply" class="reply">
+    <div class="rlabel"><span class="spk"></span>Spoken reply &middot; Phonon, on device</div>
+    <div id="replytext"></div>
+  </div>
+
+  <aside id="card-aval" class="card aval">
+    <div class="ctop"><span>Avalanche bulletin</span><span class="src">SLF</span></div>
+    <div class="level"><div class="badge" id="lvl-num">3</div><div><div class="lname" id="lvl-name">Considerable</div><div class="lsub" id="lvl-sub">Zermatt</div></div></div>
+    <div class="arow">
+      <svg id="rose" class="rose" viewBox="-60 -60 120 120" aria-label="Critical aspects"></svg>
+      <ul class="facts" id="aval-facts"></ul>
+    </div>
+    <div class="valid" id="aval-valid"></div>
+    <div class="note">Highlighted on the map: slopes over 30° on these aspects and elevations.</div>
+  </aside>
+
+  <aside id="card-sos" class="card sos">
+    <div class="ctop"><span>Rescue report</span><span class="src red">READY</span></div>
+    <dl id="sos-fields"></dl>
+    <div class="coords" id="sos-coords"></div>
+    <div class="sosbtns"><span class="b1">Call 1414 &middot; Rega</span><span class="b2">112</span></div>
+    <div class="note">SMS draft queued. Sends itself the moment any signal returns.</div>
+  </aside>
+
+  <div id="legend" class="legend">
+    <div class="ltitle">Slope angle</div>
+    <div class="lrow"><i style="background:#ffd23f"></i>30–35°</div>
+    <div class="lrow"><i style="background:#ff8a1f"></i>35–40°</div>
+    <div class="lrow"><i style="background:#f2302b"></i>40–45°</div>
+    <div class="lrow"><i style="background:#a24bf2"></i>over 45°</div>
+  </div>
+
+  <section id="results" class="results">
+    <div class="kicker">Held-out test set &middot; 50 spoken commands &middot; exact tool-call match</div>
+    <h2>The small model has to get it exactly right</h2>
+    <div class="bars" id="bars"></div>
+    <div class="rnote" id="rnote"></div>
+  </section>
+
+  <nav class="chapters" id="chapters"></nav>
+  <footer class="foot" id="foot"></footer>
+</div>
+<script id="summit-data" type="application/json">__DATA__</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

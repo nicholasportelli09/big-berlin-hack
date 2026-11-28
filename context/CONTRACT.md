@@ -2,31 +2,50 @@
 
 Change it only in a small commit to `main`, and note the change in `context/DECISIONS.md`.
 
-## 1. Tool schema (model <-> app). Source of truth: `shared/tools.json`
+## 1. Models and tools (model <-> app). Source of truth: `shared/tools.json`, `shared/specialists.json`
 
-Eleven tools: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`, `get_terrain_info`,
-`analyze_camera`, `create_emergency_report`, plus three lookup tools `get_hazard_advice`, `get_first_aid` and
-`get_gear_fix` (proposed 2026-11-28, see DECISIONS). The model's whole output for one utterance is ONE tool call:
+The architecture is in `context/ARCHITECTURE.md`: a **task router** and **specialist models**, all on one
+Qwen3.5-2B base on the phone. Per request:
+
+1. The app sends the transcript to the **router** with `shared/prompts/router.txt`. It answers one label, or two
+   separated by one space in the order said: `controller`, `emergency`, `knowledge`, `vision`, `none`.
+   A photo taken with the camera always goes to `vision` (app code, no router call).
+2. For each label, the app runs that specialist with its prompt (`shared/prompts/<label>.txt`) and only its tools
+   (`shared/specialists.json`), and executes the calls in order. `none` -> the app says the fixed sentence
+   "I can help with the map, the avalanche bulletin, terrain and emergencies." A specialist that finds nothing
+   for it in the message replies that same sentence instead of a call.
+
+| Specialist | Tools | Calls per turn |
+|---|---|---|
+| controller | `fly_to`, `set_layer`, `set_view`, `show_route`, `trace_route` | 1 or 2, in order |
+| emergency | `create_emergency_report` | exactly 1 |
+| knowledge | `get_avalanche_forecast`, `get_terrain_info`, `get_hazard_advice`, `get_first_aid`, `get_gear_fix`, `get_my_position`, `get_alpine_info` | 1 or 2, in order |
+| vision | `vision` label without a photo: the app opens the camera. With a photo: describer text -> `assess_hazards` | exactly 1 |
+
+A call looks like this (OpenAI tool-call format, `arguments` as an object):
 
 ```json
 {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}
 ```
 
-Places and routes are **enums** (canonical names in `shared/tools.json`; the model maps "hornli hut" ->
-"Hörnli hut", "Cervino" -> "Matterhorn", "here" -> "my_position"). The app looks them up in
-`terrain/public/data/places.json` by `name`. Enums keep distil's `tool_call_equivalence` score honest.
-
-If nothing fits (small talk, out of scope), the model calls no tool and replies exactly
-"I can help with the map, the avalanche bulletin, terrain and emergencies."
+Places and routes are **enums** (canonical names in `shared/tools.json`; the models map "hornli hut" ->
+"Hörnli hut", "Cervino" -> "Matterhorn", "here" -> "my_position", in English, German, French and Italian).
+The app looks them up in `terrain/public/data/places.json` by `name`. Enums keep distil's
+`tool_call_equivalence` score honest.
 
 `create_emergency_report` fields: `incident_type` (required enum), optional `casualties` (people hurt/caught),
 `group_size`, `injury` (enum: head, back_or_neck, arm, leg, chest, bleeding, hypothermia, buried,
 altitude_sickness, other), `conscious`, `breathing`. Only fields the user states are filled.
 
-The three lookup tools are handled in Swift, not in the terrain page. They read the content packs in
-`data/content/` (shape in `data/content/SCHEMA.md`; the enum values are the entry ids), speak `spoken_summary`,
-and show the steps with the source and its `source_checked` date. They never generate advice. Train on
-`data/content/router-extension/dataset-b/` (built by `build_dataset_b.py`), not `model/distil/`, once they are in.
+Lookups read saved, sourced text from `data/content/` (on `lane/content`) and the app reads it aloud:
+`get_hazard_advice` (`hazard`), `get_first_aid` (`condition`), `get_gear_fix` (`item`, optional `problem`),
+`get_alpine_info` (`topic`); `get_my_position` (`info`: location, coordinates, heading) reads GPS and compass.
+
+`trace_route` (`to`, optional `from` default my_position, `avoid_marked_hazards` default false,
+`max_slope_deg` 25/30/35): the **terrain page** computes the walking path on the height grid; the model never
+gives coordinates. `assess_hazards` (`hazard`, `level`, `action`, optional `reroute_to`): the app reads the hazard
+card, marks the hazard ahead of the user, and on `go_around` / `turn_back` calls `trace_route` itself. Details:
+`context/ARCHITECTURE.md`. `analyze_camera` stays in the schema for older code; no specialist calls it.
 
 ## 2. Swift <-> terrain page bridge
 
@@ -59,11 +78,12 @@ All in `terrain/public/data/` (bundled into the app, no network):
 | `heightmap.png` | same grid as a 16-bit PNG (for tools; browsers decode it to 8 bit = ~12 m steps) |
 | `terrain.json` | `{ bbox_lv95: [e0,n0,e1,n1], bbox_wgs84: [lon0,lat0,lon1,lat1], width, height, min_m, max_m, cell_m }` |
 | `texture.jpg` | SWISSIMAGE orthophoto, same bbox, north up |
+| `topo.jpg` | swisstopo national map (WMS `ch.swisstopo.pixelkarte-farbe`), 4000x3111, same bbox, north up |
 | `slope.png` | RGBA overlay 1800x1400, transparent below 30°, yellow 30-35°, orange 35-40°, red 40-45°, purple > 45° |
 | `trails.png` | RGBA overlay 4000x3111, swisstopo hiking trails (WMS `ch.swisstopo.swisstlm3d-wanderwege`) |
 | `skitouring.png` | RGBA overlay 4000x3111, swisstopo ski-touring routes (WMS `ch.swisstopo-karto.skitouren`) |
 | `places.json` | `[{ name, aliases: string[], lat, lon, elevation_m, kind: "peak"|"hut"|"village"|"lift"|"pass"|"lake" }]` |
-| `routes.geojson` | NOT MADE YET: LineStrings for the 4 enum routes, `properties: { name, length_km, ascent_m, difficulty }` |
+| `routes.geojson` | LineStrings of `[lon, lat, elevation_m]` for the 4 enum routes, `properties: { name, length_km, ascent_m, difficulty }` plus `descent_m`, `spoken_summary`, `time`, `requires`, `dangers`, `hazard_ids`, `from`, `to`, `sources` (built by `data/routes/build_routes.py`) |
 | `slf_bulletin.json` | raw SLF CAAML JSON as downloaded, plus `fetched_at` |
 | `slf_regions.geojson` | SLF warning regions (149 polygons, names in de/fr/it/en) |
 | `slf_bulletin.geojson` | the bulletin on region polygons (with fill colour per danger level) |
