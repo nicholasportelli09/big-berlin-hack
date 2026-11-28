@@ -23,23 +23,29 @@ public struct SummitModelStack: Codable, Sendable {
     public let adapters: [String: String]?
     public let merged: [String: String]?
     public let vision: Vision?
+    /// Optional prompt files (role -> UTF-8 text file in the model directory) for models trained on a prompt
+    /// other than the bundled one. Roles: router, controller, emergency, knowledge, vision, vision_describer.
+    public let prompts: [String: String]?
 
     public init(
         mode: Mode, base: String? = nil, adapters: [String: String]? = nil,
-        merged: [String: String]? = nil, vision: Vision? = nil
+        merged: [String: String]? = nil, vision: Vision? = nil, prompts: [String: String]? = nil
     ) {
         self.mode = mode
         self.base = base
         self.adapters = adapters
         self.merged = merged
         self.vision = vision
+        self.prompts = prompts
     }
 
     func validated() throws -> Self {
         let textRoles: Set<String> = ["router", "controller", "emergency", "knowledge", "vision"]
         let adapters = adapters ?? [:]
         let merged = merged ?? [:]
+        let prompts = prompts ?? [:]
         guard Set(adapters.keys).isSubset(of: textRoles), Set(merged.keys).isSubset(of: textRoles),
+              Set(prompts.keys).isSubset(of: textRoles.union(["vision_describer"])),
               adapters.isEmpty || base != nil,
               Set(adapters.keys).isDisjoint(with: merged.keys),
               base != nil || merged["router"] != nil,
@@ -47,7 +53,7 @@ public struct SummitModelStack: Codable, Sendable {
         else { throw SummitEngineError.invalidConfiguration(mode.rawValue) }
 
         let files = [base, vision?.model, vision?.projector].compactMap { $0 }
-            + Array(adapters.values) + Array(merged.values)
+            + Array(adapters.values) + Array(merged.values) + Array(prompts.values)
         guard files.allSatisfy({ name in
             !name.isEmpty && !name.hasPrefix("/") && !name.contains("\u{0}")
                 && !name.split(separator: "/").contains("..")
@@ -89,6 +95,8 @@ struct GenerationResult {
     let text: String
     let modelSource: String
     let loadMs: Double
+    var promptTokens = 0
+    var prefillMs: Double = 0
     let firstTokenMs: Double?
     let generatedTokens: Int
     let decodeMs: Double

@@ -1,8 +1,10 @@
 import Foundation
 
 enum QwenPrompt {
-    // Single system/user turn of the Qwen3.5 chat template with enable_thinking=false.
-    // The upstream tool footer is part of the prompt sent by llama-server --jinja.
+    // One system/user turn of the Qwen3.5 chat template with enable_thinking=false, as llama-server --jinja
+    // (b12359) renders it. The template trims every message and leaves out the system turn when there is no
+    // system message. A photo goes where llama-server puts an image part sent after the text part: its media
+    // marker follows the text directly. The upstream tool footer is part of the rendered prompt.
     // https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/chat_template.jinja
     static func render(system: String, user: String, tools: [String], mediaMarker: String?) -> String {
         var instructions = system.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -47,8 +49,9 @@ enum QwenPrompt {
         var content = user.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "<|", with: "< |")
             .replacingOccurrences(of: "\u{0}", with: "")
-        if let mediaMarker { content = mediaMarker + content }
-        return "<|im_start|>system\n\(instructions)<|im_end|>\n"
+        if let mediaMarker { content += mediaMarker }
+        let systemTurn = instructions.isEmpty ? "" : "<|im_start|>system\n\(instructions)<|im_end|>\n"
+        return systemTurn
             + "<|im_start|>user\n\(content)<|im_end|>\n"
             + "<|im_start|>assistant\n<think>\n\n</think>\n\n"
     }

@@ -50,10 +50,12 @@ struct ToolDefinition: Decodable {
     struct Property: Decodable {
         let type: String
         let options: [JSONValue]?
+        let defaultValue: JSONValue?
 
         enum CodingKeys: String, CodingKey {
             case type
             case options = "enum"
+            case defaultValue = "default"
         }
 
         func accepts(_ value: JSONValue) -> Bool {
@@ -122,15 +124,16 @@ struct SummitContract {
         tools = Dictionary(uniqueKeysWithValues: definitions.map { ($0.function.name, $0) })
         rawTools = Dictionary(uniqueKeysWithValues: zip(definitions.map(\.function.name), rawDefinitions))
 
+        // The bundled prompts are the model lane's training prompts (PROMPTS.json, Scripts/sync_prompts.py).
         var prompts: [String: String] = [:]
-        for role in ["router", "controller", "emergency", "knowledge", "vision_describer"] {
+        for role in Self.promptRoles {
             prompts[role] = String(decoding: try data("\(role).txt"), as: UTF8.self)
         }
-        prompts["vision"] = try visionPrompt ?? String(
-            decoding: data("vision-interpreter-preview.txt"), as: UTF8.self
-        )
+        if let visionPrompt { prompts["vision"] = visionPrompt }
         self.prompts = prompts
     }
+
+    static let promptRoles = ["router", "controller", "emergency", "knowledge", "vision", "vision_describer"]
 
     func systemPrompt(for role: String) throws -> String {
         guard let system = prompts[role] else {
@@ -167,6 +170,26 @@ struct SummitContract {
             throw SummitEngineError.invalidConfiguration("unknown tool for \(role)")
         }
         return (definitions, limit)
+    }
+
+    /// Calls without the arguments left at their schema default, so "from: my_position" equals no "from".
+    func normalized(_ calls: [ToolCall]) -> [ToolCall] {
+        calls.map { call in
+            let properties = tools[call.name]?.function.parameters.properties ?? [:]
+            return ToolCall(name: call.name, arguments: call.arguments.filter { key, value in
+                properties[key]?.defaultValue != value
+            })
+        }
+    }
+
+    /// The pipeline's calls in the router's label order, with the camera step as analyze_camera, the way
+    /// model/specialists/eval_llama.py scores a whole request.
+    func endToEndCalls(_ reply: EngineReply) -> [ToolCall] {
+        reply.labels.flatMap { label -> [ToolCall] in
+            if label == "vision" { return [ToolCall(name: "analyze_camera", arguments: [:])] }
+            let owned = Set(roles[label]?.tools ?? [])
+            return reply.calls.filter { owned.contains($0.name) }
+        }
     }
 
     // Keep the tools' key order and literal Unicode when rendering the Qwen tool list.

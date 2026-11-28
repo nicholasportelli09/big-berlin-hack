@@ -3,6 +3,9 @@ import Darwin
 import Dispatch
 import Foundation
 import ImageIO
+#if os(iOS)
+import os
+#endif
 
 public struct ModelFileMeasurement: Codable, Sendable {
     public let path: String
@@ -15,9 +18,12 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         public let role: String
         public let modelSource: String
         public let loadMs: Double
+        public let promptTokens: Int
+        public let prefillMs: Double
         public let firstTokenMs: Double?
         public let generatedTokens: Int
         public let decodeMs: Double
+        public let output: String
         public var tokensPerSecond: Double? {
             decodeMs > 0 ? Double(generatedTokens - 1) * 1000 / decodeMs : nil
         }
@@ -27,20 +33,25 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
             try container.encode(role, forKey: .role)
             try container.encode(modelSource, forKey: .modelSource)
             try container.encode(loadMs, forKey: .loadMs)
+            try container.encode(promptTokens, forKey: .promptTokens)
+            try container.encode(prefillMs, forKey: .prefillMs)
             try container.encode(firstTokenMs, forKey: .firstTokenMs)
             try container.encode(generatedTokens, forKey: .generatedTokens)
             try container.encode(decodeMs, forKey: .decodeMs)
             try container.encode(tokensPerSecond, forKey: .tokensPerSecond)
+            try container.encode(output, forKey: .output)
         }
 
         enum CodingKeys: String, CodingKey {
-            case role, modelSource, loadMs, firstTokenMs, generatedTokens, decodeMs, tokensPerSecond
+            case role, modelSource, loadMs, promptTokens, prefillMs, firstTokenMs, generatedTokens, decodeMs
+            case tokensPerSecond, output
         }
     }
 
     public struct Request: Encodable, Sendable {
         public let id: String
         public let kind: String
+        public let group: String?
         public let loadMs: Double
         public let modelBytes: UInt64
         public let firstTokenMs: Double?
@@ -53,6 +64,9 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         public let calls: [ToolCall]?
         public let text: String?
         public let hazard: HazardAssessment?
+        public let describerFormatOk: Bool?
+        /// Exact match against the case's expected answer, scored like model/specialists/eval_llama.py.
+        public let correct: Bool?
         public let error: String?
     }
 
@@ -62,12 +76,22 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
         public let modelBytes: UInt64
         public let firstTokenMs: Double?
         public let medianRequestFirstTokenMs: Double?
+        public let medianLatencyMs: Double?
         public let tokensPerSecond: Double?
+        public let prefillTokensPerSecond: Double?
         public let generatedTokens: Int
         public let latencyMs: Double
+        public let physFootprintAfterLoadBytes: UInt64?
         public let peakPhysFootprintBytes: UInt64?
         public let processLifetimePeakPhysFootprintBytes: UInt64?
+        /// iOS only: os_proc_available_memory(), the headroom before the system ends the app.
+        public let availableMemoryAtStartBytes: UInt64?
+        public let availableMemoryAtEndBytes: UInt64?
         public let failedRequests: Int
+        public let scoredRequests: Int
+        public let correctRequests: Int
+        public let exactMatch: Double?
+        public let perGroup: [String: String]
     }
 
     public let kind = "summit_on_device_benchmark"
@@ -80,6 +104,8 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
     public let projectorPreloaded: Bool
     public let allConfiguredModelsLoadedTogether: Bool
     public let modelFiles: [ModelFileMeasurement]
+    /// SHA-256 of the prompt each role sent (bundled training prompts or the stack's prompt files).
+    public let prompts: [String: String]
     public let total: Total
     public let requests: [Request]
 
@@ -98,40 +124,123 @@ public struct SummitBenchmarkReport: Encodable, Sendable {
     }
 }
 
-public enum SummitBenchmarkInput: Sendable {
-    case transcript(id: String, text: String)
-    case photo(id: String, image: CGImage)
-    case photoFile(id: String, url: URL)
+/// The answer a benchmark case expects. Transcript cases compare `labels` for the router and `calls` (or
+/// `text`, the fixed sentence) for a specialist or the whole pipeline. Photo cases compare `calls` with the
+/// validated `assess_hazards` call.
+public struct SummitBenchmarkExpectation: Codable, Equatable, Sendable {
+    public var labels: [String]?
+    public var calls: [ToolCall]?
+    public var text: String?
+
+    public init(labels: [String]? = nil, calls: [ToolCall]? = nil, text: String? = nil) {
+        self.labels = labels
+        self.calls = calls
+        self.text = text
+    }
+}
+
+public struct SummitBenchmarkInput: Sendable {
+    public enum Source: Sendable {
+        /// The whole pipeline (router, then the specialists it picks), or one model when `role` is set.
+        case transcript(String, role: String?)
+        case photo(CGImage, context: HazardContext?)
+        case photoFile(URL, context: HazardContext?)
+    }
+
+    public let id: String
+    public let source: Source
+    public let group: String?
+    public let expected: SummitBenchmarkExpectation?
+
+    public init(id: String, source: Source, group: String? = nil, expected: SummitBenchmarkExpectation? = nil) {
+        self.id = id
+        self.source = source
+        self.group = group
+        self.expected = expected
+    }
+
+    public static func transcript(
+        id: String, text: String, role: String? = nil, group: String? = nil, expected: SummitBenchmarkExpectation? = nil
+    ) -> Self {
+        Self(id: id, source: .transcript(text, role: role), group: group, expected: expected)
+    }
+
+    public static func photo(
+        id: String, image: CGImage, context: HazardContext? = nil, group: String? = nil,
+        expected: SummitBenchmarkExpectation? = nil
+    ) -> Self {
+        Self(id: id, source: .photo(image, context: context), group: group, expected: expected)
+    }
+
+    public static func photoFile(
+        id: String, url: URL, context: HazardContext? = nil, group: String? = nil,
+        expected: SummitBenchmarkExpectation? = nil
+    ) -> Self {
+        Self(id: id, source: .photoFile(url, context: context), group: group, expected: expected)
+    }
+
+    var role: String? {
+        if case .transcript(_, let role) = source { return role }
+        return nil
+    }
+
+    var kind: String {
+        switch source {
+        case .transcript(_, let role): role.map { "transcript:\($0)" } ?? "transcript"
+        case .photo, .photoFile: "photo"
+        }
+    }
 }
 
 public enum SummitBenchmark {
     /// Run a file-based benchmark without a network connection. Files are relative to the suite
     /// directory. benchmark.json names the model stacks, benchmark cases and optional vision prompt.
     public static func runSuite(in directory: URL) async throws -> SummitBenchmarkReport {
+        try await runSuite(in: directory, manifest: "benchmark.json")
+    }
+
+    /// Same as `runSuite(in:)` with another manifest in the suite directory, such as a paired base run.
+    public static func runSuite(in directory: URL, manifest: String) async throws -> SummitBenchmarkReport {
         struct Case: Decodable {
             let id: String
             let transcript: String?
+            let role: String?
             let image: String?
+            let context: HazardContext?
+            let group: String?
+            let expected: SummitBenchmarkExpectation?
         }
         struct Suite: Decodable {
             let label: String
             let stacks: [SummitModelStack]
-            let cases: [Case]
+            let cases: [Case]?
+            let caseFiles: [String]?
             let preloadVision: Bool?
             let visionInterpreterPromptFile: String?
         }
         let suite = try JSONDecoder().decode(Suite.self, from: Data(
-            contentsOf: directory.appendingPathComponent("benchmark.json")
+            contentsOf: try suiteFile(manifest, in: directory)
         ))
         let prompt = try suite.visionInterpreterPromptFile.map {
             try String(contentsOf: suiteFile($0, in: directory), encoding: .utf8)
         }
-        let inputs: [SummitBenchmarkInput] = try suite.cases.map { item in
+        // Case files hold one JSON case per line, so large test sets stay out of the manifest.
+        var cases = suite.cases ?? []
+        for name in suite.caseFiles ?? [] {
+            let text = try String(contentsOf: suiteFile(name, in: directory), encoding: .utf8)
+            for line in text.split(whereSeparator: \.isNewline) where !line.trimmingCharacters(in: .whitespaces).isEmpty {
+                cases.append(try JSONDecoder().decode(Case.self, from: Data(line.utf8)))
+            }
+        }
+        let inputs: [SummitBenchmarkInput] = try cases.map { item in
             switch (item.transcript, item.image) {
             case (.some(let text), nil):
-                return .transcript(id: item.id, text: text)
-            case (nil, .some(let name)):
-                return .photoFile(id: item.id, url: try suiteFile(name, in: directory))
+                return .transcript(id: item.id, text: text, role: item.role, group: item.group, expected: item.expected)
+            case (nil, .some(let name)) where item.role == nil:
+                return .photoFile(
+                    id: item.id, url: try suiteFile(name, in: directory), context: item.context, group: item.group,
+                    expected: item.expected
+                )
             default:
                 throw SummitEngineError.invalidConfiguration("benchmark case \(item.id) requires one input")
             }
@@ -161,10 +270,56 @@ public enum SummitBenchmark {
     }
 }
 
+enum BenchmarkScoring {
+    /// Exact match as model/specialists/eval_llama.py scores it: the router's labels; a specialist's calls in
+    /// order, where an argument left at its schema default counts as given, or the fixed sentence; end to end,
+    /// every call in label order with the camera as analyze_camera, and "none" alone for a row with no call.
+    static func score(
+        _ expected: SummitBenchmarkExpectation, role: String?, reply: EngineReply?, photo: PhotoInterpretation?,
+        contract: SummitContract
+    ) -> Bool {
+        if let photo {
+            guard let call = photo.call, let calls = expected.calls else { return false }
+            return contract.normalized([call]) == contract.normalized(calls)
+        }
+        guard let reply else { return false }
+        switch role {
+        case "router":
+            return reply.labels == expected.labels
+        case .some:
+            if let calls = expected.calls, !calls.isEmpty {
+                return contract.normalized(reply.calls) == contract.normalized(calls)
+            }
+            return reply.calls.isEmpty && reply.text == (expected.text ?? SummitContract.noneReply)
+        case nil:
+            if let labels = expected.labels, labels != reply.labels { return false }
+            guard let calls = expected.calls, !calls.isEmpty else { return reply.labels == ["none"] }
+            return contract.normalized(contract.endToEndCalls(reply)) == contract.normalized(calls)
+        }
+    }
+
+    static func perGroup(_ requests: [SummitBenchmarkReport.Request]) -> [String: String] {
+        var groups: [String: (correct: Int, total: Int)] = [:]
+        for request in requests {
+            guard let correct = request.correct else { continue }
+            let key = [request.kind, request.group].compactMap { $0 }.joined(separator: "/")
+            groups[key, default: (0, 0)].correct += correct ? 1 : 0
+            groups[key, default: (0, 0)].total += 1
+        }
+        return groups.mapValues { "\($0.correct)/\($0.total)" }
+    }
+}
+
 enum BenchmarkMetrics {
     static func tokensPerSecond(_ stages: [SummitBenchmarkReport.Stage]) -> Double? {
         let ms = stages.reduce(0) { $0 + $1.decodeMs }
         let tokens = stages.reduce(0) { $0 + max(0, $1.generatedTokens - 1) }
+        return ms > 0 ? Double(tokens) * 1000 / ms : nil
+    }
+
+    static func prefillTokensPerSecond(_ stages: [SummitBenchmarkReport.Stage]) -> Double? {
+        let ms = stages.reduce(0) { $0 + $1.prefillMs }
+        let tokens = stages.reduce(0) { $0 + $1.promptTokens }
         return ms > 0 ? Double(tokens) * 1000 / ms : nil
     }
 
@@ -180,6 +335,17 @@ enum BenchmarkMetrics {
         return withUnsafeBytes(of: &value.machine) { bytes in
             String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
         }
+    }
+
+    static var footprint: UInt64? { FootprintSampler.current }
+
+    static var availableMemory: UInt64? {
+        #if os(iOS)
+        let available = os_proc_available_memory()
+        return available > 0 ? UInt64(available) : nil
+        #else
+        return nil
+        #endif
     }
 }
 
@@ -214,6 +380,8 @@ final class FootprintSampler: Sendable {
         timer.cancel()
         return peak.sample()
     }
+
+    static var current: UInt64? { vmInfo()?.phys_footprint }
 
     static var lifetimePeak: UInt64? {
         guard let info = vmInfo(), info.ledger_phys_footprint_peak > 0 else { return nil }

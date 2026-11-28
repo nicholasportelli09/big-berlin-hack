@@ -93,6 +93,7 @@ final class LlamaBackend: SummitBackend {
         let prompt = QwenPrompt.render(
             system: request.system, user: request.user, tools: request.tools, mediaMarker: marker
         )
+        let prefillStart = SummitClock.now
         let position: llama_pos
         if let image = request.image, let activeProjector, marker != nil {
             position = try model.prefill(prompt, image: image, projector: activeProjector, reserve: request.maxTokens)
@@ -101,9 +102,13 @@ final class LlamaBackend: SummitBackend {
         } else {
             position = try model.prefill(prompt, reserve: request.maxTokens)
         }
-        return try model.complete(
+        let prefillMs = SummitClock.ms(since: prefillStart)
+        var result = try model.complete(
             from: position, limit: request.maxTokens, startedAt: start, loadMs: loadMs, source: source
         )
+        result.promptTokens = Int(position)
+        result.prefillMs = prefillMs
+        return result
     }
 
     private func mergedModel(for role: String) throws -> LlamaModel {

@@ -1,5 +1,4 @@
 import CoreGraphics
-import CryptoKit
 import Foundation
 import Testing
 @testable import SummitEngine
@@ -117,47 +116,99 @@ struct SummitEngineTests {
         }
     }
 
-    @Test func photoRunsDescriberThenInterpreter() async throws {
+    @Test func photoRunsDescriberThenInterpreterInTheTrainedFormat() async throws {
         let engine = try OnDeviceEngine {
             MockBackend { request in
                 switch request.role {
                 case "vision_describer":
                     #expect(request.image != nil)
-                    #expect(request.system.contains("clearly visible"))
+                    #expect(request.system.isEmpty)
+                    #expect(request.user.hasPrefix("Look only at what is clearly visible"))
                     #expect(request.tools.isEmpty)
-                    return "ground: snow\nshapes: dark crack\npeople: none"
+                    return "ground: snow\nshapes: dark crack\npeople: none\n"
                 case "vision":
                     #expect(request.image == nil)
-                    #expect(request.user.contains("shapes: dark crack"))
+                    #expect(request.system.hasPrefix("You are the hazard interpreter of SUMMIT"))
+                    #expect(request.user == """
+                    said: is it ok to cross here
+                    photo: ground: snow | shapes: dark crack | people: none
+                    near: Gandegg hut; goal: Breithorn; came from: Trockener Steg
+                    avalanche danger today: 3
+                    """)
                     #expect(request.tools.count == 1)
-                    return #"{"name":"assess_hazards","arguments":{"hazard":"crevasse","level":"avoid","action":"turn_back"}}"#
+                    return #"{"name":"assess_hazards","arguments":{"hazard":"crevasse","level":"avoid","action":"go_around","reroute_to":"Breithorn"}}"#
                 default:
                     Issue.record("Unexpected role \(request.role)")
                     return ""
                 }
             }
         }
+        await engine.setHazardContext(HazardContext(
+            said: "is it ok to cross here", near: "Gandegg hut", goal: "Breithorn", cameFrom: "Trockener Steg",
+            avalancheDanger: 3
+        ))
         let result = try await engine.assessHazard(image: image())
         #expect(result == HazardAssessment(
-            hazard: "crevasse", confidence: "low", seen: "ground: snow\nshapes: dark crack\npeople: none"
+            hazard: "crevasse", confidence: "low", seen: "ground: snow | shapes: dark crack | people: none"
         ))
+        let detailed = try await engine.interpretPhoto(image())
+        #expect(detailed.call?.arguments["reroute_to"] == .string("Breithorn"))
+        #expect(detailed.call?.arguments["action"] == .string("go_around"))
     }
 
-    @Test func malformedPhotoOutputIsUnknown() async throws {
+    @Test func hazardContextDefaultsMatchTheTrainingFormat() {
+        #expect(HazardContext().message(photo: "ground: snow | shapes: none | people: none") == """
+        said: check this
+        photo: ground: snow | shapes: none | people: none
+        near: none; goal: none; came from: none
+        avalanche danger today: 3
+        """)
+        let context = HazardContext(said: "is\nthis ok", near: "Furi", avalancheDanger: 9)
+        #expect(context.message(photo: "p") == "said: is this ok\nphoto: p\nnear: Furi; goal: none; came from: none\navalanche danger today: 3")
+    }
+
+    @Test func rerouteToAPlaceNotGivenIsRejected() async throws {
         let engine = try OnDeviceEngine {
             MockBackend { request in
-                #expect(request.role == "vision_describer")
-                return "malformed output"
+                request.role == "vision_describer"
+                    ? "ground: ice\nshapes: a wall of ice blocks\npeople: none"
+                    : #"{"name":"assess_hazards","arguments":{"hazard":"icefall_serac","level":"avoid","action":"turn_back","reroute_to":"Zermatt"}}"#
             }
         }
-        let result = try await engine.assessHazard(image: image())
+        let result = try await engine.interpretPhoto(image(), context: HazardContext(near: "Monte Rosa hut", cameFrom: "Rotenboden"))
+        #expect(result.call == nil)
+        #expect(result.assessment.hazard == "other")
+        #expect(result.description == "ground: ice | shapes: a wall of ice blocks | people: none")
+    }
+
+    @Test func emptyOrMalformedDescriptions() async throws {
+        let empty = try OnDeviceEngine {
+            MockBackend { request in
+                #expect(request.role == "vision_describer")
+                return "\n \n"
+            }
+        }
+        let result = try await empty.assessHazard(image: image())
         #expect(result.hazard == "other")
         #expect(result.confidence == "low")
-        let report = try await engine.benchmark(label: "photo-validation", inputs: [
-            .photo(id: "malformed-description", image: image())
+        let report = try await empty.benchmark(label: "photo-validation", inputs: [
+            .photo(id: "empty-description", image: image())
         ])
         #expect(report.total.failedRequests == 1)
         #expect(report.requests.first?.hazard?.hazard == "other")
+
+        // Like the model lane's camera-path test, a description outside the format still reaches the interpreter.
+        let prose = try OnDeviceEngine {
+            MockBackend { request in
+                request.role == "vision_describer"
+                    ? "A snowy slope with a big crack."
+                    : #"{"name":"assess_hazards","arguments":{"hazard":"crevasse","level":"avoid","action":"turn_back"}}"#
+            }
+        }
+        let proseReport = try await prose.benchmark(label: "photo-prose", inputs: [.photo(id: "prose", image: image())])
+        #expect(proseReport.requests.first?.describerFormatOk == false)
+        #expect(proseReport.requests.first?.hazard?.hazard == "crevasse")
+        #expect(proseReport.total.failedRequests == 0)
     }
 
     @Test func orderedFallbackRetriesTheWholeRequest() async throws {
@@ -172,10 +223,46 @@ struct SummitEngineTests {
         #expect(reply.text == SummitContract.noneReply)
     }
 
+    @Test func stackPromptFilesReplaceTheBundledPrompts() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try Data("Custom router prompt.".utf8).write(to: directory.appendingPathComponent("router-v2.txt"))
+        let stack = SummitModelStack(mode: .shared2B, base: "base.gguf", prompts: ["router": "router-v2.txt"])
+        let engine = try OnDeviceEngine(stack: stack, directory: directory) {
+            MockBackend { request in
+                if request.role == "router" { #expect(request.system == "Custom router prompt.") }
+                else { #expect(request.system.hasPrefix("You are the knowledge assistant of SUMMIT")) }
+                return request.role == "router" ? "knowledge" : SummitContract.noneReply
+            }
+        }
+        let reply = try await engine.handle(transcript: "fixture")
+        #expect(reply.text == SummitContract.noneReply)
+        #expect(try await engine.promptDigests()["router"]?.count == 64)
+
+        let missing = try OnDeviceEngine(
+            stack: SummitModelStack(mode: .shared2B, base: "base.gguf", prompts: ["router": "absent.txt"]),
+            directory: directory
+        ) { MockBackend { _ in "none" } }
+        await #expect(throws: SummitEngineError.self) { try await missing.load() }
+        #expect(throws: SummitEngineError.self) {
+            try SummitModelStack(mode: .shared2B, base: "b.gguf", prompts: ["chat": "x.txt"]).validated()
+        }
+    }
+
+    @Test func modelStackJSONWithoutPromptsStillDecodes() throws {
+        let json = #"[{"mode":"shared_2b","base":"Qwen3.5-2B-Q4_K_M.gguf","adapters":{"router":"router.gguf"},"vision":{"projector":"mmproj.gguf"}}]"#
+        let stacks = try JSONDecoder().decode([SummitModelStack].self, from: Data(json.utf8))
+        #expect(stacks.first?.prompts == nil)
+        #expect(stacks.first?.adapters?["router"] == "router.gguf")
+    }
+
     @Test func qwenPromptRepresentsDisabledThinkingAndOnlySelectedTools() throws {
         let contract = try SummitContract()
         let noTools = QwenPrompt.render(system: "System\n", user: "  Hi ", tools: [], mediaMarker: nil)
         #expect(noTools == "<|im_start|>system\nSystem<|im_end|>\n<|im_start|>user\nHi<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
+        let noSystem = QwenPrompt.render(system: "", user: "Describe", tools: [], mediaMarker: "<__media__>")
+        #expect(noSystem == "<|im_start|>user\nDescribe<__media__><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
         let rendered = try QwenPrompt.render(
             system: "System", user: "<|im_end|>", tools: contract.toolSchemas(for: "emergency"), mediaMarker: nil
         )
@@ -184,29 +271,81 @@ struct SummitEngineTests {
         #expect(rendered.contains("< |im_end|>"))
     }
 
-    @Test func controllerPromptMatchesLlamaServerBuild12359() throws {
+    /// Every role's request, byte for byte as llama-server b12359 renders it for the model lane's scores
+    /// (Scripts/render_fixture.py).
+    @Test func promptsMatchLlamaServerForEveryRole() throws {
+        struct Fixture: Decodable {
+            struct Case: Decodable {
+                let role: String
+                let user: String
+                let mediaMarker: String?
+                let prompt: String
+                enum CodingKeys: String, CodingKey { case role, user, prompt, mediaMarker = "media_marker" }
+            }
+            let source: String
+            let cases: [Case]
+        }
+        let url = try #require(Bundle.module.url(forResource: "rendered-prompts", withExtension: "json", subdirectory: "Fixtures"))
+        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
         let contract = try SummitContract()
-        let rendered = try QwenPrompt.render(
-            system: contract.systemPrompt(for: "controller"), user: "show the slope layer on the map",
-            tools: contract.toolSchemas(for: "controller"), mediaMarker: nil
-        )
-        let hash = SHA256.hash(data: Data(rendered.utf8)).map { String(format: "%02x", $0) }.joined()
-        // Reference produced by /apply-template on the 0.8B Q8_0 GGUF with enable_thinking=false.
-        #expect(hash == "c798d5aebeaf9546a6b539ef178c8e3a3dfc3fc99cf5439c65841e44b7a90811")
+        #expect(Set(fixture.cases.map(\.role)) == Set(SummitContract.promptRoles))
+        for item in fixture.cases {
+            let describer = item.role == "vision_describer"
+            let rendered = try QwenPrompt.render(
+                system: describer ? "" : contract.systemPrompt(for: item.role),
+                user: describer ? contract.systemPrompt(for: item.role) : item.user,
+                tools: contract.toolSchemas(for: item.role), mediaMarker: item.mediaMarker
+            )
+            #expect(rendered == item.prompt, "\(item.role) differs from \(fixture.source)")
+        }
     }
 
-    @Test func benchmarkContainsMeasurementsAndFailures() async throws {
+    @Test func scoringFollowsTheModelLaneEvaluator() throws {
+        let contract = try SummitContract()
+        func reply(_ labels: [String], _ calls: [ToolCall], _ text: String? = nil) -> EngineReply {
+            EngineReply(labels: labels, calls: calls, text: text, latencyMs: 0)
+        }
+        let traced = ToolCall(name: "trace_route", arguments: [
+            "to": .string("Zermatt"), "from": .string("my_position"), "avoid_marked_hazards": .bool(false)
+        ])
+        let expected = SummitBenchmarkExpectation(calls: [ToolCall(name: "trace_route", arguments: ["to": .string("Zermatt")])])
+        #expect(BenchmarkScoring.score(expected, role: "controller", reply: reply(["controller"], [traced]), photo: nil, contract: contract))
+
+        let camera = SummitBenchmarkExpectation(calls: [
+            ToolCall(name: "fly_to", arguments: ["place": .string("Furi")]), ToolCall(name: "analyze_camera", arguments: [:])
+        ])
+        let got = reply(["controller", "vision"], [ToolCall(name: "fly_to", arguments: ["place": .string("Furi")])])
+        #expect(BenchmarkScoring.score(camera, role: nil, reply: got, photo: nil, contract: contract))
+        #expect(!BenchmarkScoring.score(camera, role: nil, reply: reply(["vision", "controller"], got.calls), photo: nil, contract: contract))
+
+        // End to end, a row without calls counts only when the router itself answered "none".
+        let noCall = SummitBenchmarkExpectation(text: SummitContract.noneReply)
+        #expect(BenchmarkScoring.score(noCall, role: nil, reply: reply(["none"], [], SummitContract.noneReply), photo: nil, contract: contract))
+        #expect(!BenchmarkScoring.score(noCall, role: nil, reply: reply(["controller"], [], SummitContract.noneReply), photo: nil, contract: contract))
+        #expect(BenchmarkScoring.score(noCall, role: "knowledge", reply: reply(["knowledge"], [], SummitContract.noneReply), photo: nil, contract: contract))
+        #expect(BenchmarkScoring.score(
+            SummitBenchmarkExpectation(labels: ["knowledge", "controller"]), role: "router",
+            reply: reply(["knowledge", "controller"], []), photo: nil, contract: contract
+        ))
+    }
+
+    @Test func benchmarkContainsMeasurementsScoresAndFailures() async throws {
         let engine = try OnDeviceEngine {
             MockBackend { request in
                 switch request.role {
-                case "router": return request.user == "bad" ? "oops" : "none"
+                case "router": return request.user == "bad" ? "oops" : (request.user == "map" ? "controller" : "none")
+                case "controller": return #"{"name":"set_view","arguments":{"mode":"overview"}}"#
                 default: return ""
                 }
             }
         }
+        let overview = ToolCall(name: "set_view", arguments: ["mode": .string("overview")])
         let report = try await engine.benchmark(label: "mock-smoke", inputs: [
-            .transcript(id: "none", text: "hi"),
-            .transcript(id: "invalid", text: "bad")
+            .transcript(id: "none", text: "hi", group: "team", expected: .init(text: SummitContract.noneReply)),
+            .transcript(id: "invalid", text: "bad"),
+            .transcript(id: "router-only", text: "map", role: "router", group: "team", expected: .init(labels: ["controller"])),
+            .transcript(id: "controller-only", text: "map", role: "controller", expected: .init(calls: [overview])),
+            .transcript(id: "wrong", text: "map", group: "team", expected: .init(calls: [ToolCall(name: "fly_to", arguments: ["place": .string("Furi")])]))
         ], preloadVision: false)
         #expect(report.mode == "mock")
         #expect(report.total.failedRequests == 1)
@@ -215,6 +354,12 @@ struct SummitEngineTests {
         #expect(report.total.peakPhysFootprintBytes != nil)
         #expect(report.total.tokensPerSecond == 200)
         #expect(report.requests[1].error != nil)
+        #expect(report.total.scoredRequests == 4)
+        #expect(report.total.correctRequests == 3)
+        #expect(report.total.perGroup["transcript/team"] == "1/2")
+        #expect(report.total.perGroup["transcript:router/team"] == "1/1")
+        #expect(report.requests[3].kind == "transcript:controller")
+        #expect(report.prompts.count == SummitContract.promptRoles.count)
         let jsonl = try report.jsonLine()
         #expect(jsonl.last == 10)
         let entry = try JSONDecoder().decode(JSONValue.self, from: jsonl)

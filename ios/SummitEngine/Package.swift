@@ -22,7 +22,7 @@ targets.append(.target(
     resources: [.copy("Resources/Contract")]
 ))
 targets.append(.executableTarget(name: "SummitBench", dependencies: ["SummitEngine"]))
-targets.append(.testTarget(name: "SummitEngineTests", dependencies: ["SummitEngine"]))
+targets.append(.testTarget(name: "SummitEngineTests", dependencies: ["SummitEngine"], resources: [.copy("Fixtures")]))
 
 let package = Package(
     name: "SummitEngine",

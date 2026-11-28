@@ -1,11 +1,14 @@
-import Foundation
 import CoreGraphics
+import CryptoKit
+import Foundation
 
 public actor OnDeviceEngine: AssistantEngine {
     private let makeBackends: [(stack: SummitModelStack?, make: () -> any SummitBackend)]
     private let contract: SummitContract
     private let directory: URL?
     private var activeBackend: (index: Int, backend: any SummitBackend)?
+    private var activePrompts: [String: String]?
+    private var hazardContext = HazardContext()
 
     public init(modelDirectory: URL, stacks: [SummitModelStack], visionInterpreterPrompt: String? = nil) throws {
         guard !stacks.isEmpty else { throw SummitEngineError.invalidConfiguration("no model stacks") }
@@ -29,6 +32,12 @@ public actor OnDeviceEngine: AssistantEngine {
         directory = nil
     }
 
+    init(stack: SummitModelStack, directory: URL, backend: sending @escaping () -> any SummitBackend) throws {
+        makeBackends = [(try stack.validated(), backend)]
+        contract = try SummitContract()
+        self.directory = directory
+    }
+
     public func load() async throws {
         try withFallback { _, _ in () }
     }
@@ -41,8 +50,20 @@ public actor OnDeviceEngine: AssistantEngine {
     }
 
     public func assessHazard(image: CGImage) async throws -> HazardAssessment {
-        try withFallback { backend, _ in
-            try processPhoto(image, backend: backend, record: nil).assessment
+        try await interpretPhoto(image).assessment
+    }
+
+    /// The facts the hazard interpreter uses for every later photo (nearest place, goal, origin, SLF level).
+    public func setHazardContext(_ context: HazardContext) {
+        hazardContext = context
+    }
+
+    /// Runs the describer and the interpreter on one photo and returns the full validated `assess_hazards`
+    /// call. `context` replaces the one set with `setHazardContext(_:)` for this photo only.
+    public func interpretPhoto(_ image: CGImage, context: HazardContext? = nil) async throws -> PhotoInterpretation {
+        let context = context ?? hazardContext
+        return try withFallback { backend, _ in
+            try processPhoto(image, context: context, backend: backend, record: nil).result
         }
     }
 
@@ -51,20 +72,47 @@ public actor OnDeviceEngine: AssistantEngine {
         for index in first..<makeBackends.count {
             if activeBackend == nil {
                 activeBackend = (index, makeBackends[index].make())
+                activePrompts = nil
             }
             guard let backend = activeBackend?.backend else {
                 throw SummitEngineError.unavailableBackend
             }
             do {
                 try Task.checkCancellation()
+                if activePrompts == nil { activePrompts = try promptOverrides(for: index) }
                 try backend.load(includeVision: false)
                 return try operation(backend, index)
             } catch let error as SummitEngineError where error.permitsModelFallback {
                 activeBackend = nil
+                activePrompts = nil
                 if index + 1 == makeBackends.count { throw error }
             }
         }
         throw SummitEngineError.unavailableBackend
+    }
+
+    private func promptOverrides(for index: Int) throws -> [String: String] {
+        guard let stack = makeBackends[index].stack, let files = stack.prompts, !files.isEmpty else { return [:] }
+        guard let directory else { throw SummitEngineError.invalidConfiguration("prompt files need a model directory") }
+        return try files.mapValues { path in
+            let url = directory.appendingPathComponent(path).resolvingSymlinksInPath()
+            guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8),
+                  !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            else { throw SummitEngineError.missingFile(path) }
+            return text
+        }
+    }
+
+    private func prompt(for role: String) throws -> String {
+        try activePrompts?[role] ?? contract.systemPrompt(for: role)
+    }
+
+    /// SHA-256 of the prompt each role sends with the active stack, so a report shows which prompts ran.
+    func promptDigests() throws -> [String: String] {
+        try Dictionary(uniqueKeysWithValues: SummitContract.promptRoles.map { role in
+            let digest = SHA256.hash(data: Data(try prompt(for: role).utf8))
+            return (role, digest.map { String(format: "%02x", $0) }.joined())
+        })
     }
 
     private func processTranscript(
@@ -86,50 +134,66 @@ public actor OnDeviceEngine: AssistantEngine {
         return EngineReply(labels: labels, calls: calls, text: text, latencyMs: SummitClock.ms(since: start))
     }
 
-    private func processPhoto(
-        _ image: CGImage, backend: any SummitBackend, record: ((String, UInt64, GenerationResult) -> Void)?
-    ) throws -> (assessment: HazardAssessment, validationError: String?) {
-        let output = try generate("vision_describer", user: "", image: image, backend: backend, record: record)
-        guard let description = Self.photoDescription(output) else {
-            let assessment = HazardAssessment(hazard: "other", confidence: "low", seen: "The photo description was unclear.")
-            return (assessment, "The photo describer returned an invalid description.")
+    /// One model alone on a transcript, for per-model scores: the router's labels or a specialist's calls.
+    private func processRole(
+        _ role: String, transcript: String, start: UInt64, backend: any SummitBackend,
+        record: ((String, UInt64, GenerationResult) -> Void)?
+    ) throws -> EngineReply {
+        let output = try generate(role, user: transcript, backend: backend, record: record)
+        if role == "router" {
+            return EngineReply(labels: try contract.parseLabels(output), calls: [], text: nil, latencyMs: SummitClock.ms(since: start))
         }
-
-        let interpretation = try generate(
-            "vision", user: "said: check this photo\nphoto: \(description)",
-            backend: backend, record: record
+        let calls = try ToolCallParser.parse(output, role: role, contract: contract)
+        return EngineReply(
+            labels: [role], calls: calls, text: calls.isEmpty ? SummitContract.noneReply : nil,
+            latencyMs: SummitClock.ms(since: start)
         )
-        guard let call = try? ToolCallParser.parse(interpretation, role: "vision", contract: contract).first,
-              case .string(let label) = call.arguments["hazard"]
-        else {
-            return (
-                HazardAssessment(hazard: "other", confidence: "low", seen: description),
-                SummitEngineError.invalidToolReply("vision").localizedDescription
-            )
-        }
-        // The specialist's severity enum is not a confidence score.
-        return (HazardAssessment(hazard: label, confidence: "low", seen: description), nil)
     }
 
-    private static func photoDescription(_ text: String) -> String? {
-        let lines = text.split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let fields = ["ground:", "shapes:", "people:"]
-        guard lines.count == fields.count,
-              zip(lines, fields).allSatisfy({ line, field in
-                  line.lowercased().hasPrefix(field) && line.count > field.count
-              })
-        else { return nil }
-        return lines.joined(separator: "\n")
+    private func processPhoto(
+        _ image: CGImage, context: HazardContext, backend: any SummitBackend,
+        record: ((String, UInt64, GenerationResult) -> Void)?
+    ) throws -> (result: PhotoInterpretation, validationError: String?, describerFormatOK: Bool) {
+        let start = SummitClock.now
+        // The describer prompt is the user's text before the photo, with no system turn (model/specialists/
+        // vision/describe.py sends it that way to llama-server).
+        let output = try generate(
+            "vision_describer", system: "", user: prompt(for: "vision_describer"), image: image,
+            backend: backend, record: record
+        )
+        let formatOK = PhotoDescription.followsFormat(output)
+        let description = PhotoDescription.line(output)
+        func unclear(_ seen: String, _ error: String) -> (PhotoInterpretation, String?, Bool) {
+            let assessment = HazardAssessment(hazard: "other", confidence: "low", seen: seen)
+            return (PhotoInterpretation(
+                assessment: assessment, description: description, call: nil, latencyMs: SummitClock.ms(since: start)
+            ), error, formatOK)
+        }
+        guard !description.isEmpty else {
+            return unclear("The photo description was empty.", "The photo describer returned no description.")
+        }
+
+        let interpretation = try generate("vision", user: context.message(photo: description), backend: backend, record: record)
+        guard let call = try? ToolCallParser.parse(interpretation, role: "vision", contract: contract).first,
+              case .string(let hazard) = call.arguments["hazard"]
+        else { return unclear(description, SummitEngineError.invalidToolReply("vision").localizedDescription) }
+        if case .string(let place) = call.arguments["reroute_to"], !context.places.contains(place) {
+            return unclear(description, "The vision model rerouted to \(place), a place not given in the message.")
+        }
+        // The specialist's severity enum is not a confidence score.
+        let assessment = HazardAssessment(hazard: hazard, confidence: "low", seen: description)
+        return (PhotoInterpretation(
+            assessment: assessment, description: description, call: call, latencyMs: SummitClock.ms(since: start)
+        ), nil, formatOK)
     }
 
     private func generate(
-        _ role: String, user: String, image: CGImage? = nil, backend: any SummitBackend,
+        _ role: String, system: String? = nil, user: String, image: CGImage? = nil, backend: any SummitBackend,
         record: ((String, UInt64, GenerationResult) -> Void)?
     ) throws -> String {
         try Task.checkCancellation()
         let request = try GenerationRequest(
-            role: role, system: contract.systemPrompt(for: role), user: user,
+            role: role, system: system ?? prompt(for: role), user: user,
             tools: contract.toolSchemas(for: role), image: image,
             maxTokens: role == "router" ? 16 : (role == "vision_describer" ? 128 : 256)
         )
@@ -147,8 +211,10 @@ extension OnDeviceEngine {
     ) async throws -> SummitBenchmarkReport {
         guard !inputs.isEmpty else { throw SummitEngineError.invalidConfiguration("benchmark has no cases") }
         activeBackend = nil
+        activePrompts = nil
         let at = Date()
         let timeline = FootprintSampler()
+        let availableAtStart = BenchmarkMetrics.availableMemory
         let runStart = SummitClock.now
 
         let (backend, stack, files) = try withFallback { backend, index in
@@ -159,6 +225,7 @@ extension OnDeviceEngine {
         }
         let loadMs = SummitClock.ms(since: runStart)
         let modelBytes = files.reduce(UInt64(0)) { $0 + $1.bytes }
+        let afterLoad = BenchmarkMetrics.footprint
 
         var requests: [SummitBenchmarkReport.Request] = []
         var firstTokenMs: Double?
@@ -177,57 +244,68 @@ extension OnDeviceEngine {
                 }
                 stages.append(.init(
                     role: role, modelSource: result.modelSource, loadMs: result.loadMs,
-                    firstTokenMs: result.firstTokenMs, generatedTokens: result.generatedTokens, decodeMs: result.decodeMs
+                    promptTokens: result.promptTokens, prefillMs: result.prefillMs,
+                    firstTokenMs: result.firstTokenMs, generatedTokens: result.generatedTokens,
+                    decodeMs: result.decodeMs, output: result.text
                 ))
             }
 
-            let id: String
-            let kind: String
             var reply: EngineReply?
-            var hazard: HazardAssessment?
+            var photo: PhotoInterpretation?
             var failure: String?
-            switch input {
-            case .transcript(let identifier, let text):
-                id = identifier
-                kind = "transcript"
-                do { reply = try processTranscript(text, start: requestStart, backend: backend, record: record) }
-                catch is CancellationError { throw CancellationError() }
-                catch { failure = error.localizedDescription }
-            case .photo(let identifier, let image):
-                id = identifier
-                kind = "photo"
-                do { (hazard, failure) = try processPhoto(image, backend: backend, record: record) }
-                catch is CancellationError { throw CancellationError() }
-                catch { failure = error.localizedDescription }
-            case .photoFile(let identifier, let url):
-                id = identifier
-                kind = "photo"
-                do {
-                    let image = try SummitBenchmark.image(at: url)
-                    (hazard, failure) = try processPhoto(image, backend: backend, record: record)
+            var describerFormatOK: Bool?
+            func runPhoto(_ image: CGImage, _ context: HazardContext?) throws {
+                let outcome = try processPhoto(image, context: context ?? hazardContext, backend: backend, record: record)
+                (photo, failure, describerFormatOK) = (outcome.result, outcome.validationError, outcome.describerFormatOK)
+            }
+            do {
+                switch input.source {
+                case .transcript(let text, let role?):
+                    reply = try processRole(role, transcript: text, start: requestStart, backend: backend, record: record)
+                case .transcript(let text, nil):
+                    reply = try processTranscript(text, start: requestStart, backend: backend, record: record)
+                case .photo(let image, let context):
+                    try runPhoto(image, context)
+                case .photoFile(let url, let context):
+                    try runPhoto(try SummitBenchmark.image(at: url), context)
                 }
-                catch is CancellationError { throw CancellationError() }
-                catch { failure = error.localizedDescription }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                failure = error.localizedDescription
             }
             let latencyMs = SummitClock.ms(since: requestStart)
+            let score = input.expected.map { expected in
+                BenchmarkScoring.score(expected, role: input.role, reply: reply, photo: photo, contract: contract)
+            }
             requests.append(.init(
-                id: id, kind: kind, loadMs: stages.reduce(0) { $0 + $1.loadMs }, modelBytes: modelBytes,
-                firstTokenMs: requestFirstTokenMs, tokensPerSecond: BenchmarkMetrics.tokensPerSecond(stages),
+                id: input.id, kind: input.kind, group: input.group, loadMs: stages.reduce(0) { $0 + $1.loadMs },
+                modelBytes: modelBytes, firstTokenMs: requestFirstTokenMs,
+                tokensPerSecond: BenchmarkMetrics.tokensPerSecond(stages),
                 generatedTokens: stages.reduce(0) { $0 + $1.generatedTokens }, latencyMs: latencyMs,
                 peakPhysFootprintBytes: footprint.finish(), stages: stages, labels: reply?.labels,
-                calls: reply?.calls, text: reply?.text, hazard: hazard, error: failure
+                calls: reply?.calls ?? photo?.call.map { [$0] }, text: reply?.text, hazard: photo?.assessment,
+                describerFormatOk: describerFormatOK, correct: score, error: failure
             ))
         }
 
+        let scored = requests.compactMap(\.correct)
         let total = SummitBenchmarkReport.Total(
             loadMs: loadMs, onDemandLoadMs: requests.reduce(0) { $0 + $1.loadMs }, modelBytes: modelBytes,
             firstTokenMs: firstTokenMs,
             medianRequestFirstTokenMs: BenchmarkMetrics.median(requests.compactMap(\.firstTokenMs)),
+            medianLatencyMs: BenchmarkMetrics.median(requests.map(\.latencyMs)),
             tokensPerSecond: BenchmarkMetrics.tokensPerSecond(requests.flatMap(\.stages)),
+            prefillTokensPerSecond: BenchmarkMetrics.prefillTokensPerSecond(requests.flatMap(\.stages)),
             generatedTokens: requests.reduce(0) { $0 + $1.generatedTokens },
-            latencyMs: SummitClock.ms(since: runStart), peakPhysFootprintBytes: timeline.finish(),
+            latencyMs: SummitClock.ms(since: runStart), physFootprintAfterLoadBytes: afterLoad,
+            peakPhysFootprintBytes: timeline.finish(),
             processLifetimePeakPhysFootprintBytes: FootprintSampler.lifetimePeak,
-            failedRequests: requests.count { $0.error != nil }
+            availableMemoryAtStartBytes: availableAtStart, availableMemoryAtEndBytes: BenchmarkMetrics.availableMemory,
+            failedRequests: requests.count { $0.error != nil },
+            scoredRequests: scored.count, correctRequests: scored.count { $0 },
+            exactMatch: scored.isEmpty ? nil : Double(scored.count { $0 }) / Double(scored.count),
+            perGroup: BenchmarkScoring.perGroup(requests)
         )
         let projectorPreloaded = preloadVision && stack?.vision != nil
         return SummitBenchmarkReport(
@@ -235,7 +313,7 @@ extension OnDeviceEngine {
             runtime: backend.runtime, mode: stack?.mode.rawValue ?? "mock", projectorPreloaded: projectorPreloaded,
             allConfiguredModelsLoadedTogether: stack != nil && stack?.merged?.isEmpty != false
                 && (stack?.vision == nil || projectorPreloaded),
-            modelFiles: files, total: total, requests: requests
+            modelFiles: files, prompts: try promptDigests(), total: total, requests: requests
         )
     }
 }
