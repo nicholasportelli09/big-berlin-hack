@@ -246,14 +246,13 @@ export class Markers {
   // Alternatives are thinner and dashed, so the two are told apart by more than colour.
   addRoute(points, { color = 0xffffff, id = 'route', main = true, order = 8, tag: label = null, animate = true } = {}) {
     this.removeRoute(id);
-    const lift = (p) => Math.max(p.y ?? 0, this.geo.heightAt(p.x, p.z)) + 9;
-    const v = points.map((p) => new THREE.Vector3(p.x, lift(p), p.z));
-    const curve = new THREE.CatmullRomCurve3(v, false, 'centripetal');
-    const pts = curve.getPoints(Math.min(1500, Math.max(64, v.length * 2)));
-    // 9 m above the 10 m map keeps the line clear of the coarse mesh; `coarse` remembers that, and seat() brings
-    // the line down to just above the ground wherever a 2 m detail tile is drawn.
+    const v = points.map((p) => new THREE.Vector3(p.x, this.geo.heightAt(p.x, p.z), p.z));
+    // A point every 6 m or so along the smoothed line, each one seated on the ground as it is drawn (seat()):
+    // close enough that the line follows every fold instead of cutting across it through the air.
+    const flat = new THREE.CatmullRomCurve3(v.map((p) => new THREE.Vector3(p.x, 0, p.z)), false, 'centripetal');
+    const pts = flat.getSpacedPoints(Math.min(4000, Math.max(64, Math.round(flat.getLength() / 6))));
     const coarse = new Float32Array(pts.length * 3);
-    pts.forEach((p, k) => { coarse[k * 3] = p.x; coarse[k * 3 + 1] = Math.max(p.y, this.geo.heightAt(p.x, p.z) + 9); coarse[k * 3 + 2] = p.z; });
+    pts.forEach((p, k) => { coarse[k * 3] = p.x; coarse[k * 3 + 2] = p.z; });
     const geom = new LineGeometry();
     geom.setPositions(this.seat(coarse));
     const g = new THREE.Group();
@@ -273,6 +272,7 @@ export class Markers {
       const mid = v[Math.floor(v.length * (0.35 + 0.15 * (Number(label) - 1)))];
       const s = tag(label, { bg: '#' + new THREE.Color(color).getHexString(), fg: '#0a0a0b' });
       s.position.copy(mid).add(new THREE.Vector3(0, 10, 0));
+      s.userData.at = (0.35 + 0.15 * (Number(label) - 1)); // appears when the drawn line reaches it
       g.add(s);
     }
     g.name = id;
@@ -283,17 +283,22 @@ export class Markers {
     geom.instanceCount = total;
     if (animate && !this.reduced) {
       geom.instanceCount = 0;
-      this.drawing.push({ geom, total, t: 0 });
+      // From the start to the finish at a walking line's pace: longer lines take longer, within 1.4 to 3.2 s.
+      const secs = Math.min(3.2, Math.max(1.4, flat.getLength() / 2600));
+      const tags = g.children.filter((o) => o.userData.at != null);
+      tags.forEach((o) => { o.visible = false; });
+      this.drawing.push({ geom, total, t: 0, secs, tags });
     }
     return new THREE.Box3().setFromPoints(v);
   }
 
+  // Heights for a line's points: just above the ground as it is drawn there. On a 2 m detail tile that is 1 m up;
+  // on the 10 m map 2.5 m above its mesh of 30 m triangles (not above the finer grid, which the mesh cuts through).
   seat(coarse) {
     const out = new Float32Array(coarse);
-    if (!this.geo.fine) return out;
     for (let k = 0; k < out.length; k += 3) {
-      const fine = this.geo.fine(out[k], out[k + 2]);
-      if (fine != null) out[k + 1] = fine + 2.2;
+      const fine = this.geo.fine?.(out[k], out[k + 2]);
+      out[k + 1] = fine != null ? fine + 1 : this.geo.meshAt(out[k], out[k + 2]) + 2.5;
     }
     return out;
   }
@@ -327,8 +332,10 @@ export class Markers {
   tick(dt) {
     if (!this.drawing.length) return false;
     for (const d of this.drawing) {
-      d.t = Math.min(1, d.t + dt / 1.1);
-      d.geom.instanceCount = d.t >= 1 ? d.total : Math.floor(d.total * (1 - (1 - d.t) ** 3));
+      d.t = Math.min(1, d.t + dt / (d.secs || 1.1));
+      const k = d.t * d.t * (3 - 2 * d.t); // eases away from the start and into the finish
+      d.geom.instanceCount = d.t >= 1 ? d.total : Math.floor(d.total * k);
+      d.tags?.forEach((o) => { if (k >= o.userData.at) o.visible = true; });
     }
     this.drawing = this.drawing.filter((d) => d.t < 1);
     return true;

@@ -72,6 +72,14 @@ function buildGrid(n) {
   };
 }
 
+// One Basis transcoder for the whole page (detail photos, the horizon ring). It is a copy in public/basis/ (js +
+// wasm), so nothing is fetched from a network.
+let ktx = null;
+export function ktxLoader(renderer) {
+  ktx ??= new KTX2Loader().setTranscoderPath('basis/').setWorkerLimit(2).detectSupport(renderer);
+  return ktx;
+}
+
 function loadImage(url) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -115,8 +123,8 @@ export class Detail {
       this.tiles.set(`${col},${row}`, { id: t.id, hi: !!t.hi, col, row, x: p.x, z: p.z, state: 'none' });
     }
     this.shared = buildGrid(this.n);
-    // The Basis transcoder (js + wasm) is a copy in public/basis/, so nothing is fetched from a network.
-    this.ktx = new KTX2Loader().setTranscoderPath('basis/').setWorkerLimit(2).detectSupport(this.renderer);
+    this.ktx = ktxLoader(this.renderer);
+    this.aniso = this.renderer.capabilities.getMaxAnisotropy(); // 16 on an iPhone: the ground is seen edge-on
     this.mask = new THREE.DataTexture(new Uint8Array(this.cols * this.rows * 4), this.cols, this.rows, THREE.RGBAFormat);
     this.mask.magFilter = this.mask.minFilter = THREE.NearestFilter;
     this.mask.needsUpdate = true;
@@ -224,6 +232,7 @@ export class Detail {
       if (t.hiState !== 'loading' || t !== this.centre) { texs.forEach((x) => x.dispose()); t.hiState = null; return; }
       t.hiTex = texs.map((x) => this.photoTex(x));
       t.hiState = 'loaded';
+      this.stats.hi++;
     } catch (e) {
       console.warn('[summit] sharper photo failed:', t.id, e.message);
       t.hiState = 'failed';
@@ -235,7 +244,7 @@ export class Detail {
 
   photoTex(tex) {
     tex.colorSpace = THREE.NoColorSpace; // the terrain shader works on raw sRGB values, like texture.jpg
-    tex.anisotropy = 8;
+    tex.anisotropy = this.aniso;
     tex.needsUpdate = true;
     return tex;
   }
@@ -342,6 +351,7 @@ export class Detail {
   dropHi(t) {
     t.hiTex?.forEach((x) => x.dispose());
     t.hiMats?.forEach((x) => x.dispose());
+    if (t.hiTex) this.stats.hi--;
     t.hiTex = t.hiMats = null;
     t.hiState = null;
   }

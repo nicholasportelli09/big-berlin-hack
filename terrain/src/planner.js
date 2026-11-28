@@ -33,7 +33,9 @@ export class Planner {
   }
 
   // from/to: {x, z}. hazards: [{x, z, radius}]. Returns null when no path exists under the limits.
-  plan(from, to, { maxSlopeDeg = null, hazards = [], avoidCells = null } = {}) {
+  // trace: an array that gets one record per search, for the live view (src/search.js): the order in which cells
+  // were examined, and the cells the search met and had to leave out.
+  plan(from, to, { maxSlopeDeg = null, hazards = [], avoidCells = null, trace = null, label = '' } = {}) {
     const { W, H, elev, slope } = this;
     const n = W * H;
     const limit = maxSlopeDeg ?? 60;
@@ -70,11 +72,13 @@ export class Planner {
     const DC = [1, -1, 0, 0, 1, 1, -1, -1];
     const DR = [0, 0, 1, -1, 1, -1, 1, -1];
     let found = false;
+    const rec = trace ? { label, limit, seen: new Uint32Array(n), out: new Uint32Array(n), examined: 0, ruledOut: 0, start: from, goal: to } : null;
     while (heap.size) {
       const cur = heap.pop();
       if (closed[cur]) continue;
       if (cur === goal) { found = true; break; }
       closed[cur] = 1;
+      if (rec) rec.seen[cur] = ++rec.examined;
       const cc = cur % W;
       const cr = (cur / W) | 0;
       for (let k = 0; k < 8; k++) {
@@ -82,6 +86,7 @@ export class Planner {
         const r = cr + DR[k];
         if (c < 0 || r < 0 || c >= W || r >= H) continue;
         const j = r * W + c;
+        if (rec && blocked[j] && !rec.out[j]) { rec.out[j] = rec.examined; rec.ruledOut++; }
         if (closed[j] || blocked[j]) continue;
         const dist = k < 4 ? CELL : CELL * Math.SQRT2;
         const dh = elev[j] - elev[cur];
@@ -96,6 +101,7 @@ export class Planner {
         }
       }
     }
+    if (rec) { rec.found = found; trace.push(rec); }
     if (!found) return null;
 
     const cells = [];
@@ -116,6 +122,7 @@ export class Planner {
       maxSlope = Math.max(maxSlope, slope[b]);
       seconds += d / ((6 * Math.exp(-3.5 * Math.abs(dh / d + 0.05))) / 3.6);
     }
+    if (rec) Object.assign(rec, { length_m: length, ascent_m: ascent, hours: seconds / 3600, steps: cells.length });
     return { cells, points: smooth(pts), length_m: length, ascent_m: ascent, descent_m: descent, max_slope_deg: maxSlope, hours: seconds / 3600 };
   }
 }

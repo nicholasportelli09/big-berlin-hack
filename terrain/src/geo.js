@@ -63,6 +63,27 @@ export class Geo {
     return top * (1 - fr) + bot * fr;
   }
 
+  // Height of the map's own mesh at x/z: every `meshStride`-th post, two flat triangles per square (split from the
+  // north-east to the south-west corner, as buildTerrainMesh does). Lines drawn on the map sit on this, not on
+  // the finer grid the mesh only approximates.
+  meshAt(x, z) {
+    const s = this.meshStride || 1;
+    const W = Math.floor((this.w - 1) / s);
+    const H = Math.floor((this.hgt - 1) / s);
+    const c = Math.max(0, Math.min(W - 1e-6, ((x + this.sizeX / 2) / this.cell - 0.5) / s));
+    const r = Math.max(0, Math.min(H - 1e-6, ((z + this.sizeZ / 2) / this.cell - 0.5) / s));
+    const c0 = Math.floor(c);
+    const r0 = Math.floor(r);
+    const u = c - c0;
+    const v = r - r0;
+    const at = (cc, rr) => this.h[rr * s * this.w + cc * s];
+    const a = at(c0, r0);
+    const b = at(c0 + 1, r0);
+    const d = at(c0, r0 + 1);
+    const e = at(c0 + 1, r0 + 1);
+    return u + v <= 1 ? a + u * (b - a) + v * (d - a) : e + (1 - u) * (d - e) + (1 - v) * (b - e);
+  }
+
   // The ground as drawn: the 2 m detail grid where one of its tiles is on screen (set by main.js), else the 10 m grid.
   groundAt(x, z) {
     return this.fine?.(x, z) ?? this.heightAt(x, z);
