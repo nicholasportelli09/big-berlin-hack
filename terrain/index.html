@@ -3,52 +3,66 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <title>Summit map</title>
+    <title>Summit</title>
   </head>
-  <body>
+  <body data-sheet="peek" data-voice="idle" data-mode="map">
     <canvas id="map"></canvas>
+    <div id="loading"><div><b>SUMMIT</b>Loading terrain…</div></div>
 
-    <div id="loading"><div class="spinner"></div><span>Loading terrain…</span></div>
-
-    <div id="hud-top">
-      <button id="bulletin" class="card" aria-label="Avalanche bulletin">
-        <span class="lvl" id="b-lvl">–</span>
-        <span class="b-text">
-          <strong id="b-title">Avalanche bulletin</strong>
-          <small id="b-sub">loading…</small>
-        </span>
+    <!-- always visible: avalanche level with its issue time, and SOS -->
+    <header id="top">
+      <button id="avy" class="panel" aria-label="Avalanche bulletin">
+        <span class="lvl"><b id="avy-n">–</b></span>
+        <span class="txt"><strong id="avy-title">Avalanche bulletin</strong><span id="avy-sub">loading…</span></span>
       </button>
+      <button id="sos" aria-label="Emergency">SOS</button>
+    </header>
+
+    <!-- instrument overlays -->
+    <div id="legend"></div>
+    <button id="compass" class="panel" aria-label="Compass, tap for north up"><span id="rose"></span><span class="brg num" id="brg">000°</span></button>
+    <div id="reticle"><span id="reticle-svg"></span><div id="readout"></div></div>
+    <div id="scale"><span id="scale-txt">1 km</span><div class="bar" id="scale-bar"></div></div>
+    <div id="rail">
+      <button id="locate" class="panel" aria-label="Show my position"></button>
+      <div class="zoom panel">
+        <button id="zoom-in" aria-label="Zoom in"></button>
+        <button id="zoom-out" aria-label="Zoom out"></button>
+      </div>
     </div>
 
-    <div id="bulletin-detail" class="card hidden"></div>
+    <!-- bottom sheet: answer on top, details on demand -->
+    <section id="sheet" aria-label="Details">
+      <div id="sheet-head">
+        <div class="grab"><i></i></div>
+        <div id="said"></div>
+        <div id="answer" class="hint"></div>
+        <div id="acts"></div>
+      </div>
+      <div id="tabs" role="tablist">
+        <button role="tab" data-tab="bulletin"></button>
+        <button role="tab" data-tab="routes"></button>
+        <button role="tab" data-tab="layers"></button>
+      </div>
+      <div id="pane"></div>
+    </section>
 
-    <div id="toast" class="card hidden"></div>
-    <div id="busy" class="card hidden"></div>
-    <div id="route-card" class="card hidden"></div>
-
-    <div id="legend" class="card hidden">
-      <strong>Slope</strong>
-      <span><i style="background:#f5e400"></i>30–35°</span>
-      <span><i style="background:#ff9800"></i>35–40°</span>
-      <span><i style="background:#f02020"></i>40–45°</span>
-      <span><i style="background:#a020f0"></i>&gt;45°</span>
+    <div id="listen" aria-live="polite">
+      <div class="cap state" id="listen-state">Listening</div>
+      <div id="transcript"></div>
+      <canvas id="wave"></canvas>
+      <div class="foot"><span>Release to send</span><span class="num">on device · EN DE FR IT</span></div>
     </div>
 
-    <div id="zoom">
-      <button id="zoom-in" aria-label="Zoom in">+</button>
-      <button id="zoom-out" aria-label="Zoom out">−</button>
-    </div>
-    <div id="chips"></div>
-    <div id="attrib">© swisstopo · SLF · aid only, not a replacement for training or the bulletin</div>
+    <nav id="dock">
+      <button class="side" id="dock-layers" aria-label="Layers"></button>
+      <button id="talk" aria-label="Hold to talk"></button>
+      <button class="side" id="dock-camera" aria-label="Camera hazard check"></button>
+    </nav>
 
-    <div id="debug" class="hidden">
-      <div id="demo-buttons"></div>
-      <form id="cmd-form">
-        <input id="cmd" autocomplete="off" spellcheck="false" placeholder='{"name":"fly_to","arguments":{"place":"Hörnli hut"}}' />
-        <button>Run</button>
-      </form>
-      <pre id="log"></pre>
-    </div>
+    <div id="busy" class="panel hidden"></div>
+    <section id="hazcam" aria-label="Camera hazard check"></section>
+    <section id="emergency" aria-label="Emergency report"></section>
 
     <script type="module" src="./src/main.js"></script>
   </body>

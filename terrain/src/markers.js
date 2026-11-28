@@ -1,44 +1,105 @@
 // Things drawn on top of the terrain: place labels, my position, hazard markers, route lines.
 import * as THREE from 'three';
 
-function labelSprite(text, { color = '#fff', bg = 'rgba(15,23,32,0.78)', size = 30, icon = '' } = {}) {
-  const pad = 14;
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-  const font = `600 ${size}px -apple-system, system-ui, sans-serif`;
-  ctx.font = font;
-  const label = icon ? `${icon} ${text}` : text;
-  const w = Math.ceil(ctx.measureText(label).width) + pad * 2;
-  const h = size + pad * 1.4;
-  c.width = w;
-  c.height = h + 14;
-  ctx.font = font;
-  ctx.fillStyle = bg;
-  const r = h / 2;
-  ctx.beginPath();
-  ctx.roundRect(0, 0, w, h, r);
-  ctx.fill();
-  // pointer
-  ctx.beginPath();
-  ctx.moveTo(w / 2 - 9, h);
-  ctx.lineTo(w / 2, h + 13);
-  ctx.lineTo(w / 2 + 9, h);
-  ctx.fill();
-  ctx.fillStyle = color;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(label, pad, h / 2 + 1);
-  const tex = new THREE.CanvasTexture(c);
+const SANS = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const PX = 0.00037; // sprite scale per canvas pixel (canvases are drawn at 2x)
+const PRIORITY = { peak: 0, hut: 1, village: 2, pass: 3, lake: 4, lift: 5 };
+
+function spriteFrom(canvas, anchorX, anchorY) {
+  const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false });
-  const s = new THREE.Sprite(mat);
-  const k = 0.00042;
-  s.scale.set(c.width * k, c.height * k, 1);
-  s.center.set(0.5, 0);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
+  s.scale.set(canvas.width * PX, canvas.height * PX, 1);
+  s.center.set(anchorX / canvas.width, 1 - anchorY / canvas.height);
   s.renderOrder = 10;
   return s;
 }
 
-const KIND_ICON = { peak: '▲', hut: '⌂', village: '●', lift: '◆', pass: '⋈', lake: '◉' };
+function symbol(ctx, kind, cx, cy) {
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(8,12,16,0.9)';
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  if (kind === 'peak') { ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 13, cy + 10); ctx.lineTo(cx - 13, cy + 10); ctx.closePath(); }
+  else if (kind === 'hut') { ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 13, cy - 1); ctx.lineTo(cx + 10, cy - 1); ctx.lineTo(cx + 10, cy + 11); ctx.lineTo(cx - 10, cy + 11); ctx.lineTo(cx - 10, cy - 1); ctx.lineTo(cx - 13, cy - 1); ctx.closePath(); }
+  else if (kind === 'pass') { ctx.moveTo(cx - 13, cy - 10); ctx.quadraticCurveTo(cx, cy + 4, cx + 13, cy - 10); ctx.lineTo(cx + 13, cy + 10); ctx.quadraticCurveTo(cx, cy - 4, cx - 13, cy + 10); ctx.closePath(); }
+  else if (kind === 'lift') { ctx.rect(cx - 9, cy - 9, 18, 18); }
+  else { ctx.arc(cx, cy, 10, 0, Math.PI * 2); }
+  ctx.stroke();
+  ctx.fill();
+}
+
+// Map-style label: symbol on the spot, name with a dark halo, elevation in thin mono type.
+function placeLabel(p) {
+  const big = p.kind === 'peak';
+  const nameFont = `500 ${big ? 44 : 36}px ${SANS}`;
+  const elevFont = `400 30px ${MONO}`;
+  const elev = `${Math.round(p.elevation_m)}`;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font = nameFont;
+  const wName = ctx.measureText(p.name).width;
+  ctx.font = elevFont;
+  const wElev = ctx.measureText(elev).width;
+  c.width = Math.ceil(44 + Math.max(wName, wElev) + 12);
+  c.height = 104;
+  symbol(ctx, p.kind, 18, 34);
+  ctx.lineJoin = 'round';
+  ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(8,12,16,0.88)';
+  ctx.font = nameFont;
+  ctx.lineWidth = 9;
+  ctx.strokeText(p.name, 42, 34);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(p.name, 42, 34);
+  ctx.font = elevFont;
+  ctx.lineWidth = 7;
+  ctx.strokeText(elev, 42, 78);
+  ctx.fillStyle = '#d5dde4';
+  ctx.fillText(elev, 42, 78);
+  return spriteFrom(c, 18, 34);
+}
+
+// Small filled tag with a pointer: route numbers and hazard marks.
+function tag(text, { bg = '#0e1419', fg = '#fff', warn = false } = {}) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  const font = `500 38px ${SANS}`;
+  ctx.font = font;
+  const pad = 22;
+  const iconW = warn ? 50 : 0;
+  const w = Math.ceil(ctx.measureText(text).width) + pad * 2 + iconW;
+  const h = 68;
+  c.width = Math.max(w, h);
+  c.height = h + 20;
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, c.width, h, h / 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(c.width / 2 - 13, h - 1);
+  ctx.lineTo(c.width / 2, h + 19);
+  ctx.lineTo(c.width / 2 + 13, h - 1);
+  ctx.fill();
+  if (warn) {
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pad + 18, 16); ctx.lineTo(pad + 38, 50); ctx.lineTo(pad - 2, 50); ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.fillRect(pad + 16, 28, 4, 12);
+    ctx.fillRect(pad + 16, 43, 4, 4);
+  }
+  ctx.font = font;
+  ctx.fillStyle = fg;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, (c.width + iconW) / 2, h / 2 + 2);
+  return spriteFrom(c, c.width / 2, c.height);
+}
 
 export class Markers {
   constructor(scene, geo) {
@@ -49,23 +110,44 @@ export class Markers {
     this.routes = new THREE.Group();
     scene.add(this.places, this.hazards, this.routes);
     this.me = null;
+    this.drawing = []; // route tubes that are still drawing themselves
+    this.reduced = false;
   }
 
   addPlaces(places) {
     for (const p of places) {
       const { x, z } = this.geo.latLonToScene(p.lat, p.lon);
       if (!this.geo.inside(x, z)) continue;
-      const s = labelSprite(p.name, { icon: KIND_ICON[p.kind] || '', size: p.kind === 'peak' ? 32 : 26 });
-      s.position.set(x, this.geo.heightAt(x, z) + 25, z);
-      s.userData.place = p;
+      const s = placeLabel(p);
+      s.position.set(x, this.geo.heightAt(x, z) + 12, z);
+      s.userData = { place: p, w: s.material.map.image.width / 2 };
       this.places.add(s);
     }
+    this.places.children.sort((a, b) => (PRIORITY[a.userData.place.kind] ?? 9) - (PRIORITY[b.userData.place.kind] ?? 9) || b.userData.place.elevation_m - a.userData.place.elevation_m);
+  }
+
+  // Hide labels that would overlap a more important one. Cheap: 18 labels, run a few times a second.
+  declutter(camera, w, h) {
+    const kept = [];
+    const v = new THREE.Vector3();
+    let changed = false;
+    const k = h / 852; // sprites scale with the viewport height
+    for (const s of this.places.children) {
+      v.copy(s.position).project(camera);
+      let show = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+      const x = (v.x * 0.5 + 0.5) * w;
+      const y = (-v.y * 0.5 + 0.5) * h;
+      const box = { x0: x - 12 * k, y0: y - 14 * k, x1: x + s.userData.w * 0.7 * k, y1: y + 28 * k };
+      if (show) show = !kept.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0);
+      if (show) kept.push(box);
+      if (s.visible !== show) { s.visible = show; changed = true; }
+    }
+    return changed;
   }
 
   setMe(pos) {
     if (!this.me) {
-      // "You are here": a flat blue dot with a white rim and a soft heading beam, lying on the ground
-      // (the familiar phone-maps look), plus a screen-facing dot so it still reads from low angles.
+      // "You are here": a blue dot with a white rim and a soft heading beam lying on the ground.
       const g = new THREE.Group();
       const c = document.createElement('canvas');
       c.width = c.height = 256;
@@ -93,11 +175,8 @@ export class Markers {
       const d = document.createElement('canvas');
       d.width = d.height = 96;
       const dc = d.getContext('2d');
-      dc.shadowColor = 'rgba(0,0,0,0.35)';
-      dc.shadowBlur = 8;
       dc.fillStyle = '#ffffff';
       dc.beginPath(); dc.arc(48, 48, 34, 0, Math.PI * 2); dc.fill();
-      dc.shadowBlur = 0;
       dc.fillStyle = '#1e88ff';
       dc.beginPath(); dc.arc(48, 48, 25, 0, Math.PI * 2); dc.fill();
       const dtex = new THREE.CanvasTexture(d);
@@ -118,13 +197,13 @@ export class Markers {
     const g = new THREE.Group();
     const y = this.geo.heightAt(pos.x, pos.z);
     const ring = new THREE.Mesh(
-      new THREE.RingGeometry(pos.radius * 0.92, pos.radius, 48),
+      new THREE.RingGeometry(pos.radius * 0.9, pos.radius, 48),
       new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthTest: false }),
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(pos.x, y + 12, pos.z);
     ring.renderOrder = 9;
-    const s = labelSprite(label, { icon: '⚠', bg: 'rgba(200,30,20,0.9)', size: 28 });
+    const s = tag(label, { bg: '#c81e14', warn: true });
     s.position.set(pos.x, y + 30, pos.z);
     g.add(ring, s);
     g.userData = { ...pos, label };
@@ -136,8 +215,8 @@ export class Markers {
     this.hazards.clear();
   }
 
-  // points: [{x, y?, z}] (y = elevation if known). Draws a tube lifted above the ground.
-  addRoute(points, { color = 0xffd60a, width = 14, id = 'route', opacity = 0.95, order = 8, tag = null } = {}) {
+  // points: [{x, y?, z}] (y = elevation if known). A tube lifted above the ground that draws itself.
+  addRoute(points, { color = 0xffd60a, width = 14, id = 'route', opacity = 0.95, order = 8, tag: label = null, animate = true } = {}) {
     this.removeRoute(id);
     const v = points.map((p) => new THREE.Vector3(p.x, Math.max(p.y ?? 0, this.geo.heightAt(p.x, p.z)) + 14, p.z));
     const curve = new THREE.CatmullRomCurve3(v, false, 'centripetal');
@@ -149,20 +228,35 @@ export class Markers {
     tube.renderOrder = order;
     const g = new THREE.Group();
     g.add(tube);
-    if (tag) {
-      const mid = v[Math.floor(v.length * (0.35 + 0.15 * (Number(tag) - 1)))];
-      const s = labelSprite(tag, { bg: '#' + new THREE.Color(color).getHexString(), color: '#0b1117', size: 30 });
+    if (label) {
+      const mid = v[Math.floor(v.length * (0.35 + 0.15 * (Number(label) - 1)))];
+      const s = tag(label, { bg: '#' + new THREE.Color(color).getHexString(), fg: '#0b1117' });
       s.position.copy(mid).add(new THREE.Vector3(0, 10, 0));
       g.add(s);
     }
     g.name = id;
     this.routes.add(g);
-    const box = new THREE.Box3().setFromPoints(v);
-    return box;
+    if (animate && !this.reduced) {
+      tube.geometry.setDrawRange(0, 0);
+      this.drawing.push({ tube, total: tube.geometry.index.count, t: 0 });
+    }
+    return new THREE.Box3().setFromPoints(v);
   }
 
   removeRoute(id) {
     const old = this.routes.getObjectByName(id);
     if (old) this.routes.remove(old);
+  }
+
+  // Advance the self-drawing route lines. Returns true while something is still moving.
+  tick(dt) {
+    if (!this.drawing.length) return false;
+    for (const d of this.drawing) {
+      d.t = Math.min(1, d.t + dt / 1.1);
+      const e = 1 - (1 - d.t) ** 3;
+      d.tube.geometry.setDrawRange(0, d.t >= 1 ? Infinity : Math.floor((d.total * e) / 36) * 36);
+    }
+    this.drawing = this.drawing.filter((d) => d.t < 1);
+    return true;
   }
 }

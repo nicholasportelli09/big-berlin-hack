@@ -22,10 +22,16 @@ export class CameraDirector {
     c.addEventListener('controlstart', () => this.cancel());
     this.token = 0;
     this.follow = null; // function returning {x,z} to track, or null
+    this.reduced = false; // prefers-reduced-motion: cut instead of fly
+    this.size = { w: 1, h: 1 };
+    this.inset = 0; // px of the bottom covered by the sheet; the optical centre moves up by half of it
+    this.insetTarget = 0;
+    this.cover = { top: 0, bottom: 0 }; // px of the screen hidden by the top bar and by the dock + sheet
   }
 
   cancel() {
     this.token++;
+    this.flying = false;
     this.follow = null;
   }
 
@@ -43,11 +49,12 @@ export class CameraDirector {
     const my = this.token;
     const { p: P0, t: T0 } = this.pose();
     const d = P0.distanceTo(P1) + T0.distanceTo(T1) * 0.5;
-    const dur = opts.duration ?? clamp(0.9 + 0.35 * Math.log2(1 + d / 1000), 1.2, 3.5);
+    const dur = this.reduced ? 0.001 : opts.duration ?? clamp(0.9 + 0.35 * Math.log2(1 + d / 1000), 1.2, 3.5);
     const bump = opts.bump ?? (d < 300 ? 0 : clamp(d * 0.25, 150, 1800));
     const P = new THREE.Vector3();
     const T = new THREE.Vector3();
     const t0 = performance.now();
+    this.flying = true;
     return new Promise((resolve) => {
       const frame = () => {
         if (my !== this.token) return resolve(false);
@@ -59,7 +66,7 @@ export class CameraDirector {
         P.y = Math.max(P.y, this.groundAt(P) + 60);
         this.controls.setLookAt(P.x, P.y, P.z, T.x, T.y, T.z, false);
         if (t < 1) requestAnimationFrame(frame);
-        else resolve(true);
+        else { this.flying = false; resolve(true); }
       };
       requestAnimationFrame(frame);
     });
@@ -140,7 +147,7 @@ export class CameraDirector {
     const { p, t } = this.pose();
     const dist = p.distanceTo(t);
     const next = clamp(dist * factor, this.controls.minDistance, this.controls.maxDistance);
-    return this.controls.dollyTo(next, true).then(() => true);
+    return this.controls.dollyTo(next, !this.reduced).then(() => true);
   }
 
   // Eye near the ground at `pos`, looking along heading (deg, 0 = north).
@@ -157,16 +164,70 @@ export class CameraDirector {
     const s = new THREE.Vector3();
     box.getCenter(c);
     box.getSize(s);
-    const r = Math.max(s.x, s.z, 600);
-    // Fit the box's width into the narrower field of view (portrait phones), with room for the cards on top.
-    const vfov = (this.camera.fov * Math.PI) / 180;
-    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * this.camera.aspect);
-    const fov = Math.min(vfov, hfov);
-    const dist = (r / 2 / Math.tan(fov / 2)) * 0.95 + 300;
-    return this.flyToPoint(c, Math.min(dist, 26000), { pitch: 55 });
+    // Fit into the part of the screen the top bar and the sheet leave free (portrait phones: often a wide strip).
+    const pitch = 55;
+    const { w, h } = this.size;
+    const free = clamp((h - this.cover.top - this.cover.bottom) / h, 0.2, 1);
+    const tanV = Math.tan((this.camera.fov * Math.PI) / 360);
+    const tanH = tanV * (w / h);
+    const byWidth = Math.max(s.x, 600) / 2 / tanH;
+    const byHeight = (Math.max(s.z, 600) * Math.sin((pitch * Math.PI) / 180) + s.y * 0.6) / 2 / (tanV * free);
+    const dist = Math.max(byWidth, byHeight) * 1.12 + 250;
+    return this.flyToPoint(c, Math.min(dist, 28000), { pitch });
+  }
+
+  // Compass bearing the camera looks along (deg, 0 = north, clockwise).
+  bearing() {
+    const deg = (this.controls.azimuthAngle * 180) / Math.PI;
+    return (((360 - deg) % 360) + 360) % 360;
+  }
+
+  northUp() {
+    this.cancel();
+    this.controls.normalizeRotations();
+    return this.controls.rotateAzimuthTo(0, !this.reduced);
+  }
+
+  setSize(w, h) {
+    this.size = { w, h };
+    this.applyInset();
+  }
+
+  // Tell the camera what the UI covers; the optical centre moves to the middle of the free area.
+  setCover(top, bottom) {
+    this.cover = { top, bottom };
+    this.insetTarget = bottom - top;
+  }
+
+  applyInset() {
+    const { w, h } = this.size;
+    this.camera.setViewOffset(w, h, 0, this.inset / 2, w, h);
+  }
+
+  // Terrain point under the optical centre (the crosshair): march the view ray down to the ground.
+  probe() {
+    const p = this.camera.getWorldPosition(new THREE.Vector3());
+    const d = this.camera.getWorldDirection(new THREE.Vector3());
+    let t = 0;
+    for (let i = 0; i < 220; i++) {
+      const x = p.x + d.x * t;
+      const y = p.y + d.y * t;
+      const z = p.z + d.z * t;
+      if (!this.geo.inside(x, z)) { if (t > 40000) return null; t += 200; continue; }
+      const g = this.geo.heightAt(x, z);
+      if (y - g < 2) return { x, z, y: g, dist: t };
+      t += Math.max(8, (y - g) * 0.45);
+    }
+    return null;
   }
 
   update(dt) {
+    let insetMoved = false;
+    if (Math.abs(this.insetTarget - this.inset) > 0.5) {
+      this.inset += (this.insetTarget - this.inset) * (this.reduced ? 1 : Math.min(1, dt * 8));
+      this.applyInset();
+      insetMoved = true;
+    }
     if (this.follow) {
       const f = this.follow();
       if (f) {
@@ -188,6 +249,6 @@ export class CameraDirector {
       this.controls.getTarget(t);
       this.controls.setLookAt(p.x, floor, p.z, t.x, t.y, t.z, false);
     }
-    return changed;
+    return changed || insetMoved || this.flying;
   }
 }

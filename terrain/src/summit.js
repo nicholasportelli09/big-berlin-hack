@@ -1,31 +1,59 @@
 // window.summit.apply(cmd): runs one tool call on the map. CONTRACT section 2.
 // Result = { ok: true, say?: string } | { ok: false, error: string }.
-// Nothing here says "safe", "safely" or "safety" (BRIEF honesty rules).
+// Spoken text is short. Nothing here says "safe", "safely" or "safety" (BRIEF honesty rules).
 import * as THREE from 'three';
-import { ASPECT_WORDS, aspectName } from './geo.js';
+import { ASPECTS, ASPECT_WORDS, aspectName, wgs84ToLv95 } from './geo.js';
 import { LEVELS, coreZones } from './avalanche.js';
 import { Planner, corridor, overlap } from './planner.js';
 
-const LAYER_SAY = {
-  slope: { on: 'Showing slopes steeper than thirty degrees.', off: 'Slope layer hidden.' },
-  routes: { on: 'Showing hiking and ski-touring routes.', off: 'Routes hidden.' },
-  satellite: { on: 'Showing the aerial photo.', off: 'Switched to the topographic map.' },
-  topo: { on: 'Showing the topographic map.', off: 'Switched back to the aerial photo.' },
-};
-
 const DIST_BY_KIND = { peak: 2600, hut: 1500, village: 3800, lift: 1800, pass: 1700, lake: 1500 };
+export const ROUTE_COLORS = ['#7fe3ff', '#ffd60a', '#ff7ad9'];
+const PROBLEMS = { wind_slab: 'wind slab', persistent_weak_layers: 'weak layers', new_snow: 'new snow', wet_snow: 'wet snow', gliding_snow: 'gliding snow', no_distinct_avalanche_problem: 'no distinct problem' };
+export const HAZARD_WORDS = {
+  crevasse: 'crevasse', cornice: 'cornice', icefall_serac: 'icefall or serac', avalanche: 'avalanche signs', rockfall: 'rockfall',
+  wet_snow_glide: 'wet snow or glide cracks', loose_moraine: 'loose moraine', glacier_stream: 'glacier stream', whiteout_fog: 'whiteout or fog',
+  slip_hard_snow_ice: 'hard snow or ice', other: 'hazard',
+};
+const ACTION_WORDS = { continue_with_care: 'Continue with care', go_around: 'Go around it', turn_back: 'Turn back', wait: 'Wait' };
+const INCIDENT_WORDS = { fall: 'Fall', avalanche: 'Avalanche', injury: 'Injury', illness: 'Illness', lost: 'Lost', stuck: 'Stuck', weather: 'Weather', other: 'Emergency' };
+const INJURY_WORDS = { head: 'head', back_or_neck: 'back or neck', arm: 'arm', leg: 'leg', chest: 'chest', bleeding: 'bleeding', hypothermia: 'hypothermia', buried: 'buried', altitude_sickness: 'altitude sickness', other: 'other' };
+export const CAMERA_NOTE = 'The camera can miss things. Check it yourself.';
+const TRACE_NOTE = 'From steepness only. Check it yourself.';
 
 const round10 = (m) => Math.round(m / 10) * 10;
 const fmtM = (m) => `${round10(m).toLocaleString('en-US')} metres`;
+export const thin = (n) => Math.round(n).toLocaleString('en-US').replace(/,/g, ' '); // 2 618 468
 
-export function formatZurich(iso) {
+export function formatZurich(iso, long = false) {
   try {
     return new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/Zurich', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-    }).format(new Date(iso));
+      timeZone: 'Europe/Zurich', weekday: long ? 'long' : 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    }).format(new Date(iso)).replace(',', '');
   } catch {
     return iso;
   }
+}
+const spokenTime = (iso) => {
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
+};
+
+// ['N','NE','E','W','NW'] -> 'west to north to east'
+export function aspectArc(aspects) {
+  const has = ASPECTS.map((a) => aspects.includes(a));
+  const n = has.filter(Boolean).length;
+  if (n === 0) return '';
+  if (n === 8) return 'all aspects';
+  const starts = ASPECTS.map((_, i) => i).filter((i) => has[i] && !has[(i + 7) % 8]);
+  if (starts.length !== 1) return aspects.map((a) => ASPECT_WORDS[a]).join(', ');
+  const s = starts[0];
+  const names = Array.from({ length: n }, (_, k) => ASPECT_WORDS[ASPECTS[(s + k) % 8]]);
+  if (n === 1) return names[0];
+  if (n === 2) return `${names[0]} and ${names[1]}`;
+  return `${names[0]} to ${names[Math.floor((n - 1) / 2)]} to ${names[n - 1]}`;
 }
 
 export class Summit {
@@ -46,6 +74,7 @@ export class Summit {
     this.me = { ...this.me, ...p, source: p.source || 'gps' };
     const s = this.geo.latLonToScene(this.me.lat, this.me.lon);
     this.markers.setMe({ ...s, heading: this.me.heading });
+    this.ui?.invalidate?.();
     return { ok: true };
   }
 
@@ -75,6 +104,34 @@ export class Summit {
     return best;
   }
 
+  // What the crosshair / a point sits on: elevation, slope, aspect, and whether the bulletin names it.
+  pointInfo(x, z) {
+    const elev = this.geo.heightAt(x, z);
+    const { slope, aspect } = this.geo.slopeAspectAt(x, z, 30);
+    const asp = aspectName(aspect);
+    const zone = coreZones(this.bulletin).find((zn) => zn.aspects.includes(asp) && elev >= zn.lower && elev <= zn.upper);
+    const [e, n] = this.geo.sceneToLv95(x, z);
+    const near = this.nearestPlace(x, z);
+    return { elev, slope, aspect: asp, inZone: !!zone, steepInZone: !!zone && slope >= 30, e, n, near: near && near.d < 450 ? near.p.name : null };
+  }
+
+  // Everything the bulletin pane and the top badge show.
+  bulletinInfo() {
+    const b = this.bulletin;
+    if (!b) return null;
+    const lvl = LEVELS[b.dangerRatings?.[0]?.mainValue] || null;
+    const zones = coreZones(b);
+    const z = zones[0];
+    const end = b.validTime?.endTime;
+    return {
+      level: lvl, sub: b.dangerRatings?.[0]?.customData?.CH?.subdivision || null,
+      region: b.regions?.[0]?.name || '', issued: b.publicationTime, validUntil: end, stale: !!end && Date.now() > Date.parse(end),
+      aspects: z?.aspects || [], lower: z?.lower || 0, arc: z ? aspectArc(z.aspects) : '',
+      problems: [...new Set(zones.map((q) => PROBLEMS[q.problem] || String(q.problem).replace(/_/g, ' ')))],
+      comment: b.avalancheProblems?.[0]?.comment || '',
+    };
+  }
+
   // ---- the tool-call entry point ----
 
   async apply(cmd) {
@@ -85,7 +142,7 @@ export class Summit {
     const fn = this.tools[name];
     let res;
     try {
-      res = fn ? await fn.call(this, args) : { ok: false, error: `unknown tool: ${name}` };
+      res = fn ? await fn.call(this, args, cmd) : { ok: false, error: `unknown tool: ${name}` };
     } catch (e) {
       console.error(e);
       res = { ok: false, error: String(e?.message || e) };
@@ -96,14 +153,20 @@ export class Summit {
 
   get tools() {
     return {
+      // controller
       fly_to: this.flyTo,
       set_layer: this.setLayer,
       set_view: this.setView,
       show_route: this.showRoute,
       trace_route: this.traceRoute,
+      // knowledge (the two the map can answer)
       get_avalanche_forecast: this.avalancheForecast,
       get_terrain_info: this.terrainInfo,
-      // page-only commands for the app (assess_hazards follow-up), not model tools:
+      // emergency + vision: the page shows their screens
+      create_emergency_report: this.emergencyReport,
+      assess_hazards: this.assessHazards,
+      analyze_camera: this.openCamera,
+      // page-only commands for the app, not model tools
       mark_hazard: this.markHazard,
       clear_hazards: this.clearHazards,
       clear_route: this.clearRoute,
@@ -118,24 +181,27 @@ export class Summit {
     const dist = DIST_BY_KIND[p.kind] || 1800;
     this.director.flyToPoint(new THREE.Vector3(p.x, y, p.z), dist, { pitch: p.kind === 'peak' ? 28 : 38 });
     const elev = p.elevation_m ?? y;
-    const say = p.kind === 'me' ? 'Here is your position.' : `Here is ${theName(p)}, ${fmtM(elev)}.`;
-    return { ok: true, say };
+    return { ok: true, say: `${p.kind === 'me' ? 'Your position' : p.name}, ${fmtM(elev)}.`, acts: [`Flew to ${p.kind === 'me' ? 'you' : p.name}`] };
   }
 
   async setLayer({ layer, visible = true }) {
     if (!['slope', 'avalanche', 'routes', 'satellite', 'topo'].includes(layer)) return { ok: false, error: `unknown layer: ${layer}` };
     await this.layers.set(layer, visible);
     this.ui?.onLayers?.(this.layers);
+    const acts = [`${cap(layer)} ${visible ? 'on' : 'off'}`];
     if (layer === 'avalanche') {
-      const b = this.bulletin;
-      if (!visible) return { ok: true, say: 'Avalanche layer hidden.' };
-      if (!b) return { ok: true, say: 'Showing the avalanche layer. No bulletin is stored on this phone.' };
-      const lvl = LEVELS[b.dangerRatings?.[0]?.mainValue];
-      const zones = coreZones(b);
-      const zoneTxt = zones.length ? ` The highlighted slopes are where it applies: ${describeZone(zones[0])}.` : '';
-      return { ok: true, say: `Showing the SLF avalanche bulletin as of ${formatZurich(b.publicationTime)}: danger ${lvl ? `level ${lvl.n}, ${lvl.word}` : 'unknown'}.${zoneTxt}${staleNote(b)}` };
+      const b = this.bulletinInfo();
+      if (!visible) return { ok: true, say: 'Avalanche layer off.', acts };
+      if (!b) return { ok: true, say: 'No avalanche bulletin is stored on this phone.', acts };
+      return { ok: true, say: `SLF bulletin from ${spokenTime(b.issued)}: level ${b.level?.n ?? '?'}, ${b.level?.word ?? 'unknown'}. Marked: steep ${b.arc} slopes${b.lower ? ` above ${fmtM(b.lower)}` : ''}.${b.stale ? ' This bulletin is out of date.' : ''}`, acts };
     }
-    return { ok: true, say: LAYER_SAY[layer][visible ? 'on' : 'off'] };
+    const say = {
+      slope: visible ? 'Slopes over 30 degrees are coloured.' : 'Slope layer off.',
+      routes: visible ? 'Showing trails and ski-touring routes.' : 'Routes off.',
+      satellite: visible ? 'Aerial photo.' : 'Topographic map.',
+      topo: visible ? 'Topographic map.' : 'Aerial photo.',
+    }[layer];
+    return { ok: true, say, acts };
   }
 
   async setView({ mode }) {
@@ -143,8 +209,8 @@ export class Summit {
     switch (mode) {
       case 'overview': d.overview(); return { ok: true, say: 'Overview of the Zermatt area.' };
       case 'top_down': d.topDown(); return { ok: true, say: 'Top-down view.' };
-      case 'zoom_in': d.zoom(0.5); return { ok: true };
-      case 'zoom_out': d.zoom(2); return { ok: true };
+      case 'zoom_in': d.zoom(0.5); return { ok: true, show: 'Zoomed in.' };
+      case 'zoom_out': d.zoom(2); return { ok: true, show: 'Zoomed out.' };
       case 'first_person': d.firstPerson(this.meScene(), this.me.heading ?? 0); return { ok: true, say: 'View from your position.' };
       case 'follow_me': {
         const s = this.meScene();
@@ -160,11 +226,13 @@ export class Summit {
     const key = String(route || '').toLowerCase();
     const f = this.routes.features.find((q) => q.properties.name.toLowerCase() === key || (q.properties.aliases || []).some((a) => a.toLowerCase() === key));
     if (!f) return { ok: false, error: `unknown route: ${route}` };
+    await this.clearRoute();
+    const p = f.properties;
     const pts = f.geometry.coordinates.map(([lon, lat, el]) => ({ ...this.geo.latLonToScene(lat, lon), y: el }));
-    const box = this.markers.addRoute(pts, { id: 'route', color: 0xffd60a });
+    const box = this.markers.addRoute(pts, { id: 'route', color: 0x7fe3ff, width: 11 });
+    this.ui?.onRoute?.({ kind: 'known', title: p.name, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
     this.director.fitBox(box);
-    this.ui?.onRoute?.({ title: f.properties.name, lines: [f.properties.difficulty, f.properties.time].filter(Boolean) });
-    return { ok: true, say: f.properties.spoken_summary || `Showing the ${f.properties.name}.` };
+    return { ok: true, say: p.spoken_summary || `Showing the ${p.name}.`, show: `${p.name}, ${p.length_km} km. Check conditions yourself.`, acts: ['Route shown'] };
   }
 
   async traceRoute({ to, from = 'my_position', avoid_marked_hazards = false, max_slope_deg = null }) {
@@ -173,28 +241,29 @@ export class Summit {
     if (!a) return { ok: false, error: `unknown place: ${from}` };
     if (!b) return { ok: false, error: `unknown place: ${to}` };
     this.ui?.busy?.('Working out routes…');
-    await new Promise((r) => setTimeout(r, 30)); // let the busy text paint
+    await new Promise((r) => setTimeout(r, 40)); // let the busy text paint
     if (!this.planner) this.planner = new Planner(this.geo);
     const hazards = avoid_marked_hazards ? this.hazards : [];
     const opts = this.routeOptions(a, b, max_slope_deg, hazards);
     this.ui?.busy?.(null);
-    const limitTxt = max_slope_deg ? ` on slopes under ${max_slope_deg} degrees` : '';
+    const limitTxt = max_slope_deg ? ` under ${max_slope_deg} degrees` : '';
     const hzTxt = hazards.length ? ' around the marked hazards' : '';
-    if (!opts.length) {
-      return { ok: true, say: `I could not find a way from ${theName(a)} to ${theName(b)}${limitTxt}${hzTxt}.` };
-    }
+    if (!opts.length) return { ok: true, say: `No line found to ${theName(b)}${limitTxt}${hzTxt}.` };
+    this.markers.removeRoute('route');
     this.traced = { a, b, opts, selected: 0 };
-    this.drawTraced(true);
+    this.drawTraced(true, true);
     const first = opts[0];
-    const others = opts.length > 1 ? ` I found ${opts.length} options; the map shows them all.` : '';
+    const count = opts.length > 1 ? `${opts.length} possible lines` : 'One possible line';
     return {
       ok: true,
-      say: `Here is ${opts.length > 1 ? 'the first line' : 'a line'} from ${theName(a)} to ${theName(b)}${limitTxt}${hzTxt}: ${first.label.toLowerCase()}, ${spokenStats(first)}.${others} The lines come from steepness only and do not know glaciers, crevasses or rockfall, so check them yourself.`,
+      say: `${count} to ${theName(b)}${limitTxt}${hzTxt}. ${opts.length > 1 ? 'First: ' : ''}${spokenStats(first)}. ${TRACE_NOTE}`,
+      show: `${count} to ${theName(b)}${limitTxt}${hzTxt}. Check ${opts.length > 1 ? 'them' : 'it'} yourself.`,
+      acts: [`${opts.length} route${opts.length > 1 ? 's' : ''} traced`],
       routes: opts.map(summary),
     };
   }
 
-  // Up to three distinct lines: most direct, gentlest (<= 30 deg), and an alternative pushed away from the first.
+  // Up to three distinct lines: most direct, gentlest (<= 30 or 35 deg), and an alternative pushed away from the first.
   routeOptions(a, b, limit, hazards) {
     const P = this.planner;
     const out = [];
@@ -204,11 +273,11 @@ export class Summit {
       out.push({ ...res, label, why, zone_m: this.zoneMetres(res) });
     };
     const direct = P.plan(a, b, { maxSlopeDeg: limit ?? 45, hazards }) || (limit ? null : P.plan(a, b, { hazards }));
-    add(direct, 'Most direct', limit ? `stays under ${limit}°` : 'shortest walking time');
+    add(direct, 'Most direct', limit ? `under ${limit}°` : 'shortest time');
     for (const g of [30, 35]) {
       if (limit && limit <= g) break;
       const gentle = P.plan(a, b, { maxSlopeDeg: g, hazards });
-      if (gentle) { add(gentle, 'Gentlest', `stays under ${g}°`); break; }
+      if (gentle) { add(gentle, 'Gentlest', `under ${g}°`); break; }
     }
     if (direct) add(P.plan(a, b, { maxSlopeDeg: limit ?? 45, hazards, avoidCells: corridor(P, direct.cells, 8) }), 'Alternative', 'a different line');
     return out;
@@ -230,26 +299,24 @@ export class Summit {
     return m;
   }
 
-  drawTraced(fit = false) {
+  drawTraced(fit = false, animate = false) {
     const t = this.traced;
     if (!t) return;
-    const colors = [0x30d5ff, 0xffd60a, 0xff7ad9];
     t.opts.forEach((o, i) => {
       const sel = i === t.selected;
-      o.box = this.markers.addRoute(o.points, { id: `trace${i}`, color: colors[i], width: sel ? 22 : 14, opacity: sel ? 0.95 : 0.7, order: sel ? 9 : 8, tag: String(i + 1) });
+      o.box = this.markers.addRoute(o.points, { id: `trace${i}`, color: new THREE.Color(ROUTE_COLORS[i]).getHex(), width: sel ? 14 : 7, opacity: sel ? 0.98 : 0.75, order: sel ? 9 : 8, tag: String(i + 1), animate });
     });
     for (let i = t.opts.length; i < 3; i++) this.markers.removeRoute(`trace${i}`);
+    this.ui?.onRoute?.({
+      kind: 'traced', title: `${theName(t.a, true)} to ${theName(t.b, true)}`,
+      options: t.opts.map((o, i) => ({ ...summary(o), color: ROUTE_COLORS[i], selected: i === t.selected })),
+      onSelect: (i) => this.apply({ name: 'select_route', arguments: { option: i + 1 } }),
+    });
     if (fit) {
       const box = t.opts[0].box.clone();
       t.opts.forEach((o) => box.union(o.box));
       this.director.fitBox(box);
     }
-    this.ui?.onRoute?.({
-      title: `${theName(t.a, true)} → ${theName(t.b, true)}`,
-      options: t.opts.map((o, i) => ({ ...summary(o), color: '#' + colors[i].toString(16).padStart(6, '0'), selected: i === t.selected })),
-      note: 'From terrain steepness only. Not a checked route.',
-      onSelect: (i) => this.apply({ name: 'select_route', arguments: { option: i + 1 } }),
-    });
   }
 
   // Page-only: pick one of the traced options (1-based), from a tap or from the app.
@@ -259,43 +326,87 @@ export class Summit {
     t.selected = option - 1;
     this.drawTraced(false);
     const o = t.opts[t.selected];
-    this.director.fitBox(o.box);
-    return { ok: true, say: `Option ${option}, ${o.label.toLowerCase()}: ${spokenStats(o)}.` };
+    return { ok: true, say: `Line ${option}: ${spokenStats(o)}. ${TRACE_NOTE}`, show: `Line ${option}, ${o.label.toLowerCase()}. ${TRACE_NOTE}` };
   }
 
   async avalancheForecast({ place = 'my_position' }) {
     const p = this.resolvePlace(place);
     if (!p) return { ok: false, error: `unknown place: ${place}` };
-    const b = this.bulletin;
+    const b = this.bulletinInfo();
     if (!b) return { ok: true, say: 'No avalanche bulletin is stored on this phone. Check the SLF bulletin when you have signal.' };
-    const lvl = LEVELS[b.dangerRatings?.[0]?.mainValue];
-    const elev = this.geo.heightAt(p.x, p.z);
-    const { aspect, slope } = this.geo.slopeAspectAt(p.x, p.z, 30);
-    const asp = aspectName(aspect);
-    const zones = coreZones(b);
-    const inZone = zones.find((z) => z.aspects.includes(asp) && elev >= z.lower && elev <= z.upper);
-    const where = p.kind === 'me' ? 'Where you are' : `At ${theName(p)}`;
-    let here = `${where}, about ${fmtM(elev)}, the ground faces ${ASPECT_WORDS[asp]}`;
-    here += inZone ? ', which is in the aspects and elevations the bulletin names.' : '. That is outside the aspects and elevations the bulletin names, which does not mean there is no danger.';
-    here += slope < 30 ? ` The ground right there is about ${Math.round(slope)} degrees steep; the bulletin's danger is on steeper slopes nearby.` : ` The ground there is about ${Math.round(slope)} degrees steep.`;
-    const zoneTxt = zones.length ? ` The bulletin names ${problemWords(zones)} on ${describeZone(zones[0])}.` : '';
-    const say = `The SLF bulletin as of ${formatZurich(b.publicationTime)} rates the avalanche danger ${lvl ? `${lvl.word}, level ${lvl.n},` : 'unknown'} for ${b.regions?.[0]?.name || 'this region'}.${zoneTxt} ${here}${staleNote(b)}`;
-    this.ui?.onBulletinFocus?.();
-    return { ok: true, say, slope_deg: Math.round(slope) };
+    const info = this.pointInfo(p.x, p.z);
+    const where = p.kind === 'me' ? 'Here' : cap(theName(p));
+    const here = `${where}: ${fmtM(info.elev)}, facing ${ASPECT_WORDS[info.aspect]}, ${info.inZone ? 'in that zone' : 'outside that zone, which does not rule out danger'}.`;
+    const say = `Avalanche danger ${b.level?.n ?? '?'}, ${b.level?.word ?? 'unknown'}. SLF bulletin from ${spokenTime(b.issued)}. ${cap(b.problems.join(' and '))} on ${b.arc} slopes${b.lower ? ` above ${fmtM(b.lower)}` : ''}. ${here}${b.stale ? ' This bulletin is out of date.' : ''}`;
+    this.ui?.onBulletin?.({ place: p.kind === 'me' ? 'Where you are' : p.name, ...info });
+    return { ok: true, say, show: `Danger ${b.level?.n ?? '?'}, ${b.level?.word ?? 'unknown'}. SLF bulletin from ${spokenTime(b.issued)}.${b.stale ? ' Out of date.' : ''}`, slope_deg: Math.round(info.slope) };
   }
 
   async terrainInfo({ place = 'my_position' }) {
     const p = this.resolvePlace(place);
     if (!p) return { ok: false, error: `unknown place: ${place}` };
-    const elev = p.kind === 'me' ? this.geo.heightAt(p.x, p.z) : p.elevation_m ?? this.geo.heightAt(p.x, p.z);
-    const { slope, aspect } = this.geo.slopeAspectAt(p.x, p.z, 30);
-    const steep = slope >= 30 ? ' That is steep enough for avalanches.' : '';
-    const name = p.kind === 'me' ? 'You are' : `${cap(theName(p))} is`;
+    const info = this.pointInfo(p.x, p.z);
+    const elev = p.kind === 'me' ? info.elev : p.elevation_m ?? info.elev;
+    const steep = info.slope >= 30 ? ' Steep enough for avalanches.' : '';
     return {
       ok: true,
-      say: `${name} at ${fmtM(elev)}. The ground there is about ${Math.round(slope)} degrees steep and faces ${ASPECT_WORDS[aspectName(aspect)]}.${steep}`,
-      elevation_m: Math.round(elev), slope_deg: Math.round(slope), aspect: aspectName(aspect),
+      say: `${p.kind === 'me' ? 'Your position' : p.name}: ${fmtM(elev)}. About ${Math.round(info.slope)} degrees steep, facing ${ASPECT_WORDS[info.aspect]}.${steep}`,
+      elevation_m: Math.round(elev), slope_deg: Math.round(info.slope), aspect: info.aspect,
     };
+  }
+
+  // Builds the RescueReport of CONTRACT section 4 from the call + GPS and shows the emergency screen.
+  async emergencyReport(args) {
+    const { lat, lon } = this.me;
+    const s = this.meScene();
+    const [e, n] = wgs84ToLv95(lat, lon);
+    const near = this.nearestPlace(s.x, s.z);
+    const report = {
+      created_at: new Date().toISOString(),
+      lat, lon, elevation_m: this.geo.inside(s.x, s.z) ? Math.round(this.geo.heightAt(s.x, s.z)) : null, accuracy_m: this.me.accuracy_m ?? null,
+      lv95: [Math.round(e), Math.round(n)],
+      incident_type: args.incident_type || 'other',
+      ...(args.casualties != null && { casualties: args.casualties }),
+      ...(args.group_size != null && { group_size: args.group_size }),
+      ...(args.injury && { injury: args.injury }),
+      ...(args.conscious != null && { conscious: args.conscious }),
+      ...(args.breathing != null && { breathing: args.breathing }),
+      transcript: this.lastTranscript || '',
+    };
+    const view = {
+      report, near: near ? near.p.name : null,
+      incident: INCIDENT_WORDS[report.incident_type] || 'Emergency', injury: report.injury ? INJURY_WORDS[report.injury] : null,
+      positionSource: this.me.source,
+    };
+    view.readout = emergencyReadout(view);
+    this.ui?.onEmergency?.(view);
+    return { ok: true, say: 'Emergency report ready. Call 1414, 144 or 112.', report };
+  }
+
+  // The vision interpreter's call: mark the hazard ahead, and reroute on go_around / turn_back (ARCHITECTURE).
+  async assessHazards({ hazard = 'none', level = 'none_seen', action = 'continue_with_care', reroute_to }) {
+    const none = hazard === 'none' || level === 'none_seen';
+    if (none) {
+      const say = `No hazard recognised in this photo. ${CAMERA_NOTE}`;
+      this.ui?.onHazard?.({ none: true, level: 'none_seen', title: 'No hazard recognised', say });
+      return { ok: true, say };
+    }
+    const word = HAZARD_WORDS[hazard] || 'hazard';
+    await this.markHazard({ hazard });
+    let rerouted = null;
+    if ((action === 'go_around' || action === 'turn_back') && reroute_to && this.resolvePlace(reroute_to)) {
+      const r = await this.traceRoute({ to: reroute_to, avoid_marked_hazards: true });
+      if (r.ok && r.routes) rerouted = reroute_to;
+    }
+    const title = `Possible ${word} ahead`;
+    const say = `${title}. ${ACTION_WORDS[action] || 'Take care'}. ${CAMERA_NOTE}`;
+    this.ui?.onHazard?.({ none: false, level, hazard, title, action: ACTION_WORDS[action] || 'Take care', rerouted, say });
+    return { ok: true, say, acts: ['Marked on map', ...(rerouted ? ['New route traced'] : [])] };
+  }
+
+  async openCamera() {
+    this.ui?.onCamera?.(true);
+    return { ok: true, say: 'Camera open. Point it at the terrain ahead.' };
   }
 
   // { hazard, label?, lat?, lon?, distance_m? (default 150), heading_deg? (default my heading), radius_m? (default 120) }
@@ -308,15 +419,17 @@ export class Summit {
       x = me.x + Math.sin(a) * distance_m;
       z = me.z - Math.cos(a) * distance_m;
     }
-    const text = label || `Possible ${hazard.replace(/_/g, ' ')}`;
+    const text = label || `Possible ${HAZARD_WORDS[hazard] || hazard.replace(/_/g, ' ')}`;
     this.markers.addHazard({ x, z, radius: radius_m }, text);
     this.hazards.push({ x, z, radius: radius_m, hazard });
-    return { ok: true };
+    this.ui?.invalidate?.();
+    return { ok: true, acts: ['Marked on map'] };
   }
 
   async clearHazards() {
     this.markers.clearHazards();
     this.hazards = [];
+    this.ui?.invalidate?.();
     return { ok: true };
   }
 
@@ -329,13 +442,14 @@ export class Summit {
   }
 }
 
-function hoursText(h) {
-  return h < 1 ? `${Math.max(10, Math.round(h * 6) * 10)} minutes` : `${Math.round(h * 2) / 2} hours`;
+export function hoursText(h, short = false) {
+  if (h < 1) { const m = Math.max(10, Math.round(h * 6) * 10); return short ? `${m} min` : `${m} minutes`; }
+  const v = Math.round(h * 2) / 2;
+  return short ? `${v} h` : `${v} hour${v === 1 ? '' : 's'}`;
 }
 
 function spokenStats(o) {
-  const zone = o.zone_m >= 50 ? `, with about ${round10(o.zone_m)} metres on slopes the avalanche bulletin names` : '';
-  return `${(o.length_m / 1000).toFixed(1)} kilometres, about ${fmtM(o.ascent_m)} up, roughly ${hoursText(o.hours)}, steepest ${Math.round(o.max_slope_deg)} degrees${zone}`;
+  return `${(o.length_m / 1000).toFixed(1)} kilometres, ${fmtM(o.ascent_m)} up, about ${hoursText(o.hours)}`;
 }
 
 function summary(o) {
@@ -345,29 +459,24 @@ function summary(o) {
   };
 }
 
+function emergencyReadout(v) {
+  const r = v.report;
+  const parts = [`Emergency. ${v.incident}.`];
+  if (r.casualties != null) parts.push(`${r.casualties} ${r.casualties === 1 ? 'person' : 'people'} hurt.`);
+  if (v.injury) parts.push(`Injury: ${v.injury}.`);
+  if (r.conscious != null) parts.push(r.conscious ? 'Conscious.' : 'Not conscious.');
+  if (r.breathing != null) parts.push(r.breathing ? 'Breathing.' : 'Not breathing.');
+  if (r.group_size != null) parts.push(`Group of ${r.group_size}.`);
+  parts.push(`Swiss coordinates ${thin(r.lv95[0])}, ${thin(r.lv95[1])}.`);
+  if (r.elevation_m != null) parts.push(`${r.elevation_m} metres.`);
+  if (v.near) parts.push(`Near ${v.near}.`);
+  return parts.join(' ');
+}
+
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 function theName(p, short = false) {
   if (p.kind === 'me') return short ? 'You' : 'your position';
   if (short) return p.name;
   return /hut|pass/i.test(p.name) && !/^the /i.test(p.name) ? `the ${p.name}` : p.name;
-}
-
-function describeZone(z) {
-  const words = z.aspects.map((a) => ASPECT_WORDS[a]);
-  const asp = words.length >= 7 ? 'all aspects' : `${words.join(', ')} facing slopes`;
-  const el = z.lower > 0 ? ` above ${fmtM(z.lower)}` : '';
-  return `${asp}${el}`;
-}
-
-function problemWords(zones) {
-  const names = { wind_slab: 'wind slab', persistent_weak_layers: 'persistent weak layers', new_snow: 'new snow', wet_snow: 'wet snow', gliding_snow: 'gliding snow' };
-  const list = [...new Set(zones.map((z) => names[z.problem] || String(z.problem).replace(/_/g, ' ')))];
-  return list.join(' and ');
-}
-
-function staleNote(b) {
-  const end = b?.validTime?.endTime;
-  if (end && Date.now() > Date.parse(end)) return ` This bulletin was valid until ${formatZurich(end)} and is out of date.`;
-  return '';
 }

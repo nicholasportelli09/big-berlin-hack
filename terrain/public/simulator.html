@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summit · iPhone simulator</title>
+<!-- Laptop-only wrapper: an iPhone 15 frame around the app page (index.html) in an iframe.
+     The app page knows nothing about this file; the iOS shell loads index.html alone.
+     Offline: no fonts, icons or scripts from the network. -->
+<style>
+  :root { --bg0: #04070c; --bg1: #0b1622; --line: rgba(255,255,255,.09); --text: #eef3f8; --muted: #93a4b5; --ice: #7fe3ff;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: radial-gradient(120% 90% at 50% 30%, #13263a 0%, var(--bg1) 45%, var(--bg0) 100%); color: var(--text); font: 14px/1.4 var(--sans); overflow: hidden; }
+  #stage { height: 100%; display: grid; grid-template-columns: minmax(220px, 300px) auto minmax(260px, 380px); gap: 28px; justify-content: center; align-items: center; padding: 20px; }
+  .col { align-self: stretch; display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 8px 0; }
+  .word { font-weight: 800; letter-spacing: .32em; font-size: 16px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  h2 { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .box { background: rgba(10,17,26,.62); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  .box.grow { flex: 1; min-height: 140px; display: flex; flex-direction: column; }
+  button { font: 600 13px var(--sans); color: var(--text); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; cursor: pointer; text-align: left; }
+  button:hover { background: rgba(127,227,255,.14); border-color: rgba(127,227,255,.5); }
+  button.cur { background: #fff; color: #05090f; border-color: #fff; }
+  .list { display: grid; gap: 6px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 6px; max-height: 34vh; overflow: auto; }
+  .wrap button { font: 400 11.5px var(--mono); padding: 6px 8px; }
+  label { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); padding: 3px 0; cursor: pointer; }
+  textarea { width: 100%; height: 74px; resize: vertical; background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: 12px/1.4 var(--mono); }
+  #log { flex: 1; min-height: 60px; overflow: auto; font: 11.5px/1.5 var(--mono); color: #c8d4df; white-space: pre-wrap; word-break: break-word; }
+  #log .t { color: var(--muted); } #log .ok { color: #a8e68a; } #log .bad { color: #ff8a80; } #log .ev { color: var(--ice); }
+  .note { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+  /* iPhone 15: 393 x 852 pt screen, Dynamic Island, home indicator */
+  #fit { width: calc(417px * var(--k, 1)); height: calc(876px * var(--k, 1)); }
+  #phone { width: 417px; height: 876px; transform: scale(var(--k, 1)); transform-origin: top left; position: relative; border-radius: 62px; padding: 12px;
+    background: linear-gradient(145deg, #3a3f46, #14171b 40%, #2a2e34); box-shadow: 0 0 0 1.5px #5b626b, 0 40px 100px rgba(0,0,0,.6), inset 0 0 0 2px #0a0b0d; }
+  #screen { position: relative; width: 393px; height: 852px; border-radius: 50px; overflow: hidden; background: #000; }
+  #screen iframe { width: 393px; height: 852px; border: 0; display: block; }
+  #island { position: absolute; z-index: 3; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; pointer-events: none; }
+  #status { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 54px; pointer-events: none; color: #fff; font: 600 16px/1 var(--sans); }
+  #status .time { position: absolute; left: 40px; top: 19px; letter-spacing: -.01em; }
+  #status .right { position: absolute; right: 30px; top: 18px; display: flex; gap: 6px; align-items: center; }
+  #status svg { height: 15px; display: block; }
+  #homebar { position: absolute; z-index: 3; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgba(255,255,255,.9); pointer-events: none; }
+  .side { position: absolute; background: #2a2e34; border-radius: 2px; }
+  @media (max-width: 1080px) { #stage { grid-template-columns: auto minmax(240px, 340px); } #left { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="col" id="left">
+    <div>
+      <div class="word">SUMMIT</div>
+      <div class="sub">iPhone 15 simulator · everything runs from this folder, no network</div>
+    </div>
+    <div class="box">
+      <h2>Screens</h2>
+      <div class="list" id="screens"></div>
+    </div>
+    <div class="box">
+      <h2>Options</h2>
+      <label><input type="checkbox" id="opt-motion"> Reduced motion</label>
+      <label><input type="checkbox" id="opt-speech"> Speak answers (browser voice)</label>
+    </div>
+    <p class="note">In this page the voice and the camera answer are scripted: hold the talk button to step through sample commands. In the iOS app the on-device models send the same tool calls.</p>
+  </div>
+
+  <div id="fit">
+    <div id="phone">
+      <i class="side" style="left:-3px;top:170px;width:3px;height:34px"></i>
+      <i class="side" style="left:-3px;top:232px;width:3px;height:60px"></i>
+      <i class="side" style="left:-3px;top:306px;width:3px;height:60px"></i>
+      <i class="side" style="right:-3px;top:270px;width:3px;height:96px"></i>
+      <div id="screen">
+        <iframe id="app" src="./index.html?inset=59,34" title="Summit app page" allow="autoplay"></iframe>
+        <div id="status">
+          <span class="time" id="clock">9:41</span>
+          <span class="right">
+            <svg viewBox="0 0 24 24" aria-label="Airplane mode"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-6z" fill="currentColor" transform="rotate(45 12 12)"/></svg>
+            <svg viewBox="0 0 28 13" aria-label="Battery"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25.5 4.5v4c.9-.3 1.5-1.1 1.5-2s-.6-1.7-1.5-2z" fill="currentColor" opacity=".5"/></svg>
+          </span>
+        </div>
+        <div id="island"></div>
+        <div id="homebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="box">
+      <h2>Send a tool call · window.summit.apply(cmd)</h2>
+      <div class="wrap" id="presets"></div>
+      <textarea id="json" spellcheck="false" style="margin-top:10px">{"name":"fly_to","arguments":{"place":"Gornergrat"}}</textarea>
+      <button id="send" style="margin-top:8px">Send</button>
+    </div>
+    <div class="box grow">
+      <h2>Results and page events</h2>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+<script>
+  const frame = document.getElementById('app');
+  const app = () => frame.contentWindow.summit;
+  const logEl = document.getElementById('log');
+  const log = (cls, text) => {
+    const t = new Date().toTimeString().slice(0, 8);
+    const row = document.createElement('div');
+    row.innerHTML = '<span class="t">' + t + '</span> <span class="' + cls + '"></span>';
+    row.lastChild.textContent = text;
+    logEl.prepend(row);
+    while (logEl.children.length > 80) logEl.lastChild.remove();
+  };
+
+  // Scale the phone to the window height.
+  const fit = () => document.documentElement.style.setProperty('--k', Math.min(1, (window.innerHeight - 40) / 876).toFixed(3));
+  window.addEventListener('resize', fit);
+  fit();
+
+  const SCREENS = [['home', 'Home map'], ['listening', 'Listening'], ['answer', 'Spoken answer'], ['bulletin', 'Avalanche bulletin'], ['routes', 'Route options'], ['emergency', 'Emergency report'], ['camera', 'Camera hazard check'], ['camera-result', 'Camera result']];
+  const screens = document.getElementById('screens');
+  for (const [id, name] of SCREENS) {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.onclick = () => {
+      if (!app()) return;
+      for (const o of screens.children) o.classList.toggle('cur', o === b);
+      app().ui.show(id);
+    };
+    screens.append(b);
+  }
+
+  const call = (name, args) => ({ name, arguments: args });
+  const PRESETS = [
+    call('fly_to', { place: 'Matterhorn' }), call('fly_to', { place: 'Gornergrat' }), call('fly_to', { place: 'my_position' }),
+    call('set_view', { mode: 'overview' }), call('set_view', { mode: 'top_down' }), call('set_view', { mode: 'first_person' }),
+    call('set_layer', { layer: 'slope', visible: true }), call('set_layer', { layer: 'slope', visible: false }),
+    call('set_layer', { layer: 'avalanche', visible: true }), call('set_layer', { layer: 'routes', visible: true }),
+    call('set_layer', { layer: 'topo', visible: true }), call('set_layer', { layer: 'satellite', visible: true }),
+    call('show_route', { route: 'Monte Rosa hut trail' }), call('show_route', { route: 'Hörnli ridge' }),
+    call('trace_route', { to: 'Hörnli hut' }), call('trace_route', { to: 'Gandegg hut', max_slope_deg: 30 }),
+    call('get_avalanche_forecast', { place: 'my_position' }), call('get_terrain_info', { place: 'Hörnli hut' }),
+    call('create_emergency_report', { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true }),
+    call('assess_hazards', { hazard: 'crevasse', level: 'avoid', action: 'go_around', reroute_to: 'Hörnli hut' }),
+    call('assess_hazards', { hazard: 'none', level: 'none_seen', action: 'continue_with_care' }),
+  ];
+  const short = (c) => c.name + '(' + Object.values(c.arguments).join(', ') + ')';
+  const send = async (cmd) => {
+    if (!app()) return log('bad', 'the app page is still loading');
+    document.getElementById('json').value = JSON.stringify(cmd);
+    const res = await app().apply(cmd);
+    log(res.ok ? 'ok' : 'bad', short(cmd) + ' -> ' + JSON.stringify(res.ok ? { ok: true, say: res.say } : res));
+  };
+  const presets = document.getElementById('presets');
+  for (const c of PRESETS) {
+    const b = document.createElement('button');
+    b.textContent = short(c);
+    b.onclick = () => send(c);
+    presets.append(b);
+  }
+  document.getElementById('send').onclick = () => {
+    try { send(JSON.parse(document.getElementById('json').value)); } catch (e) { log('bad', 'not valid JSON: ' + e.message); }
+  };
+
+  document.getElementById('opt-motion').onchange = (e) => app()?.ui.reducedMotion(e.target.checked);
+  document.getElementById('opt-speech').onchange = (e) => app()?.ui.speech(e.target.checked);
+
+  // The app page posts its events ({ type: 'ready' | 'result' | 'picked' | ... }) to its parent when it is framed.
+  window.addEventListener('message', (e) => {
+    if (e.source !== frame.contentWindow || !e.data || !e.data.summit) return;
+    if (e.data.summit.type !== 'result') log('ev', 'event ' + JSON.stringify(e.data.summit));
+  });
+
+  const tick = () => { const d = new Date(); document.getElementById('clock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  tick();
+  setInterval(tick, 20000);
+</script>
+</body>
+</html>

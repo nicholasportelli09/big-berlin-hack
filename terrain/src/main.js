@@ -1,21 +1,39 @@
-import './style.css';
+// Summit app page: the 3D terrain is the screen, the UI floats on it. Driven by window.summit.apply(cmd)
+// (CONTRACT section 2). Runs alone in the iOS web view, in a desktop browser, or inside simulator.html.
+import './ui/app.css';
 import * as THREE from 'three';
 import { loadTerrain } from './geo.js';
 import { buildTerrainMesh, Layers } from './terrain.js';
 import { CameraDirector } from './camera.js';
 import { Markers } from './markers.js';
-import { Summit, formatZurich } from './summit.js';
-import { LEVELS } from './avalanche.js';
-import { DEMO, parseShorthand } from './fake.js';
+import { Summit } from './summit.js';
+import { icon } from './ui/icons.js';
+import { makeHud, esc } from './ui/hud.js';
+import { makeSheet } from './ui/sheet.js';
+import { makeVoice } from './ui/voice.js';
+import { makeEmergency } from './ui/emergency.js';
+import { makeHazcam } from './ui/hazcam.js';
 
 const $ = (id) => document.getElementById(id);
 const native = window.webkit?.messageHandlers?.summit;
 const params = new URLSearchParams(location.search);
 
+// Page -> app events. Also mirrored to a parent frame (the simulator) and the console.
 function post(msg) {
   if (native) native.postMessage(msg);
+  else if (window.parent !== window) window.parent.postMessage({ summit: msg }, '*');
   else console.log('[summit event]', JSON.stringify(msg));
 }
+
+// Safe areas: env() on the phone; the simulator passes ?inset=top,bottom.
+if (params.has('inset')) {
+  const [t, b] = params.get('inset').split(',').map(Number);
+  document.documentElement.style.setProperty('--sat', `${t || 0}px`);
+  document.documentElement.style.setProperty('--sab', `${b || 0}px`);
+}
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+let forceReduced = params.get('reduced') === '1';
+const reduced = () => forceReduced || motionQuery.matches;
 
 async function main() {
   const [geo, places, routes, slf] = await Promise.all([
@@ -25,26 +43,19 @@ async function main() {
     fetch('data/slf_zermatt.json').then((r) => r.json()).catch(() => null),
   ]);
   const bulletin = slf?.bulletin ?? null;
-  if (params.has('bare')) document.body.classList.add('bare');
 
-  // Renderer
+  // ---- renderer: draws only when something changed (steady, cool phone) ----
   const canvas = $('map');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: params.has('shot') });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0xc9d6e3);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, 20, 90000);
-  const resize = () => {
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-  };
-  window.addEventListener('resize', resize);
-  resize();
+  let dirty = true;
+  const invalidate = () => { dirty = true; };
 
-  // Sky gradient: a big inverted sphere
   const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(80000, 32, 16),
+    new THREE.SphereGeometry(80000, 24, 12),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -52,43 +63,178 @@ async function main() {
     }),
   );
   scene.add(sky);
-
   const mesh = buildTerrainMesh(geo, 2);
   scene.add(mesh);
   const layers = new Layers(mesh, geo, bulletin);
   await layers.init();
 
   const director = new CameraDirector(camera, canvas, geo);
-  director.controls.setLookAt(6000, 13200, 12800, 0, 2600, 0, false);
   const markers = new Markers(scene, geo);
   markers.addPlaces(places);
+  layers.sweepFrom = () => director.probe() || summit.meScene();
+  const applyMotion = () => {
+    director.reduced = markers.reduced = layers.reduced = reduced();
+    document.body.classList.toggle('reduced', reduced());
+  };
+  applyMotion();
+  motionQuery.addEventListener?.('change', applyMotion);
 
-  const ui = makeUi(bulletin);
-  const summit = new Summit({ geo, layers, director, markers, places, routes, bulletin, ui });
+  const resize = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    director.setSize(w, h);
+    camera.updateProjectionMatrix();
+    invalidate();
+  };
+  window.addEventListener('resize', resize);
+  resize();
 
-  // Public API for Swift (CONTRACT section 2) and the debug box.
-  window.summit = {
-    apply: async (cmd) => {
-      const res = await summit.apply(cmd);
-      post({ type: 'result', ok: res.ok, say: res.say, error: res.error });
-      return res;
+  // ---- UI ----
+  let pendingSaid = '';
+  let speakTimer = 0;
+  let muted = false;
+  let tts = params.get('tts') === '1'; // desktop only: read answers with the browser's own voice
+  const speak = (text) => {
+    if (native || !tts || muted || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  };
+
+  const ui = {
+    invalidate,
+    busy: (text) => { $('busy').textContent = text || ''; $('busy').classList.toggle('hidden', !text); },
+    onLayers: () => { hud.legend(); sheet.refresh(); invalidate(); },
+    onRoute: (r) => {
+      sheet.setRoute(r);
+      if (r && document.body.dataset.mode === 'map') sheet.open('routes', 'half');
     },
-    // Several calls in order (a specialist may answer with two).
-    applyAll: async (cmds) => {
-      const out = [];
-      for (const c of cmds) out.push(await window.summit.apply(c));
-      return out;
-    },
-    setPosition: (p) => summit.setPosition(p),
-    get state() {
-      const { p, t } = director.pose();
-      return { camera: p.toArray(), target: t.toArray(), me: summit.me, hazards: summit.hazards.length };
+    onBulletin: (h) => { sheet.setHere(h); sheet.open('bulletin', 'half'); },
+    onEmergency: (v) => emergency.open(v),
+    onHazard: (h) => hazcam.result(h),
+    onCamera: () => hazcam.open(),
+    onResult: (cmd, res) => {
+      const said = pendingSaid;
+      pendingSaid = '';
+      voice.idle();
+      const quietTool = ['select_route', 'clear_route', 'clear_hazards', 'mark_hazard'].includes(cmd?.name);
+      if (res.ok && !res.say && !res.show && quietTool) return invalidate();
+      const text = res.ok ? res.show || res.say || 'Done.' : `That did not work (${res.error}).`;
+      sheet.setAnswer({ said, text, call: callText(cmd), acts: res.acts, speaking: res.ok && !!res.say });
+      // Plain commands fold the sheet away so the map shows; bulletin and routes open their pane themselves.
+      if (!['get_avalanche_forecast', 'trace_route', 'show_route', 'select_route', 'set_layer'].includes(cmd?.name) && sheet.state !== 'peek') sheet.set('peek');
+      if (res.ok && res.say) {
+        speak(res.say);
+        clearTimeout(speakTimer);
+        speakTimer = setTimeout(() => sheet.quiet(), Math.min(12000, 900 + res.say.length * 55));
+      }
+      invalidate();
     },
   };
 
-  // On-screen zoom (pinch and wheel work too)
-  $('zoom-in').onclick = () => director.zoom(0.5);
-  $('zoom-out').onclick = () => director.zoom(2);
+  const summit = new Summit({ geo, layers, director, markers, places, routes, bulletin, ui });
+
+  // Runs tool calls in order and reports each to the app; `said` is the transcript they answer.
+  const apply = async (cmd) => {
+    const res = await summit.apply(cmd);
+    post({ type: 'result', ok: res.ok, say: res.say, error: res.error });
+    return res;
+  };
+  const run = async (cmds, said = '') => {
+    summit.lastTranscript = said || summit.lastTranscript;
+    const out = [];
+    for (let i = 0; i < cmds.length; i++) {
+      pendingSaid = said;
+      muted = i < cmds.length - 1; // only the last answer of a multi-call turn is spoken
+      out.push(await apply(cmds[i]));
+    }
+    muted = false;
+    return out;
+  };
+
+  const sheet = makeSheet({
+    summit, layers,
+    on: { apply, invalidate, cover: (top, bottom) => { director.setCover(top, bottom); invalidate(); } },
+  });
+  const goHome = () => {
+    const s = summit.meScene();
+    const y = geo.heightAt(s.x, s.z);
+    return director.flyToPoint(new THREE.Vector3(s.x, y, s.z), 2600, { pitch: 34 });
+  };
+  const hud = makeHud({
+    summit, director, layers, camera,
+    on: {
+      bulletin: () => { sheet.setHere({ place: 'Where you are', ...summit.pointInfo(summit.meScene().x, summit.meScene().z) }); sheet.open('bulletin', sheet.state === 'full' ? 'full' : 'half'); },
+      sos: () => { post({ type: 'sos' }); run([{ name: 'create_emergency_report', arguments: { incident_type: 'other' } }]); },
+      locate: goHome,
+    },
+  });
+  const voice = makeVoice({ native, post, run, reduced });
+  const emergency = makeEmergency({ post, speak, on: { closed: invalidate } });
+  const hazcam = makeHazcam({ native, post, run, reduced, on: { closed: invalidate } });
+
+  $('dock-layers').innerHTML = `${icon.layers}<span>Layers</span>`;
+  $('dock-camera').innerHTML = `${icon.camera}<span>Camera</span>`;
+  $('dock-layers').onclick = () => (sheet.state !== 'peek' && sheet.tab === 'layers' ? sheet.set('peek') : sheet.open('layers', 'half'));
+  $('dock-camera').onclick = () => hazcam.open();
+
+  // First view: the user's position with the Matterhorn behind it.
+  const homePose = () => {
+    const s = summit.meScene();
+    const T = new THREE.Vector3(s.x - 1700, geo.heightAt(s.x, s.z) + 420, s.z + 650);
+    return { P: director.poseFor(T, 7600, 21, 108), T };
+  };
+  {
+    const { P, T } = homePose();
+    director.controls.setLookAt(P.x, P.y, P.z, T.x, T.y, T.z, false);
+  }
+  sheet.open('bulletin', 'peek');
+
+  // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
+  window.summit = {
+    apply,
+    applyAll: (cmds) => run(cmds),
+    setPosition: (p) => summit.setPosition(p),
+    // Swift drives the listening screen: { state: 'listening' | 'thinking' | 'idle', transcript?, level? }
+    voice: (v) => { if (v?.transcript != null) { pendingSaid = v.transcript; summit.lastTranscript = v.transcript; } return voice.set(v); },
+    ui: {
+      // Jump straight to a screen (simulator buttons, screenshots, demos).
+      show: (name) => showScreen(name),
+      sheet: (state, tab) => (tab ? sheet.open(tab, state) : sheet.set(state)),
+      photo: (url) => hazcam.setPhoto(url),
+      reducedMotion: (on) => { forceReduced = !!on; applyMotion(); },
+      speech: (on) => { tts = !!on; if (!on) window.speechSynthesis?.cancel(); },
+    },
+    get state() {
+      const { p, t } = director.pose();
+      return { camera: p.toArray(), target: t.toArray(), me: summit.me, hazards: summit.hazards.length, sheet: sheet.state, voice: document.body.dataset.voice, mode: document.body.dataset.mode, frames };
+    },
+  };
+
+  async function showScreen(name) {
+    emergency.close();
+    hazcam.close();
+    voice.idle();
+    const reset = async () => {
+      await summit.apply({ name: 'clear_route', arguments: {} });
+      await summit.apply({ name: 'clear_hazards', arguments: {} });
+      for (const l of ['slope', 'avalanche', 'routes']) await layers.set(l, false);
+      await layers.set('satellite', true);
+      ui.onLayers();
+    };
+    switch (name) {
+      case 'home': { await reset(); sheet.setAnswer({ hint: true }); sheet.set('peek'); const { P, T } = homePose(); return director.flyArc(P, T); }
+      case 'listening': sheet.set('peek'); return voice.fake('What is the avalanche danger', false);
+      case 'answer': await reset(); return run([{ name: 'fly_to', arguments: { place: 'Hörnli hut' } }], 'Fly to the Hörnli hut');
+      case 'bulletin': await reset(); return run([{ name: 'get_avalanche_forecast', arguments: { place: 'my_position' } }], 'What is the avalanche danger here?');
+      case 'routes': await reset(); return run([{ name: 'trace_route', arguments: { to: 'Hörnli hut' } }], 'Trace a route to the Hörnli hut');
+      case 'emergency': return run([{ name: 'create_emergency_report', arguments: { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true } }], 'Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.');
+      case 'camera': return hazcam.open();
+      case 'camera-result': hazcam.open(); return run([{ name: 'assess_hazards', arguments: { hazard: 'crevasse', level: 'avoid', action: 'go_around', reroute_to: 'Hörnli hut' } }]);
+      default: return { ok: false, error: `unknown screen: ${name}` };
+    }
+  }
 
   // Tap on the terrain -> "picked"
   const ray = new THREE.Raycaster();
@@ -96,162 +242,54 @@ async function main() {
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 400) return;
-    const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
+    ray.setFromCamera(new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1), camera);
     const hit = ray.intersectObject(mesh, false)[0];
     if (!hit) return;
     const [lat, lon] = geo.sceneToLatLon(hit.point.x, hit.point.z);
     post({ type: 'picked', lat: +lat.toFixed(6), lon: +lon.toFixed(6), elevation_m: Math.round(geo.heightAt(hit.point.x, hit.point.z)) });
   });
 
-  // Render loop
+  // ---- frame loop ----
   const clock = new THREE.Clock();
-  const tmp = new THREE.Vector3();
-  renderer.setAnimationLoop(() => {
+  let hudAt = 0;
+  let hudDue = true;
+  let frames = 0; // frames actually drawn (render on demand)
+  renderer.setAnimationLoop((now) => {
     const dt = Math.min(clock.getDelta(), 0.1);
-    director.update(dt);
-    layers.tick(dt);
-    if (markers.me) {
-      const d = camera.position.distanceTo(markers.me.position);
-      markers.me.scale.setScalar(Math.max(4, d * 0.012));
-    }
+    const moved = director.update(dt);
+    const fading = layers.tick(dt);
+    const drawing = markers.tick(dt);
+    if (moved) hudDue = true;
+    if (!(moved || fading || drawing || dirty)) return;
+    dirty = false;
+    if (markers.me) markers.me.scale.setScalar(Math.max(4, camera.position.distanceTo(markers.me.position) * 0.012));
     sky.position.copy(camera.position);
-    tmp.set(0, 0, 0);
+    if (hudDue && now - hudAt > 90) {
+      hudAt = now;
+      hudDue = false;
+      hud.tick();
+      markers.declutter(camera, director.size.w, director.size.h);
+    } else if (hudDue) dirty = true; // come back for the HUD once the throttle allows
+    frames++;
     renderer.render(scene, camera);
   });
-
-  // Debug box (desktop browser, or ?debug=1 inside the app)
-  if ((!native && !params.has('nodebug')) || params.has('debug')) setupDebug();
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);
   post({ type: 'ready' });
-
-  if (params.has('demo')) runDemo();
-  if (params.has('cmd')) {
-    for (const c of params.getAll('cmd')) await window.summit.apply(parseShorthand(c));
-  }
+  if (params.has('screen')) showScreen(params.get('screen'));
 }
 
-function makeUi(bulletin) {
-  // Bulletin badge: always on screen, with its issue time (BRIEF honesty rules).
-  const lvl = bulletin ? LEVELS[bulletin.dangerRatings?.[0]?.mainValue] : null;
-  const badge = $('bulletin');
-  if (lvl) {
-    $('b-lvl').textContent = lvl.n;
-    $('b-lvl').style.background = lvl.color;
-    $('b-title').textContent = `Avalanche danger ${lvl.n} · ${lvl.word}`;
-    const stale = bulletin.validTime?.endTime && Date.now() > Date.parse(bulletin.validTime.endTime);
-    $('b-sub').textContent = `SLF ${bulletin.regions?.[0]?.name || ''}, as of ${formatZurich(bulletin.publicationTime)}${stale ? ' · out of date' : ''}`;
-    badge.classList.toggle('stale', !!stale);
-    const det = $('bulletin-detail');
-    const probs = (bulletin.avalancheProblems || []).map((p) => {
-      const core = p.customData?.CH?.coreZoneText;
-      return `<p><b>${String(p.problemType).replace(/_/g, ' ')}</b>${core ? ': ' + esc(core) : ''}</p>`;
-    });
-    const first = bulletin.avalancheProblems?.[0]?.comment;
-    det.innerHTML = `<h3>SLF avalanche bulletin · ${esc(bulletin.regions?.[0]?.name || '')}</h3>
-      <div class="meta">Issued ${formatZurich(bulletin.publicationTime)} · valid until ${formatZurich(bulletin.validTime?.endTime)}</div>
-      ${probs.join('')}${first ? `<p>${esc(first).replace(/&lt;br\s*\/?&gt;/g, '<br>')}</p>` : ''}
-      <div class="meta">Official bulletin stored on the phone. Summit is an aid, not a replacement for training, a guide or the bulletin.</div>`;
-    badge.addEventListener('click', () => det.classList.toggle('hidden'));
-  } else {
-    $('b-title').textContent = 'No avalanche bulletin stored';
-    $('b-sub').textContent = 'Check slf.ch when you have signal';
-  }
-
-  let toastTimer;
-  const chips = ['slope', 'avalanche', 'routes', 'topo'];
-  const chipsEl = $('chips');
-  chipsEl.innerHTML = chips.map((c) => `<span data-layer="${c}">${c}</span>`).join('');
-  chipsEl.addEventListener('click', (e) => {
-    const l = e.target.dataset?.layer;
-    if (!l) return;
-    const on = e.target.classList.contains('on');
-    window.summit.apply({ name: 'set_layer', arguments: { layer: l, visible: !on } });
-  });
-
-  return {
-    onResult(cmd, res) {
-      const t = $('toast');
-      const text = res.ok ? res.say : `Sorry, I couldn't do that (${res.error}).`;
-      if (!text) return;
-      t.textContent = text;
-      t.classList.remove('hidden', 'fade');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('fade'), Math.max(4000, text.length * 70));
-      log(`${JSON.stringify(cmd)}\n→ ${JSON.stringify(res)}`);
-    },
-    onLayers(layers) {
-      for (const el of chipsEl.children) el.classList.toggle('on', layers.isOn(el.dataset.layer));
-      $('legend').classList.toggle('hidden', !layers.isOn('slope'));
-    },
-    onRoute(r) {
-      const el = $('route-card');
-      if (!r) return el.classList.add('hidden');
-      if (r.options) {
-        el.innerHTML = `<strong>${esc(r.title)}</strong>` + r.options.map((o, i) => `
-          <button class="opt${o.selected ? ' sel' : ''}" data-i="${i}">
-            <i style="background:${o.color}">${i + 1}</i>
-            <span><b>${esc(o.label)}</b> <small>${esc(o.why)}</small><br>
-            <small>${(o.length_m / 1000).toFixed(1)} km · ↑${Math.round(o.ascent_m / 10) * 10} m · ~${o.hours < 1 ? Math.max(10, Math.round(o.hours * 6) * 10) + ' min' : o.hours.toFixed(1) + ' h'} · max ${o.max_slope_deg}°${o.bulletin_zone_m >= 50 ? ` · ${Math.round(o.bulletin_zone_m / 10) * 10} m bulletin zone` : ''}</small></span>
-          </button>`).join('') + `<div class="note">${esc(r.note)}</div>`;
-        el.querySelectorAll('button.opt').forEach((b) => (b.onclick = () => r.onSelect(+b.dataset.i)));
-      } else {
-        el.innerHTML = `<strong>${esc(r.title)}</strong>${r.lines.map((l) => `<div>${esc(l)}</div>`).join('')}`;
-      }
-      el.classList.remove('hidden');
-    },
-    busy(text) {
-      const el = $('busy');
-      el.textContent = text || '';
-      el.classList.toggle('hidden', !text);
-    },
-    onBulletinFocus() {
-      const b = $('bulletin');
-      b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 600 });
-    },
-  };
-}
-
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-}
-
-function log(line) {
-  const el = $('log');
-  if (!el) return;
-  el.textContent = (line + '\n' + el.textContent).slice(0, 4000);
-}
-
-function setupDebug() {
-  $('debug').classList.remove('hidden');
-  const run = async (cmd) => (Array.isArray(cmd) ? window.summit.applyAll(cmd) : window.summit.apply(cmd));
-  const box = $('demo-buttons');
-  for (const d of DEMO) {
-    const b = document.createElement('button');
-    b.textContent = d.label;
-    b.onclick = () => run(d.cmd);
-    box.appendChild(b);
-  }
-  $('cmd-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    try { run(parseShorthand($('cmd').value)); } catch (err) { log('parse error: ' + err.message); }
-  });
-}
-
-async function runDemo() {
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  await wait(1500);
-  for (const d of DEMO.slice(0, 6)) {
-    await (Array.isArray(d.cmd) ? window.summit.applyAll(d.cmd) : window.summit.apply(d.cmd));
-    await wait(5000);
-  }
+// fly_to(place: "Hörnli hut") as a small syntax-coloured chip: shows what the on-device model asked for.
+function callText(cmd) {
+  if (!cmd?.name) return '';
+  let args = cmd.arguments ?? {};
+  if (typeof args === 'string') { try { args = JSON.parse(args || '{}'); } catch { args = {}; } }
+  const parts = Object.entries(args).map(([k, v]) => `${esc(k)}: ${typeof v === 'string' ? `<span class="s">"${esc(v)}"</span>` : `<span class="n">${esc(v)}</span>`}`);
+  return `<span class="fn">${esc(cmd.name)}</span>(${parts.join(', ')})`;
 }
 
 main().catch((e) => {
   console.error(e);
-  const l = $('loading');
-  if (l) l.innerHTML = `<span>Could not load the map: ${esc(e.message)}</span>`;
-  post({ type: 'result', ok: false, error: 'page failed to load: ' + e.message });
+  $('loading').innerHTML = `<div><b>SUMMIT</b>Could not load the terrain.<br><small>${esc(e.message)}</small></div>`;
 });

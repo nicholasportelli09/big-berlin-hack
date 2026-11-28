@@ -1,0 +1,239 @@
+// Bottom sheet: peek (the last answer), half and full (Bulletin / Routes / Layers). Detail on demand, one tap deep.
+import { icon } from './icons.js';
+import { esc } from './hud.js';
+import { formatZurich, hoursText, thin } from '../summit.js';
+import { ASPECTS, ASPECT_WORDS } from '../geo.js';
+
+const $ = (id) => document.getElementById(id);
+const TABS = { bulletin: ['Bulletin', icon.snow], routes: ['Routes', icon.route], layers: ['Layers', icon.layers] };
+const HINT = 'Hold the button and ask. Try: “What is the avalanche danger here?”';
+
+export function makeSheet({ summit, layers, on }) {
+  const el = $('sheet');
+  const head = $('sheet-head');
+  const pane = $('pane');
+  let state = 'peek';
+  let tab = 'bulletin';
+  let route = null; // what ui.onRoute last sent
+  let here = null; // { place, ...pointInfo } for the bulletin's "where you are" card
+  let geom = { full: 400, half: 300, peek: 90 };
+
+  for (const b of document.querySelectorAll('#tabs button')) {
+    const [name, svg] = TABS[b.dataset.tab];
+    b.innerHTML = svg + name;
+    b.onclick = () => open(b.dataset.tab, state === 'peek' ? 'half' : state);
+  }
+  $('answer').textContent = HINT;
+
+  // ---- geometry: the sheet is as tall as its full state and slides down to show less ----
+  function measure() {
+    const dockTop = $('dock').getBoundingClientRect().top;
+    const topBottom = $('top').getBoundingClientRect().bottom;
+    geom.full = Math.round(dockTop - topBottom - 8);
+    el.style.height = `${geom.full}px`;
+    // The head is taller in the peek state (transcript + chips), so measure it as if peeking.
+    const was = document.body.dataset.sheet;
+    document.body.dataset.sheet = 'peek';
+    geom.peek = head.offsetHeight;
+    document.body.dataset.sheet = was;
+    geom.half = Math.min(geom.full, Math.max(geom.peek + 56 + 120, Math.round(window.innerHeight * 0.45)));
+    return { dockTop, topBottom };
+  }
+
+  function place(drag = null) {
+    const { dockTop, topBottom } = measure();
+    const visible = drag ?? geom[state];
+    el.style.transform = `translateY(${geom.full - visible}px)`;
+    document.documentElement.style.setProperty('--peek', `${geom.peek}px`);
+    if (drag == null) {
+      document.body.dataset.sheet = state;
+      on.cover(topBottom, window.innerHeight - dockTop + visible);
+    }
+  }
+
+  function set(next) {
+    state = next;
+    $('dock-layers').setAttribute('aria-pressed', String(state !== 'peek' && tab === 'layers'));
+    place();
+  }
+
+  function open(t, s = 'half') {
+    tab = t;
+    for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+    render();
+    set(s);
+  }
+
+  // ---- drag the head between the three states; a tap steps peek <-> half ----
+  let drag = null;
+  head.addEventListener('pointerdown', (e) => {
+    drag = { y: e.clientY, start: geom[state], moved: false, t: performance.now(), last: e.clientY, v: 0 };
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dy = e.clientY - drag.y;
+    if (Math.abs(dy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    const now = performance.now();
+    drag.v = (e.clientY - drag.last) / Math.max(1, now - drag.t);
+    drag.last = e.clientY;
+    drag.t = now;
+    el.classList.add('drag');
+    drag.h = Math.max(geom.peek, Math.min(geom.full, drag.start - dy));
+    place(drag.h);
+  });
+  const end = () => {
+    if (!drag) return;
+    el.classList.remove('drag');
+    if (!drag.moved) set(state === 'peek' ? 'half' : 'peek');
+    else {
+      const h = drag.h - drag.v * 180; // a flick carries on
+      const order = ['peek', 'half', 'full'];
+      set(order.reduce((a, k) => (Math.abs(geom[k] - h) < Math.abs(geom[a] - h) ? k : a), 'peek'));
+    }
+    drag = null;
+  };
+  head.addEventListener('pointerup', end);
+  head.addEventListener('pointercancel', end);
+
+  // ---- panes ----
+  pane.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act]');
+    if (!t) return;
+    const [act, arg] = t.dataset.act.split(':');
+    if (act === 'layer') on.apply({ name: 'set_layer', arguments: { layer: arg, visible: !layers.isOn(arg) } });
+    else if (act === 'base') on.apply({ name: 'set_layer', arguments: { layer: arg, visible: true } });
+    else if (act === 'contours') { layers.target.contours = layers.target.contours ? 0 : 1; on.invalidate(); render(); }
+    else if (act === 'select') route?.onSelect?.(Number(arg));
+    else if (act === 'show') on.apply({ name: 'show_route', arguments: { route: arg } });
+    else if (act === 'clear') on.apply({ name: 'clear_route', arguments: {} });
+  });
+
+  function render() {
+    pane.innerHTML = { bulletin, routes, layers: layersPane }[tab]();
+    pane.scrollTop = 0;
+  }
+
+  function bulletin() {
+    const b = summit.bulletinInfo();
+    if (!b?.level) return '<p>No avalanche bulletin is stored on this phone. Check the SLF bulletin when you have signal.</p>';
+    const h = here;
+    const hereTxt = h
+      ? `About ${thin(Math.round(h.elev / 10) * 10)} m, the ground faces ${ASPECT_WORDS[h.aspect]}: ${h.inZone ? 'inside the aspects and elevations the bulletin names' : 'outside the aspects and elevations the bulletin names. That does not rule out danger'}. Slope here about ${Math.round(h.slope)}°.`
+      : '';
+    return `
+      <div class="bul-top">
+        <div class="bul-lvl" style="background:${b.level.color}"><b>${b.level.n}</b></div>
+        <div><strong>${cap(b.level.word)}</strong>
+          <div class="meta">SLF bulletin · ${esc(b.region)}<br>Issued <span class="num">${formatZurich(b.issued)}</span><br>Valid to <span class="num">${formatZurich(b.validUntil)}</span></div>
+        </div>
+      </div>
+      ${b.stale ? `<div class="warnline" style="margin-bottom:12px">${icon.warn}<span>This bulletin is out of date. Conditions may have changed.</span></div>` : ''}
+      <div class="bul-grid">
+        ${rose(b.aspects, b.level.color)}
+        <div class="bul-facts">
+          <div class="fact"><span class="cap">Problem</span><span>${esc(cap(b.problems.join(', ')))}</span></div>
+          <div class="fact"><span class="cap">Slopes facing</span><span>${esc(cap(b.arc))}</span></div>
+          <div class="fact"><span class="cap">Elevation</span><span class="num">${b.lower ? `above ${thin(b.lower)} m` : 'all elevations'}</span></div>
+        </div>
+      </div>
+      ${h ? `<div class="here"><span class="cap">${esc(h.place)}</span><span>${hereTxt}</span></div>` : ''}
+      <button class="btn wide ${layers.isOn('avalanche') ? '' : 'pri'}" data-act="layer:avalanche">${icon.eye}${layers.isOn('avalanche') ? 'Hide on the map' : 'Show these slopes on the map'}</button>
+      <p class="note" style="margin-top:12px">Official SLF bulletin stored on this phone. The map marks the slopes the bulletin names; it is not our own assessment. Summit is an aid, not a replacement for training, a guide or the bulletin.</p>`;
+  }
+
+  function routes() {
+    const r = route;
+    if (r?.kind === 'traced') {
+      return `<h3>${esc(r.title)}</h3>` + r.options.map((o, i) => `
+        <button class="route ${o.selected ? 'sel' : ''}" data-act="select:${i}" aria-pressed="${o.selected}">
+          <span class="no" style="background:${o.color}">${i + 1}</span>
+          <span>
+            <span class="ttl">${esc(o.label)}<small>${esc(o.why)}</small></span>
+            <span class="stats">
+              <div><span class="num">${(o.length_m / 1000).toFixed(1)} km</span><span class="cap">Distance</span></div>
+              <div><span class="num">${thin(o.ascent_m)} m</span><span class="cap">Climb</span></div>
+              <div><span class="num">${hoursText(o.hours, true)}</span><span class="cap">Time</span></div>
+              <div><span class="num">${o.max_slope_deg}°</span><span class="cap">Steepest</span></div>
+            </span>
+            ${o.bulletin_zone_m >= 50 ? `<span class="zone">▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names</span>` : ''}
+          </span>
+        </button>`).join('') + `
+        <p class="note">Possible lines, worked out from steepness only. They know nothing about snow, ice, crevasses or closures. Check them yourself.</p>
+        <button class="btn wide" data-act="clear">${icon.close}Clear routes</button>`;
+    }
+    if (r?.kind === 'known') {
+      return `<h3>${esc(r.title)}</h3>
+        <div class="stats" style="grid-template-columns:repeat(3,auto);margin-bottom:14px">
+          <div><span class="num">${r.length_km} km</span><span class="cap">Distance</span></div>
+          <div><span class="num">${thin(r.ascent_m)} m</span><span class="cap">Climb</span></div>
+          <div><span class="num">${thin(r.descent_m)} m</span><span class="cap">Descent</span></div>
+        </div>
+        <div class="kv">
+          ${r.time ? `<span class="cap">Time</span><span>${esc(r.time)}</span>` : ''}
+          ${r.difficulty ? `<span class="cap">Grade</span><span>${esc(r.difficulty)}</span>` : ''}
+          ${r.requires.length ? `<span class="cap">Needs</span><span>${esc(r.requires.join(', '))}</span>` : ''}
+          ${r.dangers.length ? `<span class="cap">Possible dangers</span><span>${esc(r.dangers.join(', '))}</span>` : ''}
+        </div>
+        <p class="note">From stored route notes. Conditions change. Check them yourself.</p>
+        <button class="btn wide" data-act="clear">${icon.close}Clear route</button>`;
+    }
+    return `<p>Ask for a route, for example “Trace a route to the Hörnli hut under thirty degrees”. Up to three possible lines are drawn.</p>
+      <div class="cap" style="margin-bottom:8px">Stored routes</div>`
+      + summit.routes.features.map((f) => `<button class="rowbtn" data-act="show:${esc(f.properties.name)}"><span>${esc(f.properties.name)}<small>${f.properties.length_km} km · ${thin(f.properties.ascent_m)} m climb</small></span>${icon.back}</button>`).join('');
+  }
+
+  function layersPane() {
+    const sat = layers.isOn('satellite');
+    const row = (act, on_, svg, name, sub) => `<button class="layer" data-act="${act}" aria-pressed="${on_}">${svg}<span><span class="name">${name}</span><span class="sub">${sub}</span></span><span class="switch"></span></button>`;
+    return `
+      <div class="seg"><button data-act="base:satellite" aria-pressed="${sat}">Aerial photo</button><button data-act="base:topo" aria-pressed="${!sat}">Topo map</button></div>
+      ${row('layer:slope', layers.isOn('slope'), icon.slope, 'Slope angle', '<span><i style="background:#f5e400"></i>30°</span><span><i style="background:#ff9800"></i>35°</span><span><i style="background:#f02020"></i>40°</span><span><i style="background:#a020f0"></i>45°+</span>')}
+      ${row('layer:avalanche', layers.isOn('avalanche'), icon.snow, 'Avalanche bulletin', 'Slopes the SLF bulletin names')}
+      ${row('layer:routes', layers.isOn('routes'), icon.route, 'Trails and ski tours', '<span><i style="background:#fbc100"></i>trail</span><span><i style="background:#fd0000"></i>mountain trail</span><span><i style="background:#6e8bff"></i>ski tour</span>')}
+      ${row('contours', layers.target.contours > 0.5, icon.contour, 'Contour lines', 'Every 100 m, bold every 500 m')}
+      <p class="note">Map data © swisstopo. Avalanche bulletin © SLF. All of it is stored on this phone.</p>`;
+  }
+
+  window.addEventListener('resize', () => place());
+
+  return {
+    get state() { return state; },
+    get tab() { return tab; },
+    set,
+    open,
+    place,
+    refresh: render,
+    setRoute(r) { route = r; if (tab === 'routes') render(); },
+    setHere(h) { here = h; if (tab === 'bulletin') render(); },
+    // { said?, text, call?, acts?, hint? }
+    setAnswer(a) {
+      $('said').textContent = a.said ? `You said: “${a.said}”` : '';
+      $('answer').classList.toggle('hint', !!a.hint);
+      $('answer').innerHTML = (a.speaking ? '<span class="speaking"><i></i><i></i><i></i></span>' : '') + esc(a.text || HINT);
+      $('acts').innerHTML = a.call ? `<span class="chip call">${a.call}</span>` : '';
+      place();
+    },
+    quiet() { $('answer').querySelector('.speaking')?.remove(); },
+  };
+}
+
+// Aspect rose: the sectors the bulletin names are filled in the danger colour and also hatched (not colour alone).
+function rose(aspects, color) {
+  const pt = (deg, r) => `${(Math.sin((deg * Math.PI) / 180) * r).toFixed(1)} ${(-Math.cos((deg * Math.PI) / 180) * r).toFixed(1)}`;
+  const sectors = ASPECTS.map((a, i) => {
+    const on = aspects.includes(a);
+    const d = `M0 0 L${pt(i * 45 - 22.5, 50)} A50 50 0 0 1 ${pt(i * 45 + 22.5, 50)} Z`;
+    return `<path d="${d}" fill="${on ? color : '#22303d'}"/>${on ? `<path d="${d}" fill="url(#hatch)"/>` : ''}`;
+  }).join('');
+  const label = `Aspects named in the bulletin: ${aspects.map((a) => ASPECT_WORDS[a]).join(', ')}`;
+  return `<svg viewBox="-62 -62 124 124" role="img" aria-label="${label}">
+    <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="rgba(0,0,0,0.4)" stroke-width="2"/></pattern></defs>
+    <g stroke="#0a1119" stroke-width="2">${sectors}</g>
+    <circle r="13" fill="#0a1119"/>
+    ${['N', 'E', 'S', 'W'].map((t, i) => `<text x="${pt(i * 90, 57).split(' ')[0]}" y="${+pt(i * 90, 57).split(' ')[1] + 3.5}" fill="${t === 'N' ? '#eef3f8' : '#93a4b5'}" font-size="10" font-weight="700" text-anchor="middle">${t}</text>`).join('')}
+  </svg>`;
+}
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

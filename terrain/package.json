@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
+    "sim": "vite --open /simulator.html",
     "build": "vite build",
     "preview": "vite preview --host"
   },
