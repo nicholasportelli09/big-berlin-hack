@@ -163,6 +163,28 @@ extension ModelConfig {
         #expect(await manager.status().loadedText == nil)
     }
 
+    @Test func visionSwapKeepsTextAndDescriberApart() async throws {
+        let store = try tempStore(engine: .llamaCpp, present: ["qwen3.5-2b-gguf-q4km", "qwen3.5-0.8b-gguf-q8",
+                                                               "qwen3.5-0.8b-gguf-mmproj"])
+        var config = store.config
+        config.engines["llama.cpp"]?.vision?.swapWithText = true
+        let swapped = ModelStore(directory: store.directory, config: config)
+        let engines = Engines()
+        let manager = ModelManager(engineKind: .llamaCpp, config: config, store: swapped,
+                                   makeEngine: { engines.make() })
+        _ = try await manager.generate(GenerationRequest(role: .router, prompt: "x"))
+        _ = try await manager.describe(image: Data([1, 2, 3]), instruction: "describe")
+        // The text model left before the describer loaded, and the describer left right after its answer.
+        #expect(engines.all[0].log.last == "unload")
+        #expect(engines.all[1].log.first == "load:Qwen3.5-0.8B-Q8_0.gguf:vision")
+        #expect(engines.all[1].log.last == "unload")
+        #expect(await manager.status().loadedText == nil)
+        #expect(await manager.status().visionLoaded == false)
+        _ = try await manager.generate(GenerationRequest(role: .router, prompt: "x"))
+        #expect(engines.all[0].log.filter { $0.hasPrefix("load:") }.count == 2)  // reloaded for the next request
+        #expect(await manager.status().loadedText == "qwen3.5-2b-gguf-q4km")
+    }
+
     @Test func missingBaseModelIsAClearError() async throws {
         let store = try tempStore(engine: .mlx, present: [])
         let manager = ModelManager(engineKind: .mlx, config: store.config, store: store,

@@ -39,6 +39,12 @@ public struct ModelConfig: Codable, Sendable, Equatable {
     public struct VisionModel: Codable, Sendable, Equatable {
         public var model: String
         public var projector: String?
+        /// Unload the text model while the describer runs and unload the describer right after, so the two are
+        /// never in memory together (for weights that count against the app's limit, such as a 6-bit MLX base on
+        /// an 8 GB iPhone). The text model reloads for the next request; MLX keeps the roles' saved prefixes.
+        public var swapWithText: Bool?
+
+        enum CodingKeys: String, CodingKey { case model, projector, swapWithText = "swap_with_text" }
     }
 
     public struct Artifact: Codable, Sendable, Equatable {

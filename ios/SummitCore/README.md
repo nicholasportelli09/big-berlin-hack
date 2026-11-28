@@ -171,6 +171,20 @@ llama.cpp maps the weights from the file, so iOS does not count them against the
 them into GPU buffers, which count. On an 8 GB iPhone that makes llama.cpp the default; MLX decodes about 3x
 faster. Decide on the phone with real numbers.
 
+### Photos with a 6-bit MLX base: `swap_with_text`
+
+Measured on the iPhone 16 Pro (iOS 27.0.1, Release; five trained adapters; harness on the local branch
+`bench/summitcore-iphone`): MLX's weights count against the app's limit (about 3.41 GB here). The text-only 6-bit
+base (the model lane's `Qwen3.5-2B-6bit-text`, end to end 0.911 vs 0.870 at 4-bit) with the 0.8B describer
+resident peaks at 3,395 MB, within ~15 MB of being ended. With `"vision": {"model": ..., "swap_with_text": true}`
+the manager unloads the text model before the describer runs and the describer right after; MLX then keeps each
+role's saved prefix across the reload (`MLXEngine(keepSnapshotsOnUnload:)`, set by `SummitEngines` when the config
+swaps). Peak 2,628 MB for the whole run; a photo takes 13.8 s end to end including both reloads (2B reload
+0.9-1.0 s, describer load 0.85 s); right after a photo every role restores its saved prefix (router 579, controller
+2,019, knowledge 3,237 tokens), so voice commands keep their speed (map command 6.5 s, emergency 7.6 s, bulletin
+3.9 s, router alone 0.6 s) and the outputs are identical. Ten different requests from saved prefixes matched ten
+fresh runs on the phone. The default config does not swap; the team decides.
+
 ## Voice: speech in and out
 
 ```
