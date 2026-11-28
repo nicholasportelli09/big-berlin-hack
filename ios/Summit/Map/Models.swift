@@ -128,6 +128,7 @@ struct ViewInfo: Decodable {
     var scale_m: Double = 500
     var scale_px: Double = 60
     var mode: String = "map"
+    var altitude_m: Double? // the position's altitude on the map
 }
 
 struct LayerState: Decodable {

@@ -39,10 +39,7 @@ struct RootView: View {
 
                     if state.detent == .peek && state.voice == .idle {
                         HStack(alignment: .bottom) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ReadoutChip()
-                                if !state.firstPerson && !state.lookingAround { ScaleBar() }
-                            }
+                            if !state.firstPerson && !state.lookingAround { ScaleBar() }
                             Spacer(minLength: 8)
                             MapRail()
                         }
@@ -182,27 +179,56 @@ struct DangerSquare: View {
 
 // MARK: - instrument overlays
 
+/// One control: the dial (direction as a letter and in degrees) and under it the altitude. The altitude is the
+/// position's, or the tapped point's while one is marked (orange dot); a tap then puts that point away.
 struct CompassButton: View {
     @EnvironmentObject var state: AppState
 
+    private static let winds = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    private var degrees: Int { ((Int(state.view.bearing.rounded()) % 360) + 360) % 360 }
+    private var wind: String { Self.winds[Int((Double(degrees) / 45).rounded()) % 8] }
+    private var altitude: Double? { state.picked?.elevation_m ?? state.view.altitude_m }
+
     var body: some View {
-        Button { state.northUp() } label: {
-            ZStack {
-                Triangle()
-                    .fill(Brand.orange)
-                    .frame(width: 8, height: 7)
-                    .offset(y: -21)
-                    .rotationEffect(.degrees(-state.view.bearing))
-                Text(String(format: "%03d°", Int(state.view.bearing) % 360))
-                    .font(Brand.mono(11))
-                    .foregroundStyle(Brand.ink)
+        Button { if state.picked != nil { state.clearPicked() } else { state.northUp() } } label: {
+            VStack(spacing: 0) {
+                ZStack {
+                    Triangle()
+                        .fill(Brand.orange)
+                        .frame(width: 8, height: 7)
+                        .offset(y: -23)
+                        .rotationEffect(.degrees(-state.view.bearing))
+                    VStack(spacing: 2) {
+                        Text(wind)
+                            .font(Brand.sans(13, .medium))
+                            .foregroundStyle(Brand.ink)
+                        Text(String(format: "%03d°", degrees))
+                            .font(Brand.mono(9.5))
+                            .foregroundStyle(Brand.ink2)
+                    }
+                }
+                .frame(width: Brand.tap, height: Brand.tap)
+                if let altitude {
+                    HStack(spacing: 3) {
+                        if state.picked != nil { Circle().fill(Brand.orange).frame(width: 6, height: 6) }
+                        Text("\(thin(altitude)) m")
+                            .font(Brand.mono(10.5))
+                            .foregroundStyle(Brand.ink)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    .padding(.bottom, 9)
+                    .offset(y: -1)
+                }
             }
-            .frame(width: 52, height: 52)
-            .contentShape(Circle())
+            .frame(width: Brand.tap)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .glass(.button, in: Circle())
-        .accessibilityLabel("Compass, bearing \(Int(state.view.bearing)) degrees. Tap for north up.")
+        .glass(.button, in: Capsule())
+        .accessibilityLabel(state.picked != nil
+            ? "Marked point, \(Int(altitude ?? 0)) metres. Tap to put it away."
+            : "Compass, \(wind), \(degrees) degrees\(altitude.map { ", altitude \(Int($0)) metres" } ?? ""). Tap for north up.")
     }
 }
 
@@ -279,47 +305,19 @@ struct ScaleShape: Shape {
     }
 }
 
-/// There is no crosshair. Tap a point on the map and its numbers show here; tap the chip to put it away.
-struct ReadoutChip: View {
-    @EnvironmentObject var state: AppState
-
-    var body: some View {
-        if let p = state.picked {
-            Button { state.clearPicked() } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(thin(p.elevation_m)) m · \(Int(p.slope_deg ?? 0))° · \(p.aspect ?? "–")")
-                        .font(Brand.mono(13)).foregroundStyle(Brand.ink)
-                    if let grid = p.lv95, grid.count == 2 {
-                        Text("\(thin(grid[0])) / \(thin(grid[1]))\(p.near.map { " · \($0)" } ?? "")")
-                            .font(Brand.mono(10.5)).foregroundStyle(Brand.ink2)
-                    }
-                    if p.in_bulletin_zone == true {
-                        Text("▲ SLOPE THE BULLETIN NAMES").font(Brand.sans(10, .medium)).tracking(1).foregroundStyle(Brand.warnInk)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-            }
-            .buttonStyle(.plain)
-            .glass(.panel, in: RoundedRectangle(cornerRadius: Brand.radiusS, style: .continuous))
-            .accessibilityLabel("Point details. Tap to close.")
-        }
-    }
-}
-
 struct MapRail: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
         VStack(spacing: 10) {
-            MapButton(symbol: "iphone.radiowaves.left.and.right", label: "Look around: the view turns with the phone", isOn: state.lookingAround) { state.toggleLookAround() }
-            MapButton(symbol: "arrow.triangle.turn.up.right.diamond", label: "Navigation: choose where to go", isOn: state.route != nil) { state.openNavigation() }
             VStack(spacing: 0) {
                 zoomButton("plus", "Zoom in") { state.zoom(0.5) }
                 Rectangle().fill(Brand.ink.opacity(0.12)).frame(width: Brand.tap, height: 1)
                 zoomButton("minus", "Zoom out") { state.zoom(2) }
             }
             .glass(.button, in: Capsule())
+            MapButton(symbol: "iphone.radiowaves.left.and.right", label: "Look around: the view turns with the phone", isOn: state.lookingAround) { state.toggleLookAround() }
+            MapButton(symbol: "arrow.triangle.turn.up.right.diamond", label: "Navigation: choose where to go", isOn: state.route != nil) { state.openNavigation() }
         }
     }
 

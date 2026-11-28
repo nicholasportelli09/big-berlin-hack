@@ -1,6 +1,8 @@
-// Instrument overlays on the map: avalanche chip, legend, compass, crosshair readout, scale bar, zoom rail.
+// Instrument overlays on the map: avalanche chip, legend, compass with the altitude under it, scale bar, zoom rail.
 import { icon, compassRose } from './icons.js';
 import { formatZurich, thin } from '../summit.js';
+
+const WINDS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
 const $ = (id) => document.getElementById(id);
 const NICE = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
@@ -30,7 +32,8 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
   }
   avy.onclick = on.bulletin;
   $('sos').onclick = on.sos;
-  $('compass').onclick = () => director.northUp();
+  // The compass: north up, or, while a tapped point's altitude shows under it, that point is put away first.
+  $('compass').onclick = () => { if (pinned) { pin(null); on.invalidate?.(); } else director.northUp(); };
   $('nav').onclick = on.nav;
   $('look').onclick = on.look;
   $('zoom-in').onclick = () => director.zoom(0.5);
@@ -46,17 +49,33 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
   legend();
 
   let sent = '';
+  let pinned = null;
+  let shownAlt = '';
+  // The position's altitude on the map, in metres (worked out again only when the position moves).
+  let at = { key: '', m: 0 };
+  const here = () => {
+    const key = `${summit.me.lat},${summit.me.lon}`;
+    if (key !== at.key) { const s = summit.meScene(); at = { key, m: Math.round(summit.geo.heightAt(s.x, s.z)) }; }
+    return at.m;
+  };
   let scale = { scale_m: 0, scale_px: 0 };
   const tellView = (brg) => {
     if (!on.view) return;
-    const v = { bearing: brg, ...scale, mode: on.mode?.() ?? 'map' };
+    const v = { bearing: brg, ...scale, mode: on.mode?.() ?? 'map', altitude_m: here() };
     const key = JSON.stringify(v);
     if (key !== sent) { sent = key; on.view(v); }
   };
+  // Under the compass: the altitude of the tapped point while one is marked, otherwise of the position.
+  function showAltitude() {
+    const alt = `${thin(pinned ? pinned.elev : here())} m`;
+    if (alt !== shownAlt) { shownAlt = alt; $('alt').textContent = alt; }
+  }
   function tick() {
     const brg = Math.round(director.bearing()) % 360;
     rose.style.transform = `rotate(${-director.bearing()}deg)`;
     $('brg').textContent = String(brg).padStart(3, '0') + '°';
+    $('dir').textContent = WINDS[Math.round(brg / 45) % 8];
+    showAltitude();
     const hit = director.probe();
     if (!hit) { $('scale').style.visibility = 'hidden'; return tellView(brg); } // looking at the sky
 
@@ -70,20 +89,18 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
     tellView(brg);
   }
 
-  // No crosshair on the map: tap a point and its numbers show in a small chip; tap the chip to put it away.
+  // No crosshair on the map: tap a point and it is marked, with its altitude under the compass. Tap the compass to
+  // put it away.
   function pin(p) {
-    const el = $('readout');
     markers.setPin(p);
-    if (!p) { el.hidden = true; return; }
-    const i = summit.pointInfo(p.x, p.z);
-    el.innerHTML = `<span class="l1">${thin(i.elev)} m · ${Math.round(i.slope)}° · ${i.aspect}</span>`
-      + `<small>${thin(i.e)} / ${thin(i.n)}${i.near ? ' · ' + esc(i.near) : ''}</small>`
-      + (i.steepInZone ? '<span class="zone">▲ SLOPE THE BULLETIN NAMES</span>' : '');
-    el.hidden = false;
+    pinned = p ? { elev: Math.round(summit.geo.heightAt(p.x, p.z)) } : null;
+    $('compass').classList.toggle('pinned', !!pinned);
+    showAltitude();
+    $('compass').setAttribute('aria-label', pinned ? `Marked point, ${thin(pinned.elev)} metres. Tap to put it away.` : 'Compass, tap for north up');
   }
-  $('readout').onclick = () => { pin(null); on.invalidate?.(); };
 
-  return { tick, legend, pin };
+  return { tick, legend, pin, pinned: () => !!pinned };
+
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

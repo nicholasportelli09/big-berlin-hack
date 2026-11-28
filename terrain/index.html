@@ -20,17 +20,19 @@
 
     <!-- instrument overlays -->
     <div id="legend"></div>
-    <button id="compass" class="panel" aria-label="Compass, tap for north up"><span id="rose"></span><span class="brg num" id="brg">000°</span></button>
+    <button id="compass" class="panel" aria-label="Compass, tap for north up">
+      <span class="dial"><span id="rose"></span><span class="brg"><b id="dir">N</b><span class="num" id="brg">000°</span></span></span>
+      <span class="alt num" id="alt"></span>
+    </button>
     <!-- tap a point on the map: its elevation, slope and aspect show here; tap the chip to dismiss -->
-    <button id="readout" class="panel" hidden aria-label="Point details, tap to close"></button>
     <div id="scale"><span id="scale-txt">1 km</span><div class="bar" id="scale-bar"></div></div>
     <div id="rail">
-      <button id="look" class="panel" aria-label="Look around: the view turns with the phone" aria-pressed="false"></button>
-      <button id="nav" class="panel" aria-label="Navigation: choose where to go" aria-pressed="false"></button>
       <div class="zoom panel">
         <button id="zoom-in" aria-label="Zoom in"></button>
         <button id="zoom-out" aria-label="Zoom out"></button>
       </div>
+      <button id="look" class="panel" aria-label="Look around: the view turns with the phone" aria-pressed="false"></button>
+      <button id="nav" class="panel" aria-label="Navigation: choose where to go" aria-pressed="false"></button>
     </div>
 
     <!-- bottom sheet: answer on top, details on demand -->
