@@ -48,7 +48,7 @@ models send the same calls.
 The model never gives coordinates: it picks the goal and limits; this page computes the path (DECISIONS 28 Nov).
 Every result is `{ ok, say?, error? }`. Results may also carry `show` (a shorter line for the screen).
 
-## Page-side extras (not in CONTRACT.md yet: proposed, nothing renamed)
+## Page-side extras (in CONTRACT section 2 since 28 Nov, except the page-only commands and the simulator helpers)
 
 Calls into the page:
 
