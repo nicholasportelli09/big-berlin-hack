@@ -1,0 +1,42 @@
+name: Summit
+options:
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Summit:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - EngineShim
+      - path: Resources/TerrainWeb
+        type: folder
+      - path: Resources/Content
+        type: folder
+      - Resources/CameraFixture.jpg
+    preBuildScripts:
+      - name: Stage bundled terrain data
+        script: |
+          set -eu
+          destination="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TerrainData"
+          mkdir -p "$destination"
+          /usr/bin/rsync -a "${SRCROOT}/../../terrain/public/data/" "$destination/"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.summit.alpine
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        INFOPLIST_KEY_CFBundleDisplayName: SUMMIT
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSCameraUsageDescription: Capture a terrain photo for an on-device check.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Show your position on the terrain and add coordinates to a rescue draft.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Hear your questions when you use the microphone.
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Turn speech into a SUMMIT command on this device.

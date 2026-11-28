@@ -1,0 +1,414 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0CE0EB4768C1C9CB3137E30B /* MockEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BCB997D2CF3F5F804FD2D3B /* MockEngine.swift */; };
+		1C5DC5FCB8DBCB47A5C2E669 /* VoiceInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF57467F5F784F1A6A796BE /* VoiceInput.swift */; };
+		274D3E04351A05B9B4292EDA /* SummitStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */; };
+		41D7A93D9BF3B29E6547810A /* SummitModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 623359F1A143B6FAE22F3047 /* SummitModel.swift */; };
+		443F3604171594302A926508 /* LocalContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79511CD4B191270B9CE8E2FD /* LocalContent.swift */; };
+		468E286C2FD515F00330A27E /* Content in Resources */ = {isa = PBXBuildFile; fileRef = 286AFA393FC865F3AE7D8CCC /* Content */; };
+		657F9122EFC73D9832536737 /* CameraScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D396622A1163A9A217587B10 /* CameraScreen.swift */; };
+		788A7D7E44629416646AAB82 /* CameraCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 904092F36CE91064F2A0E631 /* CameraCapture.swift */; };
+		81B3F8873FC1827AC1A92C90 /* AssistantEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 883F1989B97C87BE85088FD1 /* AssistantEngine.swift */; };
+		8C0C44CC660E9B0714392BAB /* CameraFixture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 71AC3B7DABAC457A4C1D19FC /* CameraFixture.jpg */; };
+		A5D9D766D5570D4FA85F3613 /* EmergencyScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BBBF2891C1F119F1085885 /* EmergencyScreen.swift */; };
+		ADFAF8B09ECCE61D9D0607A6 /* NativeSummitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A2F9AAEF9C457C0D0797E9 /* NativeSummitApp.swift */; };
+		C8E3FDA2678380CAD3DA8F2B /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08406D8DC24FBB7EFCEF2A86 /* LocationService.swift */; };
+		D1D36820BF540F9A38B75B39 /* TerrainWeb in Resources */ = {isa = PBXBuildFile; fileRef = 2C83A6AE9BF80D3A63E35D6D /* TerrainWeb */; };
+		D4C94D10BF68C60378C5C118 /* TerrainBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F245A64771140DCD8C37CAC /* TerrainBridge.swift */; };
+		DFCD78DAD1C8A52F65A1E099 /* MapSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB27F30C96CF78767CC7DA9 /* MapSheets.swift */; };
+		F2B1DDDDBB7BA602A529B3F1 /* SummitHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4FA681D6202ACF3C39A298 /* SummitHome.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		08406D8DC24FBB7EFCEF2A86 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
+		0BAE871D50553D3FF30F87AD /* Summit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Summit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		12A2F9AAEF9C457C0D0797E9 /* NativeSummitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSummitApp.swift; sourceTree = "<group>"; };
+		1CF57467F5F784F1A6A796BE /* VoiceInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInput.swift; sourceTree = "<group>"; };
+		1F245A64771140DCD8C37CAC /* TerrainBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainBridge.swift; sourceTree = "<group>"; };
+		286AFA393FC865F3AE7D8CCC /* Content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Content; path = Resources/Content; sourceTree = SOURCE_ROOT; };
+		2C83A6AE9BF80D3A63E35D6D /* TerrainWeb */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TerrainWeb; path = Resources/TerrainWeb; sourceTree = SOURCE_ROOT; };
+		4D4FA681D6202ACF3C39A298 /* SummitHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitHome.swift; sourceTree = "<group>"; };
+		55BBBF2891C1F119F1085885 /* EmergencyScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyScreen.swift; sourceTree = "<group>"; };
+		623359F1A143B6FAE22F3047 /* SummitModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitModel.swift; sourceTree = "<group>"; };
+		6BCB997D2CF3F5F804FD2D3B /* MockEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockEngine.swift; sourceTree = "<group>"; };
+		71AC3B7DABAC457A4C1D19FC /* CameraFixture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = CameraFixture.jpg; sourceTree = "<group>"; };
+		79511CD4B191270B9CE8E2FD /* LocalContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalContent.swift; sourceTree = "<group>"; };
+		883F1989B97C87BE85088FD1 /* AssistantEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantEngine.swift; sourceTree = "<group>"; };
+		904092F36CE91064F2A0E631 /* CameraCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCapture.swift; sourceTree = "<group>"; };
+		CEB27F30C96CF78767CC7DA9 /* MapSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapSheets.swift; sourceTree = "<group>"; };
+		D396622A1163A9A217587B10 /* CameraScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraScreen.swift; sourceTree = "<group>"; };
+		D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitStyle.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		105207372AE397D81CFBE2A5 /* EngineShim */ = {
+			isa = PBXGroup;
+			children = (
+				883F1989B97C87BE85088FD1 /* AssistantEngine.swift */,
+				6BCB997D2CF3F5F804FD2D3B /* MockEngine.swift */,
+			);
+			path = EngineShim;
+			sourceTree = "<group>";
+		};
+		3756BEA367F7738755D3D24D = {
+			isa = PBXGroup;
+			children = (
+				286AFA393FC865F3AE7D8CCC /* Content */,
+				2C83A6AE9BF80D3A63E35D6D /* TerrainWeb */,
+				3FC5FF233585A29BF78253B8 /* App */,
+				105207372AE397D81CFBE2A5 /* EngineShim */,
+				76E189AA0BF407F2BDDAF1B3 /* Resources */,
+				83661FDFBF33D1DB3F71AA1D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3FC5FF233585A29BF78253B8 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				904092F36CE91064F2A0E631 /* CameraCapture.swift */,
+				D396622A1163A9A217587B10 /* CameraScreen.swift */,
+				55BBBF2891C1F119F1085885 /* EmergencyScreen.swift */,
+				79511CD4B191270B9CE8E2FD /* LocalContent.swift */,
+				08406D8DC24FBB7EFCEF2A86 /* LocationService.swift */,
+				CEB27F30C96CF78767CC7DA9 /* MapSheets.swift */,
+				12A2F9AAEF9C457C0D0797E9 /* NativeSummitApp.swift */,
+				4D4FA681D6202ACF3C39A298 /* SummitHome.swift */,
+				623359F1A143B6FAE22F3047 /* SummitModel.swift */,
+				D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */,
+				1F245A64771140DCD8C37CAC /* TerrainBridge.swift */,
+				1CF57467F5F784F1A6A796BE /* VoiceInput.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		76E189AA0BF407F2BDDAF1B3 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				71AC3B7DABAC457A4C1D19FC /* CameraFixture.jpg */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		83661FDFBF33D1DB3F71AA1D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0BAE871D50553D3FF30F87AD /* Summit.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		ABA958FA185265DCF2621F4E /* Summit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EB8A99BEE9416DD76E545213 /* Build configuration list for PBXNativeTarget "Summit" */;
+			buildPhases = (
+				4C635FFEAADB66417BCDBAE8 /* Stage bundled terrain data */,
+				C21C0E3E5615E7EF8622D13C /* Sources */,
+				DB139E2AE54457ED270A191C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Summit;
+			packageProductDependencies = (
+			);
+			productName = Summit;
+			productReference = 0BAE871D50553D3FF30F87AD /* Summit.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6510C8A6EF4312A2F2013012 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 8DCA4189E11D58BED6F950F8 /* Build configuration list for PBXProject "Summit" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3756BEA367F7738755D3D24D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 83661FDFBF33D1DB3F71AA1D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				ABA958FA185265DCF2621F4E /* Summit */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		DB139E2AE54457ED270A191C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8C0C44CC660E9B0714392BAB /* CameraFixture.jpg in Resources */,
+				468E286C2FD515F00330A27E /* Content in Resources */,
+				D1D36820BF540F9A38B75B39 /* TerrainWeb in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		4C635FFEAADB66417BCDBAE8 /* Stage bundled terrain data */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Stage bundled terrain data";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\ndestination=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/TerrainData\"\nmkdir -p \"$destination\"\n/usr/bin/rsync -a \"${SRCROOT}/../../terrain/public/data/\" \"$destination/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C21C0E3E5615E7EF8622D13C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				81B3F8873FC1827AC1A92C90 /* AssistantEngine.swift in Sources */,
+				788A7D7E44629416646AAB82 /* CameraCapture.swift in Sources */,
+				657F9122EFC73D9832536737 /* CameraScreen.swift in Sources */,
+				A5D9D766D5570D4FA85F3613 /* EmergencyScreen.swift in Sources */,
+				443F3604171594302A926508 /* LocalContent.swift in Sources */,
+				C8E3FDA2678380CAD3DA8F2B /* LocationService.swift in Sources */,
+				DFCD78DAD1C8A52F65A1E099 /* MapSheets.swift in Sources */,
+				0CE0EB4768C1C9CB3137E30B /* MockEngine.swift in Sources */,
+				ADFAF8B09ECCE61D9D0607A6 /* NativeSummitApp.swift in Sources */,
+				F2B1DDDDBB7BA602A529B3F1 /* SummitHome.swift in Sources */,
+				41D7A93D9BF3B29E6547810A /* SummitModel.swift in Sources */,
+				274D3E04351A05B9B4292EDA /* SummitStyle.swift in Sources */,
+				D4C94D10BF68C60378C5C118 /* TerrainBridge.swift in Sources */,
+				1C5DC5FCB8DBCB47A5C2E669 /* VoiceInput.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		268401C1D0A5FDEDE64EB1AD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		856E19681AF54FD342E85BA1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SUMMIT;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Capture a terrain photo for an on-device check.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show your position on the terrain and add coordinates to a rescue draft.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Hear your questions when you use the microphone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn speech into a SUMMIT command on this device.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.summit.alpine;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A1BD8C1CFB28A7C31F491554 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		ECCAC48AD9CB2CD99A6EF52B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SUMMIT;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Capture a terrain photo for an on-device check.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show your position on the terrain and add coordinates to a rescue draft.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Hear your questions when you use the microphone.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn speech into a SUMMIT command on this device.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.summit.alpine;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8DCA4189E11D58BED6F950F8 /* Build configuration list for PBXProject "Summit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				268401C1D0A5FDEDE64EB1AD /* Debug */,
+				A1BD8C1CFB28A7C31F491554 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EB8A99BEE9416DD76E545213 /* Build configuration list for PBXNativeTarget "Summit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ECCAC48AD9CB2CD99A6EF52B /* Debug */,
+				856E19681AF54FD342E85BA1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6510C8A6EF4312A2F2013012 /* Project object */;
+}

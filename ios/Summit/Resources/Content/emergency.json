@@ -1,0 +1,1788 @@
+{
+  "pack": "emergency",
+  "title": "Emergency",
+  "version": "2026-11-28",
+  "language": "en",
+  "country": "CH",
+  "disclaimer": "General guidance from the listed sources, not checked by a medical or mountain professional. It does not replace training, a guide or rescue services. If in doubt, call Rega 1414 or 112.",
+  "source_checked": "2026-11-27",
+  "reviewed_by_expert": false,
+  "numbers": [
+    {
+      "number": "1414",
+      "name": "Rega (Swiss Air-Rescue)",
+      "use_for": "Air rescue in Switzerland, for any serious mountain emergency: someone unresponsive or not breathing normally, heavy bleeding, avalanche burial, someone hanging on a rope, trapped or unable to move, or a group that cannot go on or back (stuck, lost, exhausted, or caught by weather or darkness), even if nobody is hurt. Rega also lists falls from height, suspected back injury, heart attack, stroke, breathing difficulty, severe burns or amputation, several casualties, seriously ill children, and rough or hard-to-reach terrain. Rega crews always include an emergency doctor.",
+      "notes": "The Rega app is the preferred way to call: it sends your position. A foreign SIM inside Switzerland also dials 1414, with no prefix. SMS to 1414 only in exceptional cases (weak signal, battery almost empty); Rega warns an SMS may not arrive. Near the Italian border your phone may join an Italian network, where 1414 may not reach Rega: use the Rega app, +41 333 333 333 or 112.",
+      "sources": [
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How to raise the alarm correctly",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Calling out a rescue helicopter",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/calling-out-a-rescue-helicopter",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "+41 333 333 333",
+      "name": "Rega from abroad",
+      "use_for": "Reaching the Rega Operations Centre from outside Switzerland, for example with a Swiss SIM abroad.",
+      "notes": "Inside Switzerland a foreign SIM dials 1414. Near the border, if your phone is on an Italian network, dial +41 333 333 333. After an accident abroad, Rega advises calling the local emergency services first; on the Italian side, that is 112.",
+      "sources": [
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Notruf und Rettung in den Alpen (German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/notruf-und-rettung-in-den-alpen_3802c636-0bd1-4f83-a33a-e9b266bd51d8",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "In Valle d'Aosta attivo il 112, il numero unico europeo per le emergenze (12 April 2017, Italian)",
+          "publisher": "Montagna.TV",
+          "url": "https://www.montagna.tv/106673/in-valle-daosta-attivo-il-112-il-numero-unico-europeo-per-le-emergenze/",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "+41 76 601 14 14",
+      "name": "Rega SMS alarm (foreign SIM or network, or a neighbouring country)",
+      "use_for": "SMS alarm to Rega from a phone with a foreign SIM or on a foreign network, or in a country bordering Switzerland, when a call is impossible.",
+      "notes": "For SMS; to call Rega, use 1414 or +41 333 333 333. Give precise details and GPS coordinates. Rega says a call is always better and an SMS can fail to arrive: until you get a reply, keep trying other ways.",
+      "sources": [
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "112",
+      "name": "European emergency number (in Switzerland)",
+      "use_for": "European emergency number, valid across Europe; in Switzerland it reaches the cantonal police emergency centre, which passes the call on. Works with a foreign SIM or a prepaid card with no credit. Try it if the Rega app or 1414 does not connect.",
+      "notes": "A 2022 Swiss emergency-call reference model describes national emergency roaming for 112, so a 112 call may get through on another operator's network when yours has no coverage; this is not guaranteed. The SAC sheet notes that 112 can be dialled without the SIM PIN.",
+      "sources": [
+        {
+          "title": "Emergencies and danger",
+          "publisher": "ch.ch (Swiss authorities)",
+          "url": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How to raise the alarm correctly",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Referenzmodell Notrufe, V10, 10 Nov 2022 (PDF, German)",
+          "publisher": "UVEK / KKJPD, published by OFCOM (BAKOM)",
+          "url": "https://www.Bakom.admin.ch/dam/bakom/de/dokumente/bakom/telekommunikation/Fernmeldedienstanbieter%20(FDA)/referenzmodell_notrufe.pdf.download.pdf/Referenzmodell%20Notrufe.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "112",
+      "name": "Emergency number in Italy (Italian side: Breuil-Cervinia, Aosta Valley)",
+      "use_for": "Every emergency on the Italian side of the border, such as Breuil-Cervinia, the Lion ridge or Plateau Rosa, including mountain rescue. It also works when your phone shows an Italian network. In the Aosta Valley, 112 answers all emergency calls and connects the right service, including mountain rescue (Soccorso Alpino Valdostano).",
+      "notes": "1414 and 144 are Swiss numbers and may not connect on an Italian network; to reach Rega from an Italian network, dial +41 333 333 333. 118 is a Swiss fire number: in Italy, dial 112 for every emergency. Rega advises: if you are sure you are outside Switzerland, call 112; if you are unsure near the border, use the Rega app first.",
+      "sources": [
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "The Rega app",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/rega-app",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "In Valle d'Aosta attivo il 112, il numero unico europeo per le emergenze (12 April 2017, Italian)",
+          "publisher": "Montagna.TV",
+          "url": "https://www.montagna.tv/106673/in-valle-daosta-attivo-il-112-il-numero-unico-europeo-per-le-emergenze/",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "144",
+      "name": "Ambulance / medical emergency (Switzerland)",
+      "use_for": "Ambulance and medical emergencies anywhere in Switzerland. In canton Valais (which includes Zermatt and the Swiss side of the Matterhorn) 144 is also the number of the cantonal rescue organisation (KWRO) that runs mountain rescue.",
+      "notes": "Rega says emergency calls are passed to the right service within seconds, so 1414 and 112 also work in Valais.",
+      "sources": [
+        {
+          "title": "Emergencies and danger",
+          "publisher": "ch.ch (Swiss authorities)",
+          "url": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Notruf und Rettung in den Alpen (German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/notruf-und-rettung-in-den-alpen_3802c636-0bd1-4f83-a33a-e9b266bd51d8",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How to raise the alarm correctly",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "144: your emergency number",
+          "publisher": "Air Zermatt",
+          "url": "https://www.air-zermatt.ch/en/news/144--your-emergency-number-411",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "117",
+      "name": "Police (Switzerland)",
+      "use_for": "Police emergencies in Switzerland.",
+      "notes": "",
+      "sources": [
+        {
+          "title": "Emergencies and danger",
+          "publisher": "ch.ch (Swiss authorities)",
+          "url": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "118",
+      "name": "Fire service (Switzerland)",
+      "use_for": "Fire, in Switzerland only. In Italy, dial 112.",
+      "notes": "",
+      "sources": [
+        {
+          "title": "Emergencies and danger",
+          "publisher": "ch.ch (Swiss authorities)",
+          "url": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "In Valle d'Aosta attivo il 112, il numero unico europeo per le emergenze (12 April 2017, Italian)",
+          "publisher": "Montagna.TV",
+          "url": "https://www.montagna.tv/106673/in-valle-daosta-attivo-il-112-il-numero-unico-europeo-per-le-emergenze/",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "145",
+      "name": "Tox Info Suisse (Switzerland, poisoning)",
+      "use_for": "Advice on suspected poisoning.",
+      "notes": "Not a rescue number.",
+      "sources": [
+        {
+          "title": "Emergencies and danger",
+          "publisher": "ch.ch (Swiss authorities)",
+          "url": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "161.300 MHz",
+      "name": "Emergency radio channel (E-channel)",
+      "use_for": "Raising the alarm by radio where phones do not work. Monitored by Rega's Operations Centre.",
+      "notes": "Not a phone number. No licence is needed for emergency use. Coverage has gaps: Rega cannot be reached on it from everywhere in Switzerland. New radios need the 123.0 Hz tone squelch.",
+      "sources": [
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency radio in Switzerland (161.300 MHz) and the use of PLB",
+          "publisher": "Federal Office of Communications OFCOM (BAKOM)",
+          "url": "https://www.bakom.admin.ch/en/emergency-radio-in-switzerland-161300-mhz-and-the-use-of-plb",
+          "accessed": "2026-11-27"
+        }
+      ]
+    },
+    {
+      "number": "alarm@rega.ch",
+      "name": "Rega alarm address for satellite messengers",
+      "use_for": "Sending an alarm with your position from a satellite messenger (for example Garmin inReach).",
+      "notes": "Only within Switzerland and close to the border; store it in the device beforehand. Abroad, use the device's own SOS function.",
+      "sources": [
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        }
+      ]
+    }
+  ],
+  "how_to_alert_rega": {
+    "methods": [
+      "Rega app (free, iPhone and Android): preferred. The alarm sends your coordinates to the Rega Operations Centre and sets up a call. It needs Location Services on and at least a minimal mobile connection.",
+      "Call 1414. If you are sure you are outside Switzerland, for example on the Italian side, call 112 instead; +41 333 333 333 reaches Rega from abroad.",
+      "If the app or 1414 does not connect: try 112, which may connect through another network, or change location if you can do so without danger.",
+      "Weak signal or battery almost empty: SMS to 1414 with precise details and coordinates; with a foreign SIM, on a foreign network near the border, or in a country bordering Switzerland, use +41 76 601 14 14. Rega warns that an SMS can fail to arrive: until you get a reply, keep trying other ways.",
+      "iPhone 14 or later with iOS 16.4 or later, with no mobile or Wi-Fi coverage: dial 112; when the call cannot connect, the iPhone offers Emergency Text via Satellite (available in Switzerland and Italy). It needs a clear view of the sky and horizon.",
+      "Satellite messenger: press the device's SOS button, or send to alarm@rega.ch if you stored it beforehand (Switzerland and near the border only).",
+      "Emergency radio: channel 161.300 MHz, monitored by Rega; coverage has gaps.",
+      "Personal locator beacon (PLB, 406 MHz): must be registered; in Switzerland the alert goes to RCC Zurich. It has no voice link, works best in open terrain with a clear view of the sky, and without GPS the alert can take hours.",
+      "No contact at all: give the alpine distress signal. If people can reach the nearest hut or lift station without danger, send them, preferably two together, with your position written down.",
+      "Avalanche: watch for further avalanches, then raise the alarm quickly and search at once; with no connection, search first and alert later. Companion rescue has the highest priority. While you search with a transceiver, switch your phone completely off (not flight mode); anyone keeping a phone on for calls stays more than 10 metres from the searchers."
+    ],
+    "information_to_give": [
+      "Where: coordinates (Swiss coordinates if possible), canton, place, nearby landmarks, altitude",
+      "Who: your name and a call-back number",
+      "What happened, how and when",
+      "How many people are affected, and their injuries",
+      "Situation on site: can a helicopter land, or is a winch needed? Obstacles such as cables, power lines or antennae",
+      "Weather: visibility, rain or snow, wind"
+    ],
+    "before_the_trip": [
+      "Install, set up and test the Rega app (it has a test alarm that does not call Rega)",
+      "Turn on Location Services and 'Share My Location' for the Rega app, and allow Precise Location for the Rega app and for this app",
+      "Charge the phone, keep it warm and protected",
+      "Tell relatives, friends or the hut warden your route and roughly when you will be back"
+    ],
+    "helicopter_arrival": [
+      "If the ground allows: landing area about 25 x 25 m, free of obstacles such as cables and power lines, roughly 100 m from the accident site; otherwise the crew can winch. Always remove or secure loose items",
+      "As it approaches: stay where you are, kneel, keep eye contact with the pilot; approach only once the rotor has stopped or the crew signals you"
+    ],
+    "no_false_alarm": "Rega says there is no such thing as a false alarm: if in doubt, call.",
+    "valais_note": "Zermatt and the Swiss side of the Matterhorn are in canton Valais, where the cantonal rescue organisation (KWRO) runs mountain rescue on 144 and sends the rescue helicopters, for example Air Zermatt. Rega 1414 and 112 also work: Rega says calls are passed to the right service within seconds. So the call-back may come from the 144 centre or a helicopter crew rather than from Rega: answer every call, even from an unknown number. The south side (Breuil-Cervinia, the Lion ridge) is in Italy: call 112 there.",
+    "sources": [
+      {
+        "title": "How to raise the alarm correctly",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Calling out a rescue helicopter",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/calling-out-a-rescue-helicopter",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Checklist: calling out a rescue helicopter (PDF)",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://www.rega.ch/fileadmin/seiteninhalt/2_Im_Einsatz/1_So_helfen_wir_Ihnen/4_Alarmierung/Merkblatt_Alarmierung_Rettungshelikopter_en.pdf",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Questions and answers",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://rega.ch/en/questions-and-answers",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Emergency numbers",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "The Rega app",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/rega-app",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Rega's emergency app",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/rega-app/regas-emergency-app",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Factsheet: the Rega app (13 April 2022, PDF)",
+        "publisher": "Rega Media Service",
+        "url": "https://www.rega.ch/fileadmin/seiteninhalt/4_Aktuell/3_Medien/3_Jahresmedienkonferenz/2022/Factsheet_Rega-App_EN.pdf",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Use Emergency SOS via satellite on your iPhone",
+        "publisher": "Apple Support",
+        "url": "https://support.apple.com/en-euro/101573",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Emergency radio in Switzerland (161.300 MHz) and the use of PLB",
+        "publisher": "Federal Office of Communications OFCOM (BAKOM)",
+        "url": "https://www.bakom.admin.ch/en/emergency-radio-in-switzerland-161300-mhz-and-the-use-of-plb",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Verhalten bei Lawinenunfällen und Bergunfällen (German)",
+        "publisher": "oesterreich.gv.at (Austrian federal government)",
+        "url": "https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500327",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Mountain accidents in the UK and abroad",
+        "publisher": "British Mountaineering Council (BMC)",
+        "url": "https://services.thebmc.co.uk/mountain-accidents-in-the-uk-and-abroad",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+        "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+        "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Caution Avalanches! leaflet (8th edition, 2022, PDF)",
+        "publisher": "WSL Institute for Snow and Avalanche Research SLF and partners",
+        "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Referenzmodell Notrufe, V10, 10 Nov 2022 (PDF, German)",
+        "publisher": "UVEK / KKJPD, published by OFCOM (BAKOM)",
+        "url": "https://www.Bakom.admin.ch/dam/bakom/de/dokumente/bakom/telekommunikation/Fernmeldedienstanbieter%20(FDA)/referenzmodell_notrufe.pdf.download.pdf/Referenzmodell%20Notrufe.pdf",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "144: your emergency number",
+        "publisher": "Air Zermatt",
+        "url": "https://www.air-zermatt.ch/en/news/144--your-emergency-number-411",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "In Valle d'Aosta attivo il 112, il numero unico europeo per le emergenze (12 April 2017, Italian)",
+        "publisher": "Montagna.TV",
+        "url": "https://www.montagna.tv/106673/in-valle-daosta-attivo-il-112-il-numero-unico-europeo-per-le-emergenze/",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Avalanche beacons recommendation (V1, 2023-10-26, PDF)",
+        "publisher": "UIAA (International Climbing and Mountaineering Federation)",
+        "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+        "accessed": "2026-11-27"
+      }
+    ]
+  },
+  "rescue_call_script": {
+    "language": "en",
+    "template": "This is an emergency call from the mountains. Position: latitude {lat} north, longitude {lon} east. Swiss grid east {lv95_e}, north {lv95_n}. Accuracy about {accuracy_m} metres, fixed at {fix_time}. Altitude {altitude_m} metres, near {nearest_place}. What happened: {what_happened}. Conscious: {conscious}. Breathing: {breathing}. People involved: {people_count}. Injuries: {injuries}. Weather and visibility: {weather}. If we are cut off, call me back on this number. I repeat: latitude {lat} north, longitude {lon} east.",
+    "placeholders": [
+      "{lat}",
+      "{lon}",
+      "{lv95_e}",
+      "{lv95_n}",
+      "{accuracy_m}",
+      "{fix_time}",
+      "{altitude_m}",
+      "{nearest_place}",
+      "{what_happened}",
+      "{conscious}",
+      "{breathing}",
+      "{people_count}",
+      "{injuries}",
+      "{weather}"
+    ],
+    "max_words": 80,
+    "word_count": 68,
+    "extra_lines": {
+      "insert_before": "If we are cut off, call me back on this number.",
+      "note": "Optional sentences Rega's checklist asks for. Insert each one only when its values are known; leave it out otherwise.",
+      "lines": [
+        {
+          "id": "caller",
+          "text": "My name is {caller_name}, call-back number {callback_number}.",
+          "placeholders": [
+            "{caller_name}",
+            "{callback_number}"
+          ]
+        },
+        {
+          "id": "landing",
+          "text": "Landing: {landing_site}.",
+          "placeholders": [
+            "{landing_site}"
+          ],
+          "values": "for example 'open spot nearby, no cables' or 'steep, winch needed'"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "title": "How to raise the alarm correctly",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Calling out a rescue helicopter",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/calling-out-a-rescue-helicopter",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Checklist: calling out a rescue helicopter (PDF)",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://www.rega.ch/fileadmin/seiteninhalt/2_Im_Einsatz/1_So_helfen_wir_Ihnen/4_Alarmierung/Merkblatt_Alarmierung_Rettungshelikopter_en.pdf",
+        "accessed": "2026-11-27"
+      },
+      {
+        "title": "Questions and answers",
+        "publisher": "Rega (Swiss Air-Rescue)",
+        "url": "https://rega.ch/en/questions-and-answers",
+        "accessed": "2026-11-27"
+      }
+    ]
+  },
+  "suggested_cards_for_incident_type": {
+    "fall": [
+      "move_or_wait",
+      "crevasse_fall",
+      "mark_position",
+      "waiting_for_rescue"
+    ],
+    "avalanche": [
+      "avalanche_burial",
+      "move_or_wait",
+      "mark_position",
+      "waiting_for_rescue"
+    ],
+    "injury": [
+      "move_or_wait",
+      "mark_position",
+      "waiting_for_rescue"
+    ],
+    "illness": [
+      "mark_position",
+      "waiting_for_rescue"
+    ],
+    "lost": [
+      "stuck_or_lost",
+      "move_or_wait",
+      "mark_position",
+      "waiting_for_rescue"
+    ],
+    "stuck": [
+      "stuck_or_lost",
+      "move_or_wait",
+      "mark_position",
+      "waiting_for_rescue"
+    ],
+    "weather": [
+      "move_or_wait",
+      "stuck_or_lost",
+      "mark_position",
+      "waiting_for_rescue"
+    ],
+    "other": [
+      "mark_position",
+      "waiting_for_rescue"
+    ]
+  },
+  "suggested_cards_when_call_fails": [
+    "no_signal",
+    "alpine_distress_signal",
+    "going_for_help"
+  ],
+  "entries": [
+    {
+      "id": "alpine_distress_signal",
+      "title": "Alpine distress signal",
+      "call_for_help_if": [
+        "You need help and no call or message to Rega 1414 or 112 gets through: give the signal and keep trying.",
+        "Someone is hurt and you cannot leave them to fetch help: give the signal and keep trying Rega 1414 or 112."
+      ],
+      "spoken_summary": "With no phone contact, give six signals in one minute with a whistle, shouts or a light, then pause one minute and repeat. Rescuers answer with three signals a minute.",
+      "steps": [
+        "Give six signals within one minute, about one every ten seconds.",
+        "Use a whistle, shouts, a headlamp or a bright cloth; use the phone light only if nothing else works.",
+        "Pause for one minute, then repeat the six signals.",
+        "Keep repeating until you clearly see or hear an answer.",
+        "Watch and listen for the answer: three signals a minute, then a one-minute pause.",
+        "Between rounds, keep trying Rega 1414 or 112."
+      ],
+      "do_not": [
+        "Do not stop after one round; keep signalling until contact is clear.",
+        "Do not leave a badly hurt person alone to signal or fetch help if someone else can go.",
+        "Do not flash a light at a helicopter that is close; light the ground in front of you instead."
+      ],
+      "uncertainty": "The signal only works if someone is close enough to see or hear it; wind, terrain and darkness can hide it. The app cannot tell whether anyone has noticed.",
+      "sources": [
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Distress signals in the mountains",
+          "publisher": "Croatian Mountain Rescue Service (HGSS)",
+          "url": "https://www.hgss.hr/en/?p=2072",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Notruf und Rettung in den Alpen (German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/notruf-und-rettung-in-den-alpen_3802c636-0bd1-4f83-a33a-e9b266bd51d8",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How the mountain emergency call works (German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/wie-funktioniert-das-notruf_29889ad0-4363-4b8f-b52e-a5d0fecd7168",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Mountain accidents in the UK and abroad",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://services.thebmc.co.uk/mountain-accidents-in-the-uk-and-abroad",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Calling the mountain rescue service: SOS in the Alps",
+          "publisher": "BIKE Magazin",
+          "url": "https://www.bike-magazin.de/en/tours/europe/calling-the-mountain-rescue-service-sos-in-the-alps-how-does-that-work-again/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "The danger of laser pointers and high-powered torches for air ambulances",
+          "publisher": "Scotland's Charity Air Ambulance (SCAA)",
+          "url": "https://www.scaa.org.uk/our-mission/news-and-media/the-danger-of-laser-pointers-and-high-powered-torches-for-air-ambulances/",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "helicopter_signals",
+      "title": "Signals to a helicopter (Y and N)",
+      "call_for_help_if": [
+        "You need help and a helicopter is in sight: give the Y signal and keep trying Rega 1414 or 112.",
+        "Anyone gets worse after you gave the N signal: give the Y signal and call Rega 1414 or 112."
+      ],
+      "spoken_summary": "If you need help, raise both arms up and apart, like the letter Y. If you do not need help, stretch one arm up and the other down in one slanting line, like the letter N.",
+      "steps": [
+        "Face the helicopter, back to the wind; on steep or exposed ground, stay clipped to an anchor.",
+        "Yes, we need help: raise both arms up and apart to form a Y.",
+        "No, we do not need help: stretch one arm up, the other down, in one slanting line.",
+        "Hold the signal still and clear until the crew reacts.",
+        "As it comes in, kneel down, stay where you are and keep eye contact with the pilot."
+      ],
+      "do_not": [
+        "Do not give the Y signal unless you need help.",
+        "Do not wave casually at a helicopter if you do not need help.",
+        "Do not walk toward the helicopter until the rotor has stopped or the crew calls you.",
+        "Do not unclip from an anchor to signal or to move toward the helicopter.",
+        "Do not shine a headlamp or torch at the helicopter; light the ground near you instead."
+      ],
+      "uncertainty": "In cloud, poor light or busy terrain the crew may not see you, and a passing helicopter may not be looking for you. Rega's checklist shows these signs as pictures; the arm positions here come from other rescue sources.",
+      "sources": [
+        {
+          "title": "Checklist: calling out a rescue helicopter (PDF)",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/fileadmin/seiteninhalt/2_Im_Einsatz/1_So_helfen_wir_Ihnen/4_Alarmierung/Merkblatt_Alarmierung_Rettungshelikopter_en.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Calling out a rescue helicopter",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/calling-out-a-rescue-helicopter",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "TCSAR: know your helicopter rescue signals (quoting Teton County Search and Rescue)",
+          "publisher": "Buckrail",
+          "url": "https://buckrail.com/tcsar-know-your-helicopter-rescue-signals/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Richtiges Kommunizieren mit dem Rettungshubschrauber (German, quoting Flugrettung Vorarlberg)",
+          "publisher": "vol.at",
+          "url": "https://www.vol.at/richtiges-kommunzieren-mit-dem-rettungshubschrauber/4080499",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Calling the mountain rescue service: SOS in the Alps",
+          "publisher": "BIKE Magazin",
+          "url": "https://www.bike-magazin.de/en/tours/europe/calling-the-mountain-rescue-service-sos-in-the-alps-how-does-that-work-again/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Life Saving Signals (PDF)",
+          "publisher": "UK Maritime and Coastguard Agency",
+          "url": "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1035412/Life_Saving_Signals.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "In an emergency",
+          "publisher": "Air Zermatt",
+          "url": "https://www.air-zermatt.ch/en/rescue/emergency-call",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "The danger of laser pointers and high-powered torches for air ambulances",
+          "publisher": "Scotland's Charity Air Ambulance (SCAA)",
+          "url": "https://www.scaa.org.uk/our-mission/news-and-media/the-danger-of-laser-pointers-and-high-powered-torches-for-air-ambulances/",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "helicopter_approach",
+      "title": "Preparing for the helicopter",
+      "call_for_help_if": [
+        "There are cables, power lines or antennae near the site: tell Rega 1414 or 112.",
+        "There is no open spot to land: tell Rega 1414 or 112, so the crew can plan a winch rescue."
+      ],
+      "spoken_summary": "Pack away loose gear and, if the ground allows, pick an open spot about 25 by 25 metres with no cables. As the helicopter comes in, kneel, stay where you are, and wait for the rotor to stop.",
+      "steps": [
+        "On open, easy ground, pick a cable-free spot about 25 by 25 metres, roughly 100 metres from the casualty.",
+        "If you are alone, stay with the casualty; the crew will choose where to land or winch.",
+        "On steep ground, stay clipped to your anchor until the crew tells you to unclip.",
+        "Pack away or weigh down jackets, rucksacks and mats; tuck in or hold any rescue blanket.",
+        "As it approaches, stay where you are, kneel down and keep eye contact with the pilot.",
+        "Shield the casualty and hold your gear: rotor wind can exceed 50 kilometres an hour nearby.",
+        "If called in, approach from the front and downhill side, stooping, carrying skis and poles horizontally."
+      ],
+      "do_not": [
+        "Do not walk toward the helicopter while the rotor turns unless the crew signals you.",
+        "Do not leave loose items lying around the landing spot.",
+        "Do not approach from behind or from the uphill side.",
+        "Do not stop signalling if it circles; the pilot may be checking hazards or still looking for you.",
+        "Do not leave the casualty alone, or cross a glacier or steep ground, to find a landing spot; the crew can winch.",
+        "Do not move the casualty to the landing spot unless the crew asks you to.",
+        "Do not touch the winch hook or cable until it has touched the ground, and let the rescuer make every connection.",
+        "Do not shine a light at the helicopter; at night, light the ground in front of you."
+      ],
+      "uncertainty": "The crew decides where and how to land, or whether to winch; their signals override this card. Slope, snow, wind and light change what is possible.",
+      "sources": [
+        {
+          "title": "Calling out a rescue helicopter",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/calling-out-a-rescue-helicopter",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Checklist: calling out a rescue helicopter (PDF)",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/fileadmin/seiteninhalt/2_Im_Einsatz/1_So_helfen_wir_Ihnen/4_Alarmierung/Merkblatt_Alarmierung_Rettungshelikopter_en.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How to raise the alarm correctly",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Rega 1414 magazine no. 94, knowledge page on alerting a rescue helicopter (PDF, German)",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/fileadmin/seiteninhalt/2_Im_Einsatz/1_So_helfen_wir_Ihnen/4_Alarmierung/200515_Rega_1414_Nr94_De_Wissen_RZ_Web.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Verhaltensregeln bei Hubschraubereinsätzen (PDF, German)",
+          "publisher": "Austrian Red Cross Salzburg / Bergrettung Salzburg",
+          "url": "https://roteskreuz.at/fileadmin/user_upload/LV/SB/Marketing/Folder_Flyer/Verhaltensregeln_bei_Hubschraubereinsaetzen.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Mountain accidents in the UK and abroad",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://services.thebmc.co.uk/mountain-accidents-in-the-uk-and-abroad",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "In an emergency",
+          "publisher": "Air Zermatt",
+          "url": "https://www.air-zermatt.ch/en/rescue/emergency-call",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Helicopters (In the mountains)",
+          "publisher": "wilderlife.nz",
+          "url": "https://wilderlife.nz/in-the-mountains/helicopters/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "The danger of laser pointers and high-powered torches for air ambulances",
+          "publisher": "Scotland's Charity Air Ambulance (SCAA)",
+          "url": "https://www.scaa.org.uk/our-mission/news-and-media/the-danger-of-laser-pointers-and-high-powered-torches-for-air-ambulances/",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "no_signal",
+      "title": "No mobile signal",
+      "call_for_help_if": [
+        "Any network appears, even briefly: call Rega 1414 or 112 at once.",
+        "Near the border and unsure which country you are in: use the Rega app first, or call 112, which works in both countries.",
+        "On the Italian side, or if the phone shows an Italian network: call 112; 1414 and 144 may not connect there."
+      ],
+      "spoken_summary": "With no signal, call 1 1 2, which may connect through another network; if you can move without danger, try again elsewhere. On iPhone 14 or later, try satellite SOS; if nothing works, give six whistles or flashes a minute.",
+      "steps": [
+        "Even if the phone shows No Service or SOS, dial 112; it may connect through another network.",
+        "If you can move without danger, try again from another spot; keep the phone warm.",
+        "On iPhone 14 or later, under open sky, dial 112; if it fails, tap Emergency Text via Satellite.",
+        "If calls fail, text 1414 your coordinates and what happened; foreign SIM, foreign network or abroad: +41 76 601 14 14.",
+        "With a satellite messenger, press its SOS button, or message alarm@rega.ch if you stored it.",
+        "With an emergency radio, call on channel 161.300 MHz.",
+        "No contact: give the alpine distress signal; send two people for help only if they can go without danger."
+      ],
+      "do_not": [
+        "Do not count on an SMS: Rega says it can fail to arrive, so keep trying other ways until you get a reply.",
+        "Do not let the phone get cold or the battery run down; keep it warm and close to your body.",
+        "Do not leave a badly injured person alone if someone else can go for help.",
+        "Do not send anyone across a glacier alone or unroped to fetch help."
+      ],
+      "uncertainty": "The app cannot see network coverage. With no network at all a phone cannot reach Rega; satellite SOS needs a supported iPhone and a clear view of the sky and horizon (mountains and steep valleys can block it), and the emergency radio does not reach everywhere.",
+      "sources": [
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How to raise the alarm correctly",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "The Rega app",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/rega-app",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Use Emergency SOS via satellite on your iPhone",
+          "publisher": "Apple Support",
+          "url": "https://support.apple.com/en-euro/101573",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Referenzmodell Notrufe, V10, 10 Nov 2022 (PDF, German)",
+          "publisher": "UVEK / KKJPD, published by OFCOM (BAKOM)",
+          "url": "https://www.Bakom.admin.ch/dam/bakom/de/dokumente/bakom/telekommunikation/Fernmeldedienstanbieter%20(FDA)/referenzmodell_notrufe.pdf.download.pdf/Referenzmodell%20Notrufe.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency radio in Switzerland (161.300 MHz) and the use of PLB",
+          "publisher": "Federal Office of Communications OFCOM (BAKOM)",
+          "url": "https://www.bakom.admin.ch/en/emergency-radio-in-switzerland-161300-mhz-and-the-use-of-plb",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Verhalten bei Lawinenunfällen und Bergunfällen (German)",
+          "publisher": "oesterreich.gv.at (Austrian federal government)",
+          "url": "https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500327",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergencies and danger",
+          "publisher": "ch.ch (Swiss authorities)",
+          "url": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Mountain accidents in the UK and abroad",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://services.thebmc.co.uk/mountain-accidents-in-the-uk-and-abroad",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "In Valle d'Aosta attivo il 112, il numero unico europeo per le emergenze (12 April 2017, Italian)",
+          "publisher": "Montagna.TV",
+          "url": "https://www.montagna.tv/106673/in-valle-daosta-attivo-il-112-il-numero-unico-europeo-per-le-emergenze/",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "mark_position",
+      "title": "Giving your position",
+      "call_for_help_if": [
+        "You have any connection, even with only a rough position: call Rega 1414 or 112 and give what you have.",
+        "The position on screen is old or very inaccurate: say so, and describe landmarks as well."
+      ],
+      "spoken_summary": "Use the Rega app if you can, because it sends your position. Otherwise read out the coordinates on this screen slowly, then your altitude, the nearest named place and landmarks you can see.",
+      "steps": [
+        "Use the Rega app alarm if you can; it sends your position automatically.",
+        "Otherwise read out the coordinates on this screen, slowly, digit by digit.",
+        "Give your altitude, the canton, and the nearest named place, such as a hut or peak.",
+        "Describe landmarks you can see: huts, lifts, lakes, ridges, glaciers.",
+        "Say whether a helicopter can land, and mention cables or power lines nearby.",
+        "Give a call-back number; hang up only when told. Keep the line free; answer every call, even unknown ones."
+      ],
+      "do_not": [
+        "Do not guess coordinates; if the position shown is old or vague, say so.",
+        "Do not count on the network to find you: Rega says mobile-mast positions are not very accurate in the mountains."
+      ],
+      "uncertainty": "The position on screen can be inaccurate or out of date, so check its accuracy and time before you read it out.",
+      "sources": [
+        {
+          "title": "Calling out a rescue helicopter",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/calling-out-a-rescue-helicopter",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Checklist: calling out a rescue helicopter (PDF)",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/fileadmin/seiteninhalt/2_Im_Einsatz/1_So_helfen_wir_Ihnen/4_Alarmierung/Merkblatt_Alarmierung_Rettungshelikopter_en.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "The Rega app",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/rega-app",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Rega's emergency app",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/rega-app/regas-emergency-app",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Factsheet: the Rega app (13 April 2022, PDF)",
+          "publisher": "Rega Media Service",
+          "url": "https://www.rega.ch/fileadmin/seiteninhalt/4_Aktuell/3_Medien/3_Jahresmedienkonferenz/2022/Factsheet_Rega-App_EN.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How the mountain emergency call works (German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/wie-funktioniert-das-notruf_29889ad0-4363-4b8f-b52e-a5d0fecd7168",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "waiting_for_rescue",
+      "title": "Waiting for rescue",
+      "call_for_help_if": [
+        "The casualty stops responding and is not breathing normally: start CPR at once (see the CPR card) and call Rega 1414 or 112 again on speaker.",
+        "The casualty becomes drowsy, confused or harder to wake, stops shivering while still cold, bleeds again or gets worse in any other way: call Rega 1414 or 112 again.",
+        "The weather turns or you have to move: tell Rega your new situation and position."
+      ],
+      "spoken_summary": "Stay with the injured person and keep checking their breathing; keep them insulated from the ground, covered and sheltered. Keep your phone on and free for the rescuers' call, and be ready to signal the helicopter.",
+      "steps": [
+        "Stay with the casualty; if others go for help, send two together.",
+        "Move them gently and as little as possible; slide a mat, rope or rucksack under them.",
+        "Cover them, including the head, and shelter them from wind, wet and strong sun.",
+        "Keep checking breathing and response; continue first aid until rescuers take over.",
+        "Keep the phone on, warm and free; answer every call, even from an unknown number.",
+        "Be visible with a bright cloth and the Y signal; at night, light the ground, never the helicopter.",
+        "Keep everyone out of rockfall and avalanche paths; on steep ground, stay clipped in and stop the casualty sliding."
+      ],
+      "do_not": [
+        "Do not leave a seriously injured person alone.",
+        "Do not make other calls that block the line rescuers may call back on.",
+        "Do not give food or drink to someone who is drowsy or unresponsive.",
+        "Do not let a cold, drowsy casualty stand up or walk.",
+        "Do not let yourselves get cold: put on spare layers, and eat and drink while you wait."
+      ],
+      "uncertainty": "Rescue can take longer in bad weather, at night or in remote terrain. The app cannot see the casualty, so reassess them often and tell Rega if anything changes.",
+      "faq": [
+        {
+          "q": "How long can a rescue take?",
+          "a": "It can take hours, and longer in remote places. Dense fog, icing or strong wind can stop helicopters flying. Get ready for a long wait.",
+          "sources": [
+            {
+              "title": "What to do in a hill walking emergency",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/en/what-to-do-in-a-hill-walking-emergency",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Rescue in all weathers",
+              "publisher": "Rega (Swiss Air-Rescue)",
+              "url": "https://rega.ch/en/our-missions/cutting-edge-technology/rescuing-people-in-all-weathers",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "How do we keep warm through a long wait?",
+          "a": "Get out of the wind and rain, into a group shelter, bivvy bag or emergency blanket if you have one. Put mats, ropes or rucksacks under everyone, and cover the head. Put on every spare layer.",
+          "sources": [
+            {
+              "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Unwetter im Gebirge: Das musst du wissen (2 June 2026, German)",
+              "publisher": "Deutscher Alpenverein (DAV)",
+              "url": "https://www.alpenverein.de/artikel/unwetter-im-gebirge_abf33f74-f927-48ab-975d-d297b38332cd",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "How do I make the phone battery last?",
+          "a": "Keep the phone in an inside pocket, close to your body. Turn on low-power mode, close apps you do not need and turn off Bluetooth. Top it up from a power bank if you have one.",
+          "sources": [
+            {
+              "title": "Using your phone in the mountains",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/en/mobile-phones-in-the-mountains-a-blessing-or-a-curse",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "I think I'm lost. What should I do? (Hilary Pullen, 19 August 2026)",
+              "publisher": "Ordnance Survey (OS Maps)",
+              "url": "https://osmaps.com/discover/guides/i-think-im-lost-what-should-i-do/",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Can I switch the phone off or use flight mode to save battery?",
+          "a": "Keep it on once you have called, and answer every call. With no signal at all, flight mode saves battery, but leave flight mode now and then to try 112. During a transceiver search, switch the phone fully off or keep it more than 10 metres from the searchers.",
+          "sources": [
+            {
+              "title": "Using your phone in the mountains",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/en/mobile-phones-in-the-mountains-a-blessing-or-a-curse",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "I think I'm lost. What should I do? (Hilary Pullen, 19 August 2026)",
+              "publisher": "Ordnance Survey (OS Maps)",
+              "url": "https://osmaps.com/discover/guides/i-think-im-lost-what-should-i-do/",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Avalanche beacons recommendation (V1, 2023-10-26, PDF)",
+              "publisher": "UIAA (International Climbing and Mountaineering Federation)",
+              "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+              "accessed": "2026-11-27"
+            },
+            {
+              "title": "Grundwissen Gletschertouren (PDF, German)",
+              "publisher": "Alpenverein Südtirol (AVS), Referat Ausbildung",
+              "url": "https://alpenverein.it/wp-content/uploads/2022/07/AVS_Grundwissen-Gletschertouren.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Can the rescuers call me back?",
+          "a": "Not if the phone shows SOS or emergency calls only: it can still call 112, but nobody can call it. Then call again yourself with any change, and keep the phone on in case the network returns.",
+          "sources": [
+            {
+              "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "How to raise the alarm correctly",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Calling out a rescue helicopter",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://www.rega.ch/en/our-missions/this-is-how-we-help-you/calling-out-a-rescue-helicopter",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Mountain accidents in the UK and abroad",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://services.thebmc.co.uk/mountain-accidents-in-the-uk-and-abroad",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Verhalten bei Lawinenunfällen und Bergunfällen (German)",
+          "publisher": "oesterreich.gv.at (Austrian federal government)",
+          "url": "https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/katastrophenfaelle/1/Seite.29500327",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How the mountain emergency call works (German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/wie-funktioniert-das-notruf_29889ad0-4363-4b8f-b52e-a5d0fecd7168",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Calling the mountain rescue service: SOS in the Alps",
+          "publisher": "BIKE Magazin",
+          "url": "https://www.bike-magazin.de/en/tours/europe/calling-the-mountain-rescue-service-sos-in-the-alps-how-does-that-work-again/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Accidental hypothermia: 2021 update, Paal et al. (Int J Environ Res Public Health 2022;19:501)",
+          "publisher": "MDPI (authors from ICAR MedCom)",
+          "url": "https://mdpi.com/1660-4601/19/1/501",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "2025 Resuscitation Guidelines: First aid",
+          "publisher": "Resuscitation Council UK",
+          "url": "https://www.resus.org.uk/library/2025-resuscitation-guidelines/first-aid-guidelines",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "ERC Guidelines 2025: Guidelines for Everyone (lay rescuer booklet, PDF)",
+          "publisher": "European Resuscitation Council (ERC)",
+          "url": "https://www.erc.edu/media/p5ymaeej/gl2025_layperson_book_ipdf-v11-e.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "In an emergency",
+          "publisher": "Air Zermatt",
+          "url": "https://www.air-zermatt.ch/en/rescue/emergency-call",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "The danger of laser pointers and high-powered torches for air ambulances",
+          "publisher": "Scotland's Charity Air Ambulance (SCAA)",
+          "url": "https://www.scaa.org.uk/our-mission/news-and-media/the-danger-of-laser-pointers-and-high-powered-torches-for-air-ambulances/",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "What to do in a hill walking emergency",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://thebmc.co.uk/en/what-to-do-in-a-hill-walking-emergency",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Rescue in all weathers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/our-missions/cutting-edge-technology/rescuing-people-in-all-weathers",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Unwetter im Gebirge: Das musst du wissen (2 June 2026, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/unwetter-im-gebirge_abf33f74-f927-48ab-975d-d297b38332cd",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Using your phone in the mountains",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://thebmc.co.uk/en/mobile-phones-in-the-mountains-a-blessing-or-a-curse",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "I think I'm lost. What should I do? (Hilary Pullen, 19 August 2026)",
+          "publisher": "Ordnance Survey (OS Maps)",
+          "url": "https://osmaps.com/discover/guides/i-think-im-lost-what-should-i-do/",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Avalanche beacons recommendation (V1, 2023-10-26, PDF)",
+          "publisher": "UIAA (International Climbing and Mountaineering Federation)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Grundwissen Gletschertouren (PDF, German)",
+          "publisher": "Alpenverein Südtirol (AVS), Referat Ausbildung",
+          "url": "https://alpenverein.it/wp-content/uploads/2022/07/AVS_Grundwissen-Gletschertouren.pdf",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-27",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "avalanche_burial",
+      "title": "Avalanche burial: search and dig",
+      "call_for_help_if": [
+        "Someone is buried and you have a connection: one person alerts Rega 1414 or 112 at once, more than 10 metres from the searchers, while the others search.",
+        "You are alone and have a connection: make one short call to Rega 1414 or 112, switch the phone completely off, then search.",
+        "No connection: search first, and call Rega 1414 or 112 as soon as you can.",
+        "Once someone is dug out: switch a phone back on, more than 10 metres from anyone still searching, call Rega 1414 or 112 if nobody has yet, and follow the first-aid card for avalanche victims."
+      ],
+      "spoken_summary": "Watch for more avalanches; with signal, call Rega on 1 4 1 4 or 1 1 2. Then switch phones fully off, set your transceiver to search and start searching at once: the first 10 minutes matter most.",
+      "steps": [
+        "Watch for more avalanches from above; remember where each person was last seen.",
+        "Searchers: transceiver to search; phones and radios fully off, not flight mode. Others: transceivers off.",
+        "Search fast below the last-seen point, along the flow, using eyes, ears and transceiver.",
+        "Follow the arrow; slow down at 10 metres; from 3 metres, hold it low and find the lowest reading.",
+        "Probe at right angles to the snow surface around that point; at a strike, leave the probe in.",
+        "Start digging 1 burial depth downhill of the probe, or 2 on flat ground; swap diggers every few minutes.",
+        "Free the head and chest first, clear the mouth and nose, then follow the avalanche first-aid card."
+      ],
+      "do_not": [
+        "Do not wait for rescuers before searching: companion rescue gives the best chance of survival.",
+        "Do not search with a phone or radio switched on, even in flight mode, or wearing heated gloves; a caller stays more than 10 metres away.",
+        "Do not pull the probe out after a strike, and do not trample the snow around it.",
+        "Do not lift the snow out of the hole; paddle it back behind you.",
+        "Do not forget, when the search is over, to switch every transceiver back to send and the phones back on for the rescuers' call."
+      ],
+      "uncertainty": "The app cannot see the debris or the buried person and cannot run a transceiver search. Your phone must be off while you search, so read or hear this card first, or have someone more than 10 metres away read it out. Transceivers differ, so follow your own device's display; further avalanches can still come down. If the buried person has no transceiver, see the question below.",
+      "faq": [
+        {
+          "q": "How much time do we have?",
+          "a": "Survival chances are good for about the first 10 minutes, then fall fast. That is why companions search at once instead of waiting for the helicopter. Keep searching and digging until rescuers take over.",
+          "sources": [
+            {
+              "title": "Avalanche accident (Switzerland): companion rescue sheet (2026, PDF)",
+              "publisher": "Kern-Ausbildungsteam KAT (core training team for avalanche accident prevention) with Manuel Genswein; published by SLF",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/2026_KAT_Merkblatt_Lawinenunfall_EN.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What if more than one person is buried?",
+          "a": "When you find someone, mark them with your transceiver's marking function. Free their head and chest before searching on, unless they lie 1.5 metres deep or more and rescuers are few. Switch off the transceiver of each person you dig out.",
+          "sources": [
+            {
+              "title": "Avalanche accident (Switzerland): companion rescue sheet (2026, PDF)",
+              "publisher": "Kern-Ausbildungsteam KAT (core training team for avalanche accident prevention) with Manuel Genswein; published by SLF",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/2026_KAT_Merkblatt_Lawinenunfall_EN.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "We cannot hit the person with the probe. What now?",
+          "a": "Push the probe in 1 metre uphill of the lowest reading, then dig toward it from below, as for a strike. Repeat the fine search after every metre you dig, and probe again until you get a strike.",
+          "sources": [
+            {
+              "title": "Avalanche accident (Switzerland): companion rescue sheet (2026, PDF)",
+              "publisher": "Kern-Ausbildungsteam KAT (core training team for avalanche accident prevention) with Manuel Genswein; published by SLF",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/2026_KAT_Merkblatt_Lawinenunfall_EN.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What if the buried person has no transceiver?",
+          "a": "Alert Rega 1414 or 112 at once if you can. Look and listen for clues below the last-seen point, and probe the most likely spots. Then probe the likely areas in lines, shoulder to shoulder, with probe holes about 60 centimetres apart.",
+          "sources": [
+            {
+              "title": "Avalanche accident (Switzerland): companion rescue sheet (2026, PDF)",
+              "publisher": "Kern-Ausbildungsteam KAT (core training team for avalanche accident prevention) with Manuel Genswein; published by SLF",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/2026_KAT_Merkblatt_Lawinenunfall_EN.pdf",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Caution Avalanches! leaflet (8th edition, 2022, PDF)",
+              "publisher": "WSL Institute for Snow and Avalanche Research SLF and partners",
+              "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Avalanche accident (Switzerland): companion rescue sheet (2026, PDF)",
+          "publisher": "Kern-Ausbildungsteam KAT (core training team for avalanche accident prevention) with Manuel Genswein; published by SLF",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/2026_KAT_Merkblatt_Lawinenunfall_EN.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Caution Avalanches! leaflet (8th edition, 2022, PDF)",
+          "publisher": "WSL Institute for Snow and Avalanche Research SLF and partners",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/20221218_Lawinenfolder_e-web.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "So geht das: Sondieren und Ausgraben von Verschütteten (Max Bolland, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/bergsport/sicherheit/winter/so-geht-das-sondieren-und-ausgraben-von-verschuetteten_aid_35417.html",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Avalanche beacons recommendation (V1, 2023-10-26, PDF)",
+          "publisher": "UIAA (International Climbing and Mountaineering Federation)",
+          "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-28",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "crevasse_fall",
+      "title": "Rope partner in a crevasse",
+      "call_for_help_if": [
+        "Someone fell into a crevasse unroped: call Rega 1414 or 112 at once and keep back from the edge.",
+        "Someone on your rope has fallen into a crevasse: as soon as the rope is held and anchored, call Rega 1414 or 112.",
+        "They do not answer, are injured, or hang free and cannot take their weight off the harness: call Rega 1414 or 112 at once, after anchoring the rope if you hold it alone.",
+        "You cannot build an anchor or haul them: keep holding the rope, call Rega 1414 or 112 and keep talking to them."
+      ],
+      "spoken_summary": "Hold the fall, build an anchor and move the load onto it. Call Rega on 1 4 1 4 or 1 1 2 early, keep them moving their legs, and go to the edge only on a prusik.",
+      "steps": [
+        "Drop to the snow, feet toward the crevasse, and dig in your heels to stop sliding.",
+        "Build an anchor: an ice screw in ice, or an axe buried crosswise in snow with a sling.",
+        "Tie a prusik on the loaded rope, clip it to the anchor, then slowly ease the load onto it.",
+        "Go near the edge only on a prusik on the loaded rope, pushing it ahead of you.",
+        "In soft snow, pad the lip: slide a spare ice axe under the rope, never the anchor's axe.",
+        "Talk to them: ask about injuries; tell them to stand in a prusik foot loop and move their legs.",
+        "Haul only with a system you have practised; otherwise keep them talking and wait for rescuers."
+      ],
+      "do_not": [
+        "Do not go near the edge unroped or off the prusik; the lip can overhang.",
+        "Do not let go of the rope until the anchor clearly holds the load; stay tied in, or on a prusik on the loaded rope, throughout.",
+        "Do not leave them hanging still in the harness while you prepare; keep them moving their legs.",
+        "Do not haul hard as they reach the lip: slow down so the overhang does not hurt them."
+      ],
+      "uncertainty": "The app cannot see into the crevasse, check your anchor or tell how badly they are hurt. Hanging in a harness can cause collapse without warning, and long hanging can also lead to hypothermia. This card does not replace crevasse rescue training. If they fell in unroped, the first steps do not apply: call at once and go near the edge only roped to an anchor.",
+      "faq": [
+        {
+          "q": "How do I build a snow anchor with an axe?",
+          "a": "Bury the axe crosswise in the snow, with a long sling tied to it. Go at least 30 centimetres deep in firm snow, and up to 1 metre in soft snow. Pack the snow hard and add a second anchor if you can.",
+          "sources": [
+            {
+              "title": "Grundwissen Gletschertouren (PDF, German)",
+              "publisher": "Alpenverein Südtirol (AVS), Referat Ausbildung",
+              "url": "https://alpenverein.it/wp-content/uploads/2022/07/AVS_Grundwissen-Gletschertouren.pdf",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Spaltenbergung mit loser Rolle: Raus aus dem Loch (Max Bolland, Panorama 4/2023, German)",
+              "publisher": "Deutscher Alpenverein (DAV)",
+              "url": "https://www.alpenverein.de/artikel/hochtour-gletscher-spaltenbergung_446b9de1-e7dd-44bf-b58c-5401b25a5346",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Can the fallen person climb out alone?",
+          "a": "Only if they are unhurt and know how to climb a rope with prusiks or ascenders. They wait until the people on top have built an anchor. They clip their rucksack to the rope, which keeps it taut.",
+          "sources": [
+            {
+              "title": "How to extricate yourself from a crevasse (1 July 2020)",
+              "publisher": "UIAA (International Climbing and Mountaineering Federation)",
+              "url": "https://www.theuiaa.org/how-to-extricate-yourself-from-a-crevasse/",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Spaltenbergung mit loser Rolle: Raus aus dem Loch (Max Bolland, Panorama 4/2023, German)",
+              "publisher": "Deutscher Alpenverein (DAV)",
+              "url": "https://www.alpenverein.de/artikel/hochtour-gletscher-spaltenbergung_446b9de1-e7dd-44bf-b58c-5401b25a5346",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Why is hanging in the harness dangerous?",
+          "a": "Hanging still can make a person faint or collapse, sometimes within minutes and without warning. Standing in a foot loop and moving the legs helps. Get them out as soon as you can, even if they feel fine; see the first-aid card on hanging in a harness.",
+          "sources": [
+            {
+              "title": "Suspension syndrome: a scoping review and recommendations from ICAR MEDCOM (Scand J Trauma Resusc Emerg Med, Dec 2023)",
+              "publisher": "International Commission for Mountain Emergency Medicine (ICAR MEDCOM), via PubMed Central",
+              "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10710713",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Spaltenbergung mit loser Rolle: Raus aus dem Loch (Max Bolland, Panorama 4/2023, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/hochtour-gletscher-spaltenbergung_446b9de1-e7dd-44bf-b58c-5401b25a5346",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Grundwissen Gletschertouren (PDF, German)",
+          "publisher": "Alpenverein Südtirol (AVS), Referat Ausbildung",
+          "url": "https://alpenverein.it/wp-content/uploads/2022/07/AVS_Grundwissen-Gletschertouren.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "How to extricate yourself from a crevasse (1 July 2020)",
+          "publisher": "UIAA (International Climbing and Mountaineering Federation)",
+          "url": "https://www.theuiaa.org/how-to-extricate-yourself-from-a-crevasse/",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Suspension syndrome: a scoping review and recommendations from ICAR MEDCOM (Scand J Trauma Resusc Emerg Med, Dec 2023)",
+          "publisher": "International Commission for Mountain Emergency Medicine (ICAR MEDCOM), via PubMed Central",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10710713",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-28",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "stuck_or_lost",
+      "title": "Lost or stuck",
+      "call_for_help_if": [
+        "You can go neither on nor back without danger: call Rega 1414 or 112 now, even if nobody is hurt.",
+        "Darkness is coming, the phone battery is low, or anyone is getting cold, wet or very tired: call Rega 1414 or 112 before it gets worse."
+      ],
+      "spoken_summary": "Stop and check your position on the map. Go back only on ground you know is easier; otherwise call Rega on 1 4 1 4 or 1 1 2 early, before dark, and stay put.",
+      "steps": [
+        "Stop, take a few deep breaths and think before you go any further.",
+        "Check your position on the map; GPS works without signal, so give it a minute.",
+        "Go back the way you came only if you are sure of it and it is easier ground.",
+        "If you can go neither on nor back, stay where you are; on steep ground, anchor yourselves.",
+        "Call Rega 1414 or 112 early, before darkness, cold or tiredness make things worse.",
+        "Stay clipped in on steep ground; put on spare layers and sit on your rucksack, out of the wind.",
+        "Once you have called, stay put until rescuers contact you; unless escaping danger, tell them before you move."
+      ],
+      "do_not": [
+        "Do not take shortcuts or go down steep ground you cannot see to the bottom of.",
+        "Do not keep going just because you have come this far; turn back instead, but only over ground you know is easier.",
+        "Do not wait until dark, or until someone is exhausted or very cold, to call."
+      ],
+      "uncertainty": "The app shows your position but cannot judge the ground, the weather or how tired you are. A position can be inaccurate or out of date, so check its accuracy before you rely on it.",
+      "faq": [
+        {
+          "q": "Should we call even if nobody is hurt?",
+          "a": "Yes. Rega rescues people who are stuck but unhurt. Rega says asking for help in good time is better than taking risks.",
+          "sources": [
+            {
+              "title": "Rescue from the dark rock face (14 June 2021)",
+              "publisher": "Rega (Swiss Air-Rescue)",
+              "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/rescue-from-the-dark-rock-face",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "Can a helicopter come at night?",
+          "a": "Rega flies rescues at night, but they are harder: cables are almost invisible in the dark. If you can, call while there is still daylight.",
+          "sources": [
+            {
+              "title": "Rescue from the dark rock face (14 June 2021)",
+              "publisher": "Rega (Swiss Air-Rescue)",
+              "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/rescue-from-the-dark-rock-face",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "I think I'm lost. What should I do? (Hilary Pullen, 19 August 2026)",
+              "publisher": "Ordnance Survey (OS Maps)",
+              "url": "https://osmaps.com/discover/guides/i-think-im-lost-what-should-i-do/",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Abkürzen & Verlaufen in schwieriges Gelände hinein (Bergwandercheck, 23 May 2023, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/bergwandercheck-abkuerzen-und-verlaufen-in-schwierigem-gelaende_2365cf44-2a3b-42a6-8552-376a6ab05a71",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "I think I'm lost. What should I do? (Hilary Pullen, 19 August 2026)",
+          "publisher": "Ordnance Survey (OS Maps)",
+          "url": "https://osmaps.com/discover/guides/i-think-im-lost-what-should-i-do/",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Rescue from the dark rock face (14 June 2021)",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/rescue-from-the-dark-rock-face",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Be Adventure Smart: make your good day better (leaflet, PDF)",
+          "publisher": "Mountain Rescue England and Wales (copy hosted by the Cave Rescue Organisation)",
+          "url": "https://new.cro.org.uk/wp-content/uploads/2025/04/MREWSafetyAdvice.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Unwetter im Gebirge: Das musst du wissen (2 June 2026, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/unwetter-im-gebirge_abf33f74-f927-48ab-975d-d297b38332cd",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "In an emergency",
+          "publisher": "Air Zermatt",
+          "url": "https://www.air-zermatt.ch/en/rescue/emergency-call",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-28",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "move_or_wait",
+      "title": "Move or wait?",
+      "call_for_help_if": [
+        "You decide to move to shelter or a better spot: tell Rega 1414 or 112 first, and give your new position when you stop. To escape rockfall, an avalanche or lightning, move at once and tell them as soon as you can.",
+        "Anyone is hurt, cannot walk or is getting colder: stay where you are and call Rega 1414 or 112."
+      ],
+      "spoken_summary": "Escape rockfall, avalanches or lightning at once. Otherwise stay put if anyone is hurt, rescuers are coming, or the way is steep or unknown, especially in darkness or fog; move only by a known, easier way, telling rescuers first.",
+      "steps": [
+        "Stay with anyone who is hurt or cannot walk; move them only to get out of danger.",
+        "Move out of the path of rockfall or avalanches at once; where you cannot, anchor yourselves.",
+        "In a thunderstorm, leave summits, ridges and fixed cables fast, staying clipped in where you could fall.",
+        "Otherwise stay put if the way on is steep, exposed or unknown, especially in darkness or fog.",
+        "Once rescuers know where you are, stay put until they contact you.",
+        "Head for shelter only by a way you know, on easier ground.",
+        "Unless escaping danger, tell Rega 1414 or 112 before you move; when you stop, give your new position."
+      ],
+      "do_not": [
+        "Do not move someone who may have a back or neck injury unless you must, to escape danger.",
+        "Do not let a cold, drowsy person stand up or walk.",
+        "Do not change position after calling without telling the rescuers.",
+        "Do not go down unknown ground looking for a way out."
+      ],
+      "uncertainty": "The app cannot see the ground, the weather or the casualty, so it cannot judge whether moving is worth the risk; if in doubt, stay where you are and ask the rescuers. With altitude sickness, follow the first-aid card: going down can be the treatment. For thunderstorms, also open the lightning card.",
+      "faq": [
+        {
+          "q": "Should we go down to get out of the cold?",
+          "a": "Stay put, out of the wind and in all spare layers, unless nobody is hurt and you know an easier way down. If you have already called for help, tell the rescuers before you go.",
+          "sources": [
+            {
+              "title": "Abkürzen & Verlaufen in schwieriges Gelände hinein (Bergwandercheck, 23 May 2023, German)",
+              "publisher": "Deutscher Alpenverein (DAV)",
+              "url": "https://www.alpenverein.de/artikel/bergwandercheck-abkuerzen-und-verlaufen-in-schwierigem-gelaende_2365cf44-2a3b-42a6-8552-376a6ab05a71",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Be Adventure Smart: make your good day better (leaflet, PDF)",
+              "publisher": "Mountain Rescue England and Wales (copy hosted by the Cave Rescue Organisation)",
+              "url": "https://new.cro.org.uk/wp-content/uploads/2025/04/MREWSafetyAdvice.pdf",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Be Adventure Smart: make your good day better (leaflet, PDF)",
+          "publisher": "Mountain Rescue England and Wales (copy hosted by the Cave Rescue Organisation)",
+          "url": "https://new.cro.org.uk/wp-content/uploads/2025/04/MREWSafetyAdvice.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Abkürzen & Verlaufen in schwieriges Gelände hinein (Bergwandercheck, 23 May 2023, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/bergwandercheck-abkuerzen-und-verlaufen-in-schwierigem-gelaende_2365cf44-2a3b-42a6-8552-376a6ab05a71",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "I think I'm lost. What should I do? (Hilary Pullen, 19 August 2026)",
+          "publisher": "Ordnance Survey (OS Maps)",
+          "url": "https://osmaps.com/discover/guides/i-think-im-lost-what-should-i-do/",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Unwetter im Gebirge: Das musst du wissen (2 June 2026, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/unwetter-im-gebirge_abf33f74-f927-48ab-975d-d297b38332cd",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "In an emergency",
+          "publisher": "Air Zermatt",
+          "url": "https://www.air-zermatt.ch/en/rescue/emergency-call",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Accidental hypothermia: 2021 update, Paal et al. (Int J Environ Res Public Health 2022;19:501)",
+          "publisher": "MDPI (authors from ICAR MedCom)",
+          "url": "https://mdpi.com/1660-4601/19/1/501",
+          "accessed": "2026-11-27"
+        }
+      ],
+      "source_checked": "2026-11-28",
+      "reviewed_by_expert": false
+    },
+    {
+      "id": "going_for_help",
+      "title": "Going for help",
+      "call_for_help_if": [
+        "Anyone gets a signal, even briefly: call Rega 1414 or 112 at once and say exactly where the casualty is; then stay there with the phone on until rescuers contact you, unless the spot is dangerous.",
+        "Nobody can go without new danger: stay, keep trying Rega 1414 or 112 and give the alpine distress signal."
+      ],
+      "spoken_summary": "First try every way to call, including 1 1 2 and satellite SOS. If someone must go, shelter the casualty, write down their position to give when you call, and go only by a known route with no new danger.",
+      "steps": [
+        "First try 112, satellite SOS, an SMS to Rega and the distress signal; move for signal only without danger.",
+        "Write down the coordinates from this screen before you leave, with the time, injuries and number of people.",
+        "Leave the casualty sheltered, insulated from the ground and in all spare layers, with a companion if possible.",
+        "Make the spot easy to see from the air and the ground, with a bright jacket or cloth.",
+        "Send two people together if you can, only by a known route that adds no new danger.",
+        "As soon as you have signal, call Rega 1414 or 112 and give the casualty's written position, not yours.",
+        "If you stay, keep checking the casualty and keep trying to call."
+      ],
+      "do_not": [
+        "Do not leave a badly hurt person alone if someone else can go.",
+        "Do not send anyone across a snow-covered glacier alone or unroped.",
+        "Do not take shortcuts or unknown ways to save time.",
+        "Do not give the position on this screen, or the one the Rega app sends, as the casualty's once you have left them: both show where you are now."
+      ],
+      "uncertainty": "The app cannot tell whether the route is passable or how long it takes, and the casualty can get worse while you are away.",
+      "faq": [
+        {
+          "q": "Who should go, and who stays?",
+          "a": "If you can, at least one person stays with the casualty and two or more go together. The ones who go take the written details with them.",
+          "sources": [
+            {
+              "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+              "accessed": "2026-11-28"
+            }
+          ]
+        },
+        {
+          "q": "What should we write down?",
+          "a": "The coordinates from this screen, what happened and when, the injuries and how many people are there. Add the casualty's name and age, and your phone number.",
+          "sources": [
+            {
+              "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+              "publisher": "British Mountaineering Council (BMC)",
+              "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+              "accessed": "2026-11-28"
+            },
+            {
+              "title": "Be Adventure Smart: make your good day better (leaflet, PDF)",
+              "publisher": "Mountain Rescue England and Wales (copy hosted by the Cave Rescue Organisation)",
+              "url": "https://new.cro.org.uk/wp-content/uploads/2025/04/MREWSafetyAdvice.pdf",
+              "accessed": "2026-11-28"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "title": "Mountain incidents: what to do? (John Ellerton, mountain rescue doctor, 14 October 2010)",
+          "publisher": "British Mountaineering Council (BMC)",
+          "url": "https://thebmc.co.uk/mountain-incidents-what-to-do",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Be Adventure Smart: make your good day better (leaflet, PDF)",
+          "publisher": "Mountain Rescue England and Wales (copy hosted by the Cave Rescue Organisation)",
+          "url": "https://new.cro.org.uk/wp-content/uploads/2025/04/MREWSafetyAdvice.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Grundwissen Gletschertouren (PDF, German)",
+          "publisher": "Alpenverein Südtirol (AVS), Referat Ausbildung",
+          "url": "https://alpenverein.it/wp-content/uploads/2022/07/AVS_Grundwissen-Gletschertouren.pdf",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Abkürzen & Verlaufen in schwieriges Gelände hinein (Bergwandercheck, 23 May 2023, German)",
+          "publisher": "Deutscher Alpenverein (DAV)",
+          "url": "https://www.alpenverein.de/artikel/bergwandercheck-abkuerzen-und-verlaufen-in-schwierigem-gelaende_2365cf44-2a3b-42a6-8552-376a6ab05a71",
+          "accessed": "2026-11-28"
+        },
+        {
+          "title": "Questions and answers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/questions-and-answers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Emergency numbers",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/about-us/contact/emergency-numbers",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "Use Emergency SOS via satellite on your iPhone",
+          "publisher": "Apple Support",
+          "url": "https://support.apple.com/en-euro/101573",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "J+S Notfallblatt: first aid, raising the alarm and air rescue (PDF, German)",
+          "publisher": "Swiss Alpine Club SAC / Jugend+Sport",
+          "url": "https://sac-cas.ch/fileadmin/user_upload/J_S-Notfallblatt.pdf",
+          "accessed": "2026-11-27"
+        },
+        {
+          "title": "How to raise the alarm correctly",
+          "publisher": "Rega (Swiss Air-Rescue)",
+          "url": "https://rega.ch/en/news/news-from-the-world-of-rega/detail/how-to-raise-the-alarm-correctly",
+          "accessed": "2026-11-28"
+        }
+      ],
+      "source_checked": "2026-11-28",
+      "reviewed_by_expert": false
+    }
+  ]
+}
