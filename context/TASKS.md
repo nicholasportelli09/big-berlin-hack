@@ -12,6 +12,8 @@ Status: `todo` · `doing` · `review` · `done` · `blocked`.
 | ios | _name / agent_ | `lane/ios` | `ios/` (SwiftUI app, audio, whisper, llama.cpp, TTS, JS bridge) |
 | data | _name / agent_ | `lane/data` | `data/` (fetch + preprocess scripts; outputs go to `terrain/public/data/` via the script, see CONTRACT) |
 | pitch | _name / agent_ | `lane/pitch` | `pitch/` (slides, demo script, video) |
+| vision | _name / agent_ | `lane/vision` | `vision/` (crevasse photos + manifest with licences, distil vision config, eval vs base) |
+| voice | _name / agent_ | `lane/voice` | `voice/` (Kroko ASR / WhisperKit tests, Gradium TTS wrapper) |
 
 Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTRACT.md`, root config.
 
@@ -19,6 +21,10 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 
 | Task | Lane | Owner | Status | Notes |
 |---|---|---|---|---|
+| **New 28 Nov:** collect crevasse / no-hazard photos (open licence, credit per photo, test and train split by source) | vision | | todo | start now, it is the slow part; ~50-100 per class. 25 hazard photos already on `lane/content` (`data/content/hazard-photos/`) |
+| **New:** crevasse vision model on distil (`visual_task: true`, Qwen3.5 vision student, Kimi K3 teacher) + eval vs base | vision | | todo | distil-cli `references/visual-tasks.md`; label output, start `crevasse` vs `none` |
+| **New:** test whether Kroko ASR runs offline on iOS (accuracy on our test commands, speed) | voice | | todo | WhisperKit is the fallback |
+| **New:** decide models 3 (emergency extractor) and 4 (bulletin answerer): go / no-go | all | Nicholas | todo | needs credits and a model-lane slot |
 | Pre-event setup (data, dataset, baselines, assets) | all | Claude (prep) | done | see `context/SETUP.md` |
 | distil login + Slack credits | model | Nicholas | todo | needs a browser, before 10:00 |
 | Install Xcode after macOS update, Apple ID, iPhone Developer Mode | ios | Nicholas | todo | Xcode 27.2 needs macOS 26.6+ |
