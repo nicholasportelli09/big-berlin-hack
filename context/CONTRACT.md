@@ -47,6 +47,30 @@ gives coordinates. `assess_hazards` (`hazard`, `level`, `action`, optional `rero
 card, marks the hazard ahead of the user, and on `go_around` / `turn_back` calls `trace_route` itself. Details:
 `context/ARCHITECTURE.md`. `analyze_camera` stays in the schema for older code; no specialist calls it.
 
+## 1b. Tool routing: model -> handler -> who speaks (added 28 Nov 19:50). Source of truth: `shared/tool-routing.json`
+
+Every tool's path end to end. `python3 scripts/check_routing.py` fails when `shared/tools.json`,
+`shared/specialists.json`, `terrain/src/summit.js` (`get tools()`) or the backend's ToolHandlers disagree with it.
+**Adding or renaming a tool or a page handler: update `shared/tool-routing.json` in the same commit and run the check.**
+
+| Tool | Chosen by | Runs on | Page (`summit.js`) | Backend (`SummitTools`) | Speaks |
+|---|---|---|---|---|---|
+| `fly_to`, `set_layer`, `set_view`, `show_route`, `trace_route` | controller | page | `flyTo`, `setLayer`, `setView`, `showRoute`, `traceRoute` | `MapTools` (pass-through) | page `say` |
+| `get_terrain_info` | knowledge | page | `terrainInfo` | `PageTools` (pass-through) | page `say` |
+| `get_avalanche_forecast` | knowledge | both | `avalancheForecast` (draws zones) | `AvalancheTools` (bulletin speech + card) | backend |
+| `get_hazard_advice`, `get_first_aid`, `get_gear_fix`, `get_alpine_info` | knowledge | backend | none | `KnowledgeTools` (`data/content`, card) | backend |
+| `get_my_position` | knowledge | backend | none | `PositionTools` (GPS, compass, LV95, card) | backend |
+| `create_emergency_report` | emergency | both | `emergencyReport` (screen) | `EmergencyTools` (report, section 4) | app |
+| `assess_hazards` | vision | both | `assessHazards` (mark + reroute) | `HazardTools` (card, `reroute_to`) | page |
+| `analyze_camera` | pipeline (router says vision, no photo yet) | page | `openCamera` | `PageTools` (pass-through) | none |
+
+Page-only commands (no model writes them; buttons and fixed phrases in `terrain/src/phrases.js`): `mark_hazard`,
+`clear_hazards`, `clear_route`, `select_route`, `ui_action`.
+
+Known gaps (listed in the JSON, printed by the check): `trace_route` `via` / `avoid` are used by the page and the app
+but not yet in `shared/tools.json` or the trained controller; the app still runs `ScriptedPipeline`, so
+`SummitPipeline` is not live on the phone until section 5.
+
 ## 2. Swift <-> terrain page bridge
 
 Swift -> page (map commands), after `window.summit` exists:

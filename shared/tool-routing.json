@@ -1,0 +1,32 @@
+{
+  "_comment": "Where every tool call goes, end to end: which model picks it, who runs it (the terrain page, the Swift backend, or both), the exact handler on each side, and who speaks the answer. Source of truth for these links; `python3 scripts/check_routing.py` fails when shared/tools.json, shared/specialists.json, terrain/src/summit.js or the backend's ToolHandlers disagree with it. Page side: window.summit.apply(cmd) in terrain/src/summit.js (`get tools()`). Backend side: ToolRegistry.summit in ios/SummitCore/Sources/SummitTools. App side: SummitPipeline's TurnPlan (pageCalls go to MapBridge.apply, sentence to the voice). Bridge shapes: context/CONTRACT.md section 2.",
+  "tools": {
+    "fly_to": {"chosen_by": "controller", "runs_on": "page", "page": "flyTo", "backend": "MapTools", "speaks": "page"},
+    "set_layer": {"chosen_by": "controller", "runs_on": "page", "page": "setLayer", "backend": "MapTools", "speaks": "page"},
+    "set_view": {"chosen_by": "controller", "runs_on": "page", "page": "setView", "backend": "MapTools", "speaks": "page"},
+    "show_route": {"chosen_by": "controller", "runs_on": "page", "page": "showRoute", "backend": "MapTools", "speaks": "page"},
+    "trace_route": {"chosen_by": "controller", "runs_on": "page", "page": "traceRoute", "backend": "MapTools", "speaks": "page"},
+    "get_terrain_info": {"chosen_by": "knowledge", "runs_on": "page", "page": "terrainInfo", "backend": "PageTools", "speaks": "page"},
+    "get_avalanche_forecast": {"chosen_by": "knowledge", "runs_on": "both", "page": "avalancheForecast", "backend": "AvalancheTools", "speaks": "backend", "note": "the page draws the bulletin zones; the backend speaks the bulletin (validity, expired said as expired) and adds a card"},
+    "get_hazard_advice": {"chosen_by": "knowledge", "runs_on": "backend", "page": null, "backend": "KnowledgeTools", "speaks": "backend", "note": "data/content/hazards; card"},
+    "get_first_aid": {"chosen_by": "knowledge", "runs_on": "backend", "page": null, "backend": "KnowledgeTools", "speaks": "backend", "note": "data/content/first-aid; card"},
+    "get_gear_fix": {"chosen_by": "knowledge", "runs_on": "backend", "page": null, "backend": "KnowledgeTools", "speaks": "backend", "note": "data/content/gear; card"},
+    "get_alpine_info": {"chosen_by": "knowledge", "runs_on": "backend", "page": null, "backend": "KnowledgeTools", "speaks": "backend", "note": "data/content packs; card"},
+    "get_my_position": {"chosen_by": "knowledge", "runs_on": "backend", "page": null, "backend": "PositionTools", "speaks": "backend", "note": "GPS + compass, nearest place, LV95; card"},
+    "create_emergency_report": {"chosen_by": "emergency", "runs_on": "both", "page": "emergencyReport", "backend": "EmergencyTools", "speaks": "app", "note": "the page/app shows the emergency screen; the backend builds the EmergencyReport (CONTRACT section 4) and the read-out"},
+    "assess_hazards": {"chosen_by": "vision", "runs_on": "both", "page": "assessHazards", "backend": "HazardTools", "speaks": "page", "note": "the page marks the hazard and reroutes; the backend adds the hazard card and fills reroute_to"},
+    "analyze_camera": {"chosen_by": "pipeline", "runs_on": "page", "page": "openCamera", "backend": "PageTools", "speaks": "none", "note": "no model writes it: SummitPipeline sends it when the router says vision and there is no photo yet (opens the camera)"}
+  },
+  "page_only_commands": {
+    "_comment": "Commands the app sends to the page that no model ever writes (buttons, fixed spoken phrases in terrain/src/phrases.js).",
+    "mark_hazard": "markHazard",
+    "clear_hazards": "clearHazards",
+    "clear_route": "clearRoute",
+    "select_route": "selectRoute",
+    "ui_action": "uiAction"
+  },
+  "known_gaps": {
+    "trace_route.via, trace_route.avoid": "The page and the app's scripted demo already send via / avoid (DECISIONS 17:16), but shared/tools.json and the trained controller do not have them yet (branch claude/project-thread-1ksvzn). Until the controller is retrained on them, a spoken 'through X' cannot reach the page, and the backend's schema check would reject the arguments.",
+    "app -> backend": "The SwiftUI app (ios/Summit) still runs ScriptedPipeline (Voice/Pipeline.swift), a fixed demo script; SummitCore's SummitPipeline is not linked into the Xcode app yet (section 5). Until then the page and backend links above are built and tested on each side but not live together on the phone."
+  }
+}
