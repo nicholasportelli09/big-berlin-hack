@@ -31,6 +31,12 @@ if (params.has('inset')) {
   document.documentElement.style.setProperty('--sat', `${t || 0}px`);
   document.documentElement.style.setProperty('--sab', `${b || 0}px`);
 }
+// ?chrome=0: the SwiftUI app draws every control itself. The page is then only the map, and tells the app what
+// its native buttons, cards and screens need to show (CONTRACT section 2, "map-only mode").
+const bare = params.get('chrome') === '0';
+if (bare) document.body.classList.add('bare');
+const tell = (what, data) => { if (bare) post({ type: 'ui', what, data: JSON.parse(JSON.stringify(data ?? null)) }); };
+
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 let forceReduced = params.get('reduced') === '1';
 const reduced = () => forceReduced || motionQuery.matches;
@@ -111,19 +117,21 @@ async function main() {
   const ui = {
     invalidate,
     busy: (text) => { $('busy').textContent = text || ''; $('busy').classList.toggle('hidden', !text); },
-    onLayers: () => { hud.legend(); sheet.refresh(); invalidate(); },
+    onLayers: () => { hud.legend(); sheet.refresh(); tell('layers', layerState()); invalidate(); },
     onRoute: (r) => {
+      if (bare) return tell('route', r);
       sheet.setRoute(r);
       if (r && document.body.dataset.mode === 'map') sheet.open('routes', 'half');
     },
-    onBulletin: (h) => { sheet.setHere(h); sheet.open('bulletin', 'half'); },
-    onEmergency: (v) => emergency.open(v),
-    onHazard: (h) => hazcam.result(h),
-    onCamera: () => hazcam.open(),
+    onBulletin: (h) => { if (bare) return tell('bulletin', { here: h, bulletin: summit.bulletinInfo() }); sheet.setHere(h); sheet.open('bulletin', 'half'); },
+    onEmergency: (v) => (bare ? tell('emergency', v) : emergency.open(v)),
+    onHazard: (h) => (bare ? tell('hazard', h) : hazcam.result(h)),
+    onCamera: () => (bare ? tell('camera', null) : hazcam.open()),
     onResult: (cmd, res) => {
       const said = pendingSaid;
       pendingSaid = '';
       voice.idle();
+      if (bare) return invalidate(); // the app shows and speaks the result itself
       const quietTool = ['select_route', 'clear_route', 'clear_hazards', 'mark_hazard'].includes(cmd?.name);
       if (res.ok && !res.say && !res.show && quietTool) return invalidate();
       const text = res.ok ? res.show || res.say || 'Done.' : `That did not work (${res.error}).`;
@@ -139,12 +147,13 @@ async function main() {
     },
   };
 
+  const layerState = () => ({ satellite: layers.isOn('satellite'), topo: layers.isOn('topo'), slope: layers.isOn('slope'), routes: layers.isOn('routes'), avalanche: layers.isOn('avalanche'), contours: layers.target.contours > 0.5 });
   const summit = new Summit({ geo, layers, director, markers, places, routes, bulletin, ui });
 
   // Runs tool calls in order and reports each to the app; `said` is the transcript they answer.
   const apply = async (cmd) => {
     const res = await summit.apply(cmd);
-    post({ type: 'result', ok: res.ok, say: res.say, error: res.error });
+    post({ type: 'result', ok: res.ok, say: res.say, show: res.show, error: res.error });
     return res;
   };
   const run = async (cmds, said = '') => {
@@ -161,7 +170,7 @@ async function main() {
 
   const sheet = makeSheet({
     summit, layers,
-    on: { apply, invalidate, cover: (top, bottom) => { director.setCover(top, bottom); invalidate(); } },
+    on: { apply, invalidate, cover: (top, bottom) => { if (bare) return; director.setCover(top, bottom); invalidate(); } },
   });
   const goHome = () => {
     const s = summit.meScene();
@@ -172,6 +181,7 @@ async function main() {
     summit, director, layers, camera, markers,
     on: {
       invalidate,
+      view: bare ? (v) => post({ type: 'view', ...v, mode: director.fp ? 'first_person' : 'map' }) : null,
       bulletin: () => { sheet.setHere({ place: 'Where you are', ...summit.pointInfo(summit.meScene().x, summit.meScene().z) }); sheet.open('bulletin', sheet.state === 'full' ? 'full' : 'half'); },
       sos: () => { post({ type: 'sos' }); run([{ name: 'create_emergency_report', arguments: { incident_type: 'other' } }]); },
       locate: goHome,
@@ -219,6 +229,12 @@ async function main() {
       photo: (url) => hazcam.setPhoto(url),
       reducedMotion: (on) => { forceReduced = !!on; applyMotion(); },
       speech: (on) => { tts = !!on; if (!on) window.speechSynthesis?.cancel(); },
+      // Map-only mode (the SwiftUI app): what the native controls cover, and the map buttons they draw themselves.
+      cover: (top, bottom) => { director.setCover(top, bottom); invalidate(); },
+      northUp: () => director.northUp(),
+      home: () => goHome(),
+      zoom: (factor) => director.zoom(factor),
+      pin: (on) => { if (!on) hud.pin(null); invalidate(); },
     },
     get state() {
       const { p, t } = director.pose();
@@ -263,7 +279,8 @@ async function main() {
     hud.pin({ x: hit.point.x, z: hit.point.z });
     invalidate();
     const [lat, lon] = geo.sceneToLatLon(hit.point.x, hit.point.z);
-    post({ type: 'picked', lat: +lat.toFixed(6), lon: +lon.toFixed(6), elevation_m: Math.round(geo.heightAt(hit.point.x, hit.point.z)) });
+    const pi = summit.pointInfo(hit.point.x, hit.point.z);
+    post({ type: 'picked', lat: +lat.toFixed(6), lon: +lon.toFixed(6), elevation_m: Math.round(pi.elev), slope_deg: Math.round(pi.slope), aspect: pi.aspect, lv95: [Math.round(pi.e), Math.round(pi.n)], near: pi.near, in_bulletin_zone: pi.steepInZone });
   });
 
   // ---- frame loop ----
@@ -316,7 +333,7 @@ async function main() {
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);
-  post({ type: 'ready' });
+  post({ type: 'ready', ...(bare && { bulletin: summit.bulletinInfo(), layers: layerState(), me: summit.me }) });
   if (params.has('screen')) showScreen(params.get('screen'));
 }
 

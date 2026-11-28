@@ -45,6 +45,7 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
   }
   legend();
 
+  let sent = '';
   function tick() {
     const brg = Math.round(director.bearing()) % 360;
     rose.style.transform = `rotate(${-director.bearing()}deg)`;
@@ -58,6 +59,11 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
     $('scale').style.visibility = '';
     $('scale-bar').style.width = `${Math.max(12, Math.round(m / mpp))}px`;
     $('scale-txt').textContent = m >= 1000 ? `${m / 1000} km` : `${m} m`;
+    if (on.view) {
+      const v = { bearing: brg, scale_m: m, scale_px: Math.max(12, Math.round(m / mpp)) };
+      const key = JSON.stringify(v);
+      if (key !== sent) { sent = key; on.view(v); }
+    }
   }
 
   // No crosshair on the map: tap a point and its numbers show in a small chip; tap the chip to put it away.

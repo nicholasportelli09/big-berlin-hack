@@ -463,3 +463,6 @@ body[data-voice="listening"] #talk { background: var(--accent); color: #fff; }
 #hc-card .btns button { color: var(--fg); border: 1px solid var(--line-2); }
 #hc-card .btns button.pri { color: var(--accent-text); border-color: var(--accent); }
 #hc-back { background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--glass-edge); color: #fff; }
+
+/* map-only mode (?chrome=0): the SwiftUI app draws every control; the page is just the map */
+body.bare > :not(#map):not(script) { display: none !important; }
