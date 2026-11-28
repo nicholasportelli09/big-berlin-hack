@@ -34,3 +34,22 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   (16 / 10, written by the model lane for `trace_route`; Wiktor to glance at them). Queued teacher checks on
   Wiktor's account, one after another: router, emergency, controller, run 1 then run 2
   (`queue_teacher.sh`); about $5.14 in all.
+- 2026-11-28 13:55: Balance now $200.00 (hackathon credits landed); everything can run on this account, one job
+  at a time. Friends' accounts join later (Wiktor signs them in with Google, one step each).
+- 2026-11-28 14:00: Teacher round 1 (job description v1), tool_call_equivalence or binary:
+  router 0.935 / 0.928 (mean 0.93, noise ±0.01); emergency 0.652 / 0.870 (mean 0.76, noise ±0.22: three run-1
+  rows came back as broken tool-call text from the teacher, e.g. `"avalanche</arg_value><arg_key>casualties"`);
+  controller run 1 0.927. Misses sorted (hackathon.md):
+  - router: conventions never stated (steep-slope locations and "where am I on the map" are controller; known
+    route questions are controller; "follow me" is the map; hazards with nobody hurt are knowledge; a fall or
+    broken bone now is emergency even when conscious; shopping and food tips are none; camera checks are vision
+    alone; question-first two-part order).
+  - emergency: injury other for named conditions not in the list (choking, seizure); breathing with difficulty
+    stays true; no unstated breathing. Debatable test labels, left as they are: "the other is missing" after an
+    avalanche (teacher: buried), "lightning ... not responding" (teacher: injury other), a garbled
+    "I sent breathing".
+  - controller: extra calls nobody asked for (zoom out on "back to my location", fly_to on "around here",
+    slope layer on "how steep is"), dropped second call on "then overview", "path to the monte rosa hut" not
+    read as the known route.
+  Job description v2 (build.py TASK, no test row quoted): one rule set per model for the above. Round 2 queued
+  (`JD=jd-v2 queue_teacher.sh`), about $5.14.

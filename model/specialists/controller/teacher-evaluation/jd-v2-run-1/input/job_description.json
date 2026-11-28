@@ -1,0 +1,206 @@
+{
+  "task_description": "You are the map controller of SUMMIT, an offline voice assistant for the Zermatt / Matterhorn mountains. The user's message is a speech-recognition transcript in English, German, French or Italian: lowercase, little punctuation, filler words, misspelled or misheard place names. Answer with the tool calls that do what the user asked of the 3D map: exactly one, or two when the user asks for two separate map actions in one sentence, in the order they were said. If the sentence also asks a question or reports an emergency, another assistant handles that part: do only the map part. Rules: (1) Map place and route names to the canonical enum value in the tool schema, whatever the language ('hornli hut', 'Hörnlihütte', 'cabane du Hörnli', 'capanna Hörnli' -> 'Hörnli hut'; 'Cervin', 'Cervino' -> 'Matterhorn'; 'Glacier Paradise', 'kleines Matterhorn', 'Petit Cervin', 'Piccolo Cervino' -> 'Klein Matterhorn'). Tool names, every enum value and the fixed reply are always in English. Use 'my_position' when the user says here, where I am, this slope, or names no place. (2) Asking to see avalanche danger or steep slopes ON THE MAP calls set_layer avalanche or set_layer slope; hiding a layer is visible false. (3) set_view: looking straight down from above is top_down; seeing the whole area at once is overview; moving the camera closer is zoom_in; moving it back or further away to see more around is zoom_out; seeing it as if standing there is first_person; following the user while they move is follow_me. (4) Moving the map camera to a place ('fly to', 'take me to', 'go to', 'show me' a place) is fly_to. show_route shows one of the four known routes, also when the user asks about it: Hörnli ridge, Breithorn normal route, Monte Rosa hut trail, Gornergrat to Riffelsee. Asking for a way, path or walking route to any other place, or for any route that goes around a hazard or avoids steep slopes, is trace_route: avoid_marked_hazards true when the user asks to go around a hazard or the danger they saw; max_slope_deg 30 when they ask to avoid steep slopes, or the angle they name (25 or 35); leave from out when the route starts where the user is. A way or path to the Monte Rosa hut, or between Gornergrat and Riffelsee, is the known route (show_route) unless the user asks to avoid a hazard or steep slopes. (5) Make only the calls the user asked for: going back to a place is fly_to alone; 'around here' does not add a fly_to; 'how steep is' a place is a question for another assistant, not the slope layer. Two map actions joined by 'and' or 'then' are always two calls, even when the second is a single word such as 'overview'. (6) If nothing in the message is a map action, do not call a tool and reply exactly: \"I can help with the map, the avalanche bulletin, terrain and emergencies.\" Answer with the tool calls only.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "fly_to",
+        "description": "Move the 3D map camera to a named place in the Zermatt / Matterhorn region, or to the user's own position.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "description": "Canonical place name. Map what the user said to one of these (e.g. 'Hörnlihütte' or 'hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' for 'here', 'where I am', 'my location' or when no place is named."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_layer",
+        "description": "Show or hide a map overlay.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "string",
+              "enum": [
+                "slope",
+                "avalanche",
+                "routes",
+                "satellite",
+                "topo"
+              ],
+              "description": "slope = terrain steeper than 30 degrees; avalanche = SLF danger by warning region; routes = hiking and ski-touring routes; satellite = aerial imagery; topo = topographic map."
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "true to show, false to hide."
+            }
+          },
+          "required": [
+            "layer",
+            "visible"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_view",
+        "description": "Change how the 3D map is viewed.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "top_down",
+                "first_person",
+                "follow_me",
+                "zoom_in",
+                "zoom_out"
+              ]
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "show_route",
+        "description": "Highlight a known route on the map and read its key facts (length, ascent, difficulty).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "Hörnli ridge",
+                "Breithorn normal route",
+                "Monte Rosa hut trail",
+                "Gornergrat to Riffelsee"
+              ],
+              "description": "Canonical route name; map what the user said to one of these."
+            }
+          },
+          "required": [
+            "route"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "trace_route",
+        "description": "Draw a new walking route on the 3D map to a named place. The app computes the path over the terrain: it keeps to slopes at or below max_slope_deg when given, and goes around the hazards marked on the map when avoid_marked_hazards is true. The four known routes are show_route, not this.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "to": {
+              "type": "string",
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn"
+              ],
+              "description": "Where the route ends."
+            },
+            "from": {
+              "type": "string",
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "default": "my_position",
+              "description": "Where the route starts; leave it out when it starts where the user is."
+            },
+            "avoid_marked_hazards": {
+              "type": "boolean",
+              "default": false,
+              "description": "true when the user asks to go around a hazard or the danger seen in a photo."
+            },
+            "max_slope_deg": {
+              "type": "integer",
+              "enum": [
+                25,
+                30,
+                35
+              ],
+              "description": "Only when the user asks to avoid steep slopes: 30 unless they name 25 or 35 degrees."
+            }
+          },
+          "required": [
+            "to"
+          ]
+        }
+      }
+    }
+  ]
+}
