@@ -59,8 +59,11 @@ public struct SummitApp: Sendable {
                            environment: [String: String] = ProcessInfo.processInfo.environment) throws -> ModelManager {
         try config.validate()
         let kind = engine ?? config.selectedEngine(environment: environment)
+        // A config that swaps the describer in for photos reloads the text model around each one: keep the saved
+        // prefixes across that reload.
+        let swap = (try? config.models(for: kind).vision?.swapWithText) == true
         return ModelManager(engineKind: kind, config: config, store: store,
-                            makeEngine: { SummitEngines.makeEngine(kind) })
+                            makeEngine: { SummitEngines.makeEngine(kind, keepSnapshotsOnUnload: swap) })
     }
 
     /// WhisperKit, primed with the region's place names from `places.json`.
