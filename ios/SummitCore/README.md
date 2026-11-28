@@ -9,7 +9,7 @@ cd ios/SummitCore
 swift build                                   # Mac (needs the Metal toolchain once: xcodebuild -downloadComponent MetalToolchain)
 swift run summit-models status                # which model files are here, per engine
 swift run summit-models download llama.cpp    # or: download mlx  (sha256-checked, from Hugging Face)
-swift test --no-parallel                      # 28 tests; the real-model ones skip when files are missing
+swift test --no-parallel                      # 34 tests; the real-model ones skip when files are missing
 xcodebuild -scheme SummitCore -destination 'generic/platform=iOS' -derivedDataPath .build/xcode build   # iPhone
 ```
 
@@ -123,7 +123,15 @@ llama-server -m ~/summit-assets/models/base-gguf/Qwen3.5-2B-Q4_K_M.gguf --jinja 
 # then POST each Fixtures/prompt_*.json case to /apply-template with "chat_template_kwargs": {"enable_thinking": false}
 ```
 
-## Open questions
+## Open questions and known limits
+
+- Photos are decoded by ImageIO (HEIC, EXIF orientation) and scaled to 1024 px (~870 image tokens) for both
+  engines. The base 0.8B describer still often repeats itself or lists the prompt's own examples: that is the
+  untrained describer (model lane), not the engines.
+- After re-importing an adapter that is in use, call `ModelManager.unloadAll()` (engines cache adapters by path).
+- Call `unloadVision()` when the camera screen closes; on MLX the describer counts fully against app memory.
+- Downloads run in the foreground and restart a file if interrupted: download on Wi-Fi before departure (or
+  copy the models folder from the Mac). Background, resumable downloads are not built.
 
 - Did distil train the adapters with thinking off (`<think>\n\n</think>`)? Ask Aristé; the prompts assume yes.
 - Real iPhone 16 Pro numbers for both engines (load, tok/s, memory, the app's memory limit).
