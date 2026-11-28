@@ -2,34 +2,50 @@
 
 Change it only in a small commit to `main`, and note the change in `context/DECISIONS.md`.
 
-## 1. Tool schema (model <-> app). Source of truth: `shared/tools.json`
+## 1. Models and tools (model <-> app). Source of truth: `shared/tools.json`, `shared/specialists.json`
 
-Thirteen tools. App actions: `fly_to`, `set_layer`, `set_view`, `show_route`, `get_avalanche_forecast`,
-`get_terrain_info`, `analyze_camera`, `create_emergency_report`. Lookups that read saved, sourced advice from
-`data/content/` (PR #2): `get_hazard_advice` (`hazard`), `get_first_aid` (`condition`), `get_gear_fix` (`item`,
-optional `problem`); the app reads the card's `spoken_summary` aloud (see `data/content/SCHEMA.md`).
-Two more: `get_my_position` (`info`: location, coordinates, heading) reads the phone's GPS and compass aloud;
-`get_alpine_info` (`topic`) reads a card from `data/content/avalanche/` (danger levels, problems, concepts) or
-`data/content/emergency/` (distress signal, helicopter signals, rescue numbers); `avalanche_transceiver` and
-`glacier_travel_gear` have no card yet.
+The architecture is in `context/ARCHITECTURE.md`: a **task router** and **specialist models**, all on one
+Qwen3.5-2B base on the phone. Per request:
 
-The model's output for one utterance is ONE tool call, or TWO when the user asks for two separate things in one
-sentence ("fly to the hörnli hut and show the steep slopes"). Run them in order. An emergency is always alone.
+1. The app sends the transcript to the **router** with `shared/prompts/router.txt`. It answers one label, or two
+   separated by one space in the order said: `controller`, `emergency`, `knowledge`, `vision`, `none`.
+   A photo taken with the camera always goes to `vision` (app code, no router call).
+2. For each label, the app runs that specialist with its prompt (`shared/prompts/<label>.txt`) and only its tools
+   (`shared/specialists.json`), and executes the calls in order. `none` -> the app says the fixed sentence
+   "I can help with the map, the avalanche bulletin, terrain and emergencies." A specialist that finds nothing
+   for it in the message replies that same sentence instead of a call.
+
+| Specialist | Tools | Calls per turn |
+|---|---|---|
+| controller | `fly_to`, `set_layer`, `set_view`, `show_route`, `trace_route` | 1 or 2, in order |
+| emergency | `create_emergency_report` | exactly 1 |
+| knowledge | `get_avalanche_forecast`, `get_terrain_info`, `get_hazard_advice`, `get_first_aid`, `get_gear_fix`, `get_my_position`, `get_alpine_info` | 1 or 2, in order |
+| vision | `vision` label without a photo: the app opens the camera. With a photo: describer text -> `assess_hazards` | exactly 1 |
+
+A call looks like this (OpenAI tool-call format, `arguments` as an object):
 
 ```json
 {"name": "set_layer", "arguments": {"layer": "slope", "visible": true}}
 ```
 
-Places and routes are **enums** (canonical names in `shared/tools.json`; the model maps "hornli hut" ->
-"Hörnli hut", "Cervino" -> "Matterhorn", "here" -> "my_position"). The app looks them up in
-`terrain/public/data/places.json` by `name`. Enums keep distil's `tool_call_equivalence` score honest.
-
-If nothing fits (small talk, out of scope), the model calls no tool and replies exactly
-"I can help with the map, the avalanche bulletin, terrain and emergencies."
+Places and routes are **enums** (canonical names in `shared/tools.json`; the models map "hornli hut" ->
+"Hörnli hut", "Cervino" -> "Matterhorn", "here" -> "my_position", in English, German, French and Italian).
+The app looks them up in `terrain/public/data/places.json` by `name`. Enums keep distil's
+`tool_call_equivalence` score honest.
 
 `create_emergency_report` fields: `incident_type` (required enum), optional `casualties` (people hurt/caught),
 `group_size`, `injury` (enum: head, back_or_neck, arm, leg, chest, bleeding, hypothermia, buried,
 altitude_sickness, other), `conscious`, `breathing`. Only fields the user states are filled.
+
+Lookups read saved, sourced text from `data/content/` (on `lane/content`) and the app reads it aloud:
+`get_hazard_advice` (`hazard`), `get_first_aid` (`condition`), `get_gear_fix` (`item`, optional `problem`),
+`get_alpine_info` (`topic`); `get_my_position` (`info`: location, coordinates, heading) reads GPS and compass.
+
+`trace_route` (`to`, optional `from` default my_position, `avoid_marked_hazards` default false,
+`max_slope_deg` 25/30/35): the **terrain page** computes the walking path on the height grid; the model never
+gives coordinates. `assess_hazards` (`hazard`, `level`, `action`, optional `reroute_to`): the app reads the hazard
+card, marks the hazard ahead of the user, and on `go_around` / `turn_back` calls `trace_route` itself. Details:
+`context/ARCHITECTURE.md`. `analyze_camera` stays in the schema for older code; no specialist calls it.
 
 ## 2. Swift <-> terrain page bridge
 

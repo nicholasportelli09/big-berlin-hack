@@ -1,0 +1,65 @@
+{
+  "router": {
+    "labels": [
+      "controller",
+      "emergency",
+      "knowledge",
+      "vision",
+      "none"
+    ],
+    "output": "one label, or two separated by one space in the order said",
+    "prompt": "shared/prompts/router.txt",
+    "adapter": "router.gguf",
+    "base": "Qwen3.5-2B"
+  },
+  "controller": {
+    "tools": [
+      "fly_to",
+      "set_layer",
+      "set_view",
+      "show_route",
+      "trace_route"
+    ],
+    "max_calls": 2,
+    "prompt": "shared/prompts/controller.txt",
+    "adapter": "controller.gguf",
+    "base": "Qwen3.5-2B"
+  },
+  "emergency": {
+    "tools": [
+      "create_emergency_report"
+    ],
+    "max_calls": 1,
+    "prompt": "shared/prompts/emergency.txt",
+    "adapter": "emergency.gguf",
+    "base": "Qwen3.5-2B"
+  },
+  "knowledge": {
+    "tools": [
+      "get_avalanche_forecast",
+      "get_terrain_info",
+      "get_hazard_advice",
+      "get_first_aid",
+      "get_gear_fix",
+      "get_my_position",
+      "get_alpine_info"
+    ],
+    "max_calls": 2,
+    "prompt": "shared/prompts/knowledge.txt",
+    "adapter": "knowledge.gguf",
+    "base": "Qwen3.5-2B"
+  },
+  "vision": {
+    "describer": "Qwen3.5-0.8B base + mmproj, not trained",
+    "tools": [
+      "assess_hazards"
+    ],
+    "max_calls": 1,
+    "prompt": "shared/prompts/vision.txt (written when the interpreter is built)",
+    "adapter": "vision.gguf",
+    "base": "Qwen3.5-2B"
+  },
+  "none": {
+    "reply": "I can help with the map, the avalanche bulletin, terrain and emergencies."
+  }
+}

@@ -1,5 +1,10 @@
 # Model training plan (paste into your coding agent)
 
+> **28 Nov 13:30: the architecture changed** to a task router + specialist models (`context/ARCHITECTURE.md`).
+> The settings, languages, two-command sentences, real recordings and seed rows below still apply, split across
+> the specialists by `model/specialists/build.py` on `lane/model`. Where this file says "the model" or "13 tools",
+> read "each specialist" and its own tools.
+
 The full plan for training Summit's voice-command model with distil labs. **The model lane (Aristé) does all of
 it**: the five upgrades below and the whole training. Wiktor approves every paid job. Paste everything below the
 line into Claude Code (or any coding agent) in this repo. The camera hazard check is not a distil model; it is
