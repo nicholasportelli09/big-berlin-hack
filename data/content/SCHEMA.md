@@ -7,7 +7,7 @@ Summit's on-device model only picks a tool. Lookup tools read a short answer alo
 | Pack | Folder | Tool | Enum |
 | --- | --- | --- | --- |
 | `hazards` | `hazards/` | `get_hazard_advice(hazard)` | crevasse, snow_bridge, cornice, avalanche, wet_snow_glide, rockfall, icefall_serac, slip_hard_snow_ice, whiteout_fog, lightning, storm_wind, cold, sun_heat, loose_moraine, glacier_stream, darkness_bivouac, other |
-| `avalanche_danger_levels`, `avalanche_problems` | `avalanche/` | `get_avalanche_forecast(place)` (spoken explanation of the level and problem) | level_1_low … level_5_very_high; new_snow, wind_slab, persistent_weak_layers, wet_snow, gliding_snow |
+| `avalanche_danger_levels`, `avalanche_problems`, `avalanche_concepts` | `avalanche/` | `get_avalanche_forecast(place)` (spoken explanation of the level, the problem and the bulletin's terms) | level_1_low … level_5_very_high; new_snow, wind_slab, persistent_weak_layers, wet_snow, gliding_snow, no_distinct_problem; concepts such as aspects_elevations, slope_angle, bulletin_times, no_current_bulletin |
 | `first_aid` | `first-aid/` | `get_first_aid(condition)` | bleeding, fracture, sprain, head_injury, hypothermia, frostbite, altitude_sickness, exhaustion, snow_blindness, sunburn, dehydration, heat_illness, blisters, burns, suspension_trauma, lightning_injury, avalanche_victim, unresponsive_breathing, cpr, low_blood_sugar, allergic_reaction, spine_injury, chest_pain, other |
 | `emergency` | `emergency/` | `create_emergency_report(...)` (emergency screen) | numbers, call script, alpine_distress_signal, helicopter_signals, helicopter_approach, no_signal, mark_position, waiting_for_rescue |
 | `gear_fixes` | `gear-fixes/` | `get_gear_fix(item, problem)` | items: crampon, ice_axe, trekking_pole, harness, rope, carabiner, belay_device, prusik_cord, sling, boot, gloves, eyewear, headlamp, backpack, tent, stove, skins, ski_binding, jacket_clothing, shelter, water, phone, helmet, avalanche_gear, other. problems: broken, lost, loose, wet_or_frozen, not_working, damaged |
@@ -43,6 +43,10 @@ Pack-specific fields:
 - `hazards`: `signs`, `photo_cannot_show`, `camera_signs`, `vision_prompt` (for the on-device vision model: list visible signs, never call terrain safe), `map_layers` (slope, avalanche, routes, satellite, topo).
 - `first_aid`: `improvise_with` (substitutes from typical alpine kit, only where a source supports it).
 - `gear_fixes`: each item entry has `problems`, keyed by problem id, each with `spoken_summary`, `steps`, `do_not`, `turn_back_if`, `uncertainty`, `sources`, `techniques_used`, optional `status: "no_reliable_substitute"`. A top-level `techniques` array holds the knots and hitches the fixes use.
+  Lookup: `entries[item].problems[problem]`; if that pair is missing, try the same item's `broken` for `damaged` (or `damaged` for `broken`), then `other.problems[problem]`. If the model gave no problem, read the item's first entry and show the others as choices.
+- `avalanche_danger_levels`: also `level`, `headline`, `key_facts`, `colour_name`, `colour_hex` (EAWS map colours).
+- `avalanche_concepts`: `key_facts` instead of steps; the forecast handler reads them when the bulletin uses the term (see `avalanche/README.md`).
+- Any entry may carry `faq`: a list of `{"q", "a", "sources"}` for questions the spoken summary does not answer. `a` is at most 3 short sentences; the screen shows them under the steps.
 - Any entry that cannot be sourced reliably carries `"status": "no_reliable_source"` and tells the user to turn back or call for help.
 
 ## Rules
