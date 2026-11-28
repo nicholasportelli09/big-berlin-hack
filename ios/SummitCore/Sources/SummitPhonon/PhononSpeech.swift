@@ -29,6 +29,42 @@ public actor PhononSpeech: TextToSpeech {
         self.voice = voice
     }
 
+    /// Copies a Phonon export shipped read-only in the app (`SummitAssets/models/...`) to a writable folder once,
+    /// because Core ML compiles next to the models. A local copy, no download; does nothing when that export is
+    /// already installed there. Returns the folder to pass to `init(folder:)`.
+    public static func install(bundled source: URL, to destination: URL) throws -> URL {
+        struct Built: Decodable { let built: Int }
+        func built(_ dir: URL) -> Int? {
+            (try? Data(contentsOf: dir.appending(path: "bundle.json")))
+                .flatMap { try? JSONDecoder().decode(Built.self, from: $0) }?.built
+        }
+        guard let wanted = built(source) else { throw VoiceError.modelMissing(source.appending(path: "bundle.json").path) }
+        let fm = FileManager.default
+        if built(destination) == wanted, PhononModels.isInstalled(at: destination) { return destination }
+        try? fm.removeItem(at: destination)
+        try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try fm.copyItem(at: source, to: destination)
+        // A copy keeps the bundle's read-only permissions; Core ML must write its compiled models in here.
+        try makeWritable(destination)
+        var url = destination
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try url.setResourceValues(values)
+        return destination
+    }
+
+    static func makeWritable(_ root: URL) throws {
+        let fm = FileManager.default
+        func fix(_ path: String) throws {
+            let mode = ((try fm.attributesOfItem(atPath: path))[.posixPermissions] as? Int) ?? 0o644
+            try fm.setAttributes([.posixPermissions: mode | 0o200], ofItemAtPath: path)
+        }
+        try fix(root.path)
+        for case let sub as String in fm.enumerator(atPath: root.path) ?? NSEnumerator() {
+            try fix(root.appending(path: sub).path)
+        }
+    }
+
     /// The voices in the bundle.
     public func voices() async throws -> [String] { try await instance().voices }
 
