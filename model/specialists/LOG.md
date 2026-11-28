@@ -20,6 +20,8 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | R1 | Dataset (upload) | 7573b7a4-f992-476c-a3d5-fe0a78933bcf | router | same rows, job description v2 (frozen) | 0 | done |
 | E1 | Dataset (upload) | 2a6d1d9f-d750-4918-8640-a0df0083c5d0 | emergency | same rows, job description v2 (frozen) | 0 | done |
 | C1 | Dataset (upload) | 9aeb2f8d-fe2f-401a-8421-f1f028be6d1f | controller | same rows, job description v2 (frozen) | 0 | done |
+| R2 | Dataset (filtered upload) | 7a23b3b6-17b4-458c-a17d-f0756140e3da | router | full-1 (1,500 generated on R1) filtered: 1,958 train kept of 1,958 | 0.48 | done |
+| E2 | Dataset (filtered upload) | 445b815e-51d4-4d70-a933-cc12335387de | emergency | full-1 (1,500 generated on E1) filtered: 1,466 kept of 1,555 (89 text answers dropped) | 8.38 | done |
 | K0 | Dataset (upload) | 681351b1-5f2e-4913-9bd9-4502ee84b363 | knowledge | 264 train / 192 test, 7 tools, v1 (on Wiktor's account; re-upload on the knowledge account) | 0 | done |
 
 ## Prices (dry runs, 28 Nov 13:35)
@@ -93,3 +95,10 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   (drops malformed rows, logs counts) and re-uploaded before training. Queued: controller smoke-2, router full-1
   (1,500), emergency full-1 (1,500); emergency's settings changed after its smoke, so its full run is
   sample-read before training (make-rows "when time runs short").
+- 2026-11-28 15:00: controller smoke-2 ($1.90): 0 text answers (was 45 of 175); 19 of 20 sampled rows right
+  (one "way to the Hörnli hut" as the Hörnli ridge route). Passed; controller full-1 (1,500, $22.21) queued.
+  Router full-1 ($0.48): 1,958 rows, nothing to filter -> R2. Emergency full-1 ($8.38): 89 of 1,555 rows still
+  text answers, dropped -> E2 (1,466 rows); sample read (settings changed after its smoke): lightning now
+  injury in 52 of 53 rows, 150 messages of 6 words or fewer, fields stated vs left out follow v2; a few debatable
+  rows (stove fumes without injury other, "barely answering" as conscious false). Trainings queued on
+  Qwen3.5-2B: router on R2, then emergency on E2 (`queue_train.sh`).

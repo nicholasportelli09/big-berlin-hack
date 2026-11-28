@@ -1,0 +1,100 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: Qwen3.5-2B
+  task: chat-completion
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  max_tool_calls_per_turn: 1
+  mutators:
+  - name: incident
+    target_distribution:
+    - 0.23076923076923078
+    - 0.15384615384615385
+    - 0.15384615384615385
+    - 0.15384615384615385
+    - 0.07692307692307693
+    - 0.07692307692307693
+    - 0.07692307692307693
+    - 0.07692307692307693
+    values:
+    - a panicked report of a fall or a slip, also into a crevasse
+    - a report of people caught or buried by an avalanche
+    - a report of someone hurt without a fall
+    - a report of a serious illness happening now (altitude sickness, chest pain,
+      choking, a seizure, a stroke, stove fumes)
+    - a group that is lost
+    - a group that is stuck and cannot move up or down
+    - a group trapped by a storm, whiteout or darkness
+    - an emergency that fits no other type
+  - name: details
+    target_distribution:
+    - 0.18181818181818182
+    - 0.09090909090909091
+    - 0.09090909090909091
+    - 0.09090909090909091
+    - 0.18181818181818182
+    - 0.18181818181818182
+    - 0.18181818181818182
+    values:
+    - the speaker says only what happened, no count or condition
+    - the speaker says how many people are in the group
+    - the speaker says whether the person is conscious, awake or talking
+    - the speaker says whether the person is breathing, possibly with difficulty
+    - the speaker names the injured body part or the condition
+    - the speaker mentions a companion (my wife, my friend, my partner) without saying
+      how many are in the group
+    - the speaker gives several details at once
+  - name: speech
+    target_distribution:
+    - 0.2222222222222222
+    - 0.2222222222222222
+    - 0.2222222222222222
+    - 0.2222222222222222
+    - 0.1111111111111111
+    values:
+    - a clean transcript
+    - a transcript with filler words (um, uh, like, okay so) and no punctuation
+    - a transcript with a misspelled or anglicised Swiss place name (hornli, zermat,
+      gornegrat, teodul)
+    - a short clipped command of one to four words, as said with gloves on in the
+      wind
+    - "a transcript where speech recognition garbled a Swiss place name (hunley heart\
+      \ for H\xF6rnli hut, bright or for Breithorn, horneux or orli for H\xF6rnli)"
+  - name: language
+    target_distribution:
+    - 0.5
+    - 0.2
+    - 0.2
+    - 0.1
+    values:
+    - a message spoken in English
+    - "a message spoken in German (place names as German speakers say them, such as\
+      \ H\xF6rnlih\xFCtte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du H\xF6rnli, Cervin,\
+      \ Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna H\xF6rnli, Cervino,\
+      \ Piccolo Cervino)"
+  train_generation_target: 1500
+  validation_instructions: 'Work out the correct create_emergency_report call for
+    the user''s message yourself from the task description and the tool schema, then
+    compare it with the assistant turn. Reject the example if: (1) incident_type differs
+    from yours; (2) casualties, group_size, injury, conscious or breathing is set
+    but the user did not state or clearly imply it, or the user stated it and it is
+    missing; (3) group_size was taken from the casualties or from a companion; (4)
+    breathing is false for someone breathing with difficulty; (5) injury is not the
+    canonical enum for the stated body part or condition; (6) a value is not the English
+    enum value; (7) there is not exactly one call, or there is text next to it or
+    instead of it (such as ''Emergency report created''); (8) the message is not an
+    emergency happening now; (9) a lightning strike that hurt someone is not incident_type
+    injury. Otherwise accept.'
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free
