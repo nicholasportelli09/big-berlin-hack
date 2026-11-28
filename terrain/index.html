@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Summit map</title>
+  </head>
+  <body>
+    <canvas id="map"></canvas>
+
+    <div id="loading"><div class="spinner"></div><span>Loading terrain…</span></div>
+
+    <div id="hud-top">
+      <button id="bulletin" class="card" aria-label="Avalanche bulletin">
+        <span class="lvl" id="b-lvl">–</span>
+        <span class="b-text">
+          <strong id="b-title">Avalanche bulletin</strong>
+          <small id="b-sub">loading…</small>
+        </span>
+      </button>
+    </div>
+
+    <div id="bulletin-detail" class="card hidden"></div>
+
+    <div id="toast" class="card hidden"></div>
+    <div id="busy" class="card hidden"></div>
+    <div id="route-card" class="card hidden"></div>
+
+    <div id="legend" class="card hidden">
+      <strong>Slope</strong>
+      <span><i style="background:#f5e400"></i>30–35°</span>
+      <span><i style="background:#ff9800"></i>35–40°</span>
+      <span><i style="background:#f02020"></i>40–45°</span>
+      <span><i style="background:#a020f0"></i>&gt;45°</span>
+    </div>
+
+    <div id="zoom">
+      <button id="zoom-in" aria-label="Zoom in">+</button>
+      <button id="zoom-out" aria-label="Zoom out">−</button>
+    </div>
+    <div id="chips"></div>
+    <div id="attrib">© swisstopo · SLF · aid only, not a replacement for training or the bulletin</div>
+
+    <div id="debug" class="hidden">
+      <div id="demo-buttons"></div>
+      <form id="cmd-form">
+        <input id="cmd" autocomplete="off" spellcheck="false" placeholder='{"name":"fly_to","arguments":{"place":"Hörnli hut"}}' />
+        <button>Run</button>
+      </form>
+      <pre id="log"></pre>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
