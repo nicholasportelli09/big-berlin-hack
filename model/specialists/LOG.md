@@ -366,3 +366,13 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   "shapes: none". Verdict: keep the 0.8B. Mac memory: 2B + projector + 5 adapters in one llama-server 2,752 MB; MLX
   2B 4-bit describer alone peak 2.97 GB; about 1 s per photo (0.8B 0.3-0.6 s). The describer request now sets
   every adapter's scale to 0 (llama-server reports --lora-init-without-apply adapters at scale 1).
+- 2026-11-28 22:50: OVERNIGHT MANDATE (Wiktor 22:30, via the coordinator): via/avoid controller retrain approved
+  (~$13, account 2 first, then account 1; ~$10 reserve). Job description v3 for the controller: trace_route via /
+  avoid from claude/project-thread-1ksvzn (one place each, same enum as to); TASK rule 4 extended with via / avoid
+  and the two collisions spelled out (steep slopes stay max_slope_deg, a hazard stays avoid_marked_hazards, the
+  Italian 'via' = way is not via; a Monte Rosa hut or Gornergrat-Riffelsee way that names a via/avoid place is
+  trace_route); validation rule (10); two FIRST values; TOPUP_VIA (make_topup.py, run names with "via"). New seed
+  group via_avoid: 26 train, 12 test (4 languages; 3 test rows where via / avoid must stay out). PASS RULE, fixed
+  before any result: it3 >= 79/82 on the old 82 rows AND >= 11/12 on via_avoid, on llama.cpp Q4_K_M; otherwise
+  it2 stays shipped. C4s (seeds, v3, 155 train / 94 test) on account 2: 2f3829da-14e7-4470-bcc2-5060930d3301.
+  Teacher jd-v3 run-1 + run-2 queued ($2.28 each, dry run).

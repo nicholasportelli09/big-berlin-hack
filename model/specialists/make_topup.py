@@ -53,10 +53,22 @@ TOPUP_2 = {
 }
 
 
+TOPUP_VIA = {   # trace_route via / avoid (job description v3), with the cases the new fields must not steal
+    "controller": [
+        "a spoken request for a walking route to a place that goes through, via, over or past another named place, in any of the four languages, that calls trace_route with via",
+        "a spoken request for a walking route to a place that must keep away from or not go through another named place, in any of the four languages, that calls trace_route with avoid",
+        "a spoken request for a walking route with both a place to go through and a place to keep away from, or with via or avoid together with from, max_slope_deg or avoid_marked_hazards",
+        "a spoken request for a walking route that avoids steep slopes or a hazard the user saw but names no place to go through or avoid, so trace_route has max_slope_deg or avoid_marked_hazards and no via or avoid (also German 'nicht über steile Hänge', Italian 'evitando i pendii ripidi', French 'en évitant les pentes raides')",
+        "a spoken request in Italian that uses 'via' to mean way or road ('la via per', 'qual è la via'), so trace_route has no via",
+        "a request for a path to the Monte Rosa hut or between Gornergrat and Riffelsee that names a place to go through or keep away from, which is trace_route, not show_route",
+    ],
+}
+
+
 def main() -> int:
     name, run = sys.argv[1], sys.argv[2]
     mname, values, weights = build.FIRST[name]
-    new = (TOPUP_2 if "topup-2" in run else TOPUP)[name]
+    new = (TOPUP_VIA if "via" in run else TOPUP_2 if "topup-2" in run else TOPUP)[name]
     # about 70% of the weight on the new values, the rest on the usual mix
     build.FIRST[name] = (mname, new + values, [14] * len(new) + [max(1, w) for w in weights])
     d = HERE / name / "synthetic-data-generation-train" / run / "input"

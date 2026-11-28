@@ -26,10 +26,10 @@ SEED = ROOT / "model" / "seed"
 HERE = ROOT / "model" / "specialists"
 TOOLS = {t["function"]["name"]: t for t in json.loads((ROOT / "shared" / "tools.json").read_text())}
 NO_TOOL_REPLY = "I can help with the map, the avalanche bulletin, terrain and emergencies."
-GROUPS = ("team", "lookup", "two_calls", "info", "lang", "route", "recorded")
+GROUPS = ("team", "lookup", "two_calls", "info", "lang", "route", "recorded", "via_avoid")
 SEED_FILE = {"team": "{s}.jsonl", "lookup": "lookup_{s}.jsonl", "two_calls": "multi_{s}.jsonl",
              "info": "info_{s}.jsonl", "lang": "lang_{s}.jsonl", "route": "route_{s}.jsonl",
-             "recorded": "recorded_{s}.jsonl"}
+             "recorded": "recorded_{s}.jsonl", "via_avoid": "via_avoid_{s}.jsonl"}
 
 OWNER = {
     "fly_to": "controller", "set_layer": "controller", "set_view": "controller", "show_route": "controller",
@@ -102,12 +102,18 @@ TASK = {
         "(4) Moving the map camera to a place ('fly to', 'take me to', 'go to', 'show me' a place) is fly_to. "
         "show_route shows one of the four known routes, also when the user asks about it: Hörnli ridge, "
         "Breithorn normal route, Monte Rosa hut trail, Gornergrat to Riffelsee. Asking for a way, path or "
-        "walking route to any other place, or for any route that goes around a hazard or avoids steep slopes, "
-        "is trace_route: avoid_marked_hazards true when the user asks to go around a hazard or the danger they "
-        "saw; max_slope_deg 30 when they ask to avoid steep slopes, or the angle they name (25 or 35); leave "
-        "from out when the route starts where the user is. A way or path to the Monte Rosa hut, or between "
-        "Gornergrat and Riffelsee, is the known route (show_route) unless the user asks to avoid a hazard or "
-        "steep slopes. "
+        "walking route to any other place, or for any route that goes around a hazard, avoids steep slopes or "
+        "goes through or keeps away from a named place, is trace_route: avoid_marked_hazards true when the user "
+        "asks to go around a hazard or the danger they saw; max_slope_deg 30 when they ask to avoid steep "
+        "slopes, or the angle they name (25 or 35); via is a named place the route must go through ('through', "
+        "'via', 'over', 'passing', 'über', 'par', 'en passant par', 'passando per'); avoid is a named place the "
+        "route must keep away from ('not through', 'avoid', 'keep away from', 'nicht über', 'sans passer par', "
+        "'evitando'). via and avoid only ever take a place from the enum: avoiding steep slopes is still "
+        "max_slope_deg, avoiding a hazard or the danger is still avoid_marked_hazards, and the Italian 'via' "
+        "meaning way ('la via per') is not via; leave via and avoid out when the user names no such place. "
+        "Leave from out when the route starts where the user is. A way or path to the Monte Rosa hut, or "
+        "between Gornergrat and Riffelsee, is the known route (show_route) unless the user asks to avoid a "
+        "hazard or steep slopes, or names a place to go through or keep away from. "
         "(5) Make only the calls the user asked for: going back to a place is fly_to alone; 'around here' does "
         "not add a fly_to; 'how steep is' a place is a question for another assistant, not the slope layer. Two "
         "map actions joined by 'and' or 'then' are always two calls, even when the second is a single word "
@@ -206,8 +212,10 @@ FIRST = {
          "a spoken request to go around a hazard the user saw, that calls trace_route with avoid_marked_hazards true",
          "one spoken sentence that asks for two separate map actions, so the assistant makes two calls in the order they were said",
          "one spoken sentence with a map action and a question, so the assistant makes only the map call",
-         "a spoken message with no map action, answered with the fixed sentence"],
-        [3, 3, 2, 2, 2, 1, 1, 2, 1, 1],
+         "a spoken message with no map action, answered with the fixed sentence",
+         "a spoken request for a walking route to a place through or via another named place, that calls trace_route with via",
+         "a spoken request for a walking route to a place that keeps away from or does not go through another named place, that calls trace_route with avoid"],
+        [3, 3, 2, 2, 2, 1, 1, 2, 1, 1, 1, 1],
     ),
     "emergency": (
         "incident",
@@ -280,7 +288,10 @@ VALIDATE = {
         "request; (6) a question or emergency in the message got a call or an answer instead of being left out; "
         "(7) a message with no map action got a call or anything but the exact fixed sentence; (8) there is any "
         "text next to the tool calls; (9) the assistant answers with text instead of tool calls (such as 'Flying "
-        "you to ...' or 'I've drawn a route ...'): a map action is always the tool calls only. Otherwise accept."
+        "you to ...' or 'I've drawn a route ...'): a map action is always the tool calls only; (10) trace_route "
+        "has via or avoid the user did not ask for, misses a place the user named to go through or keep away "
+        "from, swaps the two, or puts steep slopes or a hazard in avoid instead of max_slope_deg or "
+        "avoid_marked_hazards. Otherwise accept."
     ),
     "emergency": (
         "Work out the correct create_emergency_report call for the user's message yourself from the task "

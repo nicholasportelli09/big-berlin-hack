@@ -1,0 +1,12 @@
+{"utterance": "find a walking route to the gandegg hut through the theodul pass", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut", "via": "Theodul pass"}}}
+{"utterance": "path down to furi via schwarzsee please", "call": {"name": "trace_route", "arguments": {"to": "Furi", "via": "Schwarzsee"}}}
+{"utterance": "route to the breithorn that avoids the kleiner pollux", "call": {"name": "trace_route", "arguments": {"to": "Breithorn", "avoid": "Kleiner Pollux"}}}
+{"utterance": "draw me a way to rotenboden but keep away from riffelberg", "call": {"name": "trace_route", "arguments": {"to": "Rotenboden", "avoid": "Riffelberg"}}}
+{"utterance": "weg zum schwarzsee über furi", "call": {"name": "trace_route", "arguments": {"to": "Schwarzsee", "via": "Furi"}}}
+{"utterance": "route zur gandegghütte aber nicht über den theodulpass", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut", "avoid": "Theodul pass"}}}
+{"utterance": "itinéraire jusqu'au gornergrat en passant par riffelberg", "call": {"name": "trace_route", "arguments": {"to": "Gornergrat", "via": "Riffelberg"}}}
+{"utterance": "un sentiero per trockener steg che eviti schwarzsee", "call": {"name": "trace_route", "arguments": {"to": "Trockener Steg", "avoid": "Schwarzsee"}}}
+{"utterance": "walking route to the hörnli hut via schwarzsee but not through the furggsattel", "call": {"name": "trace_route", "arguments": {"to": "Hörnli hut", "via": "Schwarzsee", "avoid": "Furggsattel"}}}
+{"utterance": "route to the gandegg hut avoiding the steep parts", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut", "max_slope_deg": 30}}}
+{"utterance": "qual è la via per arrivare a riffelberg", "call": {"name": "trace_route", "arguments": {"to": "Riffelberg"}}}
+{"utterance": "route nach furi, aber nicht über steile hänge", "call": {"name": "trace_route", "arguments": {"to": "Furi", "max_slope_deg": 30}}}

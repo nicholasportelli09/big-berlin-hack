@@ -1,0 +1,26 @@
+{"utterance": "find a route to the hörnli hut through schwarzsee", "call": {"name": "trace_route", "arguments": {"to": "Hörnli hut", "via": "Schwarzsee"}}}
+{"utterance": "walking route to riffelsee via rotenboden", "call": {"name": "trace_route", "arguments": {"to": "Riffelsee", "via": "Rotenboden"}}}
+{"utterance": "i want to walk to the gandegg hut over trockener steg", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut", "via": "Trockener Steg"}}}
+{"utterance": "path to the theodul pass passing the gandegg hut", "call": {"name": "trace_route", "arguments": {"to": "Theodul pass", "via": "Gandegg hut"}}}
+{"utterance": "route down to zermatt through furi", "call": {"name": "trace_route", "arguments": {"to": "Zermatt", "via": "Furi"}}}
+{"utterance": "route to the theodul pass but avoid trockener steg", "call": {"name": "trace_route", "arguments": {"to": "Theodul pass", "avoid": "Trockener Steg"}}}
+{"utterance": "a way to schwarzsee that keeps away from furi", "call": {"name": "trace_route", "arguments": {"to": "Schwarzsee", "avoid": "Furi"}}}
+{"utterance": "walk to gornergrat, not through riffelberg", "call": {"name": "trace_route", "arguments": {"to": "Gornergrat", "avoid": "Riffelberg"}}}
+{"utterance": "new route to the monte rosa hut via rotenboden", "call": {"name": "trace_route", "arguments": {"to": "Monte Rosa hut", "via": "Rotenboden"}}}
+{"utterance": "show me a path from gornergrat to riffelsee that avoids rotenboden", "call": {"name": "trace_route", "arguments": {"to": "Riffelsee", "from": "Gornergrat", "avoid": "Rotenboden"}}}
+{"utterance": "route from furi to the hörnli hut via schwarzsee", "call": {"name": "trace_route", "arguments": {"to": "Hörnli hut", "from": "Furi", "via": "Schwarzsee"}}}
+{"utterance": "route to the hörnli hut through schwarzsee, nothing steeper than 25 degrees", "call": {"name": "trace_route", "arguments": {"to": "Hörnli hut", "via": "Schwarzsee", "max_slope_deg": 25}}}
+{"utterance": "route to the theodul pass via the gandegg hut, around the danger we saw", "call": {"name": "trace_route", "arguments": {"to": "Theodul pass", "via": "Gandegg hut", "avoid_marked_hazards": true}}}
+{"utterance": "route to riffelberg avoiding steep ground", "call": {"name": "trace_route", "arguments": {"to": "Riffelberg", "max_slope_deg": 30}}}
+{"utterance": "draw a way to furi avoiding the hazard we just passed", "call": {"name": "trace_route", "arguments": {"to": "Furi", "avoid_marked_hazards": true}}}
+{"utterance": "zeig mir einen weg zur hörnlihütte über den schwarzsee", "call": {"name": "trace_route", "arguments": {"to": "Hörnli hut", "via": "Schwarzsee"}}}
+{"utterance": "route zum theodulpass aber nicht über trockener steg", "call": {"name": "trace_route", "arguments": {"to": "Theodul pass", "avoid": "Trockener Steg"}}}
+{"utterance": "weg nach zermatt aber bitte nicht über steile hänge", "call": {"name": "trace_route", "arguments": {"to": "Zermatt", "max_slope_deg": 30}}}
+{"utterance": "un chemin jusqu'à riffelsee en passant par rotenboden", "call": {"name": "trace_route", "arguments": {"to": "Riffelsee", "via": "Rotenboden"}}}
+{"utterance": "itinéraire vers zermatt sans passer par furi", "call": {"name": "trace_route", "arguments": {"to": "Zermatt", "avoid": "Furi"}}}
+{"utterance": "un percorso per il rifugio monte rosa passando per rotenboden", "call": {"name": "trace_route", "arguments": {"to": "Monte Rosa hut", "via": "Rotenboden"}}}
+{"utterance": "sentiero fino a schwarzsee evitando furi", "call": {"name": "trace_route", "arguments": {"to": "Schwarzsee", "avoid": "Furi"}}}
+{"utterance": "mostrami la via più facile per la capanna gandegg", "call": {"name": "trace_route", "arguments": {"to": "Gandegg hut"}}}
+{"utterance": "percorso per riffelberg evitando i pendii ripidi", "call": {"name": "trace_route", "arguments": {"to": "Riffelberg", "max_slope_deg": 30}}}
+{"utterance": "fly to gornergrat and then draw a route to riffelsee through rotenboden", "calls": [{"name": "fly_to", "arguments": {"place": "Gornergrat"}}, {"name": "trace_route", "arguments": {"to": "Riffelsee", "via": "Rotenboden"}}]}
+{"utterance": "path to klein matterhorn over trockener steg, keep away from the theodul pass", "call": {"name": "trace_route", "arguments": {"to": "Klein Matterhorn", "via": "Trockener Steg", "avoid": "Theodul pass"}}}
