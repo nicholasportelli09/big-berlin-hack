@@ -1,0 +1,201 @@
+diff --git a/ios/SummitCore/Config/summit-models.json b/ios/SummitCore/Config/summit-models.json
+index 971f0e1..ccaefca 100644
+--- a/ios/SummitCore/Config/summit-models.json
++++ b/ios/SummitCore/Config/summit-models.json
+@@ -213,61 +213,186 @@
+    "engine": "llama.cpp",
+    "kind": "adapter",
+    "path": "gguf/adapters/router.gguf",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "gguf/router.gguf",
++      "size": 87307264,
++      "sha256": "6c5b614fc1fc142f137c2d40b8deedc9b3cedae432053f8984a5b69999922e4f"
++     }
++    ]
++   }
+   },
+   "router-adapter-mlx": {
+    "engine": "mlx",
+    "kind": "adapter",
+    "path": "mlx/adapters/router",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "mlx/router/adapter_config.json",
++      "size": 1227,
++      "sha256": "f277b5230b1344f5b2672e04ea9ff95286b3a842a25db9fa70c08639c15f9812"
++     },
++     {
++      "path": "mlx/router/adapter_model.safetensors",
++      "size": 174616272,
++      "sha256": "1cd44ebaad90c12f353792eb643acb347d40fd368bc9475ddf11eed357c49042"
++     }
++    ]
++   }
+   },
+   "controller-adapter-gguf": {
+    "engine": "llama.cpp",
+    "kind": "adapter",
+    "path": "gguf/adapters/controller.gguf",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "gguf/controller.gguf",
++      "size": 87307264,
++      "sha256": "ecb109624db4a5ed69fa450ff19afe3d58bebe160678c2a17ac8446b3f02ed28"
++     }
++    ]
++   }
+   },
+   "controller-adapter-mlx": {
+    "engine": "mlx",
+    "kind": "adapter",
+    "path": "mlx/adapters/controller",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "mlx/controller/adapter_config.json",
++      "size": 1227,
++      "sha256": "26b49cedd23b27ceca18a1ae21679dd1160a31e3f4f73065bb03ccc633993b6c"
++     },
++     {
++      "path": "mlx/controller/adapter_model.safetensors",
++      "size": 174616272,
++      "sha256": "f1071ffd30259da01bd382c55adfb98f8982b7f0b9413d3ea05852fc3577265d"
++     }
++    ]
++   }
+   },
+   "emergency-adapter-gguf": {
+    "engine": "llama.cpp",
+    "kind": "adapter",
+    "path": "gguf/adapters/emergency.gguf",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "gguf/emergency.gguf",
++      "size": 87307264,
++      "sha256": "e70b229a03900faab25ffbcaa04ee20b52945bbb56e2d6fac07b8309bc866414"
++     }
++    ]
++   }
+   },
+   "emergency-adapter-mlx": {
+    "engine": "mlx",
+    "kind": "adapter",
+    "path": "mlx/adapters/emergency",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "mlx/emergency/adapter_config.json",
++      "size": 1227,
++      "sha256": "499cc049d520aa5419644b747cae3690634a18278f5a52dcec273cbd2bdc47e3"
++     },
++     {
++      "path": "mlx/emergency/adapter_model.safetensors",
++      "size": 174616272,
++      "sha256": "cd50d464112d630061d7abcbcf486ef8e18dd3a2fae4a97f4be2714e7c2f2b04"
++     }
++    ]
++   }
+   },
+   "knowledge-adapter-gguf": {
+    "engine": "llama.cpp",
+    "kind": "adapter",
+    "path": "gguf/adapters/knowledge.gguf",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "gguf/knowledge.gguf",
++      "size": 87307264,
++      "sha256": "81ed365c3b3528be3d30e48fb85620ae0e1c69de7c7cdb6c54e830746016406c"
++     }
++    ]
++   }
+   },
+   "knowledge-adapter-mlx": {
+    "engine": "mlx",
+    "kind": "adapter",
+    "path": "mlx/adapters/knowledge",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "mlx/knowledge/adapter_config.json",
++      "size": 1227,
++      "sha256": "6687f6149d42fc185a2fdab2cc8c0abb7261af3f2aeeb42a56dbaba01b774e6c"
++     },
++     {
++      "path": "mlx/knowledge/adapter_model.safetensors",
++      "size": 174616272,
++      "sha256": "df2b4398bf67e6149482451203635bf3f66457b8c17b429cf037b2277ef92e80"
++     }
++    ]
++   }
+   },
+   "vision-adapter-gguf": {
+    "engine": "llama.cpp",
+    "kind": "adapter",
+    "path": "gguf/adapters/vision.gguf",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "gguf/vision.gguf",
++      "size": 87307264,
++      "sha256": "4dd14fc6296a33e5ddbbcb9144a121028748df0e67e55901ae9191f741e30748"
++     }
++    ]
++   }
+   },
+   "vision-adapter-mlx": {
+    "engine": "mlx",
+    "kind": "adapter",
+    "path": "mlx/adapters/vision",
+-   "source": null
++   "source": {
++    "repo": "riripatate/summit-adapters",
++    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
++    "files": [
++     {
++      "path": "mlx/vision/adapter_config.json",
++      "size": 1227,
++      "sha256": "63c3780b041044ccc49fd43349d0dba443d5ae1f7e947d3edad56f835f2af1ef"
++     },
++     {
++      "path": "mlx/vision/adapter_model.safetensors",
++      "size": 174616272,
++      "sha256": "2bdb1a40bd1b3418bd6ddfdf9e2845cb1cfc23c957effc2f8a18bc96660749e1"
++     }
++    ]
++   }
+   },
+   "whisper-base-coreml": {
+    "kind": "speech_to_text",

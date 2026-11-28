@@ -351,3 +351,6 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   0.859, vision 0.880, end to end 0.870 (untrained 0.264): same as plain 4-bit, so no hedge value. Recommendation:
   text-only 6-bit (0.911), then full 6-bit with the describer swap, then 4-bit text-only + schema guard. A first
   vision run hit a Metal out-of-memory while Blender rendered; retried.
+- 2026-11-28 19:55: PAUSED by Wiktor. Hugging Face publish finished: private repo riripatate/summit-adapters, revision
+  cd0ae98bb796e72f4ad3642b226eab57dfa02590. Config change kept as model/specialists/hf-config.patch (not pushed, per the
+  pause). No process left running. Handoff: context/handoffs/2026-11-28-1955-model.md.
