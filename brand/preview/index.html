@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Summit brand kit</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  /* fonts resolve relative to tokens.css */
+  @font-face { font-family: "Geist"; font-weight: 200; src: url("../fonts/web/Geist-ExtraLight.woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 300; src: url("../fonts/web/Geist-Light.woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 400; src: url("../fonts/web/Geist-Regular.woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 500; src: url("../fonts/web/Geist-Medium.woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 600; src: url("../fonts/web/Geist-SemiBold.woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 400; src: url("../fonts/web/GeistMono-Regular.woff2"); }
+  @font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../fonts/web/GeistMono-Medium.woff2"); }
+
+  * { box-sizing: border-box; }
+  button { padding: 0; margin: 0; font: inherit; }
+  body { margin: 0; width: 1600px; background: #eef1f4; color: var(--ink); font: 400 15px/1.4 var(--sans); }
+  .page { padding: 56px 64px 64px; display: grid; grid-template-columns: 1fr 820px; gap: 56px; }
+  h1 { font: 200 64px/1 var(--sans); letter-spacing: -0.02em; margin: 0; }
+  h1 span { color: var(--orange); }
+  .sub { font: 400 15px/1.5 var(--sans); color: var(--ink-2); margin: 12px 0 40px; max-width: 560px; }
+  h2 { font: 500 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 16px; display: flex; gap: 10px; align-items: center; }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+  section { margin-bottom: 40px; }
+
+  /* palette */
+  .sw-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .sw { border-radius: var(--r-m); overflow: hidden; border: 1px solid var(--hairline); background: #fff; }
+  .sw .chip { height: 116px; position: relative; display: flex; align-items: flex-end; padding: 12px; }
+  .sw .meta { padding: 12px 14px 14px; }
+  .sw .meta b { font: 500 15px/1.2 var(--sans); display: block; }
+  .sw .meta span { font: 400 12px/1.5 var(--mono); color: var(--ink-2); display: block; }
+  .sw .rank { font: 500 10px/1 var(--sans); letter-spacing: 0.14em; color: var(--ink-3); }
+  .glass-demo { background: url(map.jpg) center 70% / 300% no-repeat; }
+  .glass-demo i { position: absolute; inset: 18px; border-radius: 16px; background: rgba(255,255,255,.58); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shine); }
+  .glass-demo i + i { inset: 34px 56px 34px 56px; background: rgba(255,255,255,.24); backdrop-filter: blur(22px) saturate(180%); border-radius: 999px; }
+  .small-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .mini { display: flex; align-items: center; gap: 8px; font: 400 12px/1 var(--mono); color: var(--ink-2); padding: 6px 10px 6px 6px; border-radius: var(--r-s); background: #fff; border: 1px solid var(--hairline); }
+  .mini i { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 600 12px/1 var(--sans); font-style: normal; color: #0a0a0b; }
+  .note { font-size: 12.5px; color: var(--ink-2); margin-top: 10px; }
+
+  /* type */
+  .type { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-m); padding: 24px 28px; }
+  .type .big { font: 200 56px/1 var(--sans); letter-spacing: -0.02em; }
+  .type .row { display: grid; grid-template-columns: 120px 1fr; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--hairline); }
+  .type .row:first-of-type { border-top: 0; }
+  .type .lab { font: 400 11px/1.3 var(--mono); color: var(--ink-3); }
+  .weights { display: flex; gap: 18px; font-size: 22px; margin: 14px 0 10px; }
+  .num { font-family: var(--mono); }
+
+  /* spec grid */
+  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .spec .box { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-m); padding: 18px 20px; font-size: 13px; color: var(--ink-2); }
+  .spec .box b { color: var(--ink); font-weight: 500; }
+  .spec .box .num { font-size: 12px; color: var(--ink); }
+  .radii { display: flex; gap: 12px; align-items: flex-end; margin-top: 10px; }
+  .radii div { width: 44px; height: 44px; border: 1.5px solid var(--ink); border-radius: 8px; }
+  .radii small { display: block; font: 400 10px/1 var(--mono); color: var(--ink-3); margin-top: 6px; text-align: center; }
+  .space { display: flex; gap: 10px; align-items: flex-end; margin-top: 10px; }
+  .space div { background: var(--orange-soft); border: 1px solid var(--orange); border-radius: 2px; }
+
+  /* phones */
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .cap2 { font: 500 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px; }
+  .cap2 b { color: var(--orange-ink); }
+  .phone { width: 393px; height: 852px; border-radius: 52px; overflow: hidden; position: relative; border: 9px solid #0a0a0b; box-shadow: 0 30px 60px rgba(10,10,11,.25); }
+  .phone.before { background: url(before.jpg) 0 0 / 100% 100%; filter: saturate(.95); }
+  .phone.after { background: url(map.jpg) center / cover; }
+  .phone .island { position: absolute; top: 11px; left: 50%; width: 120px; height: 34px; margin-left: -60px; background: #000; border-radius: 20px; z-index: 5; }
+  .phone.before .island { display: none; }
+
+  .top { position: absolute; top: 56px; left: 14px; right: 14px; display: flex; gap: 8px; }
+  .avy { flex: 1; height: 56px; border-radius: var(--r-m); display: flex; align-items: center; gap: 10px; padding: 0 12px 0 6px; }
+  .avy .lvl { width: 44px; height: 44px; border-radius: 12px; background: var(--d3); display: grid; place-items: center; font: 500 24px/1 var(--sans); color: #0a0a0b; }
+  .avy strong { font: 500 15px/1.2 var(--sans); display: block; }
+  .avy span { font: 400 11px/1.3 var(--mono); color: var(--ink-2); }
+  .sos { width: 56px; height: 56px; border-radius: var(--r-m); background: var(--sos); color: #fff; display: grid; place-items: center; font: 600 14px/1 var(--sans); letter-spacing: .1em; box-shadow: 0 6px 18px rgba(226,35,26,.35); }
+  .compass { position: absolute; top: 124px; right: 14px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font: 400 11px/1 var(--mono); }
+  .compass::before { content: ""; position: absolute; top: 4px; left: 50%; margin-left: -4px; border: 4px solid transparent; border-bottom: 7px solid var(--orange); border-top: 0; }
+  .rail { position: absolute; right: 14px; bottom: 318px; display: flex; flex-direction: column; gap: 10px; }
+  .rail .zoom { border-radius: 28px; display: flex; flex-direction: column; }
+  .rail .zoom .fab { border: 0; box-shadow: none; background: none; backdrop-filter: none; }
+  .rail .zoom .fab + .fab { border-top: 1px solid rgba(10,10,11,.12); border-radius: 0; }
+  .reticle { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); text-align: center; color: #fff; }
+  .reticle svg { width: 40px; height: 40px; margin: 0 auto; display: block; }
+  .reticle .r { font: 400 12.5px/1.4 var(--mono); text-shadow: var(--map-label-halo); margin-top: 4px; white-space: nowrap; }
+  .reticle .r small { display: block; font-size: 10.5px; opacity: .9; }
+  .peek { position: absolute; left: 12px; right: 12px; bottom: 132px; border-radius: 28px; padding: 10px 18px 16px; }
+  .peek .grab { width: 36px; height: 4px; border-radius: 2px; background: rgba(10,10,11,.22); margin: 0 auto 10px; }
+  .peek .said { font: 400 11px/1.3 var(--mono); color: var(--ink-3); margin-bottom: 4px; }
+  .peek .ans { font: 400 17px/1.3 var(--sans); }
+  .peek .call { font: 400 11px/1.3 var(--mono); color: var(--ink-2); margin-top: 8px; }
+  .peek .call::before { content: "› "; color: var(--orange); }
+  .dock { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: space-between; align-items: center; padding: 0 40px; }
+  .talk { box-shadow: 0 0 0 6px rgba(255,90,31,.10), var(--glass-shine), var(--glass-shadow); }
+  .home { position: absolute; bottom: 8px; left: 50%; width: 134px; margin-left: -67px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.9); }
+  .arrow { position: absolute; font: 400 12px/1.35 var(--sans); color: var(--orange-ink); }
+
+  /* button states strip */
+  .states { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 28px; }
+  .stage { border-radius: var(--r-m); height: 150px; display: flex; align-items: center; justify-content: space-around; position: relative; overflow: hidden; }
+  .stage.light { background: url(map.jpg) center 82% / 240%; }
+  .stage.dark { background: url(map.jpg) 30% 92% / 420%; }
+  .stage .lab { position: absolute; left: 12px; top: 10px; font: 500 10px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: var(--map-label-halo); }
+  .stage .t { display: grid; justify-items: center; gap: 8px; }
+  .stage .t small { font: 400 10px/1 var(--mono); color: #fff; text-shadow: var(--map-label-halo); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div>
+    <h1>Summit<span>.</span></h1>
+    <p class="sub">Brand kit for the iPhone app. Liquid glass and white carry the interface, orange marks the one thing you can act on, black carries the type. Danger and emergency colours stay outside the brand.</p>
+
+    <section>
+      <h2>Brand palette</h2>
+      <div class="sw-row">
+        <div class="sw"><div class="chip glass-demo"><i></i><i></i></div>
+          <div class="meta"><span class="rank">1 · MAIN</span><b>Liquid glass / white</b><span>#FFFFFF · glass 24% / 58% / 82%</span><span>blur 22 / 30 px · saturate 180%</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--orange)"></div>
+          <div class="meta"><span class="rank">2 · SECONDARY</span><b>Summit orange</b><span>#FF5A1F · text #C2410C</span><span>one accent per screen</span></div></div>
+        <div class="sw"><div class="chip" style="background:var(--black)"></div>
+          <div class="meta"><span class="rank">3 · THIRD</span><b>Black</b><span>#0A0A0B · 64% · 46% · 10%</span><span>type, icons, dark glass 55%</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Kept apart from the brand</h2>
+      <div class="small-row">
+        <span class="mini"><i style="background:var(--d1)">1</i>#CCFF66</span>
+        <span class="mini"><i style="background:var(--d2)">2</i>#FFFF00</span>
+        <span class="mini"><i style="background:var(--d3)">3</i>#FF9900</span>
+        <span class="mini"><i style="background:var(--d4)">4</i>#FF0000</span>
+        <span class="mini"><i style="background:var(--d5);color:#fff">5</i>#A00000</span>
+        <span class="mini"><i style="background:var(--warn)">!</i>warn #FFB020</span>
+        <span class="mini"><i style="background:var(--sos);color:#fff;font-size:8px">SOS</i>#E2231A · bg #140504</span>
+      </div>
+      <div class="small-row">
+        <span class="mini"><i style="background:#fff;box-shadow:inset 0 0 0 2px #0a0a0b"></i>route 1 white + black casing</span>
+        <span class="mini"><i style="background:var(--route-2)"></i>route 2 #4CC9FF</span>
+        <span class="mini"><i style="background:var(--route-3)"></i>route 3 #C86BFF</span>
+      </div>
+      <p class="note">EAWS danger colours appear only inside the danger square, always with the number and word. Summit orange is never used as a filled area larger than the talk button, so it can't be read as level 3. Red means SOS only.</p>
+    </section>
+
+    <section>
+      <h2>Type · Geist + Geist Mono · SIL OFL 1.1</h2>
+      <div class="type">
+        <div class="big">Avalanche danger 3</div>
+        <div class="weights"><span style="font-weight:200">ExtraLight</span><span style="font-weight:300">Light</span><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:600">SemiBold</span></div>
+        <div class="row"><span class="lab">display 34/200</span><span style="font:200 34px/1.1 var(--sans)">Is it safe to cross?</span></div>
+        <div class="row"><span class="lab">title 24/300</span><span style="font:300 24px/1.2 var(--sans)">Routes to Hörnli hut</span></div>
+        <div class="row"><span class="lab">lead 19/400</span><span style="font:400 19px/1.3 var(--sans)">Considerable on north slopes above 2 600 m.</span></div>
+        <div class="row"><span class="lab">body 15/400</span><span>Check the slope yourself before you commit.</span></div>
+        <div class="row"><span class="lab">micro 11/500</span><span class="cap">Layers · Bulletin · Routes</span></div>
+        <div class="row"><span class="lab">mono 13/400</span><span class="num" style="font-size:15px">2 941 m · 34° · NW · 2 619 010 / 1 092 611</span></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div>
+    <h2>Floating buttons · no black plate</h2>
+    <div class="phones">
+      <div>
+        <div class="cap2">Before</div>
+        <div class="phone before"></div>
+      </div>
+      <div>
+        <div class="cap2"><b>After</b> · glass, thin outline</div>
+        <div class="phone after">
+          <div class="island"></div>
+          <div class="top">
+            <div class="avy glass-panel"><div class="lvl">3</div><div><strong>Considerable · level 3</strong><span>SLF · issued Fri 27 Nov 17:00</span></div></div>
+            <div class="sos">SOS</div>
+          </div>
+          <div class="compass glass">252°</div>
+          <div class="reticle">
+            <svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" style="filter:drop-shadow(0 0 2px rgba(0,0,0,.8))"><path d="M20 4v10M20 26v10M4 20h10M26 20h10"/><circle cx="20" cy="20" r="1.2" fill="#fff"/></svg>
+            <div class="r">2 941 m · 12° · NW<small>2 619 010 / 1 092 611</small></div>
+          </div>
+          <div class="rail">
+            <button class="fab glass"><svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+            <div class="zoom glass">
+              <button class="fab glass"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></button>
+              <button class="fab glass"><svg viewBox="0 0 24 24" stroke-linecap="round"><path d="M6 12h12"/></svg></button>
+            </div>
+          </div>
+          <div class="peek glass-panel">
+            <div class="grab"></div>
+            <div class="said">“What is the avalanche danger here?”</div>
+            <div class="ans">Level 3, considerable, on north slopes above 2 600 m. Check the slope yourself.</div>
+            <div class="call">get_bulletin(region: "Zermatt")</div>
+          </div>
+          <div class="dock">
+            <button class="fab glass" aria-label="Layers"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 16.5 9.5 5 9.5-5" opacity=".0"/></svg></button>
+            <button class="talk glass" aria-label="Talk"><svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+            <button class="fab glass" aria-label="Camera"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3L9 5h6l1.5 2h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
+          </div>
+          <div class="home"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="states">
+      <div class="stage light"><span class="lab">On snow</span>
+        <div class="t"><button class="fab glass"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.5 9.5 5 9.5-5"/></svg></button><small>idle</small></div>
+        <div class="t"><button class="fab glass" aria-pressed="true"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.5 9.5 5 9.5-5"/></svg></button><small>on</small></div>
+        <div class="t"><button class="talk glass"><svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><small>talk</small></div>
+        <div class="t"><button class="talk glass listening"><svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><small>listening</small></div>
+      </div>
+      <div class="stage dark"><span class="lab">On rock and shade</span>
+        <div class="t"><button class="fab glass"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3L9 5h6l1.5 2h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button><small>idle</small></div>
+        <div class="t"><button class="fab glass" aria-pressed="true"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3L9 5h6l1.5 2h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button><small>on</small></div>
+        <div class="t"><button class="talk glass"><svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><small>talk</small></div>
+        <div class="t"><button class="talk glass listening"><svg viewBox="0 0 24 24" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><small>listening</small></div>
+      </div>
+    </div>
+
+    <section style="margin-top:40px">
+      <h2>Shape · space · icons</h2>
+      <div class="spec">
+        <div class="box"><b>Radii</b> (continuous corners)
+          <div class="radii"><span><div style="border-radius:8px;width:28px;height:28px"></div><small>8</small></span><span><div style="border-radius:12px"></div><small>12</small></span><span><div style="border-radius:20px;width:56px;height:56px"></div><small>20</small></span><span><div style="border-radius:32px 32px 0 0;width:80px;height:56px;border-bottom:0"></div><small>32 sheet</small></span><span><div style="border-radius:50%;width:56px;height:56px"></div><small>full</small></span></div></div>
+        <div class="box"><b>Space</b> on a 4 pt grid, screen margin 16
+          <div class="space"><div style="width:4px;height:4px"></div><div style="width:8px;height:8px"></div><div style="width:12px;height:12px"></div><div style="width:16px;height:16px"></div><div style="width:24px;height:24px"></div><div style="width:32px;height:32px"></div><span class="num">4 8 12 16 24 32</span></div></div>
+        <div class="box"><b>Icons</b>: outline only, 24 pt, 1.5 stroke, round caps. SF Symbols weight Light in Swift. Black on glass, orange when on. No filled icon plates.</div>
+        <div class="box"><b>Controls</b>: tap target <span class="num">56</span> (gloves), talk <span class="num">84</span>, hairline <span class="num">1</span>. Glass shadow <span class="num">0 6 24 / 16%</span>, white rim <span class="num">62%</span>.</div>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

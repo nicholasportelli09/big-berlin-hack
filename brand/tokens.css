@@ -1,0 +1,136 @@
+/* Summit brand tokens (brand/README.md explains each one).
+   Main: liquid glass / white. Secondary: orange. Third: black.
+   Danger (EAWS) and emergency red are NOT brand colours: they live in their own groups below. */
+
+@font-face { font-family: "Geist"; font-weight: 200; font-display: block; src: url("fonts/web/Geist-ExtraLight.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 300; font-display: block; src: url("fonts/web/Geist-Light.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 400; font-display: block; src: url("fonts/web/Geist-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; font-display: block; src: url("fonts/web/Geist-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; font-display: block; src: url("fonts/web/Geist-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; font-display: block; src: url("fonts/web/GeistMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; font-display: block; src: url("fonts/web/GeistMono-Medium.woff2") format("woff2"); }
+
+:root {
+  /* ---- 1. main: liquid glass / white ---- */
+  --white: #ffffff;
+  --snow: #f4f6f8;                              /* solid fallback for glass (reduced transparency) */
+  --glass: rgba(255, 255, 255, 0.24);           /* floating buttons: mostly clear */
+  --glass-panel: rgba(255, 255, 255, 0.58);     /* cards and sheet: readable text on top */
+  --glass-strong: rgba(255, 255, 255, 0.82);    /* full sheet, long text */
+  --glass-blur: 22px;                           /* buttons */
+  --glass-blur-panel: 30px;                     /* cards, sheet */
+  --glass-saturate: 180%;
+  --glass-edge: rgba(255, 255, 255, 0.62);      /* 1px hairline rim */
+  --glass-edge-dim: rgba(255, 255, 255, 0.30);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 6px 24px rgba(10, 10, 11, 0.16); /* soft lift, never a plate */
+
+  /* ---- 2. secondary: orange (accent, one per screen) ---- */
+  --orange: #ff5a1f;                            /* talk ring, active state, selection, focus */
+  --orange-ink: #c2410c;                        /* orange TEXT on white / glass (5.2:1) */
+  --orange-soft: rgba(255, 90, 31, 0.14);       /* pressed / selected tint */
+  --on-orange: #ffffff;                         /* icon on a filled orange control */
+
+  /* ---- 3. black (type, icons, dark glass) ---- */
+  --black: #0a0a0b;
+  --ink: #0a0a0b;                               /* text and icons on glass */
+  --ink-2: rgba(10, 10, 11, 0.64);              /* secondary text */
+  --ink-3: rgba(10, 10, 11, 0.46);              /* labels, captions */
+  --hairline: rgba(10, 10, 11, 0.10);           /* dividers inside glass */
+  --glass-dark: rgba(10, 10, 11, 0.55);         /* listening overlay, camera */
+  --on-dark: #ffffff;
+
+  /* ---- map labels over terrain (no plate) ---- */
+  --map-label: #ffffff;
+  --map-label-halo: 0 0 2px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.55);
+
+  /* ---- danger: official EAWS scale, never used as brand ---- */
+  --d1: #ccff66; --d2: #ffff00; --d3: #ff9900; --d4: #ff0000; --d5: #a00000;
+  --d-ink: #0a0a0b;                             /* numeral on d1-d4 */
+  --d-ink-5: #ffffff;                           /* numeral on d5 */
+  --warn: #ffb020;                              /* stale bulletin, "slopes the bulletin names" */
+  --slope-30: #f5e400; --slope-35: #ff9800; --slope-40: #f02020; --slope-45: #a020f0;
+
+  /* ---- route lines: hues that clash with neither danger nor brand ---- */
+  --route-1: #ffffff;  /* with 1.5px black casing */
+  --route-2: #4cc9ff;
+  --route-3: #c86bff;
+
+  /* ---- emergency state only ---- */
+  --sos: #e2231a;
+  --sos-ink: #ffffff;
+  --sos-bg: #140504;
+
+  /* ---- type ---- */
+  --sans: "Geist", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --t-micro: 11px;   /* 500, caps, +0.12em */
+  --t-small: 13px;   /* 400 */
+  --t-body: 15px;    /* 400 */
+  --t-lead: 19px;    /* 400, the answer */
+  --t-title: 24px;   /* 300 */
+  --t-display: 34px; /* 200, transcript, big numbers */
+  --t-readout: 13px; /* mono 400, map readouts */
+
+  /* ---- space (4 pt grid) ---- */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --margin: 16px;                               /* screen edge */
+
+  /* ---- shape ---- */
+  --r-xs: 8px;   /* swatches, tiny tags */
+  --r-s: 12px;   /* chips, legend rows */
+  --r-m: 20px;   /* cards, avalanche chip */
+  --r-l: 32px;   /* sheet top corners */
+  --r-full: 999px; /* round buttons, pills */
+  --stroke: 1px;     /* hairlines */
+  --icon-stroke: 1.5px;
+
+  /* ---- controls ---- */
+  --tap: 56px;       /* smallest control (gloves) */
+  --talk: 84px;
+  --icon: 24px;
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 0.15s; --t-mid: 0.25s; --t-slow: 0.4s;
+}
+
+/* ---------- reusable surfaces ---------- */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: var(--stroke) solid var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+  color: var(--ink);
+}
+.glass-panel {
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: blur(var(--glass-blur-panel)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-panel)) saturate(var(--glass-saturate));
+  border: var(--stroke) solid var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--glass-shadow);
+  color: var(--ink);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-panel { background: var(--snow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---------- floating map buttons: NO plate behind them ---------- */
+.fab {                                         /* layers, camera, locate, zoom */
+  width: var(--tap); height: var(--tap); border-radius: var(--r-full);
+  display: grid; place-items: center;
+}
+.fab svg { width: var(--icon); height: var(--icon); stroke: currentColor; stroke-width: var(--icon-stroke); fill: none; }
+.fab[aria-pressed="true"] { color: var(--orange); border-color: var(--orange); }
+
+.talk {                                        /* microphone */
+  width: var(--talk); height: var(--talk); border-radius: var(--r-full);
+  display: grid; place-items: center; color: var(--orange);
+  border: 1.5px solid var(--orange);
+}
+.talk svg { width: 32px; height: 32px; stroke: currentColor; stroke-width: var(--icon-stroke); fill: none; }
+.talk.listening { background: var(--orange); color: var(--on-orange); }
+
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.cap { font: 500 var(--t-micro)/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }

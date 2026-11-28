@@ -38,6 +38,7 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | iOS: push-to-talk -> WhisperKit -> llama.cpp -> tool call -> webview / Phonon | ios | | todo | |
 | iOS: emergency report screen (coords, LV95, SMS draft to 112) | ios | | todo | |
 | Topographic map for `set_layer` topo (`topo.jpg`) | data | Claude (Wiktor's Mac) | review | branch `lane/topo` |
+| Brand kit: palette (glass/white, orange, black), Geist font, tokens CSS + SwiftUI, glass buttons without the dark plate | brand | Wiktor + Claude (cloud) | review | `brand/`, branch `claude/project-thread-hia1nf`; terrain thread applies the tokens |
 | Refresh SLF bulletin Saturday morning and before the demo | data | | todo | `python3 data/fetch_slf.py` |
 | Content packs read aloud by lookup tools (hazards, first aid, gear fixes, avalanche levels, emergency signals), proposed tools `get_hazard_advice` / `get_first_aid` / `get_gear_fix`, SLF warning regions | data | Wiktor + Claude (cloud) | doing | branch `lane/content`, files in `data/content/`. New tools must be added to `shared/tools.json` + seed rows BEFORE the first distil upload (`python3 model/build_distil.py`) |
 | Pitch: 3D preview pages (desktop done; mobile version in progress; renderer upgraded to 10 m bake + full imagery) | pitch | Nicholas + Claude | doing | `lane/pitch`; everything needed to rebuild it: `pitch/preview/README.md` |
