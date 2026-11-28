@@ -278,3 +278,9 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 - 2026-11-28 17:15: end to end on llama.cpp with all four adapters: 0.449 -> 0.904 (team 36/50 -> 49/50, two-call
   5 -> 15 of 16, lang 18 -> 32 of 33, info 12 -> 19 of 20, route 5 -> 10 of 10, lookup 55 -> 139 of 163). Knowledge
   0.589 -> 0.906 on its own. Controller 0.8B it2 (C3): 0.390 -> 0.927. Numbers sent to the coordinator.
+- 2026-11-28 17:12 (ios-engine worker, reported by the coordinator): first on-device run on the iPhone 16 Pro: the full
+  2B stack loads, peak 1.2 GB with about 2.2 GB headroom, 12 tokens/s decode, all 8 test sentences valid; 5-25 s per
+  request because the ~2,000-token system prompt is re-read every time; the engine is adding a per-role prompt cache.
+  Model-lane advice sent: keep the trained prompts and tool order exactly (cache them per role with the adapter
+  applied), cap max_tokens per role, thinking off, temperature 0; next levers if decode stays slow: merged Q4_K_M
+  GGUF per specialist (no runtime LoRA; LoRA costs 10-20% decode on the Mac), then the 0.8B students.
