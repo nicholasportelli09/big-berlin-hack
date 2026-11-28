@@ -43,6 +43,7 @@ struct SummitHome: View {
         .sheet(isPresented: $model.showsBulletin) { BulletinSheet(bulletin: model.bulletin, here: model.bulletinHere) }
         .sheet(isPresented: $model.showsLayers) { LayersSheet(model: model) }
         .task { await model.preload() }
+        .onAppear { model.keepScreenAwake() }
         .task {
             guard DemoSettings.showTaps else { return }
             try? await Task.sleep(for: .milliseconds(500))

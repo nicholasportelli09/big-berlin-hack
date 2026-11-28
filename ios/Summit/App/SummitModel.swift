@@ -84,6 +84,12 @@ final class SummitModel {
         isDemo = on
         UserDefaults.standard.set(on, forKey: DemoSettings.positionKey)
         if on { location.stop() } else { location.start() }
+        keepScreenAwake()
+    }
+
+    /// On stage the phone must not lock between commands; with real GPS the usual auto-lock applies.
+    func keepScreenAwake() {
+        UIApplication.shared.isIdleTimerDisabled = isDemo
     }
 
     /// The camera checks the bundled glacier photo instead of a live frame. Remembered across launches.
@@ -111,6 +117,7 @@ final class SummitModel {
         let assessment = try await engine.assessHazard(image: photo)
         try Task.checkCancellation()
         cameraResult = CameraResult(assessment: assessment, isDemo: simulatedEngine, positionAtCapture: positionAtCapture)
+        if cameraResult?.showsPossibleHazard == true { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
         route = nil
         routeDestination = nil
         terrainNotice = nil
@@ -218,10 +225,14 @@ final class SummitModel {
         report = RescueReport(arguments: ["incident_type": .string("other")], transcript: "")
     }
 
-    /// System voice, offline. `slow` is for coordinates read to a dispatcher.
+    /// System voice, offline. `slow` is for coordinates read to a dispatcher. Playback category: the answer is
+    /// heard with the silent switch on and after the microphone left the session in record mode.
     func readAloud(_ text: String, slow: Bool = false) {
         guard let text = AppCopy.approved(text) else { return }
         speaker.stopSpeaking(at: .immediate)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? session.setActive(true)
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-GB")
         if slow { utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.85 }

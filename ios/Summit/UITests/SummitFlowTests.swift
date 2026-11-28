@@ -59,6 +59,9 @@ final class SummitFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Demo position '")).firstMatch
             .waitForExistence(timeout: 10))
 
+        send(app, "Which direction are we facing?")
+        XCTAssertTrue(app.staticTexts["245° · south-west"].waitForExistence(timeout: 10))
+
         send(app, "What's the avalanche danger here?")
         XCTAssertTrue(app.navigationBars["Zermatt avalanche bulletin"].waitForExistence(timeout: 10))
         let here = app.staticTexts["bulletinHere"]

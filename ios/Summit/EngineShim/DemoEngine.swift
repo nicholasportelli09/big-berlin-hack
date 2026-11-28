@@ -32,22 +32,27 @@ struct DemoEngine: AppEngine {
             add("emergency", "create_emergency_report", arguments)
         } else {
             for clause in text.components(separatedBy: " and ") {
-                if clause.contains("camera") || clause.contains("photo") {
+                if ["camera", "photo", "look at", "have a look", "does this look", "does that look"].contains(where: clause.contains) {
                     if !labels.contains("vision") { labels.append("vision") }
                 } else if clause.contains("avalanche") && (clause.contains("danger") || clause.contains("forecast") || clause.contains("bulletin")) {
                     add("knowledge", "get_avalanche_forecast", ["place": .string(place ?? "my_position")])
                 } else if let matchingRoute, clause.contains("route") || clause.contains("trail") || clause.contains("ridge") {
                     add("controller", "show_route", ["route": .string(matchingRoute)])
-                } else if let place, clause.contains("route") || clause.contains("detour") || clause.contains("go around") {
-                    add("controller", "trace_route", ["to": .string(place), "avoid_marked_hazards": .bool(clause.contains("around"))])
+                } else if let place, clause.contains("route") || clause.contains("detour") || clause.contains("go around") || clause.contains("way to") {
+                    var arguments: [String: JSONValue] = ["to": .string(place), "avoid_marked_hazards": .bool(clause.contains("around"))]
+                    let limits: [(String, Double)] = [("twenty-five", 25), ("twenty five", 25), ("25", 25), ("thirty-five", 35),
+                                                      ("thirty five", 35), ("35", 35), ("thirty", 30), ("30", 30)]
+                    if let limit = limits.first(where: { clause.contains($0.0) }) { arguments["max_slope_deg"] = .number(limit.1) }
+                    add("controller", "trace_route", arguments)
                 } else if let layer = ["slope", "avalanche", "topo", "routes", "satellite"].first(where: clause.contains),
                           clause.contains("show") || clause.contains("hide") || clause.contains("layer") {
                     add("controller", "set_layer", ["layer": .string(layer), "visible": .bool(!clause.contains("hide"))])
                 } else if clause.contains("zoom in") || clause.contains("zoom out") || clause.contains("top down") || clause.contains("first person") || clause.contains("overview") {
                     let mode = ["zoom in", "zoom out", "top down", "first person", "overview"].first(where: clause.contains) ?? "overview"
                     add("controller", "set_view", ["mode": .string(mode.replacingOccurrences(of: " ", with: "_"))])
-                } else if clause.contains("coordinates") || clause.contains("where am i") || clause.contains("heading") {
-                    let info = clause.contains("heading") ? "heading" : clause.contains("coordinates") ? "coordinates" : "location"
+                } else if ["coordinates", "where am i", "where are we", "heading", "facing", "direction"].contains(where: clause.contains) {
+                    let heading = ["heading", "facing", "direction"].contains(where: clause.contains)
+                    let info = heading ? "heading" : clause.contains("coordinates") ? "coordinates" : "location"
                     add("knowledge", "get_my_position", ["info": .string(info)])
                 } else if clause.contains("elevation") || clause.contains("steep") || clause.contains("altitude") {
                     add("knowledge", "get_terrain_info", ["place": .string(place ?? "my_position")])
