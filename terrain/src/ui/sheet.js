@@ -107,7 +107,38 @@ export function makeSheet({ summit, layers, on }) {
     else if (act === 'select') route?.onSelect?.(Number(arg));
     else if (act === 'show') on.apply({ name: 'show_route', arguments: { route: arg } });
     else if (act === 'clear') on.apply({ name: 'clear_route', arguments: {} });
+    else if (act === 'max') { nav.max = Number(arg); render(); }
+    else if (act === 'trace' && nav.to) {
+      nav.editing = false;
+      on.apply({ name: 'trace_route', arguments: { to: nav.to, ...(nav.via && { via: nav.via }), ...(nav.avoid && { avoid: nav.avoid }), ...(nav.max && { max_slope_deg: nav.max }) } });
+    }
+    else if (act === 'go') on.apply({ name: 'ui_action', arguments: { action: 'start_route' } });
+    else if (act === 'edit') { nav.editing = true; render(); }
+    else if (act === 'back') { nav.editing = false; render(); }
   });
+  // Navigation: where to, through where, what to keep away from, how steep at most.
+  const nav = { to: '', via: '', avoid: '', max: 0, editing: false };
+  pane.addEventListener('change', (e) => {
+    const k = e.target.dataset?.nav;
+    if (!k) return;
+    nav[k] = e.target.value;
+    render();
+  });
+
+  function whereTo() {
+    const names = summit.places.map((p) => p.name);
+    const opts = (cur, none, skip = []) => `<option value="">${none}</option>` + names.filter((n) => !skip.includes(n)).map((n) => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+    return `<h3>Where to?</h3>
+      <div class="navform">
+        <label class="navrow"><span class="cap">To</span><select data-nav="to" aria-label="Destination">${opts(nav.to, 'Choose a place')}</select></label>
+        <label class="navrow"><span class="cap">Through</span><select data-nav="via" aria-label="Go through">${opts(nav.via, 'No stop on the way', [nav.to])}</select></label>
+        <label class="navrow"><span class="cap">Keep away</span><select data-nav="avoid" aria-label="Keep away from">${opts(nav.avoid, 'From nothing', [nav.to, nav.via])}</select></label>
+        <div class="navrow chips"><span class="cap">Steepest</span><div class="opts">${[0, 25, 30, 35].map((d) => `<button data-act="max:${d}" aria-pressed="${nav.max === d}">${d ? d + '°' : 'Any'}</button>`).join('')}</div></div>
+        <button class="btn wide pri" data-act="trace" ${nav.to ? '' : 'disabled'}>${icon.route}Show possible lines</button>
+        ${route ? `<button class="btn wide" data-act="back">${icon.back}Back to the lines</button>` : ''}
+      </div>
+      <p class="note">Or say it: “Take me to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”</p>`;
+  }
 
   function render() {
     pane.innerHTML = { bulletin, routes, layers: layersPane }[tab]();
@@ -144,6 +175,7 @@ export function makeSheet({ summit, layers, on }) {
 
   function routes() {
     const r = route;
+    if (nav.editing) return whereTo();
     if (r?.kind === 'traced') {
       return `<h3>${esc(r.title)}</h3>` + r.options.map((o, i) => `
         <button class="route ${o.selected ? 'sel' : ''}" data-act="select:${i}" aria-pressed="${o.selected}">
@@ -160,10 +192,11 @@ export function makeSheet({ summit, layers, on }) {
           </span>
         </button>`).join('') + `
         <p class="note">Possible lines, worked out from steepness only. They know nothing about snow, ice, crevasses or closures. Check them yourself.</p>
-        <button class="btn wide" data-act="clear">${icon.close}Clear routes</button>`;
+        ${r.going ? '' : `<button class="btn wide pri" data-act="go">${icon.nav}Go with line ${r.options.findIndex((o) => o.selected) + 1}</button>`}
+        <div class="btnrow"><button class="btn" data-act="edit">Change</button><button class="btn" data-act="clear">${icon.close}End</button></div>`;
     }
     if (r?.kind === 'known') {
-      return `<h3>${esc(r.title)}</h3>
+      return `<h3><i class="known-sw" style="background:${r.color || '#fff'}"></i>${esc(r.title)}</h3>
         <div class="stats" style="grid-template-columns:repeat(3,auto);margin-bottom:14px">
           <div><span class="num">${r.length_km} km</span><span class="cap">Distance</span></div>
           <div><span class="num">${thin(r.ascent_m)} m</span><span class="cap">Climb</span></div>
@@ -178,8 +211,7 @@ export function makeSheet({ summit, layers, on }) {
         <p class="note">From stored route notes. Conditions change. Check them yourself.</p>
         <button class="btn wide" data-act="clear">${icon.close}Clear route</button>`;
     }
-    return `<p>Ask for a route, for example “Trace a route to the Hörnli hut under thirty degrees”. Up to three possible lines are drawn.</p>
-      <div class="cap" style="margin-bottom:8px">Stored routes</div>`
+    return whereTo() + `<div class="cap" style="margin:14px 0 8px">Stored routes</div>`
       + summit.routes.features.map((f) => `<button class="rowbtn" data-act="show:${esc(f.properties.name)}"><span>${esc(f.properties.name)}<small>${f.properties.length_km} km · ${thin(f.properties.ascent_m)} m climb</small></span>${icon.back}</button>`).join('');
   }
 
@@ -204,7 +236,7 @@ export function makeSheet({ summit, layers, on }) {
     open,
     place,
     refresh: render,
-    setRoute(r) { route = r; if (tab === 'routes') render(); },
+    setRoute(r) { route = r; if (r) nav.editing = false; if (tab === 'routes') render(); },
     setHere(h) { here = h; if (tab === 'bulletin') render(); },
     // { said?, text, call?, acts?, hint? }
     setAnswer(a) {

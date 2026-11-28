@@ -4,10 +4,13 @@
 import * as THREE from 'three';
 import { ASPECTS, ASPECT_WORDS, aspectName, wgs84ToLv95 } from './geo.js';
 import { LEVELS, coreZones } from './avalanche.js';
-import { Planner, corridor, overlap } from './planner.js';
+import { planVia, Planner, corridor, overlap } from './planner.js';
 
 const DIST_BY_KIND = { peak: 2600, hut: 1500, village: 3800, lift: 1800, pass: 1700, lake: 1500 };
-export const ROUTE_COLORS = ['#ffffff', '#4cc9ff', '#c86bff']; // brand/README.md: none clashes with danger colours or the orange accent
+export const ROUTE_COLORS = ['#ffffff', '#4cc9ff', '#c86bff'];
+// Stored routes: one colour each, so two of them are never mistaken for each other. No green (it would read
+// as "safe"), and nothing from the danger scale.
+export const KNOWN_COLORS = ['#ffffff', '#4cc9ff', '#c86bff', '#3d7bff']; // brand/README.md: none clashes with danger colours or the orange accent
 const PROBLEMS = { wind_slab: 'wind slab', persistent_weak_layers: 'weak layers', new_snow: 'new snow', wet_snow: 'wet snow', gliding_snow: 'gliding snow', no_distinct_avalanche_problem: 'no distinct problem' };
 export const HAZARD_WORDS = {
   crevasse: 'crevasse', cornice: 'cornice', icefall_serac: 'icefall or serac', avalanche: 'avalanche signs', rockfall: 'rockfall',
@@ -55,6 +58,8 @@ export function aspectArc(aspects) {
   if (n === 2) return `${names[0]} and ${names[1]}`;
   return `${names[0]} to ${names[Math.floor((n - 1) / 2)]} to ${names[n - 1]}`;
 }
+
+const AVOID_RADIUS = 400; // m kept clear around a place the user wants to stay away from
 
 export class Summit {
   constructor({ geo, layers, director, markers, places, routes, bulletin, ui }) {
@@ -231,58 +236,88 @@ export class Summit {
     await this.clearRoute();
     const p = f.properties;
     const pts = f.geometry.coordinates.map(([lon, lat, el]) => ({ ...this.geo.latLonToScene(lat, lon), y: el }));
-    const box = this.markers.addRoute(pts, { id: 'route', color: 0xffffff, main: true });
-    this.ui?.onRoute?.({ kind: 'known', title: p.name, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
+    const color = KNOWN_COLORS[this.routes.features.indexOf(f) % KNOWN_COLORS.length];
+    const box = this.markers.addRoute(pts, { id: 'route', color: new THREE.Color(color).getHex(), main: true });
+    this.ui?.onRoute?.({ kind: 'known', title: p.name, color, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
     this.director.fitBox(box);
     return { ok: true, say: p.spoken_summary || `Showing the ${p.name}.`, show: `${p.name}, ${p.length_km} km. Check conditions yourself.`, acts: ['Route shown'] };
   }
 
-  async traceRoute({ to, from = 'my_position', avoid_marked_hazards = false, max_slope_deg = null }) {
+  // via: a place (or a list) the line must pass, in order. avoid: a place (or a list) it keeps away from.
+  async traceRoute({ to, from = 'my_position', via = [], avoid = [], avoid_marked_hazards = false, max_slope_deg = null }) {
+    const list = (v) => (v == null || v === '' ? [] : Array.isArray(v) ? v : [v]);
     const a = this.resolvePlace(from);
     const b = this.resolvePlace(to);
     if (!a) return { ok: false, error: `unknown place: ${from}` };
     if (!b) return { ok: false, error: `unknown place: ${to}` };
+    const vias = list(via).map((n) => this.resolvePlace(n) || n);
+    const avoids = list(avoid).map((n) => this.resolvePlace(n) || n);
+    const bad = [...vias, ...avoids].find((p) => typeof p === 'string');
+    if (bad) return { ok: false, error: `unknown place: ${bad}` };
     this.ui?.busy?.('Working out routes…');
     await new Promise((r) => setTimeout(r, 40)); // let the busy text paint
     if (!this.planner) this.planner = new Planner(this.geo);
-    const hazards = avoid_marked_hazards ? this.hazards : [];
-    const opts = this.routeOptions(a, b, max_slope_deg, hazards);
+    const marked = avoid_marked_hazards ? this.hazards : [];
+    const hazards = [...marked, ...avoids.map((p) => ({ x: p.x, z: p.z, radius: AVOID_RADIUS }))];
+    const opts = this.routeOptions(a, b, max_slope_deg, hazards, vias);
     this.ui?.busy?.(null);
+    const names = (ps) => ps.map((p) => theName(p)).join(' and ');
+    const viaTxt = vias.length ? ` through ${names(vias)}` : '';
     const limitTxt = max_slope_deg ? ` under ${max_slope_deg} degrees` : '';
-    const hzTxt = hazards.length ? ' around the marked hazards' : '';
-    if (!opts.length) return { ok: true, say: `No line found to ${theName(b)}${limitTxt}${hzTxt}.` };
+    const avoidTxt = avoids.length ? `, keeping away from ${names(avoids)}` : '';
+    const hzTxt = marked.length ? ' around the marked hazards' : '';
+    const how = `${viaTxt}${limitTxt}${avoidTxt}${hzTxt}`;
+    if (!opts.length) return { ok: true, say: `No line found to ${theName(b)}${how}.` };
     this.markers.removeRoute('route');
-    this.traced = { a, b, opts, selected: 0 };
+    this.traced = { a, b, opts, selected: 0, vias, avoids, going: false };
     this.drawTraced(true, true);
     const first = opts[0];
     const count = opts.length > 1 ? `${opts.length} possible lines` : 'One possible line';
     return {
       ok: true,
-      say: `${count} to ${theName(b)}${limitTxt}${hzTxt}. ${opts.length > 1 ? 'First: ' : ''}${spokenStats(first)}. ${TRACE_NOTE}`,
-      show: `${count} to ${theName(b)}${limitTxt}${hzTxt}. Check ${opts.length > 1 ? 'them' : 'it'} yourself.`,
+      say: `${count} to ${theName(b)}${how}. ${opts.length > 1 ? 'First: ' : ''}${spokenStats(first)}. ${TRACE_NOTE}`,
+      show: `${count} to ${theName(b)}${how}. Check ${opts.length > 1 ? 'them' : 'it'} yourself.`,
       acts: [`${opts.length} route${opts.length > 1 ? 's' : ''} traced`],
       routes: opts.map(summary),
     };
   }
 
   // Up to three distinct lines: most direct, gentlest (<= 30 or 35 deg), and an alternative pushed away from the first.
-  routeOptions(a, b, limit, hazards) {
+  routeOptions(a, b, limit, hazards, vias = []) {
     const P = this.planner;
+    const stops = [a, ...vias, b];
+    const plan = (o) => planVia(P, stops, o);
     const out = [];
     const add = (res, label, why) => {
       if (!res) return;
       if (out.some((o) => overlap(P, res, o) > 0.75)) return;
       out.push({ ...res, label, why, zone_m: this.zoneMetres(res) });
     };
-    const direct = P.plan(a, b, { maxSlopeDeg: limit ?? 45, hazards }) || (limit ? null : P.plan(a, b, { hazards }));
+    const direct = plan({ maxSlopeDeg: limit ?? 45, hazards }) || (limit ? null : plan({ hazards }));
     add(direct, 'Most direct', limit ? `under ${limit}°` : 'shortest time');
     for (const g of [30, 35]) {
       if (limit && limit <= g) break;
-      const gentle = P.plan(a, b, { maxSlopeDeg: g, hazards });
+      const gentle = plan({ maxSlopeDeg: g, hazards });
       if (gentle) { add(gentle, 'Gentlest', `under ${g}°`); break; }
     }
-    if (direct) add(P.plan(a, b, { maxSlopeDeg: limit ?? 45, hazards, avoidCells: corridor(P, direct.cells, 8) }), 'Alternative', 'a different line');
+    if (direct) add(plan({ maxSlopeDeg: limit ?? 45, hazards, avoidCells: corridor(P, direct.cells, 8) }), 'Alternative', 'a different line');
     return out;
+  }
+
+  // "Go": keep the chosen line and drop the others. The line stays on the map in every view, look-around too.
+  async startRoute() {
+    const t = this.traced;
+    if (!t) return { ok: true, show: 'There is no route yet. Say where you want to go.' };
+    const o = t.opts[t.selected];
+    t.opts = [o];
+    t.selected = 0;
+    t.going = true;
+    this.drawTraced(false);
+    return {
+      ok: true,
+      say: `Going to ${theName(t.b)}: ${spokenStats(o)}. ${TRACE_NOTE}`,
+      show: `On the way to ${theName(t.b)}. Possible line from steepness only. Check it yourself.`,
+    };
   }
 
   // Metres of a line on slopes the bulletin's core zone names (>= 30 deg, named aspect and elevation).
@@ -310,7 +345,8 @@ export class Summit {
     });
     for (let i = t.opts.length; i < 3; i++) this.markers.removeRoute(`trace${i}`);
     this.ui?.onRoute?.({
-      kind: 'traced', title: `${theName(t.a, true)} to ${theName(t.b, true)}`,
+      kind: 'traced', going: !!t.going,
+      title: `${theName(t.a, true)} to ${theName(t.b, true)}${t.vias?.length ? ` · through ${t.vias.map((p) => theName(p, true)).join(', ')}` : ''}`,
       options: t.opts.map((o, i) => ({ ...summary(o), color: ROUTE_COLORS[i], selected: i === t.selected })),
       onSelect: (i) => this.apply({ name: 'select_route', arguments: { option: i + 1 } }),
     });
@@ -438,6 +474,7 @@ export class Summit {
   // { action, option? }: the page's own screens answer in main.js; a few belong to the map and are done here.
   async uiAction({ action, option } = {}) {
     if (action === 'select_route') return this.selectRoute({ option: option ?? 1 });
+    if (action === 'start_route') { const r = await this.startRoute(); await this.ui?.onAction?.(this.traced ? 'route_started' : 'open_routes'); return r; }
     if (action === 'clear_route') { await this.clearRoute(); return { ok: true, show: 'Routes cleared.' }; }
     const res = await this.ui?.onAction?.(action, option);
     return res || { ok: false, error: `unknown action: ${action}` };

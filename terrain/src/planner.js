@@ -120,6 +120,24 @@ export class Planner {
   }
 }
 
+// A line through several stops in order (start, via ..., goal): the legs joined. Null if any leg has no path.
+export function planVia(planner, stops, opts) {
+  if (stops.length === 2) return planner.plan(stops[0], stops[1], opts);
+  const out = { cells: [], points: [], length_m: 0, ascent_m: 0, descent_m: 0, max_slope_deg: 0, hours: 0 };
+  for (let i = 1; i < stops.length; i++) {
+    const leg = planner.plan(stops[i - 1], stops[i], opts);
+    if (!leg) return null;
+    out.cells.push(...(i > 1 ? leg.cells.slice(1) : leg.cells));
+    out.points.push(...(i > 1 ? leg.points.slice(1) : leg.points));
+    out.length_m += leg.length_m;
+    out.ascent_m += leg.ascent_m;
+    out.descent_m += leg.descent_m;
+    out.hours += leg.hours;
+    out.max_slope_deg = Math.max(out.max_slope_deg, leg.max_slope_deg);
+  }
+  return out;
+}
+
 // Mark cells within `radius` cells of a path (to push an alternative away from it).
 export function corridor(planner, cells, radius = 6) {
   const { W, H } = planner;

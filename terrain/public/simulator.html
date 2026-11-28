@@ -154,7 +154,7 @@
   window.addEventListener('resize', fit);
   fit();
 
-  const SCREENS = [['home', 'Home map'], ['listening', 'Listening'], ['answer', 'Spoken answer'], ['bulletin', 'Avalanche bulletin'], ['routes', 'Route options'], ['first-person', 'First-person view'], ['look-around', 'Look around (phone orientation)'], ['emergency', 'Emergency report'], ['camera', 'Camera hazard check'], ['camera-result', 'Camera result']];
+  const SCREENS = [['home', 'Home map'], ['listening', 'Listening'], ['answer', 'Spoken answer'], ['bulletin', 'Avalanche bulletin'], ['routes', 'Route options'], ['look-around', 'Look around (phone orientation)'], ['emergency', 'Emergency report'], ['camera', 'Camera hazard check'], ['camera-result', 'Camera result']];
   const screens = document.getElementById('screens');
   for (const [id, name] of SCREENS) {
     const b = document.createElement('button');
@@ -175,7 +175,7 @@
     call('set_layer', { layer: 'avalanche', visible: true }), call('set_layer', { layer: 'routes', visible: true }),
     call('set_layer', { layer: 'topo', visible: true }), call('set_layer', { layer: 'satellite', visible: true }),
     call('show_route', { route: 'Monte Rosa hut trail' }), call('show_route', { route: 'Hörnli ridge' }),
-    call('trace_route', { to: 'Hörnli hut' }), call('trace_route', { to: 'Gandegg hut', max_slope_deg: 30 }),
+    call('trace_route', { to: 'Hörnli hut' }), call('trace_route', { to: 'Gandegg hut', max_slope_deg: 30 }), call('trace_route', { to: 'Gandegg hut', via: 'Trockener Steg', max_slope_deg: 25 }), call('trace_route', { to: 'Gornergrat', avoid: 'Riffelberg' }),
     call('get_avalanche_forecast', { place: 'my_position' }), call('get_terrain_info', { place: 'Hörnli hut' }),
     call('create_emergency_report', { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true }),
     call('assess_hazards', { hazard: 'crevasse', level: 'avoid', action: 'go_around', reroute_to: 'Hörnli hut' }),
@@ -203,7 +203,7 @@
     log(hit.result.ok ? 'ok' : 'bad', '“' + text + '” -> ' + short(hit.call) + ' -> ' + JSON.stringify(hit.result.ok ? { ok: true, say: hit.result.say || hit.result.show } : hit.result));
   };
   document.getElementById('say').addEventListener('keydown', (e) => { if (e.key === 'Enter') { sayIt(e.target.value); e.target.select(); } });
-  for (const p of ['North up', 'Turn left', 'Look up', 'Move right', 'Look around', 'Back to the map', 'Open the layers', 'Show more', 'Close', 'Option two', 'Clear the routes', 'Hide the contour lines', 'Open the camera', 'Take the photo', 'Check again', 'Call rescue', 'Read the report aloud', 'Send a text message', 'Stop']) {
+  for (const p of ['North up', 'Turn left', 'Look up', 'Move right', 'Look around', 'Back to the map', 'Open the layers', 'Show more', 'Close', 'Navigation', 'Option two', 'Let’s go', 'Clear the routes', 'Hide the contour lines', 'Open the camera', 'Take the photo', 'Check again', 'Call rescue', 'Read the report aloud', 'Send a text message', 'Stop']) {
     const b = document.createElement('button');
     b.textContent = p;
     b.onclick = () => { document.getElementById('say').value = p; sayIt(p); };

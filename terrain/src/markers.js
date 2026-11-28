@@ -262,10 +262,10 @@ export class Markers {
       l.frustumCulled = false;
       g.add(l);
     };
-    const dash = main ? {} : { dashed: true, dashSize: 80, gapSize: 55 };
-    const w = main ? 4.5 : 2.5;
-    line({ color, linewidth: w, opacity: main ? 0.3 : 0.16, depthTest: false, ...dash }, order - 1); // seen through the terrain
-    line({ color: 0x0a0a0b, linewidth: w + 2.5, opacity: main ? 0.9 : 0.6, ...dash }, order); // casing
+    const dash = main ? {} : { dashed: true, dashSize: 120, gapSize: 45 };
+    const w = main ? 4.5 : 3.2; // wide enough for the colour of an alternative to read
+    line({ color, linewidth: w, opacity: main ? 0.3 : 0.2, depthTest: false, ...dash }, order - 1); // seen through the terrain
+    line({ color: 0x0a0a0b, linewidth: w + 2.5, opacity: main ? 0.9 : 0.75, ...dash }, order); // casing
     line({ color, linewidth: w, opacity: 1, ...dash }, order + 0.5);
     if (label) {
       const mid = v[Math.floor(v.length * (0.35 + 0.15 * (Number(label) - 1)))];

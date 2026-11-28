@@ -24,6 +24,8 @@ export const icon = {
   pov: svg('<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>'),
   // a phone with turn arrows: the view follows the phone
   look: svg('<rect x="8.5" y="4.5" width="7" height="15" rx="1.8"/><path d="M11 16.5h2"/><path d="M5.5 8.5a8 8 0 0 0 0 7"/><path d="M18.5 8.5a8 8 0 0 1 0 7"/><path d="M4 9.6l1.5-1.4 1.5 1.6"/><path d="M20 14.4l-1.5 1.4-1.5-1.6"/>'),
+  // navigation: a route arrow in a diamond sign
+  nav: svg('<path d="M12 2.8l9.2 9.2-9.2 9.2L2.8 12z"/><path d="M9.5 14.5v-2.2a1.6 1.6 0 0 1 1.6-1.6h3.7"/><path d="M13 8.9l1.9 1.8-1.9 1.8"/>'),
   eye: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
 };
 

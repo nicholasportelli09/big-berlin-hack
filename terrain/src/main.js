@@ -121,6 +121,7 @@ async function main() {
     onLayers: () => { hud.legend(); sheet.refresh(); tell('layers', layerState()); invalidate(); },
     onRoute: (r) => {
       if (bare) return tell('route', r);
+      $('nav').setAttribute('aria-pressed', String(!!r));
       sheet.setRoute(r);
       if (r && document.body.dataset.mode === 'map') sheet.open('routes', 'half');
     },
@@ -189,15 +190,13 @@ async function main() {
       mode: () => (director.looking ? 'look_around' : director.fp ? 'first_person' : 'map'),
       bulletin: () => { sheet.setHere({ place: 'Where you are', ...summit.pointInfo(summit.meScene().x, summit.meScene().z) }); sheet.open('bulletin', sheet.state === 'full' ? 'full' : 'half'); },
       sos: () => { post({ type: 'sos' }); run([{ name: 'create_emergency_report', arguments: { incident_type: 'other' } }]); },
-      locate: goHome,
-      // Toggle: stand at my position and look around, or back to the view from above.
-      pov: () => (director.fp ? goHome() : apply({ name: 'set_view', arguments: { mode: 'first_person' } })),
+      // Navigation: the route panel with "Where to?", or the lines already traced.
+      nav: () => (sheet.state !== 'peek' && sheet.tab === 'routes' ? sheet.set('peek') : sheet.open('routes', 'half')),
       look: () => lookAround(!director.looking),
     },
   });
   director.onMode = (mode) => {
     document.body.dataset.view = mode;
-    $('pov').setAttribute('aria-pressed', String(mode === 'fp'));
     $('look').setAttribute('aria-pressed', String(mode === 'look'));
     hud.tick(); // tells the app the new mode
     invalidate();
@@ -217,6 +216,7 @@ async function main() {
     const ok = (show, say) => ({ ok: true, ...(say ? { say } : { show }) });
     const standing = 'You are standing at your position. Say “back to the map” first.';
     // In map-only mode the app owns these screens: it gets the action and does it.
+    if (action === 'route_started') { if (bare) tell('action', { action: 'start_route', option: null }); else sheet.set('peek'); return { ok: true }; }
     const appOwns = ['open_layers', 'open_routes', 'expand_panel', 'close', 'call_rescue', 'read_report', 'text_report', 'open_camera', 'take_photo', 'retake_photo', 'stop_speaking'];
     if (bare && appOwns.includes(action)) {
       if (action === 'close') { hud.pin(null); if (director.looking || director.fp) goHome(); }
@@ -240,7 +240,7 @@ async function main() {
         ui.onLayers();
         return ok(action === 'contours_on' ? 'Contour lines on.' : 'Contour lines off.');
       case 'open_layers': sheet.open('layers', 'half'); return ok('Layers.');
-      case 'open_routes': sheet.open('routes', 'half'); return ok('Routes.');
+      case 'open_routes': sheet.open('routes', 'half'); return ok(summit.traced ? 'Routes.' : 'Where to? Pick a place or say it.');
       case 'expand_panel': sheet.set(sheet.state === 'peek' ? 'half' : 'full'); return { ok: true };
       case 'close':
         // Whatever is on top goes away: a screen, then the panel, then the tapped point, then standing views.
@@ -415,7 +415,7 @@ async function main() {
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);
-  post({ type: 'ready', ...(bare && { bulletin: summit.bulletinInfo(), layers: layerState(), me: summit.me }) });
+  post({ type: 'ready', ...(bare && { bulletin: summit.bulletinInfo(), layers: layerState(), me: summit.me, places: places.map((p) => p.name) }) });
   if (params.has('screen')) showScreen(params.get('screen'));
 }
 

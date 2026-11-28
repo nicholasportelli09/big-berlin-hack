@@ -7,8 +7,7 @@ const NICE = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
 
 export function makeHud({ summit, director, layers, camera, markers, on }) {
   $('rose').innerHTML = compassRose;
-  $('locate').innerHTML = icon.locate;
-  $('pov').innerHTML = icon.pov;
+  $('nav').innerHTML = icon.nav;
   $('look').innerHTML = icon.look;
   $('zoom-in').innerHTML = icon.plus;
   $('zoom-out').innerHTML = icon.minus;
@@ -32,8 +31,7 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
   avy.onclick = on.bulletin;
   $('sos').onclick = on.sos;
   $('compass').onclick = () => director.northUp();
-  $('locate').onclick = on.locate;
-  $('pov').onclick = on.pov;
+  $('nav').onclick = on.nav;
   $('look').onclick = on.look;
   $('zoom-in').onclick = () => director.zoom(0.5);
   $('zoom-out').onclick = () => director.zoom(2);

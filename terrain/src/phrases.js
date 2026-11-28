@@ -10,6 +10,7 @@ const NUM = { one: 1, first: 1, eins: 1, erste: 1, un: 1, une: 1, premiere: 1, u
 // [action, pattern]. First match wins, so the specific ones come first.
 const RULES = [
   ['stop_speaking', /^(stop|stop talking|be quiet|quiet|silence|stopp|ruhe|sei still|tais toi|silenzio|basta)$/],
+  ['close', /^(please )?(close|go back|back|dismiss|cancel|hide (that|this|it)|close (that|this|it)|schliessen|zuruck|abbrechen|ferme|fermer|retour|annule|chiudi|indietro|annulla)$/],
   ['call_rescue', /\b(call|dial|phone|ruf|rufe|anrufen|appelle|appeler|chiama)\b.*\b(rescue|rega|help|emergency|ambulance|144|1414|112|rettung|notruf|hilfe|secours|urgences|soccorso|aiuto)\b|\b(rettung|notruf|rega) (an)?rufen\b/],
   ['read_report', /\bread\b.*\b(report|aloud|out)\b|\b(bericht|meldung) vorlesen\b|\blies\b.*\b(bericht|meldung|vor)\b|\blis\b.*\brapport\b|\bleggi\b.*\brapporto\b/],
   ['text_report', /\b(text|sms|message)\b.*\b(draft|report|rescue|it)\b|\bsend\b.*\b(text|sms|message)\b|\bsms\b.*\b(senden|schreiben|schicken)\b|\benvoie\b.*\b(sms|message)\b|\b(manda|invia)\b.*\b(sms|messaggio)\b/],
@@ -19,7 +20,9 @@ const RULES = [
   ['select_route', /\b(option|route|line|number|linie|nummer|ligne|itineraire|numero|opzione|linea|percorso)\b (number |nummer |numero )?(one|two|three|1|2|3|eins|zwei|drei|un|une|deux|trois|uno|due|tre)\b|\b(the )?(first|second|third|erste|zweite|dritte|premiere|deuxieme|troisieme|prima|seconda|terza) (one|option|route|line|linie|route|ligne|opzione|linea)\b/],
   ['contours_off', /\b(hide|no|remove)\b.*\bcontours?\b|\bcontours? (lines? )?off\b|\bhohenlinien\b.*\b(aus|ausblenden|weg)\b|\b(masque|cache)\b.*\bcourbes\b|\bnascondi\b.*\bcurve\b/],
   ['contours_on', /\b(show|add)\b.*\bcontours?\b|\bcontours? (lines? )?on\b|\bhohenlinien\b|\bcourbes de niveau\b|\bcurve di livello\b/],
-  ['clear_route', /\b(clear|remove|delete|hide)\b.*\b(routes?|lines?)\b|\b(routen?|linien?)\b.*\b(loschen|entfernen|ausblenden|weg)\b|\b(efface|supprime|enleve)\b.*\b(itineraires?|routes?|lignes?)\b|\b(cancella|rimuovi|togli)\b.*\b(percors[oi]|line[ae])\b/],
+  ['start_route', /^(start|go|lets go|let s go|start (the )?(route|navigation)|take (this|that) (one|route|line)|go with (this|that) (one|route|line)|los|los geht s|route starten|navigation starten|c est parti|on y va|demarre|andiamo|partiamo|avvia)$/],
+  ['open_routes', /^(navigate|navigation|open (the )?navigation|new (route|destination)|change (the )?(route|destination)|where to|navigation offnen|neues ziel|ziel andern|naviguer|nouvelle destination|naviga|nuova destinazione)$/],
+  ['clear_route', /\b(end|stop|cancel|quit)\b.*\b(navigation|routes?)\b|\b(navigation|route)\b.*\b(beenden|abbrechen|stoppen)\b|\b(arrete|termine)\b.*\b(navigation|itineraire)\b|\b(ferma|termina)\b.*\b(navigazione|percorso)\b|\b(clear|remove|delete|hide)\b.*\b(routes?|lines?)\b|\b(routen?|linien?)\b.*\b(loschen|entfernen|ausblenden|weg)\b|\b(efface|supprime|enleve)\b.*\b(itineraires?|routes?|lignes?)\b|\b(cancella|rimuovi|togli)\b.*\b(percors[oi]|line[ae])\b/],
   ['north_up', /\bnorth\b.*\b(up|top)\b|\b(point|face|turn)\b.*\bnorth\b|\bnorden\b.*\boben\b|\bnach norden\b|\bnord en haut\b|\bvers le nord\b|\bnord in alto\b|\bverso nord\b/],
   ['look_around', /\blook around\b|\bthrough (the|my) phone\b|\bwhat can i see\b|\bumsehen\b|\bumschauen\b|\bschau\w*( dich| mich| uns)? um\b|\brundumblick\b|\bregarde(r)? autour\b|\bguarda(re|ti)? intorno\b/],
   ['map_view', /\b(back to|return to)\b.*\bmap\b|^(show|open) (me )?(the )?map$|\bmap view\b|\b(view|look) from above\b|\bzuruck zur karte\b|^karte (zeigen|anzeigen)$|\bansicht von oben\b|\bretour a la carte\b|\bvue du dessus\b|\btorna alla mappa\b|\bvista dall alto\b/],
@@ -34,7 +37,6 @@ const RULES = [
   ['open_layers', /\b(open|show)\b.*\blayers\b|\b(ebenen|layer)\b.*\b(offnen|zeigen|anzeigen)\b|\b(ouvre|montre)\b.*\bcouches\b|\b(apri|mostra)\b.*\b(livelli|strati)\b/],
   ['open_routes', /\b(open|show)\b.*\b(route options|route list|routes panel|the options)\b|\b(routenliste|routenoptionen)\b|\b(montre|ouvre)\b.*\boptions\b|\b(mostra|apri)\b.*\bopzioni\b/],
   ['expand_panel', /\bshow more\b|\bmore details?\b|\bexpand\b|\bfull (text|bulletin|details)\b|\bmehr (anzeigen|details|zeigen)\b|\bplus de details\b|\bpiu dettagli\b/],
-  ['close', /^(please )?(close|go back|back|dismiss|cancel|hide (that|this|it)|close (that|this|it)|schliessen|zuruck|abbrechen|ferme|fermer|retour|annule|chiudi|indietro|annulla)$/],
 ];
 
 // Text -> { name: 'ui_action', arguments } or null.
