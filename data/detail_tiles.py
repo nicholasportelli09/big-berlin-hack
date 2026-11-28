@@ -12,6 +12,9 @@ TILES = PATCH + ROUTES
 HI_TILES = {"2617_1091", "2617_1092", "2618_1091", "2618_1092", "2619_1092", "2619_1093", "2620_1093",
             "2625_1092", "2626_1092"}
 
+# 0.1 m photo quarters (SWISSIMAGE at full resolution, data/fetch_photo10.py): where the demo stands on the ground.
+TEN_CM = ["2620_1093", "2618_1092"]  # Schwarzsee, Hörnli hut
+
 
 def bbox(tid):
     e, n = (int(v) * 1000 for v in tid.split("_"))

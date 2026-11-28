@@ -24,11 +24,11 @@ function buildGrid(n) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { grid[(r * n + c) * 2] = c; grid[(r * n + c) * 2 + 1] = r; }
   rim.forEach(([c, r], k) => { grid[(n * n + k) * 2] = c; grid[(n * n + k) * 2 + 1] = r; skirt[n * n + k] = 1; });
 
-  // Index for a stride. With quarters = true the triangles come in four groups (west/east x north/south), so each
-  // quarter can carry its own 0.24 m photo; the skirt is a fifth group.
-  const index = (stride, quarters) => {
+  // Index for a stride. With split = 2 the triangles come in four groups (west/east x north/south), so each
+  // quarter can carry its own 0.24 m photo; with split = 4 in sixteen (the 10 cm pieces). The skirt is one more group.
+  const index = (stride, split) => {
     const cells = (n - 1) / stride;
-    const half = cells / 2;
+    const part = cells / (split || 1);
     const out = new Uint32Array(cells * cells * 6 + (rim.length / stride) * 6);
     const groups = [];
     let k = 0;
@@ -46,7 +46,7 @@ function buildGrid(n) {
       }
       groups.push({ start, count: k - start });
     };
-    if (quarters) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) quad(i * half, (i + 1) * half, j * half, (j + 1) * half);
+    if (split > 1) for (let i = 0; i < split; i++) for (let j = 0; j < split; j++) quad(i * part, (i + 1) * part, j * part, (j + 1) * part);
     else quad(0, cells, 0, cells);
     const start = k;
     for (let s = 0; s < rim.length; s += stride) {
@@ -66,9 +66,10 @@ function buildGrid(n) {
     count, rim,
     grid: new THREE.BufferAttribute(grid, 2),
     skirt: new THREE.BufferAttribute(skirt, 1),
-    full: index(1, true),
-    coarse: index(2, false),
-    coarseQ: index(2, true),
+    full: index(1, 2),
+    coarse: index(2, 1),
+    coarseQ: index(2, 2),
+    full16: index(1, 4), // 125 posts a piece: needs every post
   };
 }
 
@@ -120,7 +121,7 @@ export class Detail {
       const p = this.geo.lv95ToScene(t.bbox_lv95[0], t.bbox_lv95[3]);
       const col = Math.round((t.bbox_lv95[0] - e0) / idx.tile_m);
       const row = Math.round((n1 - t.bbox_lv95[3]) / idx.tile_m);
-      this.tiles.set(`${col},${row}`, { id: t.id, hi: !!t.hi, col, row, x: p.x, z: p.z, state: 'none' });
+      this.tiles.set(`${col},${row}`, { id: t.id, hi: !!t.hi, xhi: !!t.xhi && !!idx.photo_xhi, col, row, x: p.x, z: p.z, state: 'none' });
     }
     this.shared = buildGrid(this.n);
     this.ktx = ktxLoader(this.renderer);
@@ -226,8 +227,10 @@ export class Detail {
     t.hiState = 'loading';
     this.loading++;
     try {
+      // 10 cm tiles: 4 x 4 pieces of 250 m; else 2 x 2 quarters at 0.24 m. Same order as the index groups.
+      const split = t.xhi ? 4 : 2;
       const names = [];
-      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) names.push(`${BASE}photo_hi/${t.id}_${i}_${j}.ktx2`);
+      for (let i = 0; i < split; i++) for (let j = 0; j < split; j++) names.push(`${BASE}${t.xhi ? 'photo_xhi' : 'photo_hi'}/${t.id}_${i}_${j}.ktx2`);
       const texs = await Promise.all(names.map((u) => this.ktx.loadAsync(u)));
       if (t.hiState !== 'loading' || t !== this.centre) { texs.forEach((x) => x.dispose()); t.hiState = null; return; }
       t.hiTex = texs.map((x) => this.photoTex(x));
@@ -329,17 +332,19 @@ export class Detail {
     });
   }
 
-  // near = this tile is under the camera: its four 0.24 m photos once they are in, and every post while standing.
+  // near = this tile is under the camera: its four 0.24 m photos (or sixteen 10 cm ones) once they are in, and
+  // every post while standing (always, with the sixteen).
   dress(t, near) {
     const g = t.geometry;
     const sharp = near && t.hiState === 'shown';
-    const set = near && this.standing ? this.shared.full : sharp ? this.shared.coarseQ : this.shared.coarse;
+    const set = sharp && t.xhi ? this.shared.full16 : near && this.standing ? this.shared.full : sharp ? this.shared.coarseQ : this.shared.coarse;
     g.setIndex(set.attr);
     g.clearGroups();
     if (sharp) {
       set.groups.forEach((gr, i) => g.addGroup(gr.start, gr.count, i));
       if (!t.hiMats) {
-        t.hiMats = t.hiTex.map((tex, q) => this.material(tex, t.rel, t, [2, 2, -Math.floor(q / 2), -(q % 2)]));
+        const k = t.xhi ? 4 : 2;
+        t.hiMats = t.hiTex.map((tex, q) => this.material(tex, t.rel, t, [k, k, -Math.floor(q / k), -(q % k)]));
       }
       t.mesh.material = [...t.hiMats, t.material];
     } else if (t.mesh) {
