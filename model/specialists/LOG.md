@@ -339,3 +339,11 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   Hugging Face publish (Wiktor, 18:50): staged at ~/summit-assets/hf-staging/summit-adapters with the licence files
   and a model card; blocked on a Hugging Face login on this Mac; `publish_hf.py` ready. distil's R&D licence allows
   public distribution for non-commercial R&D (2.3) if the base licence is passed on (2.5); territory US + EEA (2.2).
+- 2026-11-28 19:20: MLX 6-bit untrained base: router 0.630, controller 0.707, emergency 0.261, knowledge 0.625, vision
+  0.191, end to end 0.432 (team 35/50) -> fine-tuned end to end 0.911 (team 49/50). RESULTS.md now leads with the MLX
+  6-bit lift (demo runtime), llama.cpp and MLX 4-bit as comparison. Found: 632 MB of every mlx-community Qwen3.5-2B
+  base is the unquantized vision tower, unused by our app (the describer is the 0.8B; mlx-lm loads only the 694
+  language tensors). Text-only copies built: Qwen3.5-2B-6bit-text (1,529,724,775 bytes) and Qwen3.5-2B-4bit-text
+  (1,059,405,135 bytes) in ~/summit-assets/models/mlx/; the text-only 6-bit is smaller than the full 4-bit the phone
+  ran. Mixed 4/6-bit hedge (mlx_lm.convert --quant-predicate mixed_4_6 from mlx-community/Qwen3.5-2B-bf16): text-only,
+  1,097,678,063 bytes; measuring.
