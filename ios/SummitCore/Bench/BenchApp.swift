@@ -83,6 +83,11 @@ enum CoreBench {
         let availableMemoryBytes: Int
     }
 
+    struct Step: Codable {
+        let name: String
+        let memory: MemorySnapshot
+    }
+
     struct Load: Codable {
         let model: String
         let milliseconds: Int
@@ -100,6 +105,7 @@ enum CoreBench {
         let modelFiles: [String: Int]
         let loads: [Load]
         let requests: [Request]
+        let steps: [Step]
         let memoryLoaded: MemorySnapshot
         let memoryAfterUnload: MemorySnapshot
         let availableMemoryAtStartBytes: Int
@@ -136,6 +142,8 @@ enum CoreBench {
 
         var requests: [Request] = []
         var failures: [String] = []
+        var steps: [Step] = []
+        if ProcessInfo.processInfo.arguments.contains("-keep-snapshots") { setenv("SUMMIT_MLX_KEEP_SNAPSHOTS", "1", 1) }
         func stage(_ role: ModelRole, _ result: SpecialistRunner.Result) -> Stage {
             switch result.outcome {
             case .calls(let calls):
@@ -177,14 +185,25 @@ enum CoreBench {
             }
         }
 
-        // The camera path: describer, then the interpreter on the model lane's four-line message.
+        // The camera path: describer, then the interpreter on the model lane's four-line message. With
+        // -swap-photos the 2B leaves memory while the describer runs and is reloaded for the interpreter.
+        let swap = ProcessInfo.processInfo.arguments.contains("-swap-photos")
         let photo = try Data(contentsOf: repo.appending(path: "crevasse.jpg"))
         let describer = try resources.text("shared/prompts/vision_describer.txt")
         for pass in 1...2 {
             let start = ContinuousClock.now
             var stages: [Stage] = []
             do {
+                if swap {
+                    await manager.unloadAll()
+                    steps.append(Step(name: "photo \(pass): 2B unloaded", memory: MemorySnapshot.process()))
+                }
                 let described = try await manager.describe(image: photo, instruction: describer)
+                if swap {
+                    steps.append(Step(name: "photo \(pass): described", memory: MemorySnapshot.process()))
+                    await manager.unloadVision()
+                    steps.append(Step(name: "photo \(pass): describer unloaded", memory: MemorySnapshot.process()))
+                }
                 let lines = described.text.split(whereSeparator: \.isNewline)
                     .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
                 stages.append(Stage(role: "vision_describer", raw: described.text, result: lines.joined(separator: " | "),
@@ -201,10 +220,36 @@ enum CoreBench {
             } catch {
                 failures.append("photo pass \(pass): \(error)")
             }
+            if swap { steps.append(Step(name: "photo \(pass): interpreter done (2B reloaded)", memory: MemorySnapshot.process())) }
             requests.append(Request(id: "photo-crevasse", pass: pass, input: "crevasse.jpg", stages: stages,
                                     endToEndMilliseconds: millisecondsSince(start),
                                     memory: await manager.status().memory,
                                     availableMemoryBytes: Int(os_proc_available_memory())))
+        }
+
+        if swap {
+            for item in transcripts {
+                let start = ContinuousClock.now
+                var stages: [Stage] = []
+                do {
+                    let decision = try await router.route(item.text)
+                    stages.append(Stage(role: "router", raw: decision.raw,
+                                        result: decision.labels.map(\.rawValue).joined(separator: " "),
+                                        valid: !decision.labels.isEmpty, metrics: decision.metrics))
+                    for label in decision.labels {
+                        guard let role = ModelRole(rawValue: label.rawValue), role != .vision,
+                              let spec = catalog.specialists[role] else { continue }
+                        stages.append(stage(role, try await runner.run(
+                            spec, systemPrompt: try resources.text(spec.promptPath), input: item.text)))
+                    }
+                } catch {
+                    failures.append("\(item.id) after photos: \(error)")
+                }
+                requests.append(Request(id: item.id + "-after-photos", pass: 3, input: item.text, stages: stages,
+                                        endToEndMilliseconds: millisecondsSince(start),
+                                        memory: await manager.status().memory,
+                                        availableMemoryBytes: Int(os_proc_available_memory())))
+            }
         }
 
         // Text only again: the describer unloaded after the photos, as the app does when the camera closes.
@@ -233,7 +278,7 @@ enum CoreBench {
             kind: "summitcore_iphone_benchmark", engine: kind.rawValue, machine: machine(),
             os: ProcessInfo.processInfo.operatingSystemVersionString, at: Date(), network: network,
             config: configName ?? "bundled",
-            modelFiles: fileSizes(models), loads: loads, requests: requests, memoryLoaded: loaded,
+            modelFiles: fileSizes(models), loads: loads, requests: requests, steps: steps, memoryLoaded: loaded,
             memoryAfterUnload: afterUnload, availableMemoryAtStartBytes: availableAtStart,
             availableMemoryAtEndBytes: Int(os_proc_available_memory()), failures: failures
         )

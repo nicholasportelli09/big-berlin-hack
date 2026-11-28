@@ -23,6 +23,8 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
     private var container: ModelContainer?
     private var adapter: (url: URL, value: ModelAdapter)?
     private var modelName = ""
+    /// PROTOTYPE: the loaded model's folder, part of every snapshot key.
+    private var modelPath = ""
     /// Cache state after each role's constant prompt prefix, keyed by prefix tokens and adapter (see
     /// `PromptBuilder.cacheablePrefix`). Copied before use, so the saved state is never modified.
     private var snapshots: [SnapshotKey: CacheSnapshot] = [:]
@@ -31,6 +33,9 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
     private var grammarVocabulary: GrammarVocabulary?
 
     struct SnapshotKey: Hashable {
+        /// PROTOTYPE: the model folder, so saved prefixes survive unloading and reloading the same model
+        /// (the photo path swaps the 2B out for the describer) and never reach another model.
+        let model: String
         let prefix: [Int]
         let adapter: URL?
     }
@@ -39,6 +44,10 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         let layers: [any KVCache]
         init(_ layers: [any KVCache]) { self.layers = layers }
     }
+
+    /// PROTOTYPE: keep each role's saved prefix when the model is unloaded, for its reload (the photo path
+    /// swaps the 2B out for the describer). Off by default: unloading then frees everything.
+    nonisolated(unsafe) public static var keepSnapshotsAcrossReload = false
 
     /// GPU buffer cache MLX may keep between calls; small on the phone so freed memory goes back to iOS.
     public init(cacheLimitBytes: Int = 64 << 20) {
@@ -67,7 +76,11 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         let vocabulary = !files.vision && FileManager.default.fileExists(atPath: vocabularyFile.path)
             && ProcessInfo.processInfo.environment["SUMMIT_MLX_GRAMMAR"] != "0"
             ? GrammarVocabulary(url: vocabularyFile) : nil
-        set { $0.container = loaded; $0.modelName = directory.lastPathComponent; $0.grammarVocabulary = vocabulary }
+        set {
+            $0.container = loaded; $0.modelName = directory.lastPathComponent; $0.grammarVocabulary = vocabulary
+            $0.modelPath = directory.path
+            $0.snapshots = $0.snapshots.filter { $0.key.model == directory.path }
+        }
         return LoadReport(engine: kind, model: directory.lastPathComponent, milliseconds: millisecondsSince(start),
                           memory: snapshot())
     }
@@ -77,7 +90,13 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         if let container = old.0, let adapter = old.1 {
             await container.perform { context in context.model.unload(adapter: adapter.value) }
         }
-        set { $0.container = nil; $0.adapter = nil; $0.modelName = ""; $0.snapshots = [:]; $0.grammarVocabulary = nil }
+        // PROTOTYPE: saved prefixes stay (they are small next to the weights) for a reload of the same model.
+        let keep = Self.keepSnapshotsAcrossReload
+            || ProcessInfo.processInfo.environment["SUMMIT_MLX_KEEP_SNAPSHOTS"] == "1"
+        set {
+            $0.container = nil; $0.adapter = nil; $0.modelName = ""; $0.grammarVocabulary = nil
+            if !keep { $0.snapshots = [:] }
+        }
         Memory.clearCache()
     }
 
@@ -113,6 +132,7 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         let stops = request.stop + [PromptBuilder.endOfTurn]
         let started = ContinuousClock.now
         let adapterURL = get { $0.adapter?.url }
+        let modelPath = get(\.modelPath)
         let known = get { $0.snapshots }
         // PROTOTYPE: decode under the same grammar llama.cpp uses, when the vocabulary is there.
         let components: GenerationComponents
@@ -141,7 +161,7 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                     if let prefixText = PromptBuilder.cacheablePrefix(of: prompt) {
                         let prefix = context.tokenizer.encode(text: prefixText, addSpecialTokens: false)
                         if ids.starts(with: prefix), prefix.count < ids.count {
-                            let key = SnapshotKey(prefix: prefix, adapter: adapterURL)
+                            let key = SnapshotKey(model: modelPath, prefix: prefix, adapter: adapterURL)
                             if let saved = known[key] {
                                 cache = saved.layers.map { $0.copy() }
                                 reused = prefix.count
