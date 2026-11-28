@@ -462,7 +462,7 @@ body[data-voice="listening"] #talk { background: var(--accent); color: #fff; }
 #hc-back { background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--glass-edge); color: #fff; }
 
 /* map-only mode (?chrome=0): the SwiftUI app draws every control; the page is just the map */
-body.bare > :not(#map):not(#search):not(script) { display: none !important; }
+body.bare > :not(#map):not(#search):not(#scan):not(script) { display: none !important; }
 
 /* The talk button stays on the emergency and camera screens, so they can be worked by voice alone. */
 body[data-mode="emergency"] #dock, body[data-mode="camera"] #dock { z-index: 80; top: calc(var(--sat) + 78px); bottom: auto; left: auto; right: 14px; width: var(--tap); height: var(--tap); padding: 0; display: block; }
@@ -508,6 +508,24 @@ body[data-mode="emergency"] #listen, body[data-mode="camera"] #listen { z-index:
 #search .bar { height: 3px; margin-top: 8px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
 #search .bar i { display: block; height: 100%; width: 0; background: #4cc9ff; }
 @media (prefers-reduced-motion: reduce) { #search { transition: none; } }
+/* The readout of a layer's reveal (src/fx.js): the route search's card, in the layer's colour (--fx). */
+#scan { --fx: #4cc9ff; position: fixed; z-index: 30; left: 14px; right: 84px; max-width: 300px; padding: 10px 12px 11px; border-radius: 14px; background: rgba(10, 12, 14, 0.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid color-mix(in srgb, var(--fx) 45%, transparent); box-shadow: 0 0 24px color-mix(in srgb, var(--fx) 18%, transparent); color: #e8f4fa; font: 400 10.5px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.01em; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity 0.3s, transform 0.3s; }
+#scan.on { opacity: 1; transform: none; }
+#scan .h { color: var(--fx); font-weight: 600; letter-spacing: 0.06em; }
+#scan .call { color: #9fb4c0; margin: 2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#scan .row { display: flex; gap: 8px; align-items: baseline; margin-top: 3px; }
+#scan .row b { font-weight: 600; color: #fff; min-width: 86px; }
+#scan .row span { color: #b9cbd5; font-variant-numeric: tabular-nums; }
+#scan .row.cls { align-items: center; }
+#scan .row.cls b { min-width: 58px; display: flex; align-items: center; gap: 6px; }
+#scan .row.cls b i { width: 7px; height: 7px; border-radius: 2px; }
+#scan .row.cls em { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+#scan .row.cls em u { display: block; height: 100%; width: 0; border-radius: 2px; box-shadow: 0 0 8px currentColor; }
+#scan .row.cls span { min-width: 58px; text-align: right; }
+#scan .row.sum { color: var(--fx); margin-top: 6px; display: block; }
+#scan .bar { height: 3px; margin-top: 8px; border-radius: 2px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+#scan .bar i { display: block; height: 100%; width: 0; background: var(--fx); }
+@media (prefers-reduced-motion: reduce) { #scan { transition: none; } }
 
 /* The traced lines as numbered buttons on the map's left edge, and the chosen line's card, which comes up from the
    bottom over the answer card. The map stays in view; the full list is still under Routes. */
@@ -535,7 +553,7 @@ body.reduced #linecard, body.reduced #lines { transition: none; }
 
 /* While the route search plays on the map (src/search.js), nothing else is on the screen: only the map and the
    search's own readout. Everything comes back as the lines draw. */
-body.searching > :not(#map):not(#search):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s !important; }
+body.searching > :not(#map):not(#search):not(#scan):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s !important; }
 body.searched > :not(#map):not(#search):not(script) { animation: search-back 0.35s ease-out; }
 @keyframes search-back { from { opacity: 0; } }
 body.reduced.searched > * { animation: none; }
