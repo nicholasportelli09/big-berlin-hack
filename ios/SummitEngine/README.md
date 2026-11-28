@@ -37,8 +37,8 @@ Stage files after the owner's itemized approval. Use a single copy of the model 
 | Item | Location or size |
 | --- | --- |
 | llama.cpp b12359 Apple XCFramework ZIP | 65,107,484 bytes. Extract `llama.xcframework` to `Vendor/llama.xcframework` in this package. [Official release](https://github.com/ggml-org/llama.cpp/releases/tag/b12359) |
-| Qwen3.5-2B Q4_K_M base | ~1.28 GB. [Unsloth model files](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/main) |
-| Matching 2B F16 projector | ~668 MB, published as `mmproj-F16.gguf` in the same repo. Name it `mmproj-2b-F16.gguf` in the example suite. [Unsloth model files](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/tree/main) |
+| Qwen3.5-2B Q4_K_M base | 1,280,835,840 bytes. [Unsloth file and checksum](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/Qwen3.5-2B-Q4_K_M.gguf) |
+| Matching 2B F16 projector | 668,227,264 bytes. The published name is `mmproj-F16.gguf`. Name it `mmproj-2b-F16.gguf` in the example suite. [Unsloth file and checksum](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/mmproj-F16.gguf) |
 | Tuned model-lane GGUFs | `router.gguf`, `controller.gguf`, `emergency.gguf`, `knowledge.gguf`, `vision.gguf` for this base. Tens of MB estimated per adapter. Check local exports and get exact sizes before any transfer. |
 | Merged 2B fallback | One model-lane Q4_K_M GGUF per role, ~1.28 GB each before export. |
 | 0.8B fallback | This Mac has the Q8_0 base (811,843,840 bytes) and its F16 projector (204,987,232 bytes) in `~/summit-assets/models/vision/`. Student exports come from the model lane, with about 812 MB per merged Q8_0 GGUF or tens of MB per adapter estimated. |

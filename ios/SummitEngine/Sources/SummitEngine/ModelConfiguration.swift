@@ -99,4 +99,3 @@ protocol SummitBackend: AnyObject {
     func generate(_ request: GenerationRequest) throws -> GenerationResult
     var runtime: String { get }
 }
-
