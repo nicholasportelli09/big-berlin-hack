@@ -31,9 +31,9 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Test LoRA adapters for Qwen3.5 in llama.cpp (one base, adapter per model) | model | | todo | with the first trained adapter; fallback: one merged GGUF per model |
 | Import trained models, score each against its base model | model | | todo | per-model test sets in `model/specialists/<name>/upload/test.jsonl` |
 | iOS pipeline: transcript -> router -> specialist(s) -> tool executor, adapters per request | ios | | todo | `shared/specialists.json`, `shared/prompts/`, CONTRACT section 1 |
-| Terrain: `trace_route` path planner on the height grid + hazard markers | terrain | | todo | CONTRACT section 1, `context/ARCHITECTURE.md` |
+| Terrain: `trace_route` path planner on the height grid + hazard markers | terrain | Wiktor + Claude (cloud) | doing | CONTRACT section 1, `context/ARCHITECTURE.md` |
 | `routes.geojson` for the 4 enum routes | data | Claude (cloud, for Wiktor) | review | branch `lane/routes`: OpenStreetMap lines from `lane/prep` plus sourced grade, time, gear and dangers; see `data/routes/README.md` |
-| Terrain page: grid + texture + overlays + `window.summit.apply(cmd)` | terrain | | todo | reference render: `~/summit-assets/web/render-test/` |
+| Terrain page: grid + texture + overlays + `window.summit.apply(cmd)` | terrain | Wiktor + Claude (cloud) | doing | reference render: `~/summit-assets/web/render-test/` |
 | iOS shell: WKWebView via WKURLSchemeHandler, bridge | ios | | todo | see CONTRACT section 2 |
 | iOS: push-to-talk -> WhisperKit -> llama.cpp -> tool call -> webview / Phonon | ios | | todo | |
 | iOS: emergency report screen (coords, LV95, SMS draft to 112) | ios | | todo | |
