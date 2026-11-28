@@ -134,6 +134,8 @@ struct SummitHome: View {
 
             if voice.state != .idle {
                 recordingCard
+            } else if model.commandBusy {
+                answeringCard
             } else if let route = model.route, model.cameraResult != nil {
                 suggestedRoute(route)
             } else if let notice = model.terrainNotice ?? model.error {
@@ -294,6 +296,28 @@ struct SummitHome: View {
         .accessibilityIdentifier("voiceCapture")
     }
 
+    /// The on-device models can take several seconds per command: show what was heard while they work.
+    private var answeringCard: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ProgressView().tint(SummitStyle.ice)
+            VStack(alignment: .leading, spacing: 4) {
+                if let heard = AppCopy.approved(model.heard) {
+                    Text("“\(heard)”")
+                        .font(.caption)
+                        .italic()
+                        .foregroundStyle(SummitStyle.muted)
+                        .lineLimit(2)
+                }
+                Text("Answering offline…").font(.headline)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .instrumentPanel()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("answering")
+    }
+
     private func resultCard(_ result: CameraResult) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 10) {
@@ -304,7 +328,7 @@ struct SummitHome: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(result.title).font(.headline).accessibilityIdentifier("hazardTitle")
                     if let seen = AppCopy.approved(result.assessment.seen) {
-                        Text(seen).font(.footnote).foregroundStyle(SummitStyle.muted)
+                        Text(seen).font(.footnote).foregroundStyle(SummitStyle.muted).lineLimit(3)
                     }
                     if result.isDemo && !DemoSettings.film {
                         Text("Demo assessment")
