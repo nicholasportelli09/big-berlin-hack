@@ -228,7 +228,7 @@ FIRST = {
          "one spoken sentence that asks two separate questions, so the assistant makes two calls in the order asked",
          "one spoken sentence with a question and a map action, so the assistant makes only the lookup call",
          "a spoken message no lookup answers, answered with the fixed sentence"],
-        [3, 2, 3, 3, 3, 2, 2, 2, 1, 1],
+        [1, 1, 4, 5, 4, 2, 3, 1, 1, 1],
     ),
 }
 EMERGENCY_DETAILS = (

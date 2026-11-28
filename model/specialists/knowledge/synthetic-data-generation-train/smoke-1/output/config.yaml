@@ -1,0 +1,90 @@
+base:
+  llm_num_parallel_requests: 32
+  student_model_name: Qwen3.5-2B
+  task: chat-completion
+  teacher_model_name: zai.glm-5.3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+synthgen:
+  max_tool_calls_per_turn: 2
+  mutators:
+  - name: tool
+    target_distribution:
+    - 0.13636363636363635
+    - 0.09090909090909091
+    - 0.13636363636363635
+    - 0.13636363636363635
+    - 0.13636363636363635
+    - 0.09090909090909091
+    - 0.09090909090909091
+    - 0.09090909090909091
+    - 0.045454545454545456
+    - 0.045454545454545456
+    values:
+    - a spoken question that calls get_avalanche_forecast
+    - a spoken question that calls get_terrain_info
+    - a spoken question about a mountain hazard that calls get_hazard_advice
+    - a spoken first-aid question or a minor injury that calls get_first_aid
+    - a spoken report of broken, lost or failing gear that calls get_gear_fix
+    - a spoken question about where the user is, their GPS coordinates or which way
+      they face, that calls get_my_position
+    - a spoken question about what an avalanche term, danger level, signal, rescue
+      number or piece of safety equipment means, that calls get_alpine_info
+    - one spoken sentence that asks two separate questions, so the assistant makes
+      two calls in the order asked
+    - one spoken sentence with a question and a map action, so the assistant makes
+      only the lookup call
+    - a spoken message no lookup answers, answered with the fixed sentence
+  - name: speech
+    target_distribution:
+    - 0.25
+    - 0.25
+    - 0.25
+    - 0.125
+    - 0.125
+    values:
+    - a clean transcript
+    - a transcript with filler words (um, uh, like, okay so) and no punctuation
+    - a transcript with a misspelled or anglicised Swiss place name (hornli, zermat,
+      gornegrat, teodul)
+    - a short clipped command of one to four words, as said with gloves on in the
+      wind
+    - "a transcript where speech recognition garbled a Swiss place name (hunley heart\
+      \ for H\xF6rnli hut, bright or for Breithorn, horneux or orli for H\xF6rnli)"
+  - name: language
+    target_distribution:
+    - 0.5
+    - 0.2
+    - 0.2
+    - 0.1
+    values:
+    - a message spoken in English
+    - "a message spoken in German (place names as German speakers say them, such as\
+      \ H\xF6rnlih\xFCtte, kleines Matterhorn)"
+    - "a message spoken in French (place names such as cabane du H\xF6rnli, Cervin,\
+      \ Petit Cervin)"
+    - "a message spoken in Italian (place names such as capanna H\xF6rnli, Cervino,\
+      \ Piccolo Cervino)"
+  train_generation_target: 128
+  validation_instructions: 'Work out the correct lookup calls for the user''s message
+    yourself from the task description and the tool schema, then compare them with
+    the assistant turn. Reject the example if: (1) a tool differs from yours; (2)
+    a place is not the canonical English enum value for what the user said, or a named
+    place was replaced by my_position or the reverse; (3) avalanche danger and terrain
+    questions are mixed up; (4) a hazard, condition, item, problem, info or topic
+    value does not fit what the user said; (5) today''s bulletin went to get_alpine_info
+    or a general explanation to get_avalanche_forecast; (6) there are two calls for
+    one question, one call for two, more than two, or a different order from the question;
+    (7) a map action or an emergency in the message got a call instead of being left
+    out; (8) a message no lookup answers got a call or anything but the exact fixed
+    sentence; (9) there is any text next to the tool calls, or text instead of them
+    (such as ''Here is the avalanche bulletin ...''). Otherwise accept.'
+trace_processing:
+  teacher_model_name: zai.glm-5.3-low-thinking
+tuning:
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  rlvr_llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+  rlvr_reward_metric: llm-judge-reference-free

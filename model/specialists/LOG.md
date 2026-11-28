@@ -160,3 +160,8 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   gear trouble still given a problem (one invented value "other"), "gps position" as location (label
   coordinates), a smashed screen as broken (label damaged). K1 uploaded; smoke-1 (128) queued.
 - 2026-11-28 16:00: controller top-up-1 ($7.51) -> C3 (2,203 rows); controller it2 training on C3 started.
+- 2026-11-28 16:05: knowledge smoke-1 on K1 ($4.76): 200 new rows, 0 malformed (the no-text instruction works);
+  22 of 22 sampled rows right (de/fr/it, two questions, the map part of a mixed sentence left out). Mix off vs the
+  test set: avalanche forecast 25% of new rows (test 8%), first aid 9% (test 27%), alpine info 3% (test 8%).
+  Tool weights [3,2,3,3,3,2,2,2,1,1] -> [1,1,4,5,4,2,3,1,1,1]; prompt unchanged. Full run (1,500, about $55.68)
+  queued without a second smoke (a weight change only; the full run's mix is checked before training).
