@@ -41,6 +41,7 @@ let package = Package(
             name: "SummitMLX",
             dependencies: [
                 "SummitInference",
+                "llama",  // PROTOTYPE (local branch): llama.cpp's grammar engine for constrained MLX decoding
                 .product(name: "MLXLLM", package: "mlx-swift-lm"),
                 .product(name: "MLXVLM", package: "mlx-swift-lm"),
                 .product(name: "MLXLMCommon", package: "mlx-swift-lm"),
