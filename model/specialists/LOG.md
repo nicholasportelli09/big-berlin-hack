@@ -53,3 +53,15 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
     read as the known route.
   Job description v2 (build.py TASK, no test row quoted): one rule set per model for the above. Round 2 queued
   (`JD=jd-v2 queue_teacher.sh`), about $5.14.
+- 2026-11-28 14:20: Vision describer (Qwen3.5-0.8B Q8_0 + mmproj F16, llama-server b12359, as is) on the 25 hazard
+  test photos (crevasse 8, serac 6, cornice 6, avalanche debris 5; `~/summit-assets/hazard-photos`), about 0.6 s
+  per photo on the Mac. `vision/descriptions_*.jsonl`:
+  - A, checklist prompt (lists cracks, overhanging snow, debris...): the model repeats the list for every photo
+    (other-class words in 45 of 75 chances). Useless for telling hazards apart.
+  - B, neutral ("describe in two or three sentences"): honest but vague; names the deciding feature in 1/25.
+  - C, "main thing first": 2/25.
+  - D, structured (ground / shapes / people): the first shape named matches the class in 9/25 (chance about 6);
+    "overhanging lip of snow" for most photos.
+  Finding: the 0.8B describer cannot tell these hazards apart, so a text interpreter after it is capped by it.
+  Next: try the shared Qwen3.5-2B base as describer (it is a vision model too; needs the 1.2 GB base + 0.64 GB
+  mmproj, Wiktor to approve) before building the interpreter dataset.

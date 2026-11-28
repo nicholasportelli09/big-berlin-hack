@@ -1,0 +1,6 @@
+{
+  "rouge": 0.9851598174,
+  "binary": 0.9828767123,
+  "llm-as-a-judge": 0.9828767123,
+  "llm-as-a-judge-reference-free": 0.9931506849
+}

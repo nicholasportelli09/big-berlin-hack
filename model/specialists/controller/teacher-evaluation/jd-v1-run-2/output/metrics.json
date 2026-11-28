@@ -1,0 +1,6 @@
+{
+  "rouge": 0.963391257,
+  "tool_call_equivalence": 0.9512195122,
+  "llm-as-a-judge": 0.9512195122,
+  "llm-as-a-judge-reference-free": 0.9024390244
+}
