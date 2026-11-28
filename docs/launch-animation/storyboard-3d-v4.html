@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUMMIT · The Step He Doesn’t Take · Hidden-hazard cut</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10171d;
+      --panel: #18232c;
+      --ink: #f2f3ef;
+      --body: #d2d8db;
+      --muted: #adbdc9;
+      --rule: #3b4b55;
+      --rust: #f4b086;
+      --cyan: #a5dce7;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.55 system-ui, -apple-system, sans-serif; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    a { color: var(--cyan); text-underline-offset: .22em; }
+    a:hover { color: #e2f7fb; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    .wrap { width: min(1240px, 100% - clamp(30px, 8vw, 104px)); margin-inline: auto; }
+    .hero {
+      display: grid;
+      min-height: clamp(370px, 43vw, 585px);
+      align-items: end;
+      background:
+        linear-gradient(90deg, #111a22f7 0%, #121b24c4 28%, #141d252b 53%, #111a2200 75%),
+        linear-gradient(0deg, #111a229d 0%, #111a2200 44%),
+        #17232e url("frames-v4/shot-01.jpg") 65% 48% / cover no-repeat;
+      border-bottom: 1px solid var(--rule);
+    }
+    .hero .wrap { padding-block: 3.15rem; }
+    .eyebrow, .time, .index, .tag, .timeline a {
+      font: 700 .76rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .055em;
+      font-variant-numeric: tabular-nums;
+    }
+    .eyebrow { color: #ffba90; text-transform: uppercase; letter-spacing: .13em; }
+    h1 { margin: .38rem 0 .18rem; font-size: clamp(3.25rem, 9vw, 7.3rem); line-height: .92; font-weight: 850; letter-spacing: -.083em; }
+    .film { margin-top: .78rem; color: #f5f4ea; font-size: clamp(1.32rem, 3vw, 2rem); letter-spacing: -.035em; font-weight: 620; }
+    .format { margin-top: .58rem; color: #f1e4d6; font-size: .85rem; font-weight: 650; }
+    .jump { display: inline-block; margin-top: 1rem; padding: .42rem .72rem; border: 1px solid #e9e4dca0; border-radius: 4px; color: #fffaf0; text-decoration: none; font-size: .87rem; }
+    main { padding-block: 1.8rem 4.2rem; }
+    main > section + section { margin-top: 2.65rem; }
+    .intro { max-width: 80ch; color: var(--body); padding-left: 1rem; border-left: 2px solid var(--rust); font-size: 1.02rem; }
+    .intro strong { color: var(--ink); }
+    h2 { font-size: clamp(1.65rem, 3.6vw, 2.6rem); font-weight: 780; letter-spacing: -.047em; line-height: 1.1; margin-bottom: .92rem; }
+    h3 { font-size: clamp(1.12rem, 2vw, 1.42rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.2; }
+    .hazard-beats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .7rem; padding: 0; margin: 0; list-style: none; }
+    .hazard-beats li { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: .76rem .84rem .82rem; }
+    .hazard-beats li:nth-child(3) { border-color: #9f7459; background: #292b2b; }
+    .hazard-beats strong { color: #f0e5d9; font-size: .87rem; }
+    .hazard-beats p { margin-top: .34rem; color: var(--body); font-size: .84rem; }
+    .end-card { margin-top: .9rem; color: var(--body); font-size: .91rem; }
+    .timeline { margin-bottom: 1.1rem; }
+    .timeline header { display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; margin-bottom: .5rem; color: var(--muted); }
+    .timeline ol { display: flex; list-style: none; margin: 0; padding: 0; gap: 3px; }
+    .timeline li { display: contents; }
+    .timeline a { display: flex; gap: .22rem; justify-content: space-between; flex: var(--slots) 1 0; min-width: 0; padding: .55rem .36rem; border: 1px solid #52606b; border-radius: 4px; color: #edf0ec; text-decoration: none; background: #2a3741; }
+    .timeline li:nth-child(n+3):nth-child(-n+5) a { background: #244751; border-color: #4a6872; }
+    .timeline li:nth-child(n+6) a { background: #473b39; border-color: #705851; }
+    .timeline li a:hover { background: #5e4c43; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.18rem; }
+    .shot { background: var(--panel); border: 1px solid var(--rule); border-radius: 9px; overflow: hidden; scroll-margin-top: 1.2rem; }
+    .shot:target { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .shot-head, .shot-meta { display: flex; align-items: center; gap: .68rem; padding-inline: .88rem; }
+    .shot-head { padding-block: .74rem; }
+    .index { color: var(--rust); }
+    .shot-head h3 { flex: 1; }
+    .time { color: var(--muted); }
+    figure { background: #223541; }
+    figure a { position: relative; display: block; }
+    figure img { width: 100%; height: auto; aspect-ratio: 16/9; display: block; }
+    .frame-title { position: absolute; display: block; left: 0; right: 0; top: 12%; text-align: center; color: #fffaf1; font-size: clamp(1.7rem, 5vw, 4rem); font-weight: 820; letter-spacing: .15em; line-height: 1; text-shadow: 0 1px 12px #1019279a; pointer-events: none; }
+    .frame-title small { display: block; margin-top: .65em; font-size: clamp(.69rem, 1.4vw, 1.1rem); letter-spacing: .04em; font-weight: 650; }
+    .expand { position: absolute; right: .45rem; bottom: .44rem; background: #131f2bdc; color: #fff; font-size: .87rem; line-height: 1; padding: .32rem .37rem; border-radius: 3px; }
+    .shot-meta { min-height: 2.28rem; justify-content: space-between; border-bottom: 1px solid var(--rule); padding-block: .47rem; }
+    .tag { border: 1px solid #536c76; padding-inline: .3rem; border-radius: 3px; color: #d5f0f2; }
+    .shot dl { display: grid; gap: .49rem; padding: .77rem .88rem .95rem; }
+    .shot dl div { display: grid; grid-template-columns: 6.7rem 1fr; column-gap: .55rem; }
+    dt { color: var(--cyan); font-size: .82rem; font-weight: 750; }
+    dd, .bottom p, .bottom li { color: var(--body); font-size: .91rem; }
+    .art dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+    .art dl div { border-left: 2px solid #5c7785; padding-left: .88rem; }
+    .art dt { font-size: 1rem; margin-bottom: .14rem; }
+    .bottom { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 2rem; margin-top: 2.7rem; }
+    .bottom p + p, .bottom li + li { margin-top: .89rem; }
+    .questions { align-self: start; padding: 1.02rem 1.1rem 1.15rem; border: 1px solid var(--rule); border-radius: 9px; background: #1c262d; }
+    .questions h2 { font-size: 1.5rem; }
+    .questions ul { padding-left: 1.22rem; margin: 0; }
+    .provenance { margin-top: 1.6rem; font-size: .82rem; color: var(--muted); }
+    @media (min-width: 801px) {
+      #shot-05 { display: grid; grid-column: 1 / -1; grid-template-columns: 1.4fr 1fr; grid-template-rows: auto auto 1fr; }
+      #shot-05 figure { grid-row: 1 / -1; grid-column: 1; align-content: center; }
+      #shot-05 .shot-head, #shot-05 .shot-meta, #shot-05 dl { grid-column: 2; }
+      #shot-05 dl { align-content: start; }
+    }
+    @media (max-width: 800px) {
+      .grid, .bottom, .art dl, .hazard-beats { grid-template-columns: 1fr; }
+      .hero { background-position: 49% 50%; min-height: 385px; }
+      .hero .wrap { padding-block: 2.2rem; }
+    }
+    @media (max-width: 960px) {
+      .timeline a { justify-content: center; }
+      .timeline a span { display: none; }
+    }
+    @media (max-width: 570px) {
+      .hero { background-image: linear-gradient(0deg, #10171df5 0%, #111a226e 49%, #121b2400 75%), url("frames-v4/shot-01.jpg"); background-position: center, 45% 50%; }
+      .timeline a { padding-inline: .15rem; }
+      .shot dl div { grid-template-columns: 1fr; gap: .03rem; }
+    }
+    @media print {
+      @page { margin: .42in; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .wrap { width: 100%; }
+      .hero { min-height: 220px; }
+      .hero .wrap, main { padding-block: 1rem; }
+      .shot, .art dl div, .questions, .hazard-beats li { break-inside: avoid; }
+      .expand { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Hidden-hazard cut · Big Berlin Hack</p>
+      <h1>SUMMIT</h1>
+      <p class="film">The Step He Doesn’t Take</p>
+      <p class="format">28.5 seconds · 11 shots · 16:9 · 24 fps</p>
+      <a class="jump" href="#shots">Go to storyboard</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-label="Film brief">
+      <p class="intro">Rust stops a crampon above what looks like ordinary snow. He has no signal, but SUMMIT flags a possible snow bridge from a faint surface clue and suggests a way around. He steps back. The snow gives way once he’s clear, and the first solid crunch of the ascent pays off the footfall we never heard. Use the approved outline-free Rust and the same photographic Alpine world.</p>
+    </section>
+    <section aria-labelledby="hazard">
+      <h2 id="hazard">How the hazard reads</h2>
+      <ol class="hazard-beats">
+        <li><strong>Instinct · 0:00.0–0:03.5</strong><p>The sound is the first clue. A hollow creak stops the descending boot over an almost invisible dip beside a triangular gray stone.</p></li>
+        <li><strong>Check · 0:03.5–0:08.0</strong><p>No Service is visible when Rust draws the phone. The camera shows the same continuous white surface and the faint dip by the stone.</p></li>
+        <li><strong>Reveal · 0:08.0–0:12.5</strong><p>An amber dashed contour appears over the suspected span on the phone. Keep the snow photograph opaque. The proposed cyan route bends away from the contour.</p></li>
+        <li><strong>Choice · 0:12.5–0:15.0</strong><p>Rust steps back and moves to the right. Hold on the snow for a beat after he clears it.</p></li>
+        <li><strong>Confirmation · 0:15.0–0:17.5</strong><p>The span beside the same stone breaks and drops. This is the first view of blue ice and depth beneath that patch.</p></li>
+      </ol>
+    </section>
+    <section aria-labelledby="shots">
+      <h2 id="shots">Shot list</h2>
+      <nav class="timeline" aria-label="Shot timeline">
+        <header><h3>Timeline</h3><p class="time">0:00.0 → 0:28.5</p></header>
+        <ol>
+          <li><a href="#shot-01" style="--slots:3" aria-label="Shot 01, The missed step, 1.5 seconds"><b>01</b><span>1.5s</span></a></li>
+          <li><a href="#shot-02" style="--slots:4" aria-label="Shot 02, Looks like snow, 2 seconds"><b>02</b><span>2s</span></a></li>
+          <li><a href="#shot-03" style="--slots:4" aria-label="Shot 03, No service, 2 seconds"><b>03</b><span>2s</span></a></li>
+          <li><a href="#shot-04" style="--slots:5" aria-label="Shot 04, Photograph the dip, 2.5 seconds"><b>04</b><span>2.5s</span></a></li>
+          <li><a href="#shot-05" style="--slots:9" aria-label="Shot 05, Possible snow bridge, 4.5 seconds"><b>05</b><span>4.5s</span></a></li>
+          <li><a href="#shot-06" style="--slots:5" aria-label="Shot 06, The step back, 2.5 seconds"><b>06</b><span>2.5s</span></a></li>
+          <li><a href="#shot-07" style="--slots:5" aria-label="Shot 07, The bridge gives way, 2.5 seconds"><b>07</b><span>2.5s</span></a></li>
+          <li><a href="#shot-08" style="--slots:6" aria-label="Shot 08, The step that holds, 3 seconds"><b>08</b><span>3s</span></a></li>
+          <li><a href="#shot-09" style="--slots:4" aria-label="Shot 09, Flag in, 2 seconds"><b>09</b><span>2s</span></a></li>
+          <li><a href="#shot-10" style="--slots:7" aria-label="Shot 10, A small sound in a big valley, 3.5 seconds"><b>10</b><span>3.5s</span></a></li>
+          <li><a href="#shot-11" style="--slots:5" aria-label="Shot 11, SUMMIT, 2.5 seconds"><b>11</b><span>2.5s</span></a></li>
+        </ol>
+      </nav>
+      <div class="grid">
+      <article class="shot" id="shot-01">
+        <header class="shot-head"><span class="index">01</span><h3>The missed step</h3><span class="time">1.5 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-01.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 01">
+            <img src="frames-v4/shot-01.jpg" alt="Rust’s crampon hangs over intact-looking snow, beside a small triangular stone and a faint dip." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:00.0–0:01.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>50 mm at boot height. Start on the moving front crampon. Let side light pick out a shallow dip beside the small triangular gray stone.</dd></div>
+          <div><dt>Action</dt><dd>The rear boot stays planted. The front boot stops just above the smooth patch as Rust hears the creak.</dd></div>
+          <div><dt>Sound and music</dt><dd>Start on the tail of a walking rhythm. A close, hollow creak replaces the expected footfall. Cut the music into a brief pocket of silence.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-02">
+        <header class="shot-head"><span class="index">02</span><h3>Looks like snow</h3><span class="time">2.0 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-02.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 02">
+            <img src="frames-v4/shot-02.jpg" alt="Rust leans back over his planted foot and studies a smooth white path toward the lit crest." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:01.5–0:03.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>28 mm rear three-quarter. Frame Rust, the intact patch, and the lit crest up and right. Keep the pennant rolled on his pack in view.</dd></div>
+          <div><dt>Action</dt><dd>He holds his weight back. His gaze goes from the faint dip to the crest he wants to reach. He hesitates, then reaches for his phone.</dd></div>
+          <div><dt>Sound and music</dt><dd>Let wind return under a short held breath. Bring in one low note at the reach.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-03">
+        <header class="shot-head"><span class="index">03</span><h3>No service</h3><span class="time">2.0 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-03.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 03">
+            <img src="frames-v4/shot-03.jpg" alt="Rust raises the iPhone in a split hoof with No Service, Offline, and Camera visible." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:03.5–0:05.5</span><span class="tag">Concept UI</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>65 mm near-frontal insert. Follow the graphite handset out of the left chest pocket. Keep the status bar above the support hoof.</dd></div>
+          <div><dt>Action</dt><dd>His eyes flick to the status bar. He opens SUMMIT and taps Camera with the other hoof.</dd></div>
+          <div><dt>Phone · concept UI</dt><dd>“No Service”, “SUMMIT”, “Offline”, and “Camera”. Hold No Service readable for the first half-second.</dd></div>
+          <div><dt>Sound and music</dt><dd>Cuff against the case and one soft tap. Keep the held note low under the wind.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-04">
+        <header class="shot-head"><span class="index">04</span><h3>Photograph the dip</h3><span class="time">2.5 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-04.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 04">
+            <img src="frames-v4/shot-04.jpg" alt="The camera sees plain snow with a faint surface dip and the gray stone as Rust touches the shutter." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:05.5–0:08.0</span><span class="tag">Concept UI</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>65 mm over the hoof. Focus on the portrait viewfinder. Keep the stone and crescent-shaped dip on the same side of the frame as in shot 02.</dd></div>
+          <div><dt>Action</dt><dd>He frames the patch that made him hesitate and takes a photo. Freeze the shot briefly, then cut on the offline check.</dd></div>
+          <div><dt>Phone · concept UI</dt><dd>Continuous pale snow, a faint depression, focus corners, and a round shutter. After capture, briefly show “Checking photo offline…”.</dd></div>
+          <div><dt>Sound and music</dt><dd>One dry shutter click, then a short gap in the score. Let the wind carry the wait.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-05">
+        <header class="shot-head"><span class="index">05</span><h3>Possible snow bridge</h3><span class="time">4.5 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-05.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 05">
+            <img src="frames-v4/shot-05.jpg" alt="The phone marks a possible hidden crevasse with an amber dashed contour and a cyan detour around the snow." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:08.0–0:12.5</span><span class="tag">Concept UI</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Lock the 65 mm insert flat enough to read the display. Keep the same photo and stone in view.</dd></div>
+          <div><dt>Action</dt><dd>Let the amber dashed contour trace around the faint dip as the warning appears. Hold that reveal for 1.5 s. Draw the cyan detour around it over 0.5 s and hold the full result for 2.5 s.</dd></div>
+          <div><dt>Phone · concept UI</dt><dd>“Possible hidden crevasse”, “Snow bridge”, “Offline”, “Suggested route”, and “Check conditions before proceeding”. The dashed contour marks an estimated area based on a visible clue. The cyan line separates cleanly from it to screen right.</dd></div>
+          <div><dt>Sound and music</dt><dd>A single low result tone as the contour appears. Add the higher note of the motif when the cyan line turns away.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-06">
+        <header class="shot-head"><span class="index">06</span><h3>The step back</h3><span class="time">2.5 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-06.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 06">
+            <img src="frames-v4/shot-06.jpg" alt="Rust lowers the phone, shifts back, and looks along the detour while the snowy patch is still intact." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:12.5–0:15.0</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>50 mm at knee height in three-quarter view. Keep the boot movement, the triangular stone, and his eyeline to the right legible.</dd></div>
+          <div><dt>Action</dt><dd>He takes one deliberate step back, stows the phone, and clears the patch along the alternate line. Leave the intact patch in frame as he moves away.</dd></div>
+          <div><dt>Sound and music</dt><dd>A short exhale and the crunch of his backstep. Pull the score back to wind as his weight settles away from the patch.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-07">
+        <header class="shot-head"><span class="index">07</span><h3>The bridge gives way</h3><span class="time">2.5 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-07.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 07">
+            <img src="frames-v4/shot-07.jpg" alt="Snow drops into a deep blue crevasse beside the same triangular stone while Rust is clear to the right." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:15.0–0:17.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>40 mm three-quarter wide across the same patch. Use the stone as a fixed point on the left lip. Keep Rust several body lengths clear at frame right and catch his glance back.</dd></div>
+          <div><dt>Action</dt><dd>An edge drops, then the narrow span folds into the gap. Falling clumps briefly expose the blue depth. Rust stops at the sound, sees what was under his route, then turns uphill.</dd></div>
+          <div><dt>Sound and music</dt><dd>Repeat the opening creak a register lower. Follow it with a low crack and the rush of falling snow, then let one late impact land from below. Leave a short silence after the collapse before the climb cue.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-08">
+        <header class="shot-head"><span class="index">08</span><h3>The step that holds</h3><span class="time">3.0 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-08.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 08">
+            <img src="frames-v4/shot-08.jpg" alt="Rust plants a crampon on the firm, curved crest with dense clouds just below it." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:17.5–0:20.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>28 mm rear three-quarter. Start low on the crampon and cut the cyan bend to the real ridge turning right. Rise as the cloud horizon clears.</dd></div>
+          <div><dt>Action</dt><dd>Rust transfers his weight through a firm step and gains the small crest just above the cloud deck.</dd></div>
+          <div><dt>Sound and music</dt><dd>One solid crunch pays off the missing footfall. Return to the two-note motif in a warmer register as he crests.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-09">
+        <header class="shot-head"><span class="index">09</span><h3>Flag in</h3><span class="time">2.0 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-09.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 09">
+            <img src="frames-v4/shot-09.jpg" alt="Rust plants the orange pennant on the snowy crest." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:20.5–0:22.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>45 mm low three-quarter. Keep the hoof grip and pole contact readable. Let the flag open against the sky.</dd></div>
+          <div><dt>Action</dt><dd>He swings the rolled pennant from the pack, plants the pole, and smiles as the wind opens the cloth.</dd></div>
+          <div><dt>Sound and music</dt><dd>Packed snow thump, then cloth snap. Open the harmony for one beat.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-10">
+        <header class="shot-head"><span class="index">10</span><h3>A small sound in a big valley</h3><span class="time">3.5 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-10.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 10">
+            <img src="frames-v4/shot-10.jpg" alt="Rust bleats by the planted pennant as the camera pulls back over the cloud deck." width="1440" height="810">
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:22.5–0:26.0</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>24 mm dolly back with a gentle rise. Hold Rust’s silhouette against the brighter sky as the crest pulls away from the cloud layers.</dd></div>
+          <div><dt>Action</dt><dd>He takes a breath and lets out a short bleat. He relaxes into the quiet as it comes back across the valley.</dd></div>
+          <div><dt>Sound and music</dt><dd>Duck the music under the dry bleat. Let two softer, wider returns roll through the valley. Leave a little wind in the gaps.</dd></div>
+        </dl>
+      </article>
+      <article class="shot" id="shot-11">
+        <header class="shot-head"><span class="index">11</span><h3>SUMMIT</h3><span class="time">2.5 s</span></header>
+        <figure>
+          <a href="frames-v4/shot-11.jpg" target="_blank" rel="noopener" aria-label="Open full-size image for shot 11">
+            <img src="frames-v4/shot-11.jpg" alt="The tiny crest and flag sit beneath the open sky as the end card appears." width="1440" height="810">
+            <span class="frame-title" aria-hidden="true">SUMMIT<small>Find another way. Offline.</small></span>
+            <span class="expand" aria-hidden="true">↗</span>
+          </a>
+        </figure>
+        <div class="shot-meta"><span class="time">0:26.0–0:28.5</span></div>
+        <dl>
+          <div><dt>Camera</dt><dd>Continue the 24 mm pullback into a settle. Keep open sky above the small crest and flag.</dd></div>
+          <div><dt>Action</dt><dd>Fade in SUMMIT over 0.5 s, then hold the wordmark and tagline for 2.0 s.</dd></div>
+          <div><dt>Sound and music</dt><dd>The last echo falls into a warm resolved chord. Hold wind to the cut.</dd></div>
+        </dl>
+      </article>
+      </div>
+      <p class="end-card"><strong>End card</strong> — <strong>SUMMIT</strong> · “Find another way. Offline.”</p>
+    </section>
+    <section class="art" aria-labelledby="art">
+      <h2 id="art">What changed from v3</h2>
+      <dl>
+          <div><dt>The first clue is a sound</dt><dd>Continuous snow and a small dip replace the open chasm. The hollow creak makes Rust freeze before he can see a reason to turn.</dd></div>
+          <div><dt>The phone gives the clue meaning</dt><dd>The ordinary camera photo cuts to the same image with a dashed, estimated snow-bridge area. The amber outline gets its own beat before the cyan route appears.</dd></div>
+          <div><dt>The mountain confirms the warning</dt><dd>Rust deliberately clears the patch. The delayed collapse exposes the real hole and echoes the opening creak. The firm step at the crest then releases that tension.</dd></div>
+          <div><dt>The summit payoff carries over</dt><dd>The last four v3 images return as shots 08–11. The flag, bleat, valley echo, and wordmark keep their durations.</dd></div>
+      </dl>
+    </section>
+    <div class="bottom">
+      <section aria-labelledby="continuity">
+        <h2 id="continuity">Production continuity</h2>
+        <p>Use one snow-bridge asset, one depression, and the same triangular stone across the cold open, camera preview, result plate, and collapse. Keep the surface intact through shot 06. For the phone, draw the dashed area as a tentative annotation on the exact shutter photo. Match its placement roughly to the local collapse in shot 07. Keep Rust stationary on firm ground when he looks back. One local breakaway section and falling clumps are enough for the effect. <a href="storyboard-3d-v2.md">v2 photographic treatment</a>.</p>
+        <p>The camera hazard plan includes “possible snow bridge” as an example based on a visible clue. Its initial test classes exclude snow bridges. The dashed footprint and route presentation are concept UI. Use the concept label in the pitch until the full native flow is verified. <a href="../../context/CAMERA-HAZARDS.md">Camera hazard plan</a> · <a href="../../context/CONTRACT.md">Camera and routing contract</a>.</p>
+      </section>
+      <section class="questions" aria-labelledby="questions">
+        <h2 id="questions">Open questions</h2>
+        <ul>
+          <li>Can the pitch show native camera and reroute footage alongside the concept overlay, or should the whole phone sequence carry the concept label?</li>
+          <li>Who owns the shared snow-bridge geometry and collapse, and who can time the opening creak against the collapse and crest footfall?</li>
+          <li>Are the wordmark, “Find another way. Offline.”, music, and bleat approved?</li>
+        </ul>
+      </section>
+    </div>
+    <p class="provenance">Shots 01–07 generated with ImageGen using the approved Rust references. Shots 08–11 reuse the v3 summit images. <a href="storyboard-3d-v4.md">Markdown storyboard and prompt set</a>.</p>
+  </main>
+</body>
+</html>
