@@ -171,6 +171,8 @@ export class Summit {
       clear_hazards: this.clearHazards,
       clear_route: this.clearRoute,
       select_route: this.selectRoute,
+      // everything else a finger can do, so it can also be said (see ui/phrases.js and main.js)
+      ui_action: this.uiAction,
     };
   }
 
@@ -431,6 +433,14 @@ export class Summit {
     this.hazards = [];
     this.ui?.invalidate?.();
     return { ok: true };
+  }
+
+  // { action, option? }: the page's own screens answer in main.js; a few belong to the map and are done here.
+  async uiAction({ action, option } = {}) {
+    if (action === 'select_route') return this.selectRoute({ option: option ?? 1 });
+    if (action === 'clear_route') { await this.clearRoute(); return { ok: true, show: 'Routes cleared.' }; }
+    const res = await this.ui?.onAction?.(action, option);
+    return res || { ok: false, error: `unknown action: ${action}` };
   }
 
   async clearRoute() {

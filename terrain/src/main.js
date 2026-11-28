@@ -13,6 +13,7 @@ import { makeSheet } from './ui/sheet.js';
 import { makeVoice } from './ui/voice.js';
 import { makeEmergency } from './ui/emergency.js';
 import { makeHazcam } from './ui/hazcam.js';
+import { matchPhrase } from './phrases.js';
 
 const $ = (id) => document.getElementById(id);
 const native = window.webkit?.messageHandlers?.summit;
@@ -127,17 +128,20 @@ async function main() {
     onEmergency: (v) => (bare ? tell('emergency', v) : emergency.open(v)),
     onHazard: (h) => (bare ? tell('hazard', h) : hazcam.result(h)),
     onCamera: () => (bare ? tell('camera', null) : hazcam.open()),
+    // ui_action: what a finger could do, said aloud. Map actions run here in every mode; the screens the SwiftUI
+    // app draws itself (panels, emergency, camera) are passed on to it in map-only mode.
+    onAction: (action, option) => uiAction(action, option),
     onResult: (cmd, res) => {
       const said = pendingSaid;
       pendingSaid = '';
       voice.idle();
       if (bare) return invalidate(); // the app shows and speaks the result itself
-      const quietTool = ['select_route', 'clear_route', 'clear_hazards', 'mark_hazard'].includes(cmd?.name);
+      const quietTool = ['select_route', 'clear_route', 'clear_hazards', 'mark_hazard', 'ui_action'].includes(cmd?.name);
       if (res.ok && !res.say && !res.show && quietTool) return invalidate();
       const text = res.ok ? res.show || res.say || 'Done.' : `That did not work (${res.error}).`;
       sheet.setAnswer({ said, text, speaking: res.ok && !!res.say });
       // Plain commands fold the sheet away so the map shows; bulletin and routes open their pane themselves.
-      if (!['get_avalanche_forecast', 'trace_route', 'show_route', 'select_route', 'set_layer'].includes(cmd?.name) && sheet.state !== 'peek') sheet.set('peek');
+      if (!['get_avalanche_forecast', 'trace_route', 'show_route', 'select_route', 'set_layer', 'ui_action'].includes(cmd?.name) && sheet.state !== 'peek') sheet.set('peek');
       if (res.ok && res.say) {
         speak(res.say);
         clearTimeout(speakTimer);
@@ -208,6 +212,62 @@ async function main() {
     }
     return director.lookAround(summit.meScene(), summit.me.heading ?? 0);
   };
+  const RESCUE = { 144: 'rescue in Valais', 1414: 'Rega air rescue', 112: 'the emergency number' };
+  async function uiAction(action, option) {
+    const ok = (show, say) => ({ ok: true, ...(say ? { say } : { show }) });
+    const standing = 'You are standing at your position. Say “back to the map” first.';
+    // In map-only mode the app owns these screens: it gets the action and does it.
+    const appOwns = ['open_layers', 'open_routes', 'expand_panel', 'close', 'call_rescue', 'read_report', 'text_report', 'open_camera', 'take_photo', 'retake_photo', 'stop_speaking'];
+    if (bare && appOwns.includes(action)) {
+      if (action === 'close') { hud.pin(null); if (director.looking || director.fp) goHome(); }
+      tell('action', { action, option: option ?? null });
+      return { ok: true };
+    }
+    switch (action) {
+      case 'north_up': director.northUp(); return ok('North is up.');
+      case 'look_around': lookAround(true); return ok(null, 'Looking around from where you stand. Turn the phone.');
+      case 'map_view': goHome(); return ok('Back to the map.');
+      case 'turn_left': director.nudge(-45, 0); return ok('Turned left.');
+      case 'turn_right': director.nudge(45, 0); return ok('Turned right.');
+      case 'tilt_up': director.nudge(0, 15); return ok('Looking up.');
+      case 'tilt_down': director.nudge(0, -15); return ok('Looking down.');
+      case 'move_left': return director.slide(-1, 0) ? ok('Moved left.') : ok(standing);
+      case 'move_right': return director.slide(1, 0) ? ok('Moved right.') : ok(standing);
+      case 'move_forward': return director.slide(0, 1) ? ok('Moved forward.') : ok(standing);
+      case 'move_back': return director.slide(0, -1) ? ok('Moved back.') : ok(standing);
+      case 'contours_on': case 'contours_off':
+        layers.target.contours = action === 'contours_on' ? 1 : 0;
+        ui.onLayers();
+        return ok(action === 'contours_on' ? 'Contour lines on.' : 'Contour lines off.');
+      case 'open_layers': sheet.open('layers', 'half'); return ok('Layers.');
+      case 'open_routes': sheet.open('routes', 'half'); return ok('Routes.');
+      case 'expand_panel': sheet.set(sheet.state === 'peek' ? 'half' : 'full'); return { ok: true };
+      case 'close':
+        // Whatever is on top goes away: a screen, then the panel, then the tapped point, then standing views.
+        if (emergency.isOpen) emergency.close();
+        else if (hazcam.isOpen) hazcam.close();
+        else if (sheet.state !== 'peek') sheet.set('peek');
+        else if (!$('readout').hidden) hud.pin(null);
+        else if (director.looking || director.fp) goHome();
+        return { ok: true };
+      case 'call_rescue': {
+        const n = RESCUE[option] ? option : 144;
+        emergency.call(n);
+        return ok(null, `Calling ${String(n).split('').join(' ')}, ${RESCUE[n]}. Confirm on the screen.`);
+      }
+      case 'read_report': return emergency.read() ? { ok: true } : ok('There is no emergency report open. Say what happened first.');
+      case 'text_report': return emergency.sms() ? ok('Text message draft ready.') : ok('There is no emergency report open. Say what happened first.');
+      case 'open_camera': hazcam.open(); return { ok: true };
+      case 'take_photo':
+        if (!hazcam.isOpen) hazcam.open();
+        if (hazcam.canShoot) hazcam.shoot();
+        return { ok: true };
+      case 'retake_photo': hazcam.open(); return { ok: true };
+      case 'stop_speaking': window.speechSynthesis?.cancel(); clearTimeout(speakTimer); sheet.quiet(); post({ type: 'speak', text: '' }); return { ok: true };
+      default: return { ok: false, error: `unknown action: ${action}` };
+    }
+  }
+
   const voice = makeVoice({ native, post, run, reduced });
   const emergency = makeEmergency({ post, speak, on: { closed: invalidate } });
   const hazcam = makeHazcam({ native, post, run, reduced, on: { closed: invalidate } });
@@ -233,6 +293,10 @@ async function main() {
   window.summit = {
     apply,
     applyAll: (cmds) => run(cmds),
+    // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
+    // and result; anything else returns null and belongs to the router and the specialists.
+    say: async (text) => { const cmd = matchPhrase(text); return cmd ? { call: cmd, result: (await run([cmd], text))[0] } : null; },
+    match: (text) => matchPhrase(text),
     setPosition: (p) => summit.setPosition(p),
     // Swift drives the listening screen: { state: 'listening' | 'thinking' | 'idle', transcript?, level? }
     voice: (v) => { if (v?.transcript != null) { pendingSaid = v.transcript; summit.lastTranscript = v.transcript; } return voice.set(v); },

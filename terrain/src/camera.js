@@ -360,6 +360,34 @@ export class CameraDirector {
     return (((360 - deg) % 360) + 360) % 360;
   }
 
+  // Spoken "turn left / right", "look up / down": a step of the view, in whichever mode is on.
+  // dh: degrees to the right, dp: degrees up.
+  nudge(dh, dp) {
+    if (this.lookLive) {
+      const L = this.look;
+      L.to = { ...L.to, heading: (L.to.heading + dh + 360) % 360, pitch: clamp(L.to.pitch + dp, -85, 85) };
+      L.sensor = false; // until the phone reports again
+      this.wake?.();
+      return true;
+    }
+    this.cancel();
+    this.anchor();
+    this.controls.rotate(-rad(dh), rad(dp), !this.reduced);
+    return true;
+  }
+
+  // Spoken "move left / right / forward / back": slide the map by a third of what is in view. Not while standing.
+  slide(right, forward) {
+    if (this.fp || this.looking) return false;
+    this.cancel();
+    this.anchor();
+    const { p, t } = this.pose();
+    const d = clamp(p.distanceTo(t) * 0.45, 80, 6000);
+    if (right) this.controls.truck(right * d, 0, !this.reduced);
+    if (forward) this.controls.forward(forward * d, !this.reduced);
+    return true;
+  }
+
   northUp() {
     this.cancel();
     this.controls.normalizeRotations();

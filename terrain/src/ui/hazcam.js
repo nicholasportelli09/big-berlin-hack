@@ -63,5 +63,5 @@ export function makeHazcam({ native, post, run, reduced, on }) {
     on.closed?.();
   }
 
-  return { open, close, result, setPhoto(url) { photo = url || SAMPLE.src; const img = el().querySelector('img'); if (img) img.src = photo; } };
+  return { open, close, result, shoot, get isOpen() { return el().classList.contains('open'); }, get canShoot() { return !!el().querySelector('#hc-shoot'); }, setPhoto(url) { photo = url || SAMPLE.src; const img = el().querySelector('img'); if (img) img.src = photo; } };
 }

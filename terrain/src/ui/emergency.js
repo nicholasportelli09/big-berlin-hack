@@ -57,7 +57,13 @@ export function makeEmergency({ post, speak, on }) {
     on.closed?.();
   }
 
-  return { open, close, get view() { return view; } };
+  // The same three buttons, for a spoken command.
+  const isOpen = () => el().classList.contains('open');
+  const read = () => { if (!isOpen()) return false; post({ type: 'speak', text: view.readout }); speak(view.readout); return true; };
+  const sms = () => { if (!isOpen()) return false; post({ type: 'sms', body: view.readout }); return true; };
+  const call = (number) => post({ type: 'call', number: String(number) });
+
+  return { open, close, read, sms, call, get isOpen() { return isOpen(); }, get view() { return view; } };
 }
 
 const injuryTitle = (w) => (['bleeding', 'hypothermia', 'buried', 'altitude sickness'].includes(w) ? w : w === 'other' ? 'injury' : `${w} injury`);

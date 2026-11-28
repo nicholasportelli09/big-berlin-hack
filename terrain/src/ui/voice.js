@@ -11,9 +11,13 @@ export const DEMO = [
   { say: 'Where is it steeper than thirty degrees?', cmds: [call('set_layer', { layer: 'slope', visible: true })] },
   { say: 'What is the avalanche danger here?', cmds: [call('set_layer', { layer: 'slope', visible: false }), call('set_layer', { layer: 'avalanche', visible: true }), call('get_avalanche_forecast', { place: 'my_position' })] },
   { say: 'Trace a route to the Hörnli hut', cmds: [call('set_layer', { layer: 'avalanche', visible: false }), call('trace_route', { to: 'Hörnli hut' })] },
+  { say: 'Option two', cmds: [call('ui_action', { action: 'select_route', option: 2 })] },
   { say: 'Is there a gentler way, under thirty-five degrees?', cmds: [call('trace_route', { to: 'Hörnli hut', max_slope_deg: 35 })] },
   { say: 'Fly to the Matterhorn', cmds: [call('fly_to', { place: 'Matterhorn' })] },
+  { say: 'North up', cmds: [call('ui_action', { action: 'north_up' })] },
   { say: 'Show the trails on the topo map', cmds: [call('set_layer', { layer: 'topo', visible: true }), call('set_layer', { layer: 'routes', visible: true })] },
+  { say: 'Look around', cmds: [call('ui_action', { action: 'look_around' })] },
+  { say: 'Back to the map', cmds: [call('ui_action', { action: 'map_view' })] },
   { say: 'Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.', cmds: [call('create_emergency_report', { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true })] },
 ];
 
