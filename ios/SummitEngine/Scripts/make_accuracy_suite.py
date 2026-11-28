@@ -111,6 +111,14 @@ def main(ref: str, out: Path, photos: Path | None) -> int:
                               "context": context(row["messages"][0]["content"]),
                               "expected": {"calls": [call(c) for c in row["messages"][-1]["tool_calls"]]}})
             write(out / "cases-photos.jsonl", cases)
+            # A quick camera-path set for the phone: the first two photos of each class, first context only.
+            quick, seen = [], {}
+            for case in cases:
+                kind = case["image"].split("-")[1]
+                if int(case["id"].split("-")[1]) % 2 == 0 and seen.get(kind, 0) < 2:
+                    seen[kind] = seen.get(kind, 0) + 1
+                    quick.append(case)
+            write(out / "cases-photos-quick.jsonl", quick)
     (out / "SOURCE.txt").write_text(f"{ref} {commit}\n")
     return 0
 
