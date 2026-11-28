@@ -354,3 +354,7 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 - 2026-11-28 19:55: PAUSED by Wiktor. Hugging Face publish finished: private repo riripatate/summit-adapters, revision
   cd0ae98bb796e72f4ad3642b226eab57dfa02590. Config change kept as model/specialists/hf-config.patch (not pushed, per the
   pause). No process left running. Handoff: context/handoffs/2026-11-28-1955-model.md.
+- 2026-11-28 22:06: RESUMED (Wiktor, 21:55). Staged folder audited (19 files, nothing private). publish_hf.py re-run: no
+  change, private repo riripatate/summit-adapters stays at cd0ae98bb796e72f4ad3642b226eab57dfa02590. HF API check 15/15
+  (size + sha256); summit-models downloaded all ten adapters. Config pushed to main 4c7020e (only the ten adapter
+  sources); check_routing.py ok. Handoff: context/handoffs/2026-11-28-2206-model.md.
