@@ -32,7 +32,7 @@ def mem_free_pct():
     return 100
 
 
-MEASURING = "eval_llama|llama-bench|SummitBench|run_eval|bench_"
+MEASURING = "eval_llama|eval_mlx|mlx_lm|llama-bench|SummitBench|run_eval|bench_"
 
 
 def model_lane_measuring():

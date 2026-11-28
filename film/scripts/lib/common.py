@@ -31,7 +31,7 @@ U = GOAT_HEIGHT / 4.0
 def model_lane_busy():
     """True while the model lane's llama-server or eval runs: keep renders small then."""
     try:
-        out = subprocess.run(["pgrep", "-fl", "llama-server|eval_llama|llama-bench|SummitBench"],
+        out = subprocess.run(["pgrep", "-fl", "llama-server|eval_llama|eval_mlx|mlx_lm|llama-bench|SummitBench"],
                              capture_output=True, text=True).stdout
         return bool(out.strip())
     except Exception:
@@ -102,6 +102,10 @@ def setup_render(engine="EEVEE", res=(1920, 1080), pct=100, samples=None, exposu
         cy.samples = samples or 128
         cy.use_denoising = True
         cy.denoiser = 'OPENIMAGEDENOISE'
+        try:
+            cy.denoising_use_gpu = True
+        except Exception:
+            pass
         cy.use_adaptive_sampling = True
         cy.max_bounces = 8
         cy.transparent_max_bounces = 16

@@ -41,7 +41,7 @@ SS = 3                        # supersamples per axis inside the screen area
 STILL_W, STILL_H = 1440, 810
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--shots", nargs="*", default=["06", "07", "08"])
+ap.add_argument("--shots", nargs="*", default=["03", "04", "06", "07", "08"])
 ap.add_argument("--check", action="store_true")
 ap.add_argument("--only", nargs="*", type=int, default=None, help="render only these local frames (0-based)")
 ap.add_argument("--ui", default=os.path.join(ASSETS, "ui-plates-glass"))
@@ -167,6 +167,192 @@ def narrow_phone(still, x_cut, x_end, shift, fade=30):
     return out
 
 
+# ---------------------------------------------------------------- 2D edits inside a still (Cloud Assistant, 03-04)
+# The fictional, unbranded Cloud Assistant screens already in stills 03/04 are animated in place: the question is
+# typed and sent, a spinner turns, the error lands, "Try again" is pressed, the spinner turns again, same error.
+
+_rng = np.random.default_rng(7)
+
+
+def fill_rect(img, x0, y0, x1, y1, pad=3):
+    """Paint a rect with the surrounding background (Coons-style blend of the border rows/columns + faint grain)."""
+    L = img[y0:y1, x0 - pad - 3:x0 - pad].mean(axis=1)
+    R = img[y0:y1, x1 + pad:x1 + pad + 3].mean(axis=1)
+    T = img[y0 - pad - 3:y0 - pad, x0:x1].mean(axis=0)
+    B = img[y1 + pad:y1 + pad + 3, x0:x1].mean(axis=0)
+    tx = np.linspace(0, 1, x1 - x0, dtype=np.float32)[None, :, None]
+    ty = np.linspace(0, 1, y1 - y0, dtype=np.float32)[:, None, None]
+    h = L[:, None] * (1 - tx) + R[:, None] * tx
+    v = T[None] * (1 - ty) + B[None] * ty
+    img[y0:y1, x0:x1] = 0.5 * (h + v) + _rng.normal(0, 0.0035, (y1 - y0, x1 - x0, 1)).astype(np.float32)
+
+
+def rounded_alpha(x0, y0, x1, y1, r, ss=3):
+    """Anti-aliased coverage of a rounded rect on its integer bounding box."""
+    ys, xs = np.mgrid[int(y0):int(np.ceil(y1)), int(x0):int(np.ceil(x1))]
+    acc = np.zeros(xs.shape, np.float32)
+    off = (np.arange(ss) + 0.5) / ss
+    cx, cy, hw, hh = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    for oy in off:
+        for ox in off:
+            dx = np.maximum(np.abs(xs + ox - cx) - (hw - r), 0)
+            dy = np.maximum(np.abs(ys + oy - cy) - (hh - r), 0)
+            acc += (dx * dx + dy * dy) <= r * r
+    return int(x0), int(y0), acc / ss ** 2
+
+
+def blend(img, x0, y0, a, color, keep=None):
+    h, w = a.shape
+    a = a[..., None]
+    if keep is not None:
+        a = a * (1 - keep[y0:y0 + h, x0:x0 + w, None])
+    img[y0:y0 + h, x0:x0 + w] = img[y0:y0 + h, x0:x0 + w] * (1 - a) + np.asarray(color, np.float32) * a
+
+
+def draw_spinner(img, cx, cy, r, w, rot, color, alpha=1.0, n=8, duty=0.55, ss=3):
+    """A thin dashed ring; the leading dash is brightest so the turn reads."""
+    x0, x1 = int(cx - r - w - 2), int(cx + r + w + 3)
+    y0, y1 = int(cy - r - w - 2), int(cy + r + w + 3)
+    ys, xs = np.mgrid[y0:y1, x0:x1]
+    acc = np.zeros(xs.shape, np.float32)
+    off = (np.arange(ss) + 0.5) / ss
+    per = 360.0 / n
+    for oy in off:
+        for ox in off:
+            dx, dy = xs + ox - cx, ys + oy - cy
+            rr = np.sqrt(dx * dx + dy * dy)
+            ang = (np.degrees(np.arctan2(dy, dx)) - rot) % 360.0
+            k = np.floor(ang / per)
+            on = (np.abs(rr - r) <= w / 2) & ((ang % per) < per * duty)
+            acc += on * (0.28 + 0.72 * (k / (n - 1)))
+    blend(img, x0, y0, acc / ss ** 2 * alpha, color)
+
+
+def paste(img, src, rect, dx=0, dy=0, alpha=1.0):
+    """Alpha-paste src[rect] onto img at rect shifted by (dx, dy)."""
+    x0, y0, x1, y1 = rect
+    patch = src[y0:y1, x0:x1]
+    tx, ty = x0 + dx, y0 + dy
+    img[ty:ty + (y1 - y0), tx:tx + (x1 - x0)] = (img[ty:ty + (y1 - y0), tx:tx + (x1 - x0)] * (1 - alpha)
+                                                  + patch * alpha)
+
+
+def smooth(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+# Shot 03 geometry (still px): question bubble, spinner, a typing field drawn at the bottom of the chat,
+# the hoof that covers the field's left part (never painted over).
+B03 = (842, 179, 1102, 250)
+TXT03 = (860, 196, 1086, 234)
+SPIN03 = (931, 300, 17.0, 2.6)
+FIELD03 = (764, 692, 1097, 740, 22)
+HOOF03 = [(740, 656), (800, 659), (837, 668), (855, 678), (870, 690), (878, 707), (877, 730), (869, 760), (740, 760)]
+_c03 = {}
+
+
+def fx_03(still, i):
+    if not _c03:
+        clean = still.copy()
+        fill_rect(clean, *B03[:4])
+        fill_rect(clean, 908, 278, 955, 323)
+        ys, xs = np.mgrid[0:STILL_H, 0:STILL_W]
+        _c03["keep"] = inside_polygon(xs + 0.5, ys + 0.5, HOOF03).astype(np.float32)
+        L = still[TXT03[1]:TXT03[3], TXT03[0]:TXT03[2]] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        _c03["text"] = np.clip((L - 0.47) / (0.80 - 0.47), 0, 1)
+        _c03["clean"] = clean
+    img = _c03["clean"].copy()
+    keep = _c03["keep"]
+    bg = img[600, 930].copy()
+    fx0, fy0, fx1, fy1, fr = FIELD03
+    if i < 14:   # typing field with the question, its last letters appearing as the hoof finishes typing
+        x0, y0, a = rounded_alpha(fx0, fy0, fx1, fy1, fr)
+        blend(img, x0, y0, a, bg * 1.35 + 0.012, keep)
+        inner = rounded_alpha(fx0 + 1.5, fy0 + 1.5, fx1 - 1.5, fy1 - 1.5, fr - 1.5)[2]
+        ring = np.clip(a - np.pad(inner, ((0, a.shape[0] - inner.shape[0]), (0, a.shape[1] - inner.shape[1]))), 0, 1)
+        blend(img, x0, y0, ring * 0.55, (0.55, 0.52, 0.6), keep)
+        txt = _c03["text"]
+        tw = txt.shape[1]
+        reveal = int(tw * (0.66 + 0.34 * min(1.0, (i + 1) / 13.0)))
+        reveal = max(1, reveal - reveal % 11)
+        sub = txt[:, :reveal]
+        tx, ty = fx0 + 18, fy0 + (fy1 - fy0 - sub.shape[0]) // 2
+        blend(img, tx, ty, sub, (0.93, 0.91, 0.95), keep)
+        if i % 12 < 7:   # caret
+            blend(img, tx + reveal + 2, ty + 4, np.ones((sub.shape[0] - 8, 2), np.float32) * 0.9, (0.72, 0.62, 0.95), keep)
+    else:        # sent: the bubble rises into place, then the spinner turns
+        a = smooth((i - 14) / 3.0)
+        paste(img, still, B03, dy=int(round(10 * (1 - a))), alpha=a)
+        if i >= 18:
+            cx, cy, r, w = SPIN03
+            draw_spinner(img, cx, cy, r, w, rot=(i - 18) * 17.0, color=(0.86, 0.84, 0.88), alpha=smooth((i - 17) / 2.0))
+    return img
+
+
+# Shot 04: the error panel, its "Try again" button; the retry spinner sits where the panel was.
+PANEL04 = (729, 331, 1065, 504)
+BTN04 = (796, 416, 1002, 470, 26)
+_c04 = {}
+
+
+def fx_04(still, i):
+    if not _c04:
+        clean = still.copy()
+        fill_rect(clean, *PANEL04)
+        _c04["clean"] = clean
+    img = _c04["clean"].copy()
+    shown = i < 19 or i >= 29
+    if shown:
+        a = smooth(i / 3.0) if i < 19 else smooth((i - 29) / 3.0)
+        dy = int(round(6 * (1 - a)))
+        src = still
+        if 17 <= i < 19:     # "Try again" pressed
+            src = still.copy()
+            bx0, by0, bx1, by1, br = BTN04
+            x0, y0, pa = rounded_alpha(bx0, by0, bx1, by1, br)
+            region = src[y0:y0 + pa.shape[0], x0:x0 + pa.shape[1]]
+            src[y0:y0 + pa.shape[0], x0:x0 + pa.shape[1]] = region * (1 - pa[..., None] * 0.22)
+        paste(img, src, PANEL04, dy=dy, alpha=a)
+    else:
+        draw_spinner(img, 897, 412, 17.0, 2.6, rot=(i - 19) * 17.0, color=(0.84, 0.85, 0.88),
+                     alpha=smooth((i - 18) / 2.0))
+    return img
+
+
+# App switch at the start of 06: the Cloud Assistant (lifted from still 04's screen) slides away right while
+# SUMMIT slides in from the left, along the home indicator.
+QUAD04 = [(717.0, 29.0), (1072.5, 29.0), (1072.5, 701.0), (717.0, 701.0)]
+_cloud = {}
+
+
+def cloud_screen():
+    if "img" not in _cloud:
+        still = load(os.path.join(FRAMES_V5, "shot-04.jpg"))
+        Hm = homography([(0, 0), (1, 0), (1, 1), (0, 1)], QUAD04)
+        q, p = np.mgrid[0:WORK_H, 0:WORK_W].astype(np.float64)
+        p, q = (p + 0.5) / WORK_W, (q + 0.5) / WORK_H
+        den = Hm[2, 0] * p + Hm[2, 1] * q + Hm[2, 2]
+        u = (Hm[0, 0] * p + Hm[0, 1] * q + Hm[0, 2]) / den
+        v = (Hm[1, 0] * p + Hm[1, 1] * q + Hm[1, 2]) / den
+        _cloud["img"] = bilinear(still, u - 0.5, v - 0.5).astype(np.float32)
+    return _cloud["img"]
+
+
+def app_switch(scr, t):
+    e = smooth(t)
+    home, cloud = scr.plate("01-home.png"), cloud_screen()
+    gap = int(0.05 * WORK_W)
+    sh = int(round(e * (WORK_W + gap)))
+    out = np.zeros_like(home)
+    if sh < WORK_W:
+        out[:, sh:] = cloud[:, :WORK_W - sh]
+    hx = sh - (WORK_W + gap)
+    if hx + WORK_W > 0:
+        out[:, max(0, hx):hx + WORK_W] = home[:, max(0, -hx):]
+    return out
+
+
 # ---------------------------------------------------------------- per-shot setup (still coordinates, 1440x810)
 
 # The team's Liquid Glass app (ui-plates-glass, one-take recording hero.mp4 with long holds trimmed here).
@@ -189,8 +375,10 @@ def card_slide(scr, t):
 
 
 def tl_06(scr, i):
-    # SUMMIT home (glass); Rust's right pad presses the round camera button at the bottom right,
-    # then the camera sheet starts to rise as we cut (recording 14.94 s on).
+    # The Cloud Assistant slides away and SUMMIT (glass home) slides in; Rust's right pad presses the round
+    # camera button at the bottom right, then the camera sheet starts to rise as we cut (recording 14.94 s on).
+    if i < 9:
+        return app_switch(scr, i / 8.0), {}
     if i < 26:
         return scr.plate("01-home.png"), {}
     if i < 30:
@@ -226,6 +414,8 @@ def tl_08(scr, i):
 
 
 SHOTS = {
+    "03": dict(quad=None, occluders=[], still_fx=fx_03),
+    "04": dict(quad=None, occluders=[], still_fx=fx_04),
     "06": dict(
         quad=[(683.8, 41.5), (1006.8, 41.5), (1015.2, 713.0), (683.8, 713.0)],
         occluders=[[(1016, 570), (1000, 582), (985, 588), (968, 597), (955, 607), (947, 620), (944, 635),
@@ -261,6 +451,8 @@ def render_frame(sid, cfg, still2x, ui, fx, i, check=False):
     frame = bilinear(still2x, uu, vv)
 
     quad = cfg["quad"]
+    if quad is None:
+        return frame
     Hm = homography([(0, 0), (1, 0), (1, 1), (0, 1)], quad)
     Hi = np.linalg.inv(Hm)
     qx = [SL.W / 2 + (px - STILL_W / 2) * k + ox for px, _ in quad]
@@ -341,8 +533,16 @@ def main():
         still2x = big.get_pixels(oiio.FLOAT)[:, :, :3].astype(np.float32)
         frames = args.only if args.only is not None else range(n)
         for i in frames:
-            ui, fx = cfg["timeline"](scr, i)
-            img = render_frame(sid, cfg, still2x, ui, fx, i, check=args.check)
+            ui, fx = cfg["timeline"](scr, i) if cfg.get("timeline") else (None, {})
+            s2x = still2x
+            if cfg.get("still_fx"):
+                edited = cfg["still_fx"](still, i)
+                b = oiio.ImageBuf(oiio.ImageSpec(STILL_W, STILL_H, 3, oiio.FLOAT))
+                b.set_pixels(oiio.ROI(0, STILL_W, 0, STILL_H, 0, 1, 0, 3), np.ascontiguousarray(edited))
+                s2x = oiio.ImageBufAlgo.resize(b, filtername="lanczos3",
+                                               roi=oiio.ROI(0, 2 * STILL_W, 0, 2 * STILL_H, 0, 1, 0, 3)
+                                               ).get_pixels(oiio.FLOAT)[:, :, :3].astype(np.float32)
+            img = render_frame(sid, cfg, s2x, ui, fx, i, check=args.check)
             if args.check:
                 save(os.path.join(PREV, f"check-{sid}-{i:03d}.png"), img)
             else:
