@@ -40,6 +40,9 @@ Agents reach it through the MCP server `hackathon`.
 - **Tool routing is explicit:** `shared/tool-routing.json` says which model picks each tool, which handler runs it
   (page `summit.js`, backend `SummitTools`) and who speaks. Adding or renaming a tool or a page handler: update it
   in the same commit and run `python3 scripts/check_routing.py` (CONTRACT section 1b).
+- **Engine: llama.cpp only, MLX work is stopped** (Nicholas, 28 Nov 22:05, last word over the 18:45 MLX choice). Model
+  lane and any iOS engine worker: no MLX conversion, evaluation, upload or phone run, and don't change `engine` in
+  `ios/SummitCore/Config/summit-models.json`. Next steps: `context/handoffs/2026-11-28-2210-model.md`.
 - **Model lane: the app runs each specialist with the system prompt in `shared/prompts/<name>.txt`, and it must be
   the exact `TASK` prompt the model was trained with.** After changing any `TASK` (in `model/specialists/build.py` or
   `vision/build_vision.py`) or freezing a new one: push `lane/model`, then run `python3 scripts/sync_prompts.py` on
