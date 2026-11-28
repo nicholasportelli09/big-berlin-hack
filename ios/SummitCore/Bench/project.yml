@@ -1,0 +1,39 @@
+# Local test harness (not part of SummitCore): an iPhone app that measures SummitCore's two engines on the device.
+# Generated with xcodegen by Bench/run-iphone.sh; DerivedData stays outside the package.
+name: SummitCoreBench
+options:
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  SummitCore:
+    path: ..
+targets:
+  SummitCoreBench:
+    type: application
+    platform: iOS
+    sources:
+      - BenchApp.swift
+    dependencies:
+      - package: SummitCore
+        product: SummitCore
+    preBuildScripts:
+      - name: Bundle the repo files SummitCore reads (shared/, its model config, a test photo)
+        script: |
+          set -eu
+          repo="${SRCROOT}/../../.."
+          destination="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Repo"
+          mkdir -p "$destination/shared/prompts" "$destination/Config"
+          /usr/bin/rsync -a "$repo/shared/tools.json" "$repo/shared/specialists.json" "$destination/shared/"
+          /usr/bin/rsync -a "$repo/shared/prompts/" "$destination/shared/prompts/"
+          /usr/bin/rsync -a "${SRCROOT}/../Config/summit-models.json" "$destination/Config/"
+          /usr/bin/rsync -a "${SRCROOT}/../Tests/SummitCoreTests/Fixtures/crevasse.jpg" "$destination/"
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        PRODUCT_BUNDLE_IDENTIFIER: app.summit.alpine
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: SummitCore Bench
