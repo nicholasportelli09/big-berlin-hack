@@ -228,6 +228,8 @@ public enum SummitBenchmark {
             let preloadVision: Bool?
             let visionInterpreterPromptFile: String?
             let cachePromptPrefixes: Bool?
+            /// Keep prompt states in the suite's .prompt-states folder across runs (default off: cold runs).
+            let persistPromptStates: Bool?
         }
         let suite = try JSONDecoder().decode(Suite.self, from: Data(
             contentsOf: try suiteFile(manifest, in: directory)
@@ -258,7 +260,9 @@ public enum SummitBenchmark {
         }
         let engine = try OnDeviceEngine(
             modelDirectory: directory, stacks: suite.stacks, visionInterpreterPrompt: prompt,
-            cachePromptPrefixes: suite.cachePromptPrefixes ?? true
+            cachePromptPrefixes: suite.cachePromptPrefixes ?? true,
+            promptStateDirectory: suite.persistPromptStates == true
+                ? directory.appendingPathComponent(".prompt-states", isDirectory: true) : nil
         )
         return try await engine.benchmark(label: suite.label, inputs: inputs, preloadVision: suite.preloadVision ?? true)
     }

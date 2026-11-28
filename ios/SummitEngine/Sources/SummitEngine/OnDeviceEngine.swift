@@ -14,16 +14,25 @@ public actor OnDeviceEngine: AssistantEngine {
 
     private var cachePromptPrefixes = true
 
-    /// - Parameter cachePromptPrefixes: keep each role's state after its system prompt and tools, so a request
-    ///   decodes only the user's text. Turn it off only to measure the uncached cost.
+    /// - Parameters:
+    ///   - cachePromptPrefixes: keep each role's state after its system prompt and tools, so a request decodes
+    ///     only the user's text. Turn it off only to measure the uncached cost.
+    ///   - promptStateDirectory: also keep those states on disk (for example `defaultPromptStateDirectory`), so
+    ///     a relaunch restores them instead of reading every prompt again. A state is reused only for the same
+    ///     model and adapter files, prompt tokens and llama.cpp build.
     public init(
         modelDirectory: URL, stacks: [SummitModelStack], visionInterpreterPrompt: String? = nil,
-        cachePromptPrefixes: Bool = true
+        cachePromptPrefixes: Bool = true, promptStateDirectory: URL? = nil
     ) throws {
         guard !stacks.isEmpty else { throw SummitEngineError.invalidConfiguration("no model stacks") }
         let candidates = try stacks.map { try $0.validated() }
         makeBackends = candidates.map { stack in
-            (stack, { LlamaBackend(directory: modelDirectory, stack: stack, cachePrefixes: cachePromptPrefixes) })
+            (stack, {
+                LlamaBackend(
+                    directory: modelDirectory, stack: stack, cachePrefixes: cachePromptPrefixes,
+                    stateDirectory: promptStateDirectory
+                )
+            })
         }
         contract = try SummitContract(visionPrompt: visionInterpreterPrompt)
         directory = modelDirectory
@@ -50,6 +59,11 @@ public actor OnDeviceEngine: AssistantEngine {
 
     public func load() async throws {
         try withFallback { _, _ in () }
+    }
+
+    /// Caches/SummitEngine/PromptStates in the app's container.
+    public static var defaultPromptStateDirectory: URL {
+        URL.cachesDirectory.appendingPathComponent("SummitEngine/PromptStates", isDirectory: true)
     }
 
     /// Fills each role's prompt-prefix cache, so the first request of every role is as fast as later ones

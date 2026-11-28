@@ -1,5 +1,6 @@
-import Foundation
 import CoreGraphics
+import CryptoKit
+import Foundation
 
 #if canImport(llama)
 import llama
@@ -23,12 +24,14 @@ final class LlamaBackend: SummitBackend {
     private var projector: OpaquePointer?
     private var loaded = false
     private let cachePrefixes: Bool
+    private let stateDirectory: URL?
     let runtime = "llama.cpp / Metal"
 
-    init(directory: URL, stack: SummitModelStack, cachePrefixes: Bool = true) {
+    init(directory: URL, stack: SummitModelStack, cachePrefixes: Bool = true, stateDirectory: URL? = nil) {
         self.directory = directory
         self.stack = stack
         self.cachePrefixes = cachePrefixes
+        self.stateDirectory = cachePrefixes ? stateDirectory : nil
     }
 
     deinit {
@@ -44,7 +47,7 @@ final class LlamaBackend: SummitBackend {
             }
             if let path = stack.base {
                 try requireFile(path)
-                let model = try LlamaModel(url: url(path))
+                let model = try LlamaModel(url: url(path), identity: fileIdentity(path), stateDirectory: stateDirectory)
                 for (role, file) in (stack.adapters ?? [:]).sorted(by: { $0.key < $1.key }) {
                     try requireFile(file)
                     guard let adapter = llama_adapter_lora_init(model.model, url(file).path) else {
@@ -106,7 +109,7 @@ final class LlamaBackend: SummitBackend {
             // Each role keeps one adapter and one system prompt, so its prompt prefix can be reused.
             let prefix = cachePrefixes ? QwenPrompt.prefix(system: request.system, tools: request.tools) : nil
             (position, reused) = try model.prefill(
-                prompt, prefix: prefix, cacheKey: "\(source):\(request.role)", reserve: request.maxTokens
+                prompt, prefix: prefix, cacheKey: cacheKey(source: source, role: request.role), reserve: request.maxTokens
             )
         }
         let prefillMs = SummitClock.ms(since: prefillStart)
@@ -135,7 +138,8 @@ final class LlamaBackend: SummitBackend {
         }
         try model.prepare(adapter: adapter, role: request.role)
         try model.cachePrefix(
-            QwenPrompt.prefix(system: request.system, tools: request.tools), cacheKey: "\(source):\(request.role)"
+            QwenPrompt.prefix(system: request.system, tools: request.tools),
+            cacheKey: cacheKey(source: source, role: request.role)
         )
     }
 
@@ -150,7 +154,7 @@ final class LlamaBackend: SummitBackend {
         if let merged, merged.path == path { return merged.model }
         merged = nil
         try requireFile(path)
-        let model = try LlamaModel(url: url(path))
+        let model = try LlamaModel(url: url(path), identity: fileIdentity(path), stateDirectory: stateDirectory)
         merged = (path, model)
         return model
     }
@@ -165,7 +169,7 @@ final class LlamaBackend: SummitBackend {
         let model: LlamaModel
         if externalModel, let path = vision.model {
             try requireFile(path)
-            model = try LlamaModel(url: url(path))
+            model = try LlamaModel(url: url(path), identity: fileIdentity(path), stateDirectory: nil)
         } else if let base {
             model = base
         } else {
@@ -192,6 +196,23 @@ final class LlamaBackend: SummitBackend {
 
     private func url(_ path: String) -> URL { directory.appendingPathComponent(path) }
 
+    /// A cached state belongs to one role on one set of weights: the adapter or merged file is part of its key.
+    private func cacheKey(source: String, role: String) -> String {
+        switch source {
+        case "adapter": "adapter:\(role):\(stack.adapters?[role].map(fileIdentity) ?? "")"
+        case "merged": "merged:\(role):\(stack.merged?[role].map(fileIdentity) ?? "")"
+        default: "\(source):\(role)"
+        }
+    }
+
+    /// Name, size and modification time: a replaced model or adapter file gets new cached states.
+    private func fileIdentity(_ path: String) -> String {
+        let file = url(path).resolvingSymlinksInPath()
+        let values = try? file.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+        let modified = values?.contentModificationDate?.timeIntervalSince1970 ?? 0
+        return "\(path):\(values?.fileSize ?? 0):\(modified)"
+    }
+
     private func requireFile(_ path: String) throws {
         let file = url(path).resolvingSymlinksInPath()
         guard let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
@@ -206,8 +227,12 @@ private final class LlamaModel {
     let model: OpaquePointer
     private let context: OpaquePointer
     private let vocab: OpaquePointer
+    private let identity: String
+    private let stateDirectory: URL?
 
-    init(url: URL) throws {
+    init(url: URL, identity: String, stateDirectory: URL?) throws {
+        self.identity = identity
+        self.stateDirectory = stateDirectory
         var modelParams = llama_model_default_params()
         modelParams.n_gpu_layers = .max
         guard let model = llama_model_load_from_file(url.path, modelParams) else {
@@ -249,9 +274,11 @@ private final class LlamaModel {
         guard status == 0 else { throw SummitEngineError.adapterLoad(role) }
     }
 
+    /// A role's state after its prefix. With a state directory the bytes are a slice of the memory-mapped
+    /// state file, so they do not add to the app's memory footprint.
     private struct CachedPrefix {
         let tokens: [llama_token]
-        let state: [UInt8]
+        let state: Data
     }
 
     /// Model state after a role's system turn, by role: restoring it skips most of every prompt.
@@ -269,10 +296,12 @@ private final class LlamaModel {
         if let prefix {
             let head = try tokenize(prefix)
             if head.count < tokens.count, tokens.starts(with: head) {
-                if let cached = prefixes[cacheKey], cached.tokens == head {
+                if let cached = cachedPrefix(cacheKey, tokens: head) {
                     llama_memory_clear(memory, true)
-                    let read = cached.state.withUnsafeBufferPointer { buffer in
-                        llama_state_seq_set_data(context, buffer.baseAddress, buffer.count, 0)
+                    let read = cached.state.withUnsafeBytes { buffer in
+                        llama_state_seq_set_data(
+                            context, buffer.bindMemory(to: UInt8.self).baseAddress, buffer.count, 0
+                        )
                     }
                     if read == cached.state.count {
                         try decode(tokens, from: head.count)
@@ -297,7 +326,7 @@ private final class LlamaModel {
     /// Decodes a prefix and keeps its state, unless the same prefix is already kept.
     func cachePrefix(_ prefix: String, cacheKey: String) throws {
         let head = try tokenize(prefix)
-        if prefixes[cacheKey]?.tokens == head { return }
+        if cachedPrefix(cacheKey, tokens: head) != nil { return }
         llama_memory_clear(llama_get_memory(context), true)
         try decode(head, from: 0)
         keepState(of: head, as: cacheKey)
@@ -309,7 +338,74 @@ private final class LlamaModel {
         let written = state.withUnsafeMutableBufferPointer { buffer in
             llama_state_seq_get_data(context, buffer.baseAddress, size, 0)
         }
-        if size > 0, written == size { prefixes[cacheKey] = CachedPrefix(tokens: tokens, state: state) }
+        guard size > 0, written == size else { return }
+        let cached = CachedPrefix(tokens: tokens, state: Data(state))
+        prefixes[cacheKey] = persist(cached, as: cacheKey) ?? cached
+    }
+
+    // MARK: Prefix states on disk
+
+    /// Bumped with the llama.cpp build: its state format and numbers belong to one runtime.
+    private static let stateFormat = "SummitEngine prompt state 1, llama.cpp b12359"
+
+    /// The kept state for these exact tokens, from memory or from the state directory.
+    private func cachedPrefix(_ cacheKey: String, tokens: [llama_token]) -> CachedPrefix? {
+        if let cached = prefixes[cacheKey], cached.tokens == tokens { return cached }
+        guard let file = stateFile(cacheKey), let data = try? Data(contentsOf: file, options: .alwaysMapped),
+              let cached = Self.decodeState(data), cached.tokens == tokens
+        else { return nil }
+        prefixes[cacheKey] = cached
+        return cached
+    }
+
+    private func stateFile(_ cacheKey: String) -> URL? {
+        guard let stateDirectory else { return nil }
+        let digest = SHA256.hash(data: Data("\(Self.stateFormat)\n\(identity)\n\(cacheKey)".utf8))
+        return stateDirectory.appendingPathComponent(digest.map { String(format: "%02x", $0) }.joined() + ".state")
+    }
+
+    /// Writes the state file and returns the state mapped from it, or nil without a state directory.
+    private func persist(_ cached: CachedPrefix, as cacheKey: String) -> CachedPrefix? {
+        guard let file = stateFile(cacheKey) else { return nil }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard (try? Self.encodeState(cached).write(to: file, options: .atomic)) != nil,
+              let mapped = try? Data(contentsOf: file, options: .alwaysMapped)
+        else { return nil }
+        return Self.decodeState(mapped)
+    }
+
+    // "SUMMITPC", UInt32 token count, Int32 tokens, UInt64 state size, state bytes; little-endian.
+    private static func encodeState(_ cached: CachedPrefix) -> Data {
+        var data = Data("SUMMITPC".utf8)
+        withUnsafeBytes(of: UInt32(cached.tokens.count).littleEndian) { data.append(contentsOf: $0) }
+        for token in cached.tokens { withUnsafeBytes(of: token.littleEndian) { data.append(contentsOf: $0) } }
+        withUnsafeBytes(of: UInt64(cached.state.count).littleEndian) { data.append(contentsOf: $0) }
+        data.append(contentsOf: cached.state)
+        return data
+    }
+
+    private static func decodeState(_ data: Data) -> CachedPrefix? {
+        var offset = 0
+        func read<T: FixedWidthInteger>(_: T.Type) -> T? {
+            let size = MemoryLayout<T>.size
+            guard offset + size <= data.count else { return nil }
+            var value = T.zero
+            withUnsafeMutableBytes(of: &value) { data.copyBytes(to: $0, from: offset..<offset + size) }
+            offset += size
+            return T(littleEndian: value)
+        }
+        guard data.prefix(8) == Data("SUMMITPC".utf8) else { return nil }
+        offset = 8
+        guard let count = read(UInt32.self), Int(count) <= 1_000_000 else { return nil }
+        var tokens: [llama_token] = []
+        tokens.reserveCapacity(Int(count))
+        for _ in 0..<count {
+            guard let token = read(Int32.self) else { return nil }
+            tokens.append(token)
+        }
+        guard let size = read(UInt64.self), offset + Int(size) == data.count else { return nil }
+        // A slice keeps the mapping instead of copying the bytes.
+        return CachedPrefix(tokens: tokens, state: data[(data.startIndex + offset)...])
     }
 
     private func tokenize(_ text: String) throws -> [llama_token] {
