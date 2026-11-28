@@ -358,3 +358,11 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   change, private repo riripatate/summit-adapters stays at cd0ae98bb796e72f4ad3642b226eab57dfa02590. HF API check 15/15
   (size + sha256); summit-models downloaded all ten adapters. Config pushed to main 4c7020e (only the ten adapter
   sources); check_routing.py ok. Handoff: context/handoffs/2026-11-28-2206-model.md.
+- 2026-11-28 22:15: 2B as the photo describer (Wiktor 21:55: measure, nothing changes on the phone). Same prompt, 25
+  photos; camera path through vision-it1 on llama.cpp Q4_K_M (`vision/camera_path.py`, 50 rows; the 0.8B baseline
+  reproduces 21/50). First-shape score / camera exact / right action / real hazard with no warning:
+  0.8B Q8 llama.cpp 9/25, 21/50, 48/50, 2/50 (shipped); 2B Q4_K_M + mmproj llama.cpp 5/25, 12/50, 31/50, 19/50;
+  2B 4-bit MLX 9/25, 16/50, 31/50, 18/50; 0.8B 4-bit MLX 7/25, 15/50, 41/50, 7/50. The 2B often answers
+  "shapes: none". Verdict: keep the 0.8B. Mac memory: 2B + projector + 5 adapters in one llama-server 2,752 MB; MLX
+  2B 4-bit describer alone peak 2.97 GB; about 1 s per photo (0.8B 0.3-0.6 s). The describer request now sets
+  every adapter's scale to 0 (llama-server reports --lora-init-without-apply adapters at scale 1).

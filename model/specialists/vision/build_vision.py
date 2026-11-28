@@ -123,15 +123,22 @@ CONTEXTS = [("Hörnli hut", "Matterhorn", "Schwarzsee"), ("Gandegg hut", "Breith
             ("Riffelberg", "Gornergrat", "Riffelsee")]
 
 
-def main() -> int:
-    descs = [json.loads(l) for l in (HERE / "descriptions_D_structured.jsonl").open()]
-    test, groups = [], []
+def real_rows(descs: list[dict]) -> list[dict]:
+    """The camera-path test rows: each described photo in two contexts (a goal -> go_around; no goal -> turn_back),
+    labelled with the photo's TRUE class. The photo line is built as the app does it (Vision.swift photoLine)."""
+    test = []
     for i, d in enumerate(descs):
-        photo = " | ".join(x.strip() for x in d["description"].splitlines() if x.strip())
+        photo = " | ".join(x.strip() for x in d["description"].splitlines() if x.strip()) or "none"
         near, goal, came = CONTEXTS[i % len(CONTEXTS)]
         test.append(row(SAID[i % len(SAID)], photo, near, goal, came, 3, CLASS[d["class"]]))
         test.append(row(SAID[(i + 3) % len(SAID)], photo, near, None, came, 3, CLASS[d["class"]]))
-        groups += ["real_photo", "real_photo"]
+    return test
+
+
+def main() -> int:
+    descs = [json.loads(l) for l in (HERE / "descriptions_D_structured.jsonl").open()]
+    test = real_rows(descs)
+    groups = ["real_photo"] * len(test)
     train = [row(*s) for s in SEEDS]
     out = HERE / "upload"
     out.mkdir(exist_ok=True)

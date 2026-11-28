@@ -86,6 +86,23 @@ First on-device run (17:12, ios-engine worker): the whole 2B stack loads (base +
 because the long system prompt was re-read each time; a per-role prompt cache is being added. Final on-device
 numbers come from the ios-engine worker.
 
+## A bigger photo describer? (2026-11-28 22:15)
+
+Qwen3.5-2B used as is as the describer, same prompt (`shared/prompts/vision_describer.txt`), the 25 labelled photos;
+camera path = description -> the fine-tuned vision interpreter (llama.cpp Q4_K_M + vision-it1), 50 rows (`vision/camera_path.py`).
+
+| Describer | Names the right shape | Camera path exact | Right action | Real hazard, no warning |
+|---|---|---|---|---|
+| **0.8B Q8_0, llama.cpp (shipped)** | 9/25 | **21/50** | **48/50** | **2/50** |
+| 2B Q4_K_M + its 668 MB projector, llama.cpp | 5/25 | 12/50 | 31/50 | 19/50 |
+| 2B 4-bit, MLX | 9/25 | 16/50 | 31/50 | 18/50 |
+| 0.8B 4-bit, MLX | 7/25 | 15/50 | 41/50 | 7/50 |
+
+Not worth switching: the 2B says "shapes: none" far more often, so real hazards get no warning. The 0.8B wins partly
+by naming an overhanging lip of snow on most photos; false alarms on photos without a hazard are not measured (no
+such photos in the test set). Mac: one llama-server with the 2B, its projector and the five adapters used 2,752 MB;
+MLX 2B 4-bit describing alone peaked at 2.97 GB.
+
 ## Read with care
 
 - The emergency test set is small (23 rows): one row is 4 points.
