@@ -6,10 +6,13 @@ import SummitContract
 public struct SpecialistRunner: Sendable {
     public let model: LanguageModel
     public let schema: ToolSchema
+    /// The fixed sentence a specialist may answer instead of a call (`specialists.json` -> none.reply).
+    public let fixedReply: String?
 
-    public init(model: LanguageModel, schema: ToolSchema) {
+    public init(model: LanguageModel, schema: ToolSchema, fixedReply: String? = Wording.cannotHelp) {
         self.model = model
         self.schema = schema
+        self.fixedReply = fixedReply
     }
 
     public enum Outcome: Sendable, Equatable {
@@ -24,13 +27,17 @@ public struct SpecialistRunner: Sendable {
     public struct Result: Sendable, Equatable {
         public let outcome: Outcome
         public let raw: String
+        public let metrics: GenerationMetrics?
     }
 
     public func run(_ spec: SpecialistSpec, systemPrompt: String, input: String) async throws -> Result {
         let prompt = PromptBuilder.render(system: systemPrompt, user: input,
                                           tools: try schema.definitions(for: spec.tools))
-        let raw = try await model.generate(GenerationRequest(role: spec.role, prompt: prompt))
-        return Result(outcome: check(raw, spec: spec), raw: raw)
+        let constraint = OutputConstraint.toolCalls(try schema.tools(named: spec.tools), maxCalls: spec.maxCalls,
+                                                    orReply: fixedReply)
+        let result = try await model.generate(GenerationRequest(role: spec.role, prompt: prompt,
+                                                                constraint: constraint))
+        return Result(outcome: check(result.text, spec: spec), raw: result.text, metrics: result.metrics)
     }
 
     public func check(_ raw: String, spec: SpecialistSpec) -> Outcome {

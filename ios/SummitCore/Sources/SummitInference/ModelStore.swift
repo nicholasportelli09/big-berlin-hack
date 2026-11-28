@@ -1,0 +1,131 @@
+import Foundation
+import SummitContract
+
+/// The models on this device: where each artifact lives, whether it is complete, importing trained files, and
+/// whether an engine can run fully offline. Downloading is `ModelDownloader`; engines only ever read local files.
+public struct ModelStore: Sendable {
+    public let directory: URL
+    public let config: ModelConfig
+
+    public init(directory: URL, config: ModelConfig) {
+        self.directory = directory
+        self.config = config
+    }
+
+    public func url(of artifactID: String) throws -> URL {
+        directory.appending(path: try config.artifact(artifactID).path)
+    }
+
+    public enum Status: Sendable, Equatable {
+        case present
+        case missing
+        /// Exists but a file is missing or has the wrong size (an interrupted download).
+        case incomplete(String)
+    }
+
+    public func status(of artifactID: String) throws -> Status {
+        let artifact = try config.artifact(artifactID)
+        let root = directory.appending(path: artifact.path)
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: root.path) else { return .missing }
+        guard let files = artifact.source?.files else {
+            return Self.looksComplete(root, artifact: artifact) ? .present : .incomplete(root.lastPathComponent)
+        }
+        for file in files {
+            let target = Self.destination(of: file, artifact: artifact, root: root)
+            guard let size = (try? fm.attributesOfItem(atPath: target.path))?[.size] as? Int else {
+                return .incomplete(file.path)
+            }
+            if let expected = file.size, expected != size { return .incomplete(file.path) }
+        }
+        return .present
+    }
+
+    /// Where a downloaded file goes: the artifact path itself for a single-file artifact, else inside it.
+    static func destination(of file: ModelConfig.SourceFile, artifact: ModelConfig.Artifact, root: URL) -> URL {
+        if artifact.source?.files.count == 1, root.pathExtension == "gguf" { return root }
+        return root.appending(path: file.path)
+    }
+
+    /// A hand-imported artifact is complete when its format's key files are there.
+    static func looksComplete(_ root: URL, artifact: ModelConfig.Artifact) -> Bool {
+        let fm = FileManager.default
+        switch (artifact.engine, artifact.kind) {
+        case (.llamaCpp, _):
+            return (try? GGUF.isGGUF(root)) == true
+        case (.mlx, .adapter):
+            return fm.fileExists(atPath: root.appending(path: "adapter_config.json").path)
+                && ((try? fm.contentsOfDirectory(atPath: root.path)) ?? []).contains { $0.hasSuffix(".safetensors") }
+        case (.mlx, _):
+            return fm.fileExists(atPath: root.appending(path: "config.json").path)
+                && ((try? fm.contentsOfDirectory(atPath: root.path)) ?? []).contains { $0.hasSuffix(".safetensors") }
+        }
+    }
+
+    /// Ready to run with no network: every base model, the vision model and projector present. Adapters are
+    /// optional (a missing one runs the plain base model), so they are listed separately.
+    public func offlineReadiness(for engine: EngineKind) throws -> (ready: Bool, missing: [String], adapters: [String: Bool]) {
+        var missing: [String] = []
+        var adapters: [String: Bool] = [:]
+        for id in try config.artifactIDs(for: engine) {
+            let present = try status(of: id) == .present
+            if try config.artifact(id).kind == .adapter {
+                adapters[id] = present
+            } else if !present {
+                missing.append(id)
+            }
+        }
+        return (missing.isEmpty, missing, adapters)
+    }
+
+    /// Copies a trained model or adapter (from distil labs, AirDrop, USB) into its place, after checking its
+    /// format matches the artifact: a `.gguf` file for llama.cpp, a directory with `adapter_config.json` and
+    /// `*.safetensors` (MLX adapter) or `config.json` and `*.safetensors` (MLX model).
+    public func importArtifact(_ artifactID: String, from source: URL) throws {
+        let artifact = try config.artifact(artifactID)
+        guard Self.looksComplete(source, artifact: artifact) else {
+            throw StoreError.wrongFormat(artifactID, expected: Self.expectedFormat(artifact))
+        }
+        let target = directory.appending(path: artifact.path)
+        let fm = FileManager.default
+        try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let staging = target.deletingLastPathComponent().appending(path: ".import-\(UUID().uuidString)")
+        try fm.copyItem(at: source, to: staging)
+        if fm.fileExists(atPath: target.path) { try fm.removeItem(at: target) }
+        try fm.moveItem(at: staging, to: target)
+    }
+
+    public func remove(_ artifactID: String) throws {
+        let target = try url(of: artifactID)
+        if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
+    }
+
+    static func expectedFormat(_ a: ModelConfig.Artifact) -> String {
+        switch (a.engine, a.kind) {
+        case (.llamaCpp, _): return "a .gguf file"
+        case (.mlx, .adapter): return "a folder with adapter_config.json and .safetensors"
+        case (.mlx, _): return "a folder with config.json and .safetensors"
+        }
+    }
+}
+
+public enum StoreError: Error, Equatable, CustomStringConvertible {
+    case wrongFormat(String, expected: String)
+    case missing(String)
+
+    public var description: String {
+        switch self {
+        case .wrongFormat(let id, let expected): return "\(id) must be \(expected)"
+        case .missing(let id): return "\(id) is not on this device; download or import it first"
+        }
+    }
+}
+
+enum GGUF {
+    /// GGUF files start with the four bytes "GGUF".
+    static func isGGUF(_ url: URL) throws -> Bool {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        return try handle.read(upToCount: 4) == Data("GGUF".utf8)
+    }
+}

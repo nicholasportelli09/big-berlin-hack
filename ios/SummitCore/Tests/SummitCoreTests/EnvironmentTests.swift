@@ -90,41 +90,6 @@ let resources = SummitResources(root: repoRoot)
     }
 }
 
-/// The adapter is switched only when the role changes, and requests never overlap.
-@Suite struct ModelManagerSwitching {
-    actor FakeBackend: InferenceBackend {
-        var log: [String] = []
-        var busy = false
-        func loadBase(at url: URL) async throws { log.append("base") }
-        func setAdapter(at url: URL?) async throws { log.append("adapter:\(url?.lastPathComponent ?? "none")") }
-        func complete(_ request: GenerationRequest) async throws -> String {
-            #expect(!busy, "two requests overlapped")
-            busy = true
-            try await Task.sleep(for: .milliseconds(5))
-            busy = false
-            return request.role.rawValue
-        }
-        func unloadAll() async {}
-    }
-
-    @Test func switchesAndSerialises() async throws {
-        let backend = FakeBackend()
-        let manager = ModelManager(backend: backend, modelsDirectory: URL(fileURLWithPath: "/models"),
-                                   fileExists: { $0.lastPathComponent != "knowledge.gguf" })
-        let roles: [ModelRole] = [.router, .router, .controller, .knowledge]
-        try await withThrowingTaskGroup(of: String.self) { group in
-            for role in roles {
-                group.addTask { try await manager.generate(GenerationRequest(role: role, prompt: "x")) }
-            }
-            for try await _ in group {}
-        }
-        let log = await backend.log
-        #expect(log.first == "base")
-        #expect(log.filter { $0 == "base" }.count == 1)
-        #expect(log.contains("adapter:none"))  // knowledge.gguf not delivered -> plain base model
-    }
-}
-
 @Suite struct ToolsWiring {
     @Test func everySchemaToolHasAHandler() throws {
         let schema = try resources.loadSchema()

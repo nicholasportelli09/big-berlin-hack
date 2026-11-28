@@ -1,0 +1,269 @@
+{
+ "_comment": "Which engine runs and which files each model role needs. Paths are relative to the models directory. Adapters have no source: Aristé's trained files are imported (ModelStore.importArtifact). A missing adapter = the plain base model runs. Override the engine with SUMMIT_ENGINE=llama.cpp|mlx.",
+ "engine": "llama.cpp",
+ "engines": {
+  "llama.cpp": {
+   "text_base": "qwen3.5-2b-gguf-q4km",
+   "roles": {
+    "router": {
+     "adapter": "router-adapter-gguf"
+    },
+    "controller": {
+     "adapter": "controller-adapter-gguf"
+    },
+    "emergency": {
+     "adapter": "emergency-adapter-gguf"
+    },
+    "knowledge": {
+     "adapter": "knowledge-adapter-gguf"
+    },
+    "vision": {
+     "adapter": "vision-adapter-gguf"
+    }
+   },
+   "vision": {
+    "model": "qwen3.5-0.8b-gguf-q8",
+    "projector": "qwen3.5-0.8b-gguf-mmproj"
+   }
+  },
+  "mlx": {
+   "text_base": "qwen3.5-2b-mlx-4bit",
+   "roles": {
+    "router": {
+     "adapter": "router-adapter-mlx"
+    },
+    "controller": {
+     "adapter": "controller-adapter-mlx"
+    },
+    "emergency": {
+     "adapter": "emergency-adapter-mlx"
+    },
+    "knowledge": {
+     "adapter": "knowledge-adapter-mlx"
+    },
+    "vision": {
+     "adapter": "vision-adapter-mlx"
+    }
+   },
+   "vision": {
+    "model": "qwen3.5-0.8b-mlx-4bit"
+   }
+  }
+ },
+ "artifacts": {
+  "qwen3.5-2b-gguf-q4km": {
+   "engine": "llama.cpp",
+   "kind": "model",
+   "path": "gguf/Qwen3.5-2B-Q4_K_M.gguf",
+   "source": {
+    "repo": "unsloth/Qwen3.5-2B-GGUF",
+    "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+    "files": [
+     {
+      "path": "Qwen3.5-2B-Q4_K_M.gguf",
+      "size": 1280835840,
+      "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"
+     }
+    ]
+   }
+  },
+  "qwen3.5-0.8b-gguf-q8": {
+   "engine": "llama.cpp",
+   "kind": "model",
+   "path": "gguf/Qwen3.5-0.8B-Q8_0.gguf",
+   "source": {
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+    "files": [
+     {
+      "path": "Qwen3.5-0.8B-Q8_0.gguf",
+      "size": 811843840,
+      "sha256": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c"
+     }
+    ]
+   }
+  },
+  "qwen3.5-0.8b-gguf-mmproj": {
+   "engine": "llama.cpp",
+   "kind": "projector",
+   "path": "gguf/mmproj-Qwen3.5-0.8B-F16.gguf",
+   "source": {
+    "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+    "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+    "files": [
+     {
+      "path": "mmproj-F16.gguf",
+      "size": 204987232,
+      "sha256": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453"
+     }
+    ]
+   }
+  },
+  "qwen3.5-2b-mlx-4bit": {
+   "engine": "mlx",
+   "kind": "model",
+   "path": "mlx/Qwen3.5-2B-4bit",
+   "source": {
+    "repo": "mlx-community/Qwen3.5-2B-4bit",
+    "revision": "674aaa7240b91e8012fcad5d791b7dfe5ba90207",
+    "files": [
+     {
+      "path": "chat_template.jinja",
+      "size": 7755
+     },
+     {
+      "path": "config.json",
+      "size": 3113
+     },
+     {
+      "path": "model.safetensors",
+      "size": 1722271785,
+      "sha256": "713fe7e5d3c3965f7106b0d0ee17615f7869c23c8d327996df8c1196fbcf07d5"
+     },
+     {
+      "path": "model.safetensors.index.json",
+      "size": 81722
+     },
+     {
+      "path": "preprocessor_config.json",
+      "size": 390
+     },
+     {
+      "path": "processor_config.json",
+      "size": 1300
+     },
+     {
+      "path": "tokenizer.json",
+      "size": 19989343,
+      "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+     },
+     {
+      "path": "tokenizer_config.json",
+      "size": 1139
+     },
+     {
+      "path": "video_preprocessor_config.json",
+      "size": 385
+     },
+     {
+      "path": "vocab.json",
+      "size": 6722759
+     }
+    ]
+   }
+  },
+  "qwen3.5-0.8b-mlx-4bit": {
+   "engine": "mlx",
+   "kind": "model",
+   "path": "mlx/Qwen3.5-0.8B-4bit",
+   "source": {
+    "repo": "mlx-community/Qwen3.5-0.8B-4bit",
+    "revision": "da28692b5f139cb0ec58a356b437486b7dac7462",
+    "files": [
+     {
+      "path": "chat_template.jinja",
+      "size": 7755
+     },
+     {
+      "path": "config.json",
+      "size": 3112
+     },
+     {
+      "path": "model.safetensors",
+      "size": 625229487,
+      "sha256": "f5a0d9dd3efa73510542a8023d610ff26be2b4b020d181cfc4bedaa1fcc5dd9e"
+     },
+     {
+      "path": "model.safetensors.index.json",
+      "size": 71473
+     },
+     {
+      "path": "preprocessor_config.json",
+      "size": 390
+     },
+     {
+      "path": "processor_config.json",
+      "size": 1300
+     },
+     {
+      "path": "tokenizer.json",
+      "size": 19989343,
+      "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+     },
+     {
+      "path": "tokenizer_config.json",
+      "size": 1139
+     },
+     {
+      "path": "video_preprocessor_config.json",
+      "size": 385
+     },
+     {
+      "path": "vocab.json",
+      "size": 6722759
+     }
+    ]
+   }
+  },
+  "router-adapter-gguf": {
+   "engine": "llama.cpp",
+   "kind": "adapter",
+   "path": "gguf/adapters/router.gguf",
+   "source": null
+  },
+  "router-adapter-mlx": {
+   "engine": "mlx",
+   "kind": "adapter",
+   "path": "mlx/adapters/router",
+   "source": null
+  },
+  "controller-adapter-gguf": {
+   "engine": "llama.cpp",
+   "kind": "adapter",
+   "path": "gguf/adapters/controller.gguf",
+   "source": null
+  },
+  "controller-adapter-mlx": {
+   "engine": "mlx",
+   "kind": "adapter",
+   "path": "mlx/adapters/controller",
+   "source": null
+  },
+  "emergency-adapter-gguf": {
+   "engine": "llama.cpp",
+   "kind": "adapter",
+   "path": "gguf/adapters/emergency.gguf",
+   "source": null
+  },
+  "emergency-adapter-mlx": {
+   "engine": "mlx",
+   "kind": "adapter",
+   "path": "mlx/adapters/emergency",
+   "source": null
+  },
+  "knowledge-adapter-gguf": {
+   "engine": "llama.cpp",
+   "kind": "adapter",
+   "path": "gguf/adapters/knowledge.gguf",
+   "source": null
+  },
+  "knowledge-adapter-mlx": {
+   "engine": "mlx",
+   "kind": "adapter",
+   "path": "mlx/adapters/knowledge",
+   "source": null
+  },
+  "vision-adapter-gguf": {
+   "engine": "llama.cpp",
+   "kind": "adapter",
+   "path": "gguf/adapters/vision.gguf",
+   "source": null
+  },
+  "vision-adapter-mlx": {
+   "engine": "mlx",
+   "kind": "adapter",
+   "path": "mlx/adapters/vision",
+   "source": null
+  }
+ }
+}

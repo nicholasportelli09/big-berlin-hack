@@ -14,12 +14,15 @@ public struct TaskRouter: Sendable {
     public struct Decision: Sendable, Equatable {
         public let labels: [RouteLabel]
         public let raw: String
+        public let metrics: GenerationMetrics?
     }
 
     public func route(_ transcript: String) async throws -> Decision {
         let prompt = PromptBuilder.render(system: systemPrompt, user: transcript)
-        let raw = try await model.generate(GenerationRequest(role: .router, prompt: prompt, maxTokens: 8))
-        return Decision(labels: Self.labels(from: raw), raw: raw)
+        let result = try await model.generate(GenerationRequest(
+            role: .router, prompt: prompt, maxTokens: 8,
+            constraint: .labels(RouteLabel.allCases.map(\.rawValue), maxCount: 2)))
+        return Decision(labels: Self.labels(from: result.text), raw: result.text, metrics: result.metrics)
     }
 
     /// Rules: one label or two in the order said; an emergency is always alone; `none` only when nothing else

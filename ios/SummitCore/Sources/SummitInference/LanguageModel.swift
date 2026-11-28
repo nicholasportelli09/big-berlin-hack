@@ -1,39 +1,34 @@
 import Foundation
 import SummitContract
 
-/// One text generation: a fully rendered prompt for one model role.
+/// One text generation for one model role. `ModelManager` turns it into an `EngineRequest` for whichever engine
+/// is configured; `ScriptedModel` answers it in tests.
 public struct GenerationRequest: Sendable, Equatable {
     public let role: ModelRole
     public let prompt: String
     public let maxTokens: Int
     public let stop: [String]
-    /// Optional GBNF grammar that forces the output shape (labels, or valid tool calls). Built by the engine lane.
-    public let grammar: String?
+    public let constraint: OutputConstraint?
 
-    public init(role: ModelRole, prompt: String, maxTokens: Int = 160, stop: [String] = [PromptBuilder.endOfTurn],
-                grammar: String? = nil) {
-        self.role = role; self.prompt = prompt; self.maxTokens = maxTokens; self.stop = stop; self.grammar = grammar
+    public init(role: ModelRole, prompt: String, maxTokens: Int = 160, stop: [String] = [],
+                constraint: OutputConstraint? = nil) {
+        self.role = role; self.prompt = prompt; self.maxTokens = maxTokens; self.stop = stop
+        self.constraint = constraint
     }
 }
 
-/// Anything that can answer a `GenerationRequest`: the real llama.cpp model manager on the phone, or
-/// `ScriptedModel` in tests and UI previews.
+public struct GenerationResult: Sendable, Equatable {
+    public let text: String
+    /// nil for fakes.
+    public let metrics: GenerationMetrics?
+
+    public init(text: String, metrics: GenerationMetrics? = nil) {
+        self.text = text
+        self.metrics = metrics
+    }
+}
+
+/// What the router and specialists talk to. Implemented by `ModelManager` (either engine) and `ScriptedModel`.
 public protocol LanguageModel: Sendable {
-    func generate(_ request: GenerationRequest) async throws -> String
-}
-
-public enum InferenceError: Error, Equatable, CustomStringConvertible {
-    case notImplemented(String)
-    case modelFileMissing(String)
-    case loadFailed(String)
-    case generationFailed(String)
-
-    public var description: String {
-        switch self {
-        case .notImplemented(let what): return "not implemented yet: \(what)"
-        case .modelFileMissing(let f): return "model file missing: \(f)"
-        case .loadFailed(let m): return "model load failed: \(m)"
-        case .generationFailed(let m): return "generation failed: \(m)"
-        }
-    }
+    func generate(_ request: GenerationRequest) async throws -> GenerationResult
 }

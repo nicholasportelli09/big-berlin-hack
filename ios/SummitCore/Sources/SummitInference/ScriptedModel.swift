@@ -18,11 +18,10 @@ public struct ScriptedModel: LanguageModel {
         self.fallback = fallback
     }
 
-    public func generate(_ request: GenerationRequest) async throws -> String {
+    public func generate(_ request: GenerationRequest) async throws -> GenerationResult {
         let input = Self.userText(of: request.prompt)
-        if let answer = answers[Key(request.role, input)] { return answer }
-        if let answer = fallback[request.role] { return answer }
-        return Wording.cannotHelp
+        let text = answers[Key(request.role, input)] ?? fallback[request.role] ?? Wording.cannotHelp
+        return GenerationResult(text: text)
     }
 
     /// The user turn inside a prompt from `PromptBuilder`.

@@ -4,7 +4,7 @@ import Foundation
 /// Used to render the tools into the prompt, to turn the model's raw parameter text into typed arguments, and to
 /// reject any call that does not match the schema before it reaches a tool.
 public struct ToolSchema: Sendable {
-    public struct Tool: Sendable {
+    public struct Tool: Sendable, Equatable {
         public let name: String
         /// The full `{"type": "function", "function": {...}}` entry, key order kept, for the prompt.
         public let definition: JSONValue
@@ -13,7 +13,7 @@ public struct ToolSchema: Sendable {
         public let required: [String]
     }
 
-    public struct Parameter: Sendable {
+    public struct Parameter: Sendable, Equatable {
         public enum Kind: String, Sendable { case string, integer, number, boolean, array, object }
         public let kind: Kind
         public let allowed: [JSONValue]?
@@ -31,6 +31,14 @@ public struct ToolSchema: Sendable {
     }
 
     public func tool(named name: String) -> Tool? { tools.first { $0.name == name } }
+
+    /// The tools with these names, in this order (unknown names throw).
+    public func tools(named names: [String]) throws -> [Tool] {
+        try names.map { name in
+            guard let tool = tool(named: name) else { throw SchemaError.unknownTool(name) }
+            return tool
+        }
+    }
 
     /// The schema entries for these tools, in the order given (the order `shared/specialists.json` lists them).
     public func definitions(for names: [String]) throws -> [JSONValue] {

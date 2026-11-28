@@ -1,102 +1,200 @@
 import Foundation
 import SummitContract
 
-/// Which files make up each model role. All trained roles share one base GGUF; each adds a LoRA adapter once the
-/// model lane delivers it. A role whose adapter file does not exist runs on the plain base model with its trained
-/// system prompt (ARCHITECTURE: "works before training").
-public struct ModelCatalog: Sendable, Equatable {
-    public let baseModel: String
-    public let adapters: [ModelRole: String]
-    /// The vision describer is a separate model (Qwen3.5-0.8B + its image projector), loaded only for photos.
-    public let describerModel: String
-    public let describerProjector: String
-
-    public init(baseModel: String = "Qwen3.5-2B-Q4_K_M.gguf",
-                adapters: [ModelRole: String] = [.router: "router.gguf", .controller: "controller.gguf",
-                                                 .emergency: "emergency.gguf", .knowledge: "knowledge.gguf",
-                                                 .vision: "vision.gguf"],
-                describerModel: String = "Qwen3.5-0.8B-Q8_0.gguf",
-                describerProjector: String = "mmproj-Qwen3.5-0.8B.gguf") {
-        self.baseModel = baseModel; self.adapters = adapters
-        self.describerModel = describerModel; self.describerProjector = describerProjector
-    }
-}
-
-/// The low-level engine: llama.cpp on the phone (`LlamaBackend`, Agent 1), or a fake in tests.
-/// Calls are serialised by `ModelManager`, so a backend never sees two at once.
-public protocol InferenceBackend: Sendable {
-    func loadBase(at url: URL) async throws
-    /// `nil` = no adapter (plain base model).
-    func setAdapter(at url: URL?) async throws
-    func complete(_ request: GenerationRequest) async throws -> String
-    func unloadAll() async
-}
-
-/// Keeps one base model in memory and switches the LoRA adapter per request. This is the `LanguageModel` the
-/// orchestrator talks to on the phone.
+/// The one object the router, the specialists and the app talk to, whichever engine is configured.
+///
+/// - Text roles (router, controller, emergency, knowledge, vision interpreter) share one base model; each role's
+///   LoRA adapter is switched in per request, or a role runs its own merged model if the config says so.
+///   A role whose adapter is not on the device yet runs the plain base model.
+/// - The vision describer runs in a second engine instance, loaded when a photo comes and unloadable after.
+/// - Requests run strictly one at a time.
 public actor ModelManager: LanguageModel {
-    private let backend: InferenceBackend
-    private let catalog: ModelCatalog
-    private let modelsDirectory: URL
-    private let fileExists: @Sendable (URL) -> Bool
-    private var baseLoaded = false
-    private var activeAdapter: URL?? = .none  // .none = never set; .some(nil) = base only
-    /// Requests run strictly one after another. An actor alone is not enough: while one request awaits the
-    /// backend, another could enter and switch the adapter under it.
+    public nonisolated let engineKind: EngineKind
+    private let config: ModelConfig
+    private let store: ModelStore
+    private let makeEngine: @Sendable () throws -> InferenceEngine
+
+    private var textEngine: InferenceEngine?
+    private var visionEngine: InferenceEngine?
+    private var loadedText: String?          // artifact id of the loaded text model
+    private var activeAdapter: URL??          // .none = never set
+    private var loadedVision = false
     private var tail: Task<Void, Never>?
+    public private(set) var loads: [LoadReport] = []
+    public private(set) var history: [RoleMetrics] = []
 
-    public init(backend: InferenceBackend, catalog: ModelCatalog = ModelCatalog(), modelsDirectory: URL,
-                fileExists: @escaping @Sendable (URL) -> Bool = { FileManager.default.fileExists(atPath: $0.path) }) {
-        self.backend = backend; self.catalog = catalog
-        self.modelsDirectory = modelsDirectory; self.fileExists = fileExists
+    public struct RoleMetrics: Sendable, Equatable {
+        public let role: ModelRole
+        public let model: String
+        public let adapter: String?
+        public let metrics: GenerationMetrics
     }
 
-    /// The adapter file for a role, or nil when it is not delivered yet (then the base model runs).
-    public func adapterURL(for role: ModelRole) -> URL? {
-        guard let name = catalog.adapters[role] else { return nil }
-        let url = modelsDirectory.appending(path: name)
-        return fileExists(url) ? url : nil
+    /// - Parameter makeEngine: builds a fresh engine of `engineKind` (called once for text, once for vision).
+    public init(engineKind: EngineKind, config: ModelConfig, store: ModelStore,
+                makeEngine: @escaping @Sendable () throws -> InferenceEngine) {
+        self.engineKind = engineKind; self.config = config; self.store = store; self.makeEngine = makeEngine
     }
 
-    /// Which roles currently run a trained adapter (for the debug screen and the pitch).
+    // MARK: - What each role runs
+
+    public struct Plan: Sendable, Equatable {
+        public let modelID: String
+        public let files: ModelFiles
+        public let adapter: URL?
+    }
+
+    public func plan(for role: ModelRole) throws -> Plan {
+        let models = try config.models(for: engineKind)
+        let roleModel = models.roles[role.rawValue]
+        let modelID = roleModel?.model ?? models.textBase
+        guard try store.status(of: modelID) == .present else { throw StoreError.missing(modelID) }
+        var adapter: URL?
+        if roleModel?.model == nil, let adapterID = roleModel?.adapter, try store.status(of: adapterID) == .present {
+            adapter = try store.url(of: adapterID)
+        }
+        return Plan(modelID: modelID, files: ModelFiles(model: try store.url(of: modelID)), adapter: adapter)
+    }
+
+    /// Roles that currently run a trained adapter or their own model (debug screen, pitch).
     public func trainedRoles() -> [ModelRole] {
-        ModelRole.allCases.filter { adapterURL(for: $0) != nil }
-    }
-
-    public func generate(_ request: GenerationRequest) async throws -> String {
-        let previous = tail
-        let job = Task { () async throws -> String in
-            await previous?.value
-            return try await self.run(request)
+        ModelRole.allCases.filter { role in
+            guard let plan = try? plan(for: role) else { return false }
+            return plan.adapter != nil || plan.modelID != (try? config.models(for: engineKind).textBase)
         }
-        tail = Task { _ = try? await job.value }
-        return try await job.value
     }
 
-    private func run(_ request: GenerationRequest) async throws -> String {
+    // MARK: - Text
+
+    public func generate(_ request: GenerationRequest) async throws -> GenerationResult {
+        try await serialised { try await self.runText(request) }
+    }
+
+    private func runText(_ request: GenerationRequest) async throws -> GenerationResult {
         guard request.role != .visionDescriber else {
-            throw InferenceError.notImplemented("the describer runs through SummitVision, not the text model")
+            throw EngineError.unsupported("the describer takes an image; use describe(image:instruction:)")
         }
-        try await ensureBase()
-        let adapter = adapterURL(for: request.role)
-        if activeAdapter != .some(adapter) {
-            try await backend.setAdapter(at: adapter)
-            activeAdapter = .some(adapter)
+        let plan = try plan(for: request.role)
+        let engine = try textEngineInstance()
+        if loadedText != plan.modelID {
+            loads.append(try await engine.load(plan.files))
+            loadedText = plan.modelID
+            activeAdapter = .none
         }
-        return try await backend.complete(request)
+        if activeAdapter != .some(plan.adapter) {
+            try await engine.setAdapter(plan.adapter)
+            activeAdapter = .some(plan.adapter)
+        }
+        let output = try await engine.generate(EngineRequest(input: .rendered(request.prompt),
+                                                             maxTokens: request.maxTokens, stop: request.stop,
+                                                             constraint: request.constraint))
+        record(RoleMetrics(role: request.role, model: plan.modelID, adapter: plan.adapter?.lastPathComponent,
+                           metrics: output.metrics))
+        return GenerationResult(text: output.text, metrics: output.metrics)
     }
 
-    public func unload() async {
-        await backend.unloadAll()
-        baseLoaded = false
+    // MARK: - Vision
+
+    /// Runs the vision describer on a photo. Loads it on first use.
+    public func describe(image: Data, instruction: String, maxTokens: Int = 120) async throws -> GenerationResult {
+        try await serialised { try await self.runVision(image: image, instruction: instruction, maxTokens: maxTokens) }
+    }
+
+    private func runVision(image: Data, instruction: String, maxTokens: Int) async throws -> GenerationResult {
+        guard let vision = try config.models(for: engineKind).vision else {
+            throw EngineError.unsupported("no vision model configured for \(engineKind.rawValue)")
+        }
+        let engine = try visionEngineInstance()
+        guard engine.capabilities.vision else { throw EngineError.unsupported("vision on \(engineKind.rawValue)") }
+        if !loadedVision {
+            for id in [vision.model] + [vision.projector].compactMap({ $0 }) {
+                guard try store.status(of: id) == .present else { throw StoreError.missing(id) }
+            }
+            let files = ModelFiles(model: try store.url(of: vision.model),
+                                   projector: try vision.projector.map { try store.url(of: $0) }, vision: true)
+            loads.append(try await engine.load(files))
+            loadedVision = true
+        }
+        let output = try await engine.generate(EngineRequest(
+            input: .vision(system: nil, user: instruction, image: image), maxTokens: maxTokens))
+        record(RoleMetrics(role: .visionDescriber, model: vision.model, adapter: nil, metrics: output.metrics))
+        return GenerationResult(text: output.text, metrics: output.metrics)
+    }
+
+    // MARK: - Unloading and status
+
+    public func unloadVision() async {
+        _ = try? await serialised { await self.doUnloadVision() }
+    }
+
+    public func unloadAll() async {
+        _ = try? await serialised { await self.doUnloadAll() }
+    }
+
+    private func doUnloadVision() async {
+        await visionEngine?.unload()
+        loadedVision = false
+    }
+
+    private func doUnloadAll() async {
+        await textEngine?.unload()
+        await visionEngine?.unload()
+        loadedText = nil
         activeAdapter = .none
+        loadedVision = false
     }
 
-    private func ensureBase() async throws {
-        guard !baseLoaded else { return }
-        let url = modelsDirectory.appending(path: catalog.baseModel)
-        guard fileExists(url) else { throw InferenceError.modelFileMissing(url.lastPathComponent) }
-        try await backend.loadBase(at: url)
-        baseLoaded = true
+    public struct Status: Sendable, Equatable {
+        public let engine: EngineKind
+        public let loadedText: String?
+        public let activeAdapter: String?
+        public let visionLoaded: Bool
+        public let memory: MemorySnapshot
+    }
+
+    public func status() async -> Status {
+        let textMemory = await textEngine?.memory()
+        let visionMemory = await visionEngine?.memory()
+        let process = MemorySnapshot.process()
+        let engineBytes = (textMemory?.engineBytes ?? 0) + (visionMemory?.engineBytes ?? 0)
+        let enginePeak = (textMemory?.enginePeakBytes ?? 0) + (visionMemory?.enginePeakBytes ?? 0)
+        return Status(engine: engineKind, loadedText: loadedText,
+                      activeAdapter: (activeAdapter ?? nil)?.lastPathComponent, visionLoaded: loadedVision,
+                      memory: MemorySnapshot(engineBytes: engineBytes, enginePeakBytes: enginePeak,
+                                             processFootprint: process.processFootprint,
+                                             processPeakFootprint: process.processPeakFootprint))
+    }
+
+    // MARK: - Helpers
+
+    private func textEngineInstance() throws -> InferenceEngine {
+        if let textEngine { return textEngine }
+        let engine = try makeEngine()
+        textEngine = engine
+        return engine
+    }
+
+    private func visionEngineInstance() throws -> InferenceEngine {
+        if let visionEngine { return visionEngine }
+        let engine = try makeEngine()
+        visionEngine = engine
+        return engine
+    }
+
+    private func record(_ m: RoleMetrics) {
+        history.append(m)
+        if history.count > 200 { history.removeFirst(history.count - 200) }
+    }
+
+    /// One job at a time. An actor alone is not enough: while one job awaits the engine, another could enter and
+    /// switch the adapter under it.
+    private func serialised<T: Sendable>(_ job: @escaping @Sendable () async throws -> T) async throws -> T {
+        let previous = tail
+        let task = Task { () async throws -> T in
+            await previous?.value
+            return try await job()
+        }
+        tail = Task { _ = try? await task.value }
+        return try await task.value
     }
 }
