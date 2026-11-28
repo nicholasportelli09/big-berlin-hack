@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build pitch/preview/dist/summit-preview.html: ONE self-contained file (works with no network).
+"""Build dist/summit-preview.html (desktop) and dist/summit-mobile.html (phone): each ONE self-contained file.
 
 Inputs are the repo's real data: terrain/public/data (swisstopo grid + imagery, SLF bulletin) and
 model/results.jsonl (measured scores; any `tuned-*` rows appear on the results slide automatically).
-Run: python3 pitch/preview/build.py   (needs `npm install` in pitch/preview once, for three + esbuild)
+Run: python3 pitch/preview/build.py [preview|mobile]   (needs `npm install` in pitch/preview once)
 """
 import array
 import base64
@@ -18,31 +18,38 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DATA = ROOT / "terrain/public/data"
-OUT = HERE / "dist/summit-preview.html"
-TEXTURE_WIDTH = 3200  # px; the source is 4000 px, this keeps the file near 6 MB
+OUTS = {  # entry point -> (template dir, output file)
+    "src/main.js": (HERE / "src", HERE / "dist/summit-preview.html"),
+    "src/mobile/main.js": (HERE / "src/mobile", HERE / "dist/summit-mobile.html"),
+}
+TEXTURE_WIDTH = 4000  # px: the full SWISSIMAGE mosaic (about 4.5 m per pixel)
+TEXTURE_QUALITY = "86"
 
 
 def heights():
-    """Downsample the 10 m grid to 20 m (2x2 mean), gzip, base64."""
+    """The full 10 m grid, delta-coded along each row (wrapping uint16), gzip, base64.
+
+    Neighbouring heights differ by little, so the deltas compress about twice as well as the raw grid.
+    The page undoes it with a running sum per row.
+    """
     t = json.loads((DATA / "terrain.json").read_text())
-    w0, h0 = t["width"], t["height"]
+    w, h = t["width"], t["height"]
     a = array.array("H")
     a.frombytes((DATA / "heightmap_u16.bin").read_bytes())
     if sys.byteorder != "little":
         a.byteswap()
-    w, h = w0 // 2, h0 // 2
-    out = array.array("H", bytes(2 * w * h))
+    d = array.array("H", a)
     for i in range(h):
-        r0 = 2 * i * w0
-        r1 = r0 + w0
-        for j in range(w):
-            c = 2 * j
-            out[i * w + j] = (a[r0 + c] + a[r0 + c + 1] + a[r1 + c] + a[r1 + c + 1] + 2) // 4
+        r = i * w
+        for j in range(w - 1, 0, -1):
+            d[r + j] = (a[r + j] - a[r + j - 1]) & 0xFFFF
+    if sys.byteorder != "little":
+        d.byteswap()
     meta = {
         "bbox_lv95": t["bbox_lv95"], "width": w, "height": h,
-        "min_m": t["min_m"], "max_m": t["max_m"], "cell_m": t["cell_m"] * 2,
+        "min_m": t["min_m"], "max_m": t["max_m"], "cell_m": t["cell_m"],
     }
-    return meta, base64.b64encode(gzip.compress(out.tobytes(), 9)).decode()
+    return meta, base64.b64encode(gzip.compress(d.tobytes(), 9)).decode()
 
 
 def texture(tmp: Path):
@@ -50,7 +57,7 @@ def texture(tmp: Path):
     dst = tmp / "texture.jpg"
     if shutil.which("sips"):
         subprocess.run(["sips", "--resampleWidth", str(TEXTURE_WIDTH), "-s", "format", "jpeg",
-                        "-s", "formatOptions", "84", str(src), "--out", str(dst)],
+                        "-s", "formatOptions", TEXTURE_QUALITY, str(src), "--out", str(dst)],
                        check=True, capture_output=True)
     else:
         dst = src
@@ -86,17 +93,18 @@ def results():
     return rows
 
 
-def bundle():
+def bundle(entry: str):
     esbuild = HERE / "node_modules/.bin/esbuild"
     if not esbuild.exists():
         sys.exit("run `npm install` in pitch/preview first")
-    res = subprocess.run([str(esbuild), str(HERE / "src/main.js"), "--bundle", "--minify",
+    res = subprocess.run([str(esbuild), str(HERE / entry), "--bundle", "--minify",
                           "--format=iife", "--target=es2022", "--legal-comments=none"],
                          check=True, capture_output=True, text=True)
     return res.stdout
 
 
 def main():
+    only = sys.argv[1:]  # optional: "preview" or "mobile"
     with tempfile.TemporaryDirectory() as tmp:
         meta, h64 = heights()
         payload = {
@@ -104,13 +112,20 @@ def main():
             "places": json.loads((DATA / "places.json").read_text()),
             "slf": slf(), "results": results(),
         }
-    html = (HERE / "src/template.html").read_text()
-    html = html.replace("/*__CSS__*/", (HERE / "src/style.css").read_text())
-    html = html.replace("__DATA__", json.dumps(payload, ensure_ascii=False).replace("</", "<\\/"))
-    html = html.replace("/*__JS__*/", bundle().replace("</script", "<\\/script"))
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(html)
-    print(f"wrote {OUT} ({OUT.stat().st_size / 1e6:.1f} MB)")
+    data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    for entry, (src, out) in OUTS.items():
+        if only and not any(k in out.name for k in only):
+            continue
+        if not (HERE / entry).exists():
+            print(f"skipped {out.name}: {entry} not written yet")
+            continue
+        html = (src / "template.html").read_text()
+        html = html.replace("/*__CSS__*/", (src / "style.css").read_text())
+        html = html.replace("__DATA__", data)
+        html = html.replace("/*__JS__*/", bundle(entry).replace("</script", "<\\/script"))
+        out.parent.mkdir(exist_ok=True)
+        out.write_text(html)
+        print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

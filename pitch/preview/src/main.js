@@ -1,6 +1,6 @@
 // SUMMIT pitch preview: real Zermatt terrain + SLF bulletin, scripted voice -> tool call -> map sequence.
 import * as THREE from 'three';
-import { buildTerrain, buildBeam, decodeHeights, wgs84ToLv95, UNIT, BASE, EXAG } from './terrain.js';
+import { buildTerrain, buildBeam, decodeHeights, loadImagery, setupRenderer, wgs84ToLv95, UNIT, BASE, EXAG } from './terrain.js';
 import * as ui from './ui.js';
 import { createDirector } from './director.js';
 
@@ -8,6 +8,7 @@ const DATA = JSON.parse(document.getElementById('summit-data').textContent);
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+setupRenderer(renderer);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 2, 30000);
 
@@ -48,13 +49,10 @@ canvas.addEventListener('wheel', (e) => {
 
 async function start() {
   const [raw, texture] = await Promise.all([
-    decodeHeights(DATA.heights),
-    new THREE.TextureLoader().loadAsync(DATA.texture),
+    decodeHeights(DATA.heights, DATA.terrain.width),
+    loadImagery(renderer, DATA.texture),
   ]);
-  texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  texture.generateMipmaps = true;
-  texture.minFilter = THREE.LinearMipmapLinearFilter;
-  const terrain = buildTerrain(DATA.terrain, raw, texture, DATA.slf);
+  const terrain = await buildTerrain({ renderer, meta: DATA.terrain, raw, texture, slf: DATA.slf, meshStep: 1 });
   scene.add(terrain.group);
   const beam = buildBeam();
   scene.add(beam);
