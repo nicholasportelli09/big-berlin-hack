@@ -518,11 +518,10 @@ body[data-mode="emergency"] #listen, body[data-mode="camera"] #listen { z-index:
 
 /* The traced lines as numbered buttons on the map's left edge, and the chosen line's card, which comes up from the
    bottom over the answer card. The map stays in view; the full list is still under Routes. */
-#lines { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--base) + var(--peek, 84px) + 34px); display: flex; flex-direction: column; gap: 10px; transition: bottom 0.32s var(--ease), opacity 0.2s; }
+#lines { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--base) + var(--linecard, 262px) + 12px); display: flex; flex-direction: column; gap: 10px; transition: bottom 0.32s var(--ease), opacity 0.2s; }
 #lines[hidden] { display: none; }
 #lines button { width: var(--tap); height: var(--tap); border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #0a0a0b; font: 500 20px/1 var(--mono); border: 1.5px solid rgba(10, 10, 11, 0.8); box-shadow: 0 4px 14px rgba(10, 10, 11, 0.28); }
 #lines button.sel { box-shadow: 0 0 0 3px var(--accent), 0 4px 14px rgba(10, 10, 11, 0.28); }
-body[data-line="open"] #lines { bottom: calc(var(--base) + var(--linecard, 230px) + 12px); }
 body[data-line="open"] #rail, body[data-line="open"] #scale { opacity: 0; pointer-events: none; }
 body[data-sheet="half"] #lines, body[data-sheet="full"] #lines, body[data-sheet="half"] #linecard, body[data-sheet="full"] #linecard,
 body[data-mode="emergency"] #lines, body[data-mode="camera"] #lines, body[data-mode="emergency"] #linecard, body[data-mode="camera"] #linecard,
@@ -535,8 +534,15 @@ body[data-voice="listening"] #linecard, body[data-voice="thinking"] #linecard { 
 #linecard .ttl small { display: block; font-weight: 400; color: var(--fg-3); font-size: 12.5px; }
 #linecard .x { width: var(--tap); height: var(--tap); display: grid; place-items: center; color: var(--fg-2); }
 #linecard .x svg { width: 22px; height: 22px; }
-#linecard .zone { margin-top: 6px; font-size: 11.5px; color: #8a4b00; }
-#linecard .note { margin: 8px 0 10px; }
+#linecard .zone { margin-top: 6px; font-size: 11.5px; line-height: 16px; height: 16px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #8a4b00; }
+#linecard .note { margin: 8px 0 10px; height: 3.9em; line-height: 1.3; overflow: hidden; }
 #linecard .lc-btns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 #linecard .lc-btns .btn { min-height: var(--tap); justify-content: center; }
 body.reduced #linecard, body.reduced #lines { transition: none; }
+
+/* While the route search plays on the map (src/search.js), nothing else is on the screen: only the map and the
+   search's own readout. Everything comes back as the lines draw. */
+body.searching > :not(#map):not(#search):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s !important; }
+body.searched > :not(#map):not(#search):not(script) { animation: search-back 0.35s ease-out; }
+@keyframes search-back { from { opacity: 0; } }
+body.reduced.searched > * { animation: none; }

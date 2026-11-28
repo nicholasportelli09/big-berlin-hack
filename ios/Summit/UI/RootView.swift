@@ -40,7 +40,6 @@ struct RootView: View {
                     if state.detent == .peek && state.voice == .idle {
                         HStack(alignment: .bottom) {
                             VStack(alignment: .leading, spacing: 10) {
-                                LineButtons()
                                 ReadoutChip()
                                 if !state.firstPerson && !state.lookingAround { ScaleBar() }
                             }
@@ -68,7 +67,20 @@ struct RootView: View {
                 }
                 .padding(.horizontal, Brand.margin)
                 .padding(.top, 8)
+                // The route search is playing on the map: nothing else on the screen until the lines draw.
+                .opacity(state.searching ? 0 : 1)
+                .allowsHitTesting(!state.searching)
+
+                // The numbered line buttons have one place on the left edge and stay there, whichever card is up.
+                if state.detent == .peek && state.voice == .idle && !state.searching {
+                    LineButtons()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        .padding(.leading, Brand.margin)
+                        .offset(y: -96)
+                        .transition(.opacity)
+                }
             }
+            .animation(.easeOut(duration: 0.25), value: state.searching)
             .animation(.easeOut(duration: 0.2), value: state.voice)
             .animation(.spring(response: 0.34, dampingFraction: 0.86), value: state.detent)
             .animation(.spring(response: 0.34, dampingFraction: 0.86), value: state.lineCard)

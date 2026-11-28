@@ -39,6 +39,8 @@ export class SearchView {
     const box = this.panel();
     box.style.top = `${this.top()}px`;
     box.classList.add('on');
+    // While the search plays, the map is alone on the screen: every button and card steps aside (app.css).
+    document.body.classList.add('searching');
     this.head.textContent = `ROUTE SEARCH · A* · ${num(planner.W * planner.H)} cells`;
     this.call.textContent = call;
     this.u.uSearch.value = this.tex;
@@ -97,6 +99,9 @@ export class SearchView {
     if (run !== this.run) return;
     this.rows.append(el('div', 'row sum', `${num(total)} cells examined · ${found} possible line${found === 1 ? '' : 's'} kept`));
     while (this.rows.children.length > 5) this.rows.firstChild.remove();
+    document.body.classList.remove('searching');
+    document.body.classList.add('searched'); // they fade back in
+    setTimeout(() => document.body.classList.remove('searched'), 450);
     // The lit ground fades away as the lines draw; the readout stays a moment longer.
     const t0 = performance.now();
     const fade = (now) => {
@@ -114,6 +119,7 @@ export class SearchView {
 
   stop() {
     this.run++;
+    document.body.classList.remove('searching');
     this.u.uSearchOp.value = 0;
     this.box?.classList.remove('on');
     this.rows?.replaceChildren();
