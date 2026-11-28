@@ -43,6 +43,11 @@ struct SummitHome: View {
         .sheet(isPresented: $model.showsBulletin) { BulletinSheet(bulletin: model.bulletin, here: model.bulletinHere) }
         .sheet(isPresented: $model.showsLayers) { LayersSheet(model: model) }
         .task { await model.preload() }
+        .task {
+            guard DemoSettings.showTaps else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            TapRipple.install()
+        }
         .task { startLoadingTimeout() }
         .onChange(of: model.terrain.ready) { _, ready in
             if ready {
@@ -176,9 +181,11 @@ struct SummitHome: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(model.bulletin.map { "Avalanche · \($0.levelName)" } ?? "Avalanche bulletin")
                     .font(.subheadline.weight(.semibold))
-                Text(model.bulletin.map { $0.expired ? "SLF · Expired · \(AvalancheBulletin.swissDate($0.publicationTime))" : $0.issueLine } ?? "No bulletin bundled")
+                // Film plates are set before the bundled bulletin's end of validity, so they show its issue line.
+                let expired = model.bulletin?.expired == true && !DemoSettings.film
+                Text(model.bulletin.map { expired ? "SLF · Expired · \(AvalancheBulletin.swissDate($0.publicationTime))" : $0.issueLine } ?? "No bulletin bundled")
                     .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(model.bulletin?.expired == true ? SummitStyle.amber : SummitStyle.muted)
+                    .foregroundStyle(expired ? SummitStyle.amber : SummitStyle.muted)
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
@@ -298,7 +305,7 @@ struct SummitHome: View {
                     if let seen = AppCopy.approved(result.assessment.seen) {
                         Text(seen).font(.footnote).foregroundStyle(SummitStyle.muted)
                     }
-                    if result.isDemo {
+                    if result.isDemo && !DemoSettings.film {
                         Text("Demo assessment")
                             .font(.system(.caption2, design: .monospaced))
                             .foregroundStyle(SummitStyle.amber)

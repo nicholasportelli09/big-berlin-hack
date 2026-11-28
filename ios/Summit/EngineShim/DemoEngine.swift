@@ -67,7 +67,8 @@ struct DemoEngine: AppEngine {
     }
 
     func assessHazard(image: CGImage) async throws -> HazardAssessment {
-        try await Task.sleep(for: .milliseconds(2000))
+        // The film holds the "Checking photo offline" beat longer, closer to the on-device describer's time.
+        try await Task.sleep(for: .milliseconds(DemoSettings.film ? 4000 : 2000))
         return HazardAssessment(
             hazard: "crevasse",
             confidence: "medium",

@@ -11,10 +11,13 @@ struct CameraScreen: View {
 
     let model: SummitModel
 
-    private var fixture: UIImage? {
+    private var fixture: UIImage? { Self.fixtureImage }
+
+    private static let fixtureImage: UIImage? = {
+        if let path = DemoSettings.cameraPhotoPath, let image = UIImage(contentsOfFile: path) { return image }
         guard let url = Bundle.main.url(forResource: "CameraFixture", withExtension: "jpg") else { return nil }
         return UIImage(contentsOfFile: url.path)
-    }
+    }()
 
     private var usesFixture: Bool {
         #if targetEnvironment(simulator)
@@ -84,7 +87,7 @@ struct CameraScreen: View {
                             .padding(12)
                             .instrumentPanel()
                     } else {
-                        Text(usesFixture ? "Demo photo" : "Frame the terrain ahead")
+                        Text(usesFixture && !DemoSettings.film ? "Demo photo" : "Frame the terrain ahead")
                             .font(.system(.footnote, design: .monospaced))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)

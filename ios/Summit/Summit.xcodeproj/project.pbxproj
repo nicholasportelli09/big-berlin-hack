@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		017D84C307E776E83B04D91F /* EmergencyGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6CB408E153946683F700D9 /* EmergencyGuide.swift */; };
+		0C73F0AE52BAA5924F6B9FB6 /* TapRipple.swift in Sources */ = {isa = PBXBuildFile; fileRef = 898E8039AC5AE94E3A5A0379 /* TapRipple.swift */; };
 		1C5DC5FCB8DBCB47A5C2E669 /* VoiceInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF57467F5F784F1A6A796BE /* VoiceInput.swift */; };
 		1D8287E3A1EB1BBBDA431663 /* EngineSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64C190C9A2B3E7F13FE70A20 /* EngineSelection.swift */; };
 		274D3E04351A05B9B4292EDA /* SummitStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */; };
@@ -54,6 +55,7 @@
 		71AC3B7DABAC457A4C1D19FC /* CameraFixture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = CameraFixture.jpg; sourceTree = "<group>"; };
 		79511CD4B191270B9CE8E2FD /* LocalContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalContent.swift; sourceTree = "<group>"; };
 		883F1989B97C87BE85088FD1 /* AssistantEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantEngine.swift; sourceTree = "<group>"; };
+		898E8039AC5AE94E3A5A0379 /* TapRipple.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TapRipple.swift; sourceTree = "<group>"; };
 		8A68E7F588F8201E07DBB339 /* SummitUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SummitUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		904092F36CE91064F2A0E631 /* CameraCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCapture.swift; sourceTree = "<group>"; };
 		C6189339203D211451EFA6C7 /* SummitFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitFlowTests.swift; sourceTree = "<group>"; };
@@ -102,6 +104,7 @@
 				4D4FA681D6202ACF3C39A298 /* SummitHome.swift */,
 				623359F1A143B6FAE22F3047 /* SummitModel.swift */,
 				D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */,
+				898E8039AC5AE94E3A5A0379 /* TapRipple.swift */,
 				1F245A64771140DCD8C37CAC /* TerrainBridge.swift */,
 				1CF57467F5F784F1A6A796BE /* VoiceInput.swift */,
 			);
@@ -269,6 +272,7 @@
 				F2B1DDDDBB7BA602A529B3F1 /* SummitHome.swift in Sources */,
 				41D7A93D9BF3B29E6547810A /* SummitModel.swift in Sources */,
 				274D3E04351A05B9B4292EDA /* SummitStyle.swift in Sources */,
+				0C73F0AE52BAA5924F6B9FB6 /* TapRipple.swift in Sources */,
 				D4C94D10BF68C60378C5C118 /* TerrainBridge.swift in Sources */,
 				1C5DC5FCB8DBCB47A5C2E669 /* VoiceInput.swift in Sources */,
 			);

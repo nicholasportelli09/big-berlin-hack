@@ -28,6 +28,17 @@ enum DemoSettings {
     static var position: Bool { resolve().position }
     static var photo: Bool { resolve().photo }
 
+    /// `-summit-film`: plates for the launch film. Hides demo-only labels ("Demo assessment", "Demo photo").
+    static let film = ProcessInfo.processInfo.arguments.contains("-summit-film")
+    /// `-summit-show-taps`: a short ripple where each touch lands, for screen recordings.
+    static let showTaps = ProcessInfo.processInfo.arguments.contains("-summit-show-taps")
+    /// `-summit-camera-photo <path>`: the image the camera shows and checks instead of the bundled photo.
+    static let cameraPhotoPath: String? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-summit-camera-photo"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }()
+
     private static func resolve() -> (position: Bool, photo: Bool) {
         let arguments = ProcessInfo.processInfo.arguments
         let defaults = UserDefaults.standard

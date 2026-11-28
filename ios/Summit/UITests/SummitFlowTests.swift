@@ -104,7 +104,67 @@ final class SummitFlowTests: XCTestCase {
         snap(app, "11-sms-draft")
     }
 
+    /// Plates and a recording for the launch film: Scripts/film-plates.sh runs this with SUMMIT_FILM_PHOTO set.
+    /// Same hero flow at a natural pace, launched with -summit-film (no demo-only labels).
+    @MainActor
+    func testFilmPlates() throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let photo = environment["SUMMIT_FILM_PHOTO"], !photo.isEmpty else {
+            throw XCTSkip("Film plates are made by Scripts/film-plates.sh")
+        }
+        let app = XCUIApplication()
+        app.launchArguments = ["-summit-film", "-summit-camera-photo", photo]
+            + (environment["SUMMIT_FILM_TAPS"] == "1" ? ["-summit-show-taps"] : [])
+        app.launch()
+        XCTAssertTrue(app.buttons["North up"].waitForExistence(timeout: 45), "The terrain page never became ready")
+        settle(6)
+        ask("record-start")
+        settle(2)
+        snap(app, "a-home")
+        settle(1.5)
+
+        app.buttons["openCamera"].tap()
+        let shutter = app.buttons["takePhoto"]
+        XCTAssertTrue(shutter.waitForExistence(timeout: 10))
+        waitUntil("the shutter is enabled") { shutter.isEnabled }
+        XCTAssertTrue(app.staticTexts["Frame the terrain ahead"].exists)
+        settle(1.5)
+        snap(app, "b-camera")
+        settle(1)
+
+        shutter.tap()
+        XCTAssertTrue(app.staticTexts["Checking photo offline…"].waitForExistence(timeout: 5))
+        settle(0.8)
+        XCTAssertTrue(app.staticTexts["Checking photo offline…"].exists, "The check ended before the plate")
+        snap(app, "c-checking")
+
+        let title = app.staticTexts["hazardTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.staticTexts["Demo assessment"].exists)
+        settle(2)
+        snap(app, "d-result")
+        settle(1.5)
+
+        app.buttons["goAround"].tap()
+        XCTAssertTrue(app.staticTexts["suggestedRoute"].waitForExistence(timeout: 30))
+        settle(4.5)
+        snap(app, "e-detour")
+        settle(2)
+        ask("record-stop")
+    }
+
     // MARK: - Helpers
+
+    /// Asks the script watching SUMMIT_SCREENSHOT_DIR for something (`record-start`, `record-stop`) and waits
+    /// until it is done.
+    private func ask(_ request: String) {
+        guard let directory = ProcessInfo.processInfo.environment["SUMMIT_SCREENSHOT_DIR"], !directory.isEmpty else { return }
+        let file = URL(fileURLWithPath: directory, isDirectory: true).appendingPathComponent("\(request).request")
+        try? Data().write(to: file)
+        let deadline = Date.now.addingTimeInterval(8)
+        while FileManager.default.fileExists(atPath: file.path), Date.now < deadline { settle(0.05) }
+        try? FileManager.default.removeItem(at: file)
+    }
 
     @MainActor
     private func launch() -> XCUIApplication {
