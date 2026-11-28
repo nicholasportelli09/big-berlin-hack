@@ -1,0 +1,5 @@
+{
+ "prompt_file": "shared/prompts/router.txt",
+ "user": "fly to the hornli hut",
+ "tools": null
+}

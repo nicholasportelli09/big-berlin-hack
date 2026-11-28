@@ -1,0 +1,7 @@
+{
+ "prompt_file": "shared/prompts/emergency.txt",
+ "user": "my friend fell he is awake but his leg is broken",
+ "tools": [
+  "create_emergency_report"
+ ]
+}
