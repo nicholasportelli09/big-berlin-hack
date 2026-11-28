@@ -25,12 +25,11 @@ export function makeSheet({ summit, layers, on }) {
   }
   $('answer').textContent = HINT;
 
-  // ---- geometry: the sheet is as tall as its full state and slides down to show less ----
+  // ---- geometry: a floating card that grows upward from just above the buttons ----
   function measure() {
     const dockTop = $('dock').getBoundingClientRect().top;
     const topBottom = $('top').getBoundingClientRect().bottom;
-    geom.full = Math.round(dockTop - topBottom - 8);
-    el.style.height = `${geom.full}px`;
+    geom.full = Math.round(dockTop - topBottom - 20);
     // The head is taller in the peek state (transcript + chips), so measure it as if peeking.
     const was = document.body.dataset.sheet;
     document.body.dataset.sheet = 'peek';
@@ -43,7 +42,7 @@ export function makeSheet({ summit, layers, on }) {
   function place(drag = null) {
     const { dockTop, topBottom } = measure();
     const visible = drag ?? geom[state];
-    el.style.transform = `translateY(${geom.full - visible}px)`;
+    el.style.height = `${visible}px`;
     document.documentElement.style.setProperty('--peek', `${geom.peek}px`);
     if (drag == null) {
       document.body.dataset.sheet = state;
@@ -212,7 +211,7 @@ export function makeSheet({ summit, layers, on }) {
       $('said').textContent = a.said ? `You said: “${a.said}”` : '';
       $('answer').classList.toggle('hint', !!a.hint);
       $('answer').innerHTML = (a.speaking ? '<span class="speaking"><i></i><i></i><i></i></span>' : '') + esc(a.text || HINT);
-      $('acts').innerHTML = a.call ? `<span class="chip call">${a.call}</span>` : '';
+      $('acts').innerHTML = '';
       place();
     },
     quiet() { $('answer').querySelector('.speaking')?.remove(); },
@@ -225,14 +224,14 @@ function rose(aspects, color) {
   const sectors = ASPECTS.map((a, i) => {
     const on = aspects.includes(a);
     const d = `M0 0 L${pt(i * 45 - 22.5, 50)} A50 50 0 0 1 ${pt(i * 45 + 22.5, 50)} Z`;
-    return `<path d="${d}" fill="${on ? color : '#22303d'}"/>${on ? `<path d="${d}" fill="url(#hatch)"/>` : ''}`;
+    return `<path d="${d}" fill="${on ? color : 'rgba(10,10,11,0.08)'}"/>${on ? `<path d="${d}" fill="url(#hatch)"/>` : ''}`;
   }).join('');
   const label = `Aspects named in the bulletin: ${aspects.map((a) => ASPECT_WORDS[a]).join(', ')}`;
   return `<svg viewBox="-62 -62 124 124" role="img" aria-label="${label}">
     <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="rgba(0,0,0,0.4)" stroke-width="2"/></pattern></defs>
-    <g stroke="#0a1119" stroke-width="2">${sectors}</g>
-    <circle r="13" fill="#0a1119"/>
-    ${['N', 'E', 'S', 'W'].map((t, i) => `<text x="${pt(i * 90, 57).split(' ')[0]}" y="${+pt(i * 90, 57).split(' ')[1] + 3.5}" fill="${t === 'N' ? '#eef3f8' : '#93a4b5'}" font-size="10" font-weight="700" text-anchor="middle">${t}</text>`).join('')}
+    <g stroke="#ffffff" stroke-width="2">${sectors}</g>
+    <circle r="13" fill="#ffffff"/>
+    ${['N', 'E', 'S', 'W'].map((t, i) => `<text x="${pt(i * 90, 57).split(' ')[0]}" y="${+pt(i * 90, 57).split(' ')[1] + 3.5}" fill="${t === 'N' ? '#0a0a0b' : 'rgba(10,10,11,0.5)'}" font-size="10" font-weight="700" text-anchor="middle">${t}</text>`).join('')}
   </svg>`;
 }
 

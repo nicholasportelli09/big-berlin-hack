@@ -27,15 +27,8 @@ export const icon = {
 
 // Compass rose: tick ring, north needle and N (accent). The HUD rotates it against the camera bearing.
 export const compassRose = `<svg viewBox="-30 -30 60 60" aria-hidden="true">
-  <g stroke="rgba(255,255,255,0.5)" stroke-width="1">
+  <g stroke="rgba(10,10,11,0.4)" stroke-width="1">
     ${Array.from({ length: 24 }, (_, i) => `<path d="M0 -28v${i % 6 === 0 ? 5 : 2.5}" transform="rotate(${i * 15})"/>`).join('')}
   </g>
-  <path d="M0 -29.5l4.2 7.5h-8.4z" fill="#7fe3ff"/>
-  <text x="0" y="-12.5" fill="#7fe3ff" font-size="8.5" font-weight="700" text-anchor="middle" font-family="-apple-system,Arial,sans-serif">N</text>
-</svg>`;
-
-export const reticle = `<svg viewBox="-22 -22 44 44" aria-hidden="true">
-  <g stroke="#000" stroke-opacity="0.55" stroke-width="2.6" stroke-linecap="round"><path d="M-19 0h11M8 0h11M0 -19v11M0 8v11"/></g>
-  <g stroke="#fff" stroke-width="1" stroke-linecap="round"><path d="M-19 0h11M8 0h11M0 -19v11M0 8v11"/></g>
-  <circle r="1.3" fill="#fff" stroke="#000" stroke-opacity="0.6" stroke-width="0.8"/>
-</svg>`;
+  <path d="M0 -29.5l4.2 7.5h-8.4z" fill="#ff5a1f"/>
+  </svg>`;

@@ -21,7 +21,8 @@
     <!-- instrument overlays -->
     <div id="legend"></div>
     <button id="compass" class="panel" aria-label="Compass, tap for north up"><span id="rose"></span><span class="brg num" id="brg">000°</span></button>
-    <div id="reticle"><span id="reticle-svg"></span><div id="readout"></div></div>
+    <!-- tap a point on the map: its elevation, slope and aspect show here; tap the chip to dismiss -->
+    <button id="readout" class="panel" hidden aria-label="Point details, tap to close"></button>
     <div id="scale"><span id="scale-txt">1 km</span><div class="bar" id="scale-bar"></div></div>
     <div id="rail">
       <button id="pov" class="panel" aria-label="First-person view from my position" aria-pressed="false"></button>

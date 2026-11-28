@@ -1,13 +1,12 @@
 // Instrument overlays on the map: avalanche chip, legend, compass, crosshair readout, scale bar, zoom rail.
-import { icon, compassRose, reticle } from './icons.js';
+import { icon, compassRose } from './icons.js';
 import { formatZurich, thin } from '../summit.js';
 
 const $ = (id) => document.getElementById(id);
 const NICE = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
 
-export function makeHud({ summit, director, layers, camera, on }) {
+export function makeHud({ summit, director, layers, camera, markers, on }) {
   $('rose').innerHTML = compassRose;
-  $('reticle-svg').innerHTML = reticle;
   $('locate').innerHTML = icon.locate;
   $('pov').innerHTML = icon.pov;
   $('zoom-in').innerHTML = icon.plus;
@@ -46,23 +45,14 @@ export function makeHud({ summit, director, layers, camera, on }) {
   }
   legend();
 
-  let last = '';
   function tick() {
     const brg = Math.round(director.bearing()) % 360;
     rose.style.transform = `rotate(${-director.bearing()}deg)`;
     $('brg').textContent = String(brg).padStart(3, '0') + '°';
-    $('reticle').style.setProperty('--cy', `${director.inset / 2}px`);
-
     const hit = director.probe();
-    if (!hit) { $('readout').textContent = ''; $('scale').style.visibility = 'hidden'; return; }
-    const i = summit.pointInfo(hit.x, hit.z);
-    const html = `<span class="l1">${thin(i.elev)} m · ${Math.round(i.slope)}° · ${i.aspect}</span>`
-      + `<small>${thin(i.e)} / ${thin(i.n)}</small>`
-      + (i.near ? `<b>${esc(i.near)}</b>` : '')
-      + (i.steepInZone ? '<span class="zone">▲ SLOPE THE BULLETIN NAMES</span>' : '');
-    if (html !== last) { $('readout').innerHTML = html; last = html; }
+    if (!hit) { $('scale').style.visibility = 'hidden'; return; }
 
-    // Scale bar: metres per pixel at the crosshair.
+    // Scale bar: metres per pixel at the centre of the view.
     const mpp = (2 * hit.dist * Math.tan((camera.fov * Math.PI) / 360)) / director.size.h;
     const m = [...NICE].reverse().find((v) => v / mpp <= 104) || NICE[0];
     $('scale').style.visibility = '';
@@ -70,7 +60,20 @@ export function makeHud({ summit, director, layers, camera, on }) {
     $('scale-txt').textContent = m >= 1000 ? `${m / 1000} km` : `${m} m`;
   }
 
-  return { tick, legend };
+  // No crosshair on the map: tap a point and its numbers show in a small chip; tap the chip to put it away.
+  function pin(p) {
+    const el = $('readout');
+    markers.setPin(p);
+    if (!p) { el.hidden = true; return; }
+    const i = summit.pointInfo(p.x, p.z);
+    el.innerHTML = `<span class="l1">${thin(i.elev)} m · ${Math.round(i.slope)}° · ${i.aspect}</span>`
+      + `<small>${thin(i.e)} / ${thin(i.n)}${i.near ? ' · ' + esc(i.near) : ''}</small>`
+      + (i.steepInZone ? '<span class="zone">▲ SLOPE THE BULLETIN NAMES</span>' : '');
+    el.hidden = false;
+  }
+  $('readout').onclick = () => { pin(null); on.invalidate?.(); };
+
+  return { tick, legend, pin };
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

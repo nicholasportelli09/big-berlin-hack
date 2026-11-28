@@ -54,7 +54,7 @@ export function makeVoice({ native, post, run, reduced }) {
     if (wave.width !== w * dpr) { wave.width = w * dpr; wave.height = h * dpr; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#7fe3ff';
+    ctx.fillStyle = '#ff5a1f';
     const step = w / bars.length;
     for (let i = 0; i < bars.length; i++) {
       const centre = 1 - Math.abs(i / (bars.length - 1) - 0.5) * 1.3;

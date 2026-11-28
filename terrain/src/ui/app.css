@@ -1,20 +1,28 @@
-/* Summit UI. Tokens first (documented in terrain/DESIGN.md), then components.
-   Low-cost on purpose: no backdrop blur over the WebGL canvas, transforms and opacity only for motion. */
+/* Summit UI. Tokens first (brand/README.md and terrain/DESIGN.md), then components, then the brand pass at the end:
+   light liquid glass, one orange accent, black type, Geist. Blur sits only on small floating shapes. */
 :root {
   /* surfaces */
-  --ink: #04070c;
-  --panel: rgba(6, 10, 15, 0.8);
-  --panel-solid: #0a1119;
-  --panel-2: #121c27;
-  --line: rgba(255, 255, 255, 0.11);
-  --line-2: rgba(255, 255, 255, 0.24);
+  --ink: #f4f6f8;
+  --glass: rgba(255, 255, 255, 0.26);        /* floating buttons */
+  --glass-panel: rgba(255, 255, 255, 0.6);   /* chips, the answer card */
+  --glass-strong: rgba(255, 255, 255, 0.84); /* open sheet, long text */
+  --glass-edge: rgba(255, 255, 255, 0.62);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 6px 24px rgba(10, 10, 11, 0.16);
+  --panel: var(--glass-panel);
+  --panel-solid: var(--glass-strong);
+  --panel-2: rgba(10, 10, 11, 0.05);
+  --line: rgba(10, 10, 11, 0.1);
+  --line-2: rgba(10, 10, 11, 0.22);
   /* text */
-  --fg: #eef3f8;
-  --fg-2: #b6c3cf;
-  --fg-3: #93a4b5;
+  --fg: #0a0a0b;
+  --fg-2: rgba(10, 10, 11, 0.66);
+  --fg-3: rgba(10, 10, 11, 0.5);
   /* the one accent */
-  --accent: #7fe3ff;
-  --accent-ink: #05090f;
+  --accent: #ff5a1f;      /* Summit orange: talk ring, active state, selection */
+  --accent-text: #c2410c; /* orange text on white or glass */
+  --accent-soft: rgba(255, 90, 31, 0.12);
+  --accent-ink: #ffffff;
   /* emergency state only */
   --sos: #e2231a;
   --sos-ink: #ffffff;
@@ -23,23 +31,24 @@
   --d1: #ccff66; --d2: #ffff00; --d3: #ff9900; --d4: #ff0000; --d5: #a00000;
   --warn: #ffb020;
   /* shape + space */
-  --r-s: 10px; --r-m: 16px; --r-l: 22px;
+  --r-s: 12px; --r-m: 20px; --r-l: 28px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
   --tap: 56px;
   /* type */
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --t-micro: 11px; --t-small: 13px; --t-body: 15px; --t-lead: 18px; --t-title: 22px; --t-display: 30px;
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-micro: 11px; --t-small: 13px; --t-body: 15px; --t-lead: 18px; --t-title: 24px; --t-display: 34px;
   /* device */
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
-  --dock: 92px;
+  --dock: 96px;
+  --base: calc(max(8px, var(--sab) - 4px) + var(--dock) + 8px); /* bottom edge of the answer card */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #c9d6e3; font: var(--t-body)/1.35 var(--sans); color: var(--fg); -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #ccdef0; font: var(--t-body)/1.35 var(--sans); color: var(--fg); -webkit-user-select: none; user-select: none; -webkit-text-size-adjust: 100%; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
 svg { display: block; }
 .num { font-family: var(--mono); font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -358,3 +367,99 @@ body[data-voice="listening"] #talk { background: var(--accent); color: var(--acc
 /* first person: the scale bar means nothing in a ground-level view */
 body[data-view="fp"] #scale { display: none; }
 #pov[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+/* ================= brand pass: liquid glass / white, orange, black (brand/README.md) ================= */
+@font-face { font-family: "Geist"; font-weight: 200; font-display: block; src: url("./fonts/Geist-ExtraLight.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 300; font-display: block; src: url("./fonts/Geist-Light.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 400; font-display: block; src: url("./fonts/Geist-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 500; font-display: block; src: url("./fonts/Geist-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-weight: 600; font-display: block; src: url("./fonts/Geist-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; font-display: block; src: url("./fonts/GeistMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; font-display: block; src: url("./fonts/GeistMono-Medium.woff2") format("woff2"); }
+
+body::before { display: none; }
+#loading { background: var(--ink); color: var(--fg-2); }
+
+/* glass surfaces: never a dark plate */
+.panel, #sheet, #legend .row { background: var(--glass-panel); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shine), var(--glass-shadow); color: var(--fg); }
+#compass, #rail > button, #rail .zoom, #dock .side, #talk { background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shine), var(--glass-shadow); color: var(--fg); }
+@media (prefers-reduced-transparency: reduce) {
+  .panel, #sheet, #legend .row, #compass, #rail > button, #rail .zoom, #dock .side, #talk { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* top: avalanche chip and SOS */
+#top { left: 14px; right: 14px; gap: 10px; }
+#avy { height: 56px; border-radius: var(--r-m); padding: 0 12px 0 6px; gap: 10px; }
+#avy .lvl { width: 44px; height: 44px; border-radius: 12px; color: #0a0a0b; }
+#avy .lvl b { font: 500 24px/1 var(--sans); }
+#avy .txt strong { font: 500 15px/1.2 var(--sans); letter-spacing: 0; color: var(--fg); }
+#avy .txt span { font: 400 11px/1.3 var(--mono); color: var(--fg-2); }
+#sos { width: 56px; height: 56px; border-radius: var(--r-m); border: 0; font: 600 14px/1 var(--sans); letter-spacing: 0.1em; box-shadow: 0 6px 18px rgba(226, 35, 26, 0.35); }
+
+/* compass, right rail */
+#compass { width: 52px; height: 52px; top: calc(var(--sat) + 74px); right: 14px; }
+#compass .brg { font: 400 11px/1 var(--mono); color: var(--fg); text-shadow: none; }
+#rail { right: 14px; gap: 10px; bottom: calc(var(--base) + var(--peek, 84px) + 12px); }
+#rail > button { width: var(--tap); height: var(--tap); border-radius: 50%; }
+#rail .zoom { border-radius: 28px; }
+#rail .zoom button { width: var(--tap); height: var(--tap); }
+#rail .zoom button + button { border-top: 1px solid rgba(10, 10, 11, 0.12); }
+#rail svg, #dock svg { stroke-width: 1.5; }
+#pov[aria-pressed="true"], #dock .side[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+#scale { left: 16px; bottom: calc(var(--base) + var(--peek, 84px) + 14px); }
+#scale .bar { border-width: 1.5px; height: 6px; }
+
+/* the tapped point (there is no crosshair) */
+#readout { position: fixed; z-index: 20; left: 14px; bottom: calc(var(--base) + var(--peek, 84px) + 50px); top: auto; padding: 8px 12px; border-radius: var(--r-s); text-align: left; white-space: nowrap; font: 400 13px/1.35 var(--mono); color: var(--fg); text-shadow: none; }
+#readout[hidden] { display: none; }
+#readout small { font-size: 10.5px; color: var(--fg-2); display: block; }
+#readout .zone { color: #8a4b00; display: block; }
+body[data-sheet="half"] #readout, body[data-sheet="full"] #readout, body[data-view="fp"] #readout { display: none; }
+
+/* legend */
+#legend { top: calc(var(--sat) + 76px); left: 14px; }
+#legend .row { border-radius: var(--r-s); color: var(--fg); }
+#legend .row b { color: var(--fg-3); }
+
+/* the answer: a floating glass card above the buttons */
+#sheet { left: 12px; right: 12px; bottom: var(--base); height: 96px; border-radius: var(--r-l); overflow: hidden; transform: none; will-change: height; transition: height 0.32s var(--ease), background 0.2s; }
+#sheet.drag { transition: none; }
+body[data-sheet="half"] #sheet, body[data-sheet="full"] #sheet { background: var(--glass-strong); }
+#sheet-head { padding: 0 18px 14px; }
+#sheet-head .grab { height: 22px; }
+#sheet-head .grab i { width: 36px; height: 4px; background: rgba(10, 10, 11, 0.22); }
+#said { font: 400 11px/1.3 var(--mono); color: var(--fg-3); margin-bottom: 4px; }
+#answer { font: 400 17px/1.3 var(--sans); color: var(--fg); }
+#answer.hint { font-weight: 400; color: var(--fg-2); }
+#tabs button { font: 500 11px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
+#tabs button[aria-selected="true"] { color: var(--fg); }
+.chip.on { color: var(--accent-text); border-color: rgba(255, 90, 31, 0.45); }
+.warnline { background: rgba(255, 176, 32, 0.16); border-color: rgba(255, 176, 32, 0.5); color: #6b4300; }
+.route .no { box-shadow: inset 0 0 0 1.5px rgba(10, 10, 11, 0.8); color: #0a0a0b; }
+.route.sel { background: var(--accent-soft); border-color: var(--accent); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent); }
+.switch { background: rgba(10, 10, 11, 0.1); }
+
+/* bottom: three floating buttons, no bar, no labels */
+#dock { height: var(--dock); bottom: max(8px, calc(var(--sab) - 4px)); padding: 0 26px; background: none; border: 0; pointer-events: none; align-items: center; }
+#dock > * { pointer-events: auto; }
+#dock .side, #dock .side:last-child { width: var(--tap); height: var(--tap); border-radius: 50%; justify-self: center; }
+#dock .side svg { color: inherit; }
+#talk { width: 84px; height: 84px; color: var(--accent); border: 1.5px solid var(--accent); box-shadow: 0 0 0 6px rgba(255, 90, 31, 0.1), var(--glass-shine), var(--glass-shadow); }
+#talk svg { width: 32px; height: 32px; stroke-width: 1.5; }
+body[data-voice="listening"] #talk { background: var(--accent); color: #fff; }
+#talk::before, #talk::after { border-color: var(--accent); }
+
+/* dark states keep light type: listening, camera, emergency */
+#listen, #hazcam, #emergency { --fg: #ffffff; --fg-2: rgba(255, 255, 255, 0.76); --fg-3: rgba(255, 255, 255, 0.58); --line: rgba(255, 255, 255, 0.16); --line-2: rgba(255, 255, 255, 0.3); --panel-2: rgba(255, 255, 255, 0.07); color: #fff; }
+#listen { bottom: 0; padding-bottom: calc(var(--base) + 14px); background: rgba(10, 10, 11, 0.55); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+#listen .state { color: var(--accent); }
+#transcript { font: 200 var(--t-display)/1.15 var(--sans); }
+#busy { color: var(--fg); }
+.route .zone { color: #8a4b00; }
+#avy.stale .txt span { color: #8a4b00; }
+/* the camera result is a light glass card again */
+#hc-card { --fg: #0a0a0b; --fg-2: rgba(10, 10, 11, 0.66); --fg-3: rgba(10, 10, 11, 0.5); --line: rgba(10, 10, 11, 0.1); --line-2: rgba(10, 10, 11, 0.22); background: var(--glass-strong); color: var(--fg); border-radius: var(--r-l); }
+#hc-card .btns button { color: var(--fg); border: 1px solid var(--line-2); }
+#hc-card .btns button.pri { color: var(--accent-text); border-color: var(--accent); }
+#hc-back { background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--glass-edge); color: #fff; }

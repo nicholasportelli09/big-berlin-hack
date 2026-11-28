@@ -35,7 +35,7 @@ models send the same calls.
 | Call | What the page does |
 |---|---|
 | `fly_to(place)` | arc flight to the place, picks a view direction with a clear line of sight |
-| `set_layer(layer, visible)` | `slope`, `avalanche` (SLF regions + the bulletin's aspect/elevation zone on slopes ≥ 30°), `routes` (swisstopo trails + ski touring), `satellite` / `topo`. A layer that is switched on spreads across the map from the crosshair behind a thin ring |
+| `set_layer(layer, visible)` | `slope`, `avalanche` (SLF regions + the bulletin's aspect/elevation zone on slopes ≥ 30°), `routes` (swisstopo trails + ski touring), `satellite` / `topo`. A layer that is switched on spreads across the map from the centre of the view behind a thin ring |
 | `set_view(mode)` | `overview`, `top_down`, `first_person` (stands at your position along your heading; a drag looks around; also the eye button on the map), `follow_me`, `zoom_in`, `zoom_out` |
 | `show_route(route)` | one of the 4 enum routes from `routes.geojson`; the line draws itself; details in the Routes pane |
 | `trace_route(to, from?, avoid_marked_hazards?, max_slope_deg?)` | A* over a 20 m grid: up to 3 coloured, numbered lines (most direct, gentlest, alternative), each with distance, climb, time, steepest slope and metres on slopes the bulletin names |

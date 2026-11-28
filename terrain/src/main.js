@@ -47,28 +47,34 @@ async function main() {
   // ---- renderer: draws only when something changed (steady, cool phone) ----
   const canvas = $('map');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setClearColor(0xc9d6e3);
+  // Full sharpness when still, fewer pixels while the map moves (the phone's own 3x is never needed).
+  const PR_STILL = Math.min(window.devicePixelRatio, 2);
+  const PR_MOVING = Math.min(window.devicePixelRatio, 1.5);
+  let pr = PR_STILL;
+  renderer.setPixelRatio(pr);
+  renderer.setClearColor(0xccdef0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, 20, 90000);
   let dirty = true;
-  const invalidate = () => { dirty = true; };
+  let wake = () => {}; // restarts the frame loop when it has gone to sleep (set below)
+  const invalidate = () => { dirty = true; wake(); };
 
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(80000, 24, 12),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 2.5, 0.0, 1.0); gl_FragColor = vec4(mix(vec3(0.79,0.84,0.89), vec3(0.36,0.56,0.80), h), 1.0); }',
+      fragmentShader: 'varying vec3 vP; void main(){ float h = clamp(normalize(vP).y * 2.5, 0.0, 1.0); gl_FragColor = vec4(mix(vec3(0.80,0.87,0.94), vec3(0.30,0.52,0.82), pow(h, 0.7)), 1.0); }',
     }),
   );
   scene.add(sky);
-  const mesh = buildTerrainMesh(geo, 2);
+  const mesh = buildTerrainMesh(geo, 3); // 30 m mesh; the 10 m relief texture carries the detail
   scene.add(mesh);
   const layers = new Layers(mesh, geo, bulletin);
   await layers.init();
 
   const director = new CameraDirector(camera, canvas, geo);
+  director.wake = () => wake();
   const markers = new Markers(scene, geo);
   markers.addPlaces(places);
   layers.sweepFrom = () => director.probe() || summit.meScene();
@@ -121,7 +127,7 @@ async function main() {
       const quietTool = ['select_route', 'clear_route', 'clear_hazards', 'mark_hazard'].includes(cmd?.name);
       if (res.ok && !res.say && !res.show && quietTool) return invalidate();
       const text = res.ok ? res.show || res.say || 'Done.' : `That did not work (${res.error}).`;
-      sheet.setAnswer({ said, text, call: callText(cmd), acts: res.acts, speaking: res.ok && !!res.say });
+      sheet.setAnswer({ said, text, speaking: res.ok && !!res.say });
       // Plain commands fold the sheet away so the map shows; bulletin and routes open their pane themselves.
       if (!['get_avalanche_forecast', 'trace_route', 'show_route', 'select_route', 'set_layer'].includes(cmd?.name) && sheet.state !== 'peek') sheet.set('peek');
       if (res.ok && res.say) {
@@ -163,8 +169,9 @@ async function main() {
     return director.flyToPoint(new THREE.Vector3(s.x, y, s.z), 2600, { pitch: 34 });
   };
   const hud = makeHud({
-    summit, director, layers, camera,
+    summit, director, layers, camera, markers,
     on: {
+      invalidate,
       bulletin: () => { sheet.setHere({ place: 'Where you are', ...summit.pointInfo(summit.meScene().x, summit.meScene().z) }); sheet.open('bulletin', sheet.state === 'full' ? 'full' : 'half'); },
       sos: () => { post({ type: 'sos' }); run([{ name: 'create_emergency_report', arguments: { incident_type: 'other' } }]); },
       locate: goHome,
@@ -181,8 +188,8 @@ async function main() {
   const emergency = makeEmergency({ post, speak, on: { closed: invalidate } });
   const hazcam = makeHazcam({ native, post, run, reduced, on: { closed: invalidate } });
 
-  $('dock-layers').innerHTML = `${icon.layers}<span>Layers</span>`;
-  $('dock-camera').innerHTML = `${icon.camera}<span>Camera</span>`;
+  $('dock-layers').innerHTML = icon.layers;
+  $('dock-camera').innerHTML = icon.camera;
   $('dock-layers').onclick = () => (sheet.state !== 'peek' && sheet.tab === 'layers' ? sheet.set('peek') : sheet.open('layers', 'half'));
   $('dock-camera').onclick = () => hazcam.open();
 
@@ -253,6 +260,8 @@ async function main() {
     ray.setFromCamera(new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1), camera);
     const hit = ray.intersectObject(mesh, false)[0];
     if (!hit) return;
+    hud.pin({ x: hit.point.x, z: hit.point.z });
+    invalidate();
     const [lat, lon] = geo.sceneToLatLon(hit.point.x, hit.point.z);
     post({ type: 'picked', lat: +lat.toFixed(6), lon: +lon.toFixed(6), elevation_m: Math.round(geo.heightAt(hit.point.x, hit.point.z)) });
   });
@@ -262,14 +271,28 @@ async function main() {
   let hudAt = 0;
   let hudDue = true;
   let frames = 0; // frames actually drawn (render on demand)
-  renderer.setAnimationLoop((now) => {
+  let lastDraw = 0;
+  let idle = 0;
+  let asleep = false;
+  const hidden = () => document.hidden || document.body.dataset.mode !== 'map'; // emergency and camera screens cover the map
+  const tick = (now) => {
+    // Flights and fades run at 30 frames a second; only a finger on the map gets every frame.
+    if (!director.touching && now - lastDraw < 30) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const moved = director.update(dt);
     const fading = layers.tick(dt);
     const drawing = markers.tick(dt);
     if (moved) hudDue = true;
-    if (!(moved || fading || drawing || dirty)) return;
+    if (moved && pr !== PR_MOVING) renderer.setPixelRatio((pr = PR_MOVING));
+    if (!moved && !director.touching && pr !== PR_STILL) { renderer.setPixelRatio((pr = PR_STILL)); dirty = true; }
+    if (!(moved || fading || drawing || dirty) || hidden()) {
+      // Nothing to draw: after a moment the loop stops completely, so a still map costs no CPU at all.
+      if (++idle > 20 && !director.touching) { asleep = true; renderer.setAnimationLoop(null); }
+      return;
+    }
+    idle = 0;
     dirty = false;
+    lastDraw = now;
     if (markers.me) markers.me.scale.setScalar(Math.max(4, camera.position.distanceTo(markers.me.position) * 0.012));
     sky.position.copy(camera.position);
     if (hudDue && now - hudAt > 90) {
@@ -280,21 +303,21 @@ async function main() {
     } else if (hudDue) dirty = true; // come back for the HUD once the throttle allows
     frames++;
     renderer.render(scene, camera);
-  });
+  };
+  wake = () => {
+    idle = 0;
+    if (!asleep) return;
+    asleep = false;
+    clock.getDelta();
+    renderer.setAnimationLoop(tick);
+  };
+  renderer.setAnimationLoop(tick);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);
   post({ type: 'ready' });
   if (params.has('screen')) showScreen(params.get('screen'));
-}
-
-// fly_to(place: "Hörnli hut") as a small syntax-coloured chip: shows what the on-device model asked for.
-function callText(cmd) {
-  if (!cmd?.name) return '';
-  let args = cmd.arguments ?? {};
-  if (typeof args === 'string') { try { args = JSON.parse(args || '{}'); } catch { args = {}; } }
-  const parts = Object.entries(args).map(([k, v]) => `${esc(k)}: ${typeof v === 'string' ? `<span class="s">"${esc(v)}"</span>` : `<span class="n">${esc(v)}</span>`}`);
-  return `<span class="fn">${esc(cmd.name)}</span>(${parts.join(', ')})`;
 }
 
 main().catch((e) => {

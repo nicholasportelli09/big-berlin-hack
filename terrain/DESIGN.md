@@ -1,5 +1,23 @@
 # Summit UI: design note
 
+> **Update, 28 Nov 16:15 (Wiktor).** The look now follows the brand kit in `brand/` (PR #7): light liquid glass,
+> one orange accent `#FF5A1F`, black type, Geist and Geist Mono (bundled in `src/ui/fonts/`, SIL OFL). Where this
+> note and the sections below differ, this note wins:
+> - No dark dock. Layers, talk and camera are floating glass circles with no labels; the answer is a floating glass
+>   card above them that grows into the sheet.
+> - No crosshair. Tap a point on the map: a small ring marks it and a chip shows elevation, slope, aspect and the
+>   Swiss grid. Tap the chip to put it away.
+> - No tool-call line in the answer. Tool calls show only in the simulator's side panel.
+> - Navigation is map-style: one finger (or left drag) moves the map along the ground, two fingers pinch to zoom
+>   and turn or tilt, right drag or Shift + drag turns. The pivot always sits on the ground under the view centre.
+> - Routes are real 3D lines that the terrain can hide: the possible hike is solid with a dark casing and a faint
+>   ghost behind ridges, alternatives are thinner and dashed. Colours: 1 white, 2 `#4CC9FF`, 3 `#C86BFF`.
+> - Relief: a normal and curvature texture from the 10 m grid shades the photo per pixel (the mesh is 30 m), plus
+>   an unsharp mask and 20 m contours close up.
+> - Cost: the frame loop stops completely when nothing changes, flights run at 30 frames a second, resolution
+>   drops to 1.5x while the map moves, and nothing is drawn behind the emergency or camera screen.
+> - Dark states stay dark: listening overlay (dark glass), camera, emergency (red, unchanged).
+
 Starting point: `summit-preview.html` (lane/pitch): dark panels on real terrain, one ice-blue accent, tracked
 small caps, mono numbers. Pushed toward a phone instrument: thin type, hairlines, outlines instead of fills,
 and controls sized for gloves.
