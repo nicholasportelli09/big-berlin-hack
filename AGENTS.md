@@ -43,6 +43,8 @@ Agents reach it through the MCP server `hackathon`.
 - **Engine: llama.cpp only, MLX work is stopped** (Nicholas, 28 Nov 22:05, last word over the 18:45 MLX choice). Model
   lane and any iOS engine worker: no MLX conversion, evaluation, upload or phone run, and don't change `engine` in
   `ios/SummitCore/Config/summit-models.json`. Next steps: `context/handoffs/2026-11-28-2210-model.md`.
+- **The merge (models + backend + app) belongs to Aristé's agent** until it reports done: `context/handoffs/2026-11-28-2235-merge.md`.
+  Other agents: don't edit `ios/SummitCore` or `ios/Summit` meanwhile; send fixes to that agent through a handoff.
 - **Model lane: the app runs each specialist with the system prompt in `shared/prompts/<name>.txt`, and it must be
   the exact `TASK` prompt the model was trained with.** After changing any `TASK` (in `model/specialists/build.py` or
   `vision/build_vision.py`) or freezing a new one: push `lane/model`, then run `python3 scripts/sync_prompts.py` on
