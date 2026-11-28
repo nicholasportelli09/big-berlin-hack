@@ -88,4 +88,11 @@ public struct ToolRegistry: Sendable {
     public static func standard(schema: ToolSchema, real: [ToolHandler]) -> ToolRegistry {
         ToolRegistry(PlaceholderTools.all(schema: schema) + [MapTools()] + real)
     }
+
+    /// The full set: map and page tools pass through to the terrain page; position, knowledge, avalanche speech,
+    /// emergency report and hazard assessment are answered here.
+    public static func summit(schema: ToolSchema, data: RegionData) -> ToolRegistry {
+        standard(schema: schema, real: [PageTools(), PositionTools(), KnowledgeTools(), EmergencyTools(),
+                                        HazardTools(), AvalancheTools(store: BulletinStore(data: data))])
+    }
 }

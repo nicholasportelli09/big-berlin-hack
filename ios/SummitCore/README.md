@@ -50,6 +50,34 @@ let voice = try summit.makeSpeech(connectivity: network)      // Gradium with th
 - Tested: the bundle is built, made read-only, and the router, Phonon and WhisperKit run from it with the network
   blocked (`AppBundleTests`).
 
+## One turn: `SummitPipeline` (what the app's `CommandPipeline` calls)
+
+```swift
+let pipeline = try summit.makePipeline(models: models, location: gps)   // gps = one shared CoreLocationProvider
+let plan = await pipeline.handle(transcript: "fly to zermatt and whats the avalanche danger")
+for call in plan.pageCalls { await bridge.apply(call) }   // the terrain page draws (and says its own sentence)
+if let sentence = plan.sentence { voice.speak(sentence) }  // the backend's answer, when it has one
+let photoPlan = await pipeline.assess(photo: jpeg, said: "is that a crevasse", goal: "Matterhorn", cameFrom: "Schwarzsee")
+```
+
+transcript -> router (labels in order; an emergency alone; `none` -> fixed sentence) -> specialist(s) -> calls
+checked against `shared/tools.json` -> tools. Who answers which tool:
+
+| Tool | Answered by | Spoken |
+|---|---|---|
+| `fly_to`, `set_layer`, `set_view`, `show_route`, `trace_route`, `get_terrain_info`, `analyze_camera` | the terrain page | the page's `say` |
+| `get_avalanche_forecast` | page draws, **backend speaks** (`AvalancheTools`, follows `avalanche/README.md`: every level and problem, "as of", expired said as expired, Italian side not covered) | backend |
+| `get_hazard_advice`, `get_first_aid`, `get_gear_fix`, `get_alpine_info` | backend (`KnowledgeTools`, `data/content` packs) | backend, + card |
+| `get_my_position` | backend (`PositionTools`: GPS + compass, nearest place, LV95) | backend, + card |
+| `create_emergency_report` | page shows the screen; backend builds the `EmergencyReport` (CONTRACT section 4: GPS, LV95, verbatim transcript, call-script readout, SMS, card ids) | the page / app |
+| `assess_hazards` | page marks + reroutes; backend adds the hazard card (what a photo cannot show) and fills `reroute_to` (go around -> goal, turn back -> came from) | the page |
+
+The photo path: describer (0.8B, as is) -> `InterpreterInput` (said / photo lines joined with " | " / near, goal,
+came from / today's SLF level 1-5, or `unknown` when the bulletin is not current) -> vision interpreter -> page.
+
+Measured end to end on the base 2B model (llama.cpp, Mac): 1-6 s per turn; with the trained adapters the router
+picks better (the base model sent "twisted ankle, what do I do" to emergency).
+
 ## Two inference engines, one interface
 
 | | llama.cpp (`SummitLlama`) | MLX Swift (`SummitMLX`) |
@@ -161,10 +189,10 @@ interfaces and `Package.swift` are shared: change them only through the integrat
 | `SummitMLX` | `MLXEngine`, PEFT adapter remap | Agent 1 | done, tested on base models |
 | `SummitVoice` | `SpeechToText`, `TextToSpeech`, `FallbackSpeech`, `AudioResampler` | Agent 2 | done |
 | `SummitWhisper` / `SummitPhonon` / `SummitGradium` | WhisperKit in, Phonon out offline, Gradium out online | Agent 2 | done, tested on the Mac |
-| `SummitTools` | `ToolHandler`, `ToolRegistry`, `MapTools` (done), `LocationProvider`, `PlaceholderTools` | Agents 3, 4 | interfaces only |
-| `SummitVision` | `ImageDescriber`, `InterpreterInput` | Agent 5 | interfaces; `ManagerDescriber` runs the describer on either engine |
+| `SummitTools` | `ToolRegistry.summit`, `PositionTools` + `CoreLocationProvider`, `KnowledgeTools`, `AvalancheTools` + `BulletinStore`, `EmergencyTools`, `HazardTools`, `MapTools` / `PageTools`; foundation: `PlaceIndex`, `Geo` (LV95), `TerrainGrid`, `ContentPacks` | Agents 3, 4, 5 | done, 63 tests |
+| `SummitVision` | `ImageDescriber`, `InterpreterInput` (the `shared/specialists.json` input format) | Agent 5 | done; `ManagerDescriber` runs the describer on either engine |
 | `SummitPartners` | `ResearchClient` (Tavily), `ReportSender` (Vonage), `ReportOutbox` | Agent 6 | interfaces only |
-| `SummitCore` | Re-exports everything; `SummitEngines` (engine factory from config) | integration | done |
+| `SummitCore` | `SummitApp` (from the app bundle), `SummitPipeline` (one turn), `SummitEngines` (engine from config) | integration | done |
 | `summit-models` | Mac tool: status, download, import, sha256 | Agent 1 | done |
 
 ## Facts every agent needs
@@ -179,7 +207,7 @@ interfaces and `Package.swift` are shared: change them only through the integrat
   Thinking is off (`<think>\n\n</think>\n\n`). If `shared/prompts/` or `shared/tools.json` changes, re-render them.
 - Base models already pick sensible calls, but guess fields: MLX's base emergency call added `breathing: true`,
   which nobody said. That is what the trained adapters fix; it is why the eval vs base matters.
-- `data/content/` (knowledge packs) is still on `lane/content`, not on `main`.
+- The app needs `NSLocationWhenInUseUsageDescription` in Info.plist (GPS); share one `CoreLocationProvider`.
 
 ## Re-rendering the prompt fixtures
 

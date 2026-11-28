@@ -82,6 +82,12 @@ public struct SummitApp: Sendable {
                               connectivity: connectivity)
     }
 
+    /// The turn logic the app's `CommandPipeline` calls: router -> specialists -> local tools, on the shipped models.
+    /// Pass the app's one shared `CoreLocationProvider` (GPS + compass).
+    public func makePipeline(models: ModelManager, location: LocationProvider) throws -> SummitPipeline {
+        try SummitPipeline(models: models, resources: resources, location: location)
+    }
+
     /// "Matterhorn, Hörnli hut, Zermatt, ..." from `terrain/public/data/places.json`, for WhisperKit's prompt.
     func placeNames() -> String? {
         struct Place: Decodable { let name: String }
