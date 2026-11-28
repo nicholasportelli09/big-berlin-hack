@@ -134,3 +134,11 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   sampled rows right in each, aimed cases included (router: first-aid "show me", gear complaints, emergency
   slang, steep-slope location; controller: Rothorn vs Rotenboden, everyday view words as their own call,
   off/on pairs, "back to my position"). Passed; full top-ups queued (500 rows each on R2 / C2).
+- 2026-11-28 15:55: Wiktor (via the orchestration bot): the two criteria above everything are LIFT (fine-tuned vs
+  untrained base, same test set, same quantization and runtime, llama.cpp GGUF; per specialist and end to end
+  through the router) and running on an iPhone 16 Pro (8 GB) offline, proven on the device. Recorded in
+  DECISIONS.md and MODEL-TRAINING.md (main af6cddd). The base vs tuned numbers above are distil's server-side
+  evaluation; the llama.cpp re-measurement needs the 2B base GGUF (download waiting for Wiktor's OK).
+  Hedge: Qwen3.5-0.8B versions of router / emergency / controller queued on R2 / E2 / C2 (`it1-0.8B`), the
+  fallback if the 2B stack doesn't fit or is too slow on the phone. "iPhone aristé" (iPhone 16 Pro) is paired
+  with this Mac (Xcode 26.6, iOS SDK 26.5) but was unavailable at 15:50.
