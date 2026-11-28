@@ -269,9 +269,6 @@ def main():
         elif tall > 16 or hs["seen"] > 450:
             tone = (0.62 + 0.3 * h) if h > 0.35 else 0.6 * h  # big hotels: mostly plaster
         e0, n0, e1, n1 = hs["box"]
-        # Ground under the building in the app: walls reach a little below its lowest point, so nothing floats.
-        g = min(ground.at(e, n) for e in (e0, (e0 + e1) / 2, e1) for n in (n0, (n0 + n1) / 2, n1))
-        bottom = min(hs["floor"], g) - 2.5
         v0 = len(P)
         uv = hs.get("uv")
         for poly in hs["Roof"]:
@@ -334,8 +331,9 @@ def main():
                 ids = []
                 for p in t:
                     z = p[2]
-                    if z - lowest < 0.05 and z < ground.at(p[0], p[1]) + 2.5:
-                        z = bottom  # the foot of the wall goes on down under the app's ground (not a dormer's)
+                    gz = ground.at(p[0], p[1])
+                    if z - lowest < 0.05 and z < gz + 2.5:
+                        z = min(z, gz) - 1.5  # the foot goes on just under the app's ground here (not a dormer's)
                     ids.append(vert((p[0], p[1], z), nn, (p[0] * tx + p[1] * ty - u0, z - hs["floor"], tone, u1 - u0)))
                 I.extend(ids)
                 tris_wall += 1

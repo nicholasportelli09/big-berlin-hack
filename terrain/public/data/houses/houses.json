@@ -1,0 +1,240 @@
+{
+ "attribution": "© swisstopo (swissBUILDINGS3D 3.0, SWISSIMAGE)",
+ "houses": 2179,
+ "vertices": 467233,
+ "indices": 709446,
+ "triangles": {
+  "roof": 70241,
+  "wall": 166241
+ },
+ "layout": {
+  "position": [
+   0,
+   "float32",
+   3
+  ],
+  "normal": [
+   5606796,
+   "int8",
+   4
+  ],
+  "data": [
+   7475728,
+   "float32",
+   4
+  ],
+  "index": [
+   14951456,
+   "uint32",
+   1
+  ]
+ },
+ "scene_centre_lv95": [
+  2623000.0,
+  1093000.0
+ ],
+ "atlas": "roofs.ktx2",
+ "atlas_px": [
+  4096,
+  3072
+ ],
+ "atlas_m_per_px": 0.311,
+ "names": {
+  "Rothornhütte SAC": [
+   2620027,
+   1099705
+  ],
+  "Zermatt 300/50m": [
+   2624632,
+   1098010
+  ],
+  "Arbenbiwak SAC": [
+   2617530,
+   1097783
+  ],
+  "Schönbielhütte SAC": [
+   2614745,
+   1094509
+  ],
+  "Hörnlihütte": [
+   2618473,
+   1092317
+  ],
+  "Restaurant Stafelalp": [
+   2619245,
+   1094767
+  ],
+  "Solvaybiwak SAC": [
+   2617386,
+   1091926
+  ],
+  "Rifugio Carrel": [
+   2616206,
+   1091296
+  ],
+  "Restaurant Blatten": [
+   2623016,
+   1095090
+  ],
+  "Restaurant zum See": [
+   2622719,
+   1095042
+  ],
+  "Berggasthaus Trift": [
+   2621880,
+   1097648
+  ],
+  "Restaurant Jägerstube": [
+   2621550,
+   1095060
+  ],
+  "Restaurant Edelweiss": [
+   2623192,
+   1096789
+  ],
+  "Restaurant Z'Mutt": [
+   2621581,
+   1095035
+  ],
+  "Zermatt 50m": [
+   2624640,
+   1097804
+  ],
+  "Restaurant Findlerhof": [
+   2625224,
+   1095543
+  ],
+  "Restaurant Rothorn": [
+   2627836,
+   1096666
+  ],
+  "Restaurant Chez Vrony": [
+   2625472,
+   1095630
+  ],
+  "Restaurant Ried": [
+   2625107,
+   1097845
+  ],
+  "Othmar's Skihütte": [
+   2625295,
+   1097726
+  ],
+  "Restaurant Adler Hitta": [
+   2625123,
+   1095744
+  ],
+  "Restaurant Paradies": [
+   2625837,
+   1095778
+  ],
+  "Restaurant Tufternalp": [
+   2625968,
+   1097636
+  ],
+  "Restaurant Enzian": [
+   2625294,
+   1095576
+  ],
+  "Buffet Bar Sunnegga": [
+   2625658,
+   1096229
+  ],
+  "Restaurant Alm": [
+   2623100,
+   1094451
+  ],
+  "Restaurant Hermetje": [
+   2622153,
+   1094456
+  ],
+  "Bergrestaurant Simi": [
+   2622820,
+   1094390
+  ],
+  "Restaurant Ritty": [
+   2623311,
+   1094491
+  ],
+  "Restaurant Les Marmottes": [
+   2622426,
+   1094519
+  ],
+  "Hotel Riffelberg": [
+   2624359,
+   1093569
+  ],
+  "Ristorante Al Bosco": [
+   2624169,
+   1094540
+  ],
+  "Hotel Schwarzsee": [
+   2621048,
+   1093314
+  ],
+  "Alphitta Riffelalp": [
+   2624113,
+   1094484
+  ],
+  "Bergrestaurant Furri": [
+   2622630,
+   1094477
+  ],
+  "Restaurant Gitz-Gädi": [
+   2622435,
+   1094685
+  ],
+  "Restaurant Farmerhaus": [
+   2622654,
+   1094524
+  ],
+  "Bergrestaurant Chämi-Hitta": [
+   2623898,
+   1094286
+  ],
+  "Restaurant Aroleid": [
+   2622504,
+   1094544
+  ],
+  "Buffet & Bar Riffelberg": [
+   2624458,
+   1093506
+  ],
+  "3100 Kulmhotel Gornergrat": [
+   2626732,
+   1092485
+  ],
+  "Mountain Lodge ze Seewjinu": [
+   2626421,
+   1094992
+  ],
+  "Berghaus Fluhalp": [
+   2628835,
+   1095757
+  ],
+  "Gandegghütte": [
+   2622236,
+   1090328
+  ],
+  "ICE Buffet Bar Pizzeria": [
+   2621953,
+   1091130
+  ],
+  "Rifugio Guide del Cervino": [
+   2620901,
+   1086959
+  ],
+  "Restaurant Matterhorn Glacier Paradise": [
+   2622548,
+   1087363
+  ],
+  "Rifugio Teodulo": [
+   2620928,
+   1088087
+  ],
+  "Monte-Rosa-Hütte SAC": [
+   2629145,
+   1089553
+  ]
+ }
+}
