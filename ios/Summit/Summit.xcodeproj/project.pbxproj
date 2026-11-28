@@ -27,6 +27,7 @@
 		D1D36820BF540F9A38B75B39 /* TerrainWeb in Resources */ = {isa = PBXBuildFile; fileRef = 2C83A6AE9BF80D3A63E35D6D /* TerrainWeb */; };
 		D4C94D10BF68C60378C5C118 /* TerrainBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F245A64771140DCD8C37CAC /* TerrainBridge.swift */; };
 		DFCD78DAD1C8A52F65A1E099 /* MapSheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB27F30C96CF78767CC7DA9 /* MapSheets.swift */; };
+		F2158B08C7BB3697F8FC8AAD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DDF0F3C8BABA22C2EC1D6AA0 /* Assets.xcassets */; };
 		F2B1DDDDBB7BA602A529B3F1 /* SummitHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4FA681D6202ACF3C39A298 /* SummitHome.swift */; };
 /* End PBXBuildFile section */
 
@@ -64,6 +65,7 @@
 		D396622A1163A9A217587B10 /* CameraScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraScreen.swift; sourceTree = "<group>"; };
 		D737AD7C8E9D14863E4C78EE /* SummitStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummitStyle.swift; sourceTree = "<group>"; };
 		DB6CB408E153946683F700D9 /* EmergencyGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyGuide.swift; sourceTree = "<group>"; };
+		DDF0F3C8BABA22C2EC1D6AA0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -114,6 +116,7 @@
 		76E189AA0BF407F2BDDAF1B3 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				DDF0F3C8BABA22C2EC1D6AA0 /* Assets.xcassets */,
 				71AC3B7DABAC457A4C1D19FC /* CameraFixture.jpg */,
 			);
 			path = Resources;
@@ -215,6 +218,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F2158B08C7BB3697F8FC8AAD /* Assets.xcassets in Resources */,
 				8C0C44CC660E9B0714392BAB /* CameraFixture.jpg in Resources */,
 				468E286C2FD515F00330A27E /* Content in Resources */,
 				D1D36820BF540F9A38B75B39 /* TerrainWeb in Resources */,
@@ -378,12 +382,12 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SUMMIT;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Capture a terrain photo for an on-device check.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show your position on the terrain and add coordinates to a rescue draft.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Hear your questions when you use the microphone.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn speech into a SUMMIT command on this device.";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -477,12 +481,12 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = SUMMIT;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Capture a terrain photo for an on-device check.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Show your position on the terrain and add coordinates to a rescue draft.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Hear your questions when you use the microphone.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Turn speech into a SUMMIT command on this device.";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

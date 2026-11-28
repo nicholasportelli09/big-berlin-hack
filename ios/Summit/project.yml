@@ -19,6 +19,12 @@ targets:
       - path: Resources/Content
         type: folder
       - Resources/CameraFixture.jpg
+      - Resources/Assets.xcassets
+    info:
+      path: Resources/Info.plist
+      properties:
+        UILaunchScreen:
+          UIColorName: LaunchBackground
     preBuildScripts:
       - name: Stage bundled terrain data
         script: |
@@ -40,7 +46,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         INFOPLIST_KEY_CFBundleDisplayName: SUMMIT
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_NSCameraUsageDescription: Capture a terrain photo for an on-device check.
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Show your position on the terrain and add coordinates to a rescue draft.
