@@ -20,7 +20,7 @@ struct CameraScreen: View {
         #if targetEnvironment(simulator)
         true
         #else
-        ProcessInfo.processInfo.arguments.contains("-summit-demo-photo")
+        model.usesSamplePhoto
         #endif
     }
 

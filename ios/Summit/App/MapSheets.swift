@@ -95,6 +95,20 @@ struct LayersSheet: View {
                     toggle("Avalanche bulletin", icon: "exclamationmark.triangle", id: "avalanche")
                     toggle("Hiking and ski routes", icon: "point.topleft.down.to.point.bottomright.curvepath", id: "routes")
                 }
+                Section {
+                    Toggle(isOn: Binding(get: { model.isDemo }, set: { model.setDemo($0) })) {
+                        Label("Demo position", systemImage: "mappin.and.ellipse")
+                    }
+                    .accessibilityIdentifier("demoPosition")
+                    Toggle(isOn: Binding(get: { model.usesSamplePhoto }, set: { model.setSamplePhoto($0) })) {
+                        Label("Sample camera photo", systemImage: "photo")
+                    }
+                    .accessibilityIdentifier("samplePhoto")
+                } header: {
+                    Text("Demo")
+                } footer: {
+                    Text("Demo position puts you at Schwarzsee on the Zermatt map instead of using GPS; rescue drafts are marked DEMO and calls are off. The sample photo is the bundled glacier picture.")
+                }
             }
             .navigationTitle("Map layers")
             .navigationBarTitleDisplayMode(.inline)

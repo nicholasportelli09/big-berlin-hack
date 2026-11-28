@@ -69,7 +69,8 @@ final class SummitModel {
     let terrain = TerrainBridge()
     let location = LocationService()
     let bulletin = AvalancheBulletin.bundled()
-    let isDemo: Bool
+    private(set) var isDemo: Bool
+    private(set) var usesSamplePhoto: Bool
     let simulatedEngine: Bool
 
     var showsCamera = false
@@ -96,9 +97,10 @@ final class SummitModel {
     @ObservationIgnored private var loaded: Task<Void, any Error>?
     @ObservationIgnored private var goal: String?
 
-    init(engine: any AssistantEngine, demo: Bool, simulatedEngine: Bool) {
+    init(engine: any AssistantEngine, demo: Bool, samplePhoto: Bool, simulatedEngine: Bool) {
         self.engine = engine
         self.isDemo = demo
+        self.usesSamplePhoto = samplePhoto
         self.simulatedEngine = simulatedEngine
         terrain.onCameraRequested = { [weak self] in self?.openCamera() }
     }
@@ -106,6 +108,20 @@ final class SummitModel {
     var position: PositionFix? {
         if isDemo { return .demo }
         return location.position.flatMap { $0.isRecent ? $0 : nil }
+    }
+
+    /// Demo position: Schwarzsee on the Zermatt map instead of GPS. Remembered across launches.
+    func setDemo(_ on: Bool) {
+        guard on != isDemo else { return }
+        isDemo = on
+        UserDefaults.standard.set(on, forKey: DemoSettings.positionKey)
+        if on { location.stop() } else { location.start() }
+    }
+
+    /// The camera checks the bundled glacier photo instead of a live frame. Remembered across launches.
+    func setSamplePhoto(_ on: Bool) {
+        usesSamplePhoto = on
+        UserDefaults.standard.set(on, forKey: DemoSettings.photoKey)
     }
 
     func preload() async {
