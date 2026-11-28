@@ -333,3 +333,9 @@ Updated after the review of round 2.
   - The round-2 lint passes again: every faq answer has 1 to 3 sentences, the longest sentence has 25 words, and the `other` summary has 36 words in 2 sentences with Rega spoken digit by digit.
   - `check_packs.py /mnt/project-files/content/`: no error and no warning for the hazards pack. It exits 1 only because `first-aid/first_aid.json` lacks the ids breathing_difficulty, carbon_monoxide, choking, seizure and stroke. That is another lane's pack, and the reviewer saw the same error.
   - `hazards.md` was regenerated with the same `render_md.py`, which already renders faq. Run on the previous JSON, it reproduces the previous `hazards.md` byte for byte.
+
+## Cross-pack consistency fix (2026-11-28, after round 2)
+
+- `avalanche.call_for_help_if[0]`: "well away from the searchers" is now "more than 10 metres from the searchers", and
+  a lone caller switches the phone "fully off", the same rule as the emergency card `avalanche_burial` and the first-aid
+  card `avalanche_victim`. Source added: KAT 2026 companion rescue sheet (SLF), opened 2026-11-28 for the emergency pack.

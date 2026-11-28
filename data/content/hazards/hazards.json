@@ -405,7 +405,7 @@
         "Do not wait for rescuers before searching for a buried partner."
       ],
       "call_for_help_if": [
-        "Someone is buried: one person calls Rega 1414 or 112, well away from the searchers, while the others search; if you are alone, make one short call, switch the phone off, then search.",
+        "Someone is buried: one person calls Rega 1414 or 112, more than 10 metres from the searchers, while the others search; if you are alone, make one short call, switch the phone fully off, then search.",
         "You have no signal: start searching right away and call Rega 1414 or 112 as soon as you can.",
         "An avalanche crosses a route where people may be buried: call Rega 1414 or 112."
       ],
@@ -508,6 +508,12 @@
           "publisher": "UIAA (International Climbing and Mountaineering Federation)",
           "url": "https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf",
           "accessed": "2026-11-27"
+        },
+        {
+          "title": "Avalanche accident (Switzerland): companion rescue sheet (2026, PDF)",
+          "publisher": "Kern-Ausbildungsteam KAT (core training team for avalanche accident prevention) with Manuel Genswein; published by SLF",
+          "url": "https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/2026_KAT_Merkblatt_Lawinenunfall_EN.pdf",
+          "accessed": "2026-11-28"
         }
       ],
       "source_checked": "2026-11-27",

@@ -4,7 +4,7 @@ Pack `hazards` · version 2026-11-28 · 17 entries · 21 faq items · language e
 
 > General guidance from the listed sources, not checked by a mountain professional. It does not replace training, a guide, the official avalanche bulletin or rescue services, and no app or photo can show that terrain is free of hazards. In Valais, including Zermatt, 144 reaches the cantonal rescue organisation KWRO directly; Rega 1414 and 112 also get help.
 
-Review copy generated from the same data as `hazards.json` on 2026-11-28, after the review fixes, the round 2 faq additions and the fixes from the round 2 review listed in `REVIEW.md`. The JSON is what the app reads; if you change it, update this file too. Every entry is unreviewed (`reviewed_by_expert: false`). Reviewers: please check each spoken summary and step against its sources and mark problems inline.
+Review copy generated from the same data as `hazards.json` on 2026-11-28, after the review fixes, the round 2 faq additions, the fixes from the round 2 review and the cross-pack consistency fix listed in `REVIEW.md`. The JSON is what the app reads; if you change it, update this file too. Every entry is unreviewed (`reviewed_by_expert: false`). Reviewers: please check each spoken summary and step against its sources and mark problems inline.
 
 ## Overview
 
@@ -13,7 +13,7 @@ Review copy generated from the same data as `hazards.json` on 2026-11-28, after 
 | `crevasse` | Crevasses | satellite, topo, routes | 4 | 5 |
 | `snow_bridge` | Snow bridges | satellite, topo, routes | 7 | 1 |
 | `cornice` | Cornices | topo, slope, satellite | 5 | 0 |
-| `avalanche` | Avalanches | avalanche, slope, topo, routes | 4 | 3 |
+| `avalanche` | Avalanches | avalanche, slope, topo, routes | 5 | 3 |
 | `wet_snow_glide` | Wet snow and glide avalanches | avalanche, slope, satellite, topo | 4 | 0 |
 | `rockfall` | Rockfall | slope, satellite, topo, routes | 6 | 0 |
 | `icefall_serac` | Seracs and icefall | satellite, topo, routes | 4 | 0 |
@@ -279,7 +279,7 @@ Source checked: 2026-11-27 · Reviewed by expert: no
 
 **Call for help if**
 
-- Someone is buried: one person calls Rega 1414 or 112, well away from the searchers, while the others search; if you are alone, make one short call, switch the phone off, then search.
+- Someone is buried: one person calls Rega 1414 or 112, more than 10 metres from the searchers, while the others search; if you are alone, make one short call, switch the phone fully off, then search.
 - You have no signal: start searching right away and call Rega 1414 or 112 as soon as you can.
 - An avalanche crosses a route where people may be buried: call Rega 1414 or 112.
 
@@ -335,6 +335,7 @@ Check this mountain photo for visible signs of avalanche activity or unstable sn
 - [Danger levels](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/about-the-avalanche-bulletin/danger-levels/), WSL Institute for Snow and Avalanche Research SLF (accessed 2026-11-27)
 - [Avalanche Problems](https://www.avalanches.org/standards/avalanche-problems/), European Avalanche Warning Services (EAWS) (accessed 2026-11-27)
 - [Electromagnetic interference in avalanche transceivers (UIAA recommendation, V1, 26 October 2023)](https://www.theuiaa.org/documents/safety/UIAA-Avalanche-Beacons-Recommendation.pdf), UIAA (International Climbing and Mountaineering Federation) (accessed 2026-11-27)
+- [Avalanche accident (Switzerland): companion rescue sheet (2026, PDF)](https://www.slf.ch/fileadmin/user_upload/SLF/Lawinen/Lawinenkunde_und_Praevention/KAT/2026_KAT_Merkblatt_Lawinenunfall_EN.pdf), Kern-Ausbildungsteam KAT (core training team for avalanche accident prevention) with Manuel Genswein; published by SLF (accessed 2026-11-28)
 
 Source checked: 2026-11-27 · Reviewed by expert: no
 

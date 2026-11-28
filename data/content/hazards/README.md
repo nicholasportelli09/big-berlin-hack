@@ -151,7 +151,7 @@ Entry ids (exactly the `get_hazard_advice` enum): `crevasse`, `snow_bridge`, `co
   Wanderwege winter-trail blog) were not opened.
 - **Camera content is untested.** `camera_signs` and `vision_prompt` come from the sources' lists of signs and
   have not been run on the vision model. The review changed the shared rules, so `eval_vision.py` should be re-run.
-- **Old draft.** `/mnt/project-files/hazard-checklists/` was left untouched. Its signs, "not visible in a photo"
+- **Old draft.** The old draft (kept outside the repo) was left untouched. Its signs, "not visible in a photo"
   lists and all six sources were kept and re-opened. Its snow-bridge advice is now sourced to DAV and The
   Mountaineers, because the BFU/SAC leaflet does not cover snow bridges. Its vision-prompt closing line used
   the word "safety" and was replaced.
