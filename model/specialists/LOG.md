@@ -24,6 +24,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | E2 | Dataset (filtered upload) | 445b815e-51d4-4d70-a933-cc12335387de | emergency | full-1 (1,500 generated on E1) filtered: 1,466 kept of 1,555 (89 text answers dropped) | 8.38 | done |
 | C2 | Dataset (filtered upload) | eaa49fe0-e32a-4f5e-9f46-f0dee94ffc95 | controller | full-1 (1,500 generated on C1) filtered: 1,650 kept of 1,653 (3 text answers dropped) | 22.21 | done |
 | R3 | Dataset (filtered upload) | 2635ffd4-f95f-4b4e-b0d7-9521cc264c76 | router | R2 + aimed top-up-1 (544 new rows on R2), 2,502 rows, none dropped | 0.22 | done |
+| C3 | Dataset (filtered upload) | 3e00568c-6467-426e-b2ae-da45b6794506 | controller | C2 + aimed top-up-1 (555 new rows on C2), 2,203 kept of 2,205 (2 text answers dropped) | 7.51 | done |
 | K1 | Dataset (upload) | 74bec900-85f4-420f-8e42-271221bec81c | knowledge | same rows, job description v2 (frozen) | 0 | done |
 | K0 | Dataset (upload) | 681351b1-5f2e-4913-9bd9-4502ee84b363 | knowledge | 264 train / 192 test, 7 tools, v1 (on Wiktor's account; re-upload on the knowledge account) | 0 | done |
 
@@ -158,3 +159,4 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   Left: a sagging snow line as snow_bridge (label crevasse), a heat wave as wet_snow_glide (label sun_heat), vague
   gear trouble still given a problem (one invented value "other"), "gps position" as location (label
   coordinates), a smashed screen as broken (label damaged). K1 uploaded; smoke-1 (128) queued.
+- 2026-11-28 16:00: controller top-up-1 ($7.51) -> C3 (2,203 rows); controller it2 training on C3 started.
