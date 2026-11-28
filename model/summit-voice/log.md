@@ -3,7 +3,7 @@
 Entry: B (upload of `model/distil/`, built from `model/seed/` by `model/build_distil.py`)   ·   Backend: CLI
 Task type: chat-completion (one tool call per spoken command, 8 tools from `shared/tools.json`)   ·   Teacher: zai.glm-5.3-low-thinking   ·   Student(s): Qwen3.5-2B and Qwen3.5-0.8B
 Metric: tool_call_equivalence   ·   Judge: zai.glm-5.3-low-thinking
-Budget: not agreed yet (balance $50.00 at 2026-11-28 11:50; the $150 hackathon top-up has not arrived)   ·   Spent: $0
+Budget: two stages (Wiktor, 2026-11-28 12:45). Stage 1 = the $50 on the account now: teacher round 1 $2.30, smoke $2.84, 1,500 rows $33.26, train 2B, then 0.8B (~$40 planned, ~$10 kept for the 0.8B training and one repair). Stage 2 = the $150 hackathon credits when they land: top-ups of 300–700 rows (~$7–16 each, scaled from the 1,500-row price) + trainings, 4–5 iterations   ·   Spent: $1.15
 Run sizes (hackathon.md): smoke 128 rows, first train set 1,500 rows, top-ups 300 to 700, 3,000 at most
 
 Phase status: 0 done · 1 done before the event (`context/BRIEF.md`, `context/DECISIONS.md`) · 2 waiting for budget · 3 test set frozen (50 hand-written rows) · 4 - · 5 -
@@ -17,12 +17,15 @@ Base student (offline, llama.cpp, exact match, `model/results.jsonl`): Qwen3.5-2
 - 2026-11-28: skipped for speed per `hackathon.md`: blind review of smokes (read the rows ourselves), memory smoke before training.
 - 2026-11-28: never train on or edit `model/seed/test.jsonl`; label problems go in this log.
 - 2026-11-28: price every job with `--dry-run` and get Wiktor's yes before paid jobs.
+- 2026-11-28: before each paid job, compare its dry-run price with the balance. If it does not fit, stop at that point, write "paused: waiting for credits, next job = <job + its input dir>" in the Log, and resume from there when the balance allows. Nothing is lost while paused: Datasets and models stay on the account.
+- 2026-11-28: one job at a time on this account; order: 2B training before 0.8B (2B is the demo model).
 
 ## Lineage
 
 | # | Entity | Id | Parent | What it is | Cost $ | Status |
 |---|---|---|---|---|---|---|
 | D0 | Dataset (upload) | 14f47c89-a540-4f82-8f1e-3693e4e185a7 | none | `model/distil/` as of main 2d3aae4: 100 train / 50 test, job description v1 | 0 | done |
+| TE1 | TeacherEvaluation | f9c3cdf3-cd8b-42e2-8c87-6ae56cada639 | D0 | GLM-5.3 low-thinking, job description v1, run 1 | 1.15 | running |
 
 ## Ledger
 
@@ -31,3 +34,4 @@ Base student (offline, llama.cpp, exact match, `model/results.jsonl`): Qwen3.5-2
 ## Log
 
 - 2026-11-28 11:50: Uploaded D0. Dry-run prices on D0: teacher evaluation $1.15 per run (155,167 tokens), so round 1 (two runs) $2.30; synthetic generation of 1,500 train rows $33.26 (1,662,600 tokens); training on the 100 seed rows $0.09 (it scales with the train rows). Waiting for Wiktor's yes on the budget and teacher round 1.
+- 2026-11-28 12:35: Wiktor: go ("We're at the next steps") on the plan: teacher round 1, then smoke, 1,500 rows and training if the teacher scores well, within the $50. Submitted TE1. Run 2 was refused: "Your account is already running as many jobs as it can at once" (free account: one job at a time; adding funds lifts it). So runs go one after another, and 2B and 0.8B cannot train in parallel until the limit is lifted. Run 2 is queued to submit when TE1 ends.

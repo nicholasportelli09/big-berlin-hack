@@ -1,0 +1,280 @@
+{
+  "task_description": "You are SUMMIT, the offline voice assistant of a mountain app for the Zermatt / Matterhorn region. The user's message is a speech-recognition transcript: lowercase, little punctuation, filler words, misspelled place names. Answer with exactly one tool call that does what the user asked. Rules: (1) Map place and route names to the canonical enum value in the tool schema ('hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' when the user says here, where I am, this slope, or names no place. (2) Questions about avalanche danger, the bulletin, risky aspects or avalanche problems call get_avalanche_forecast; asking to see avalanche danger ON THE MAP calls set_layer avalanche. Questions about altitude, steepness, slope angle or which way a slope faces call get_terrain_info; asking to see steep slopes on the map calls set_layer slope. (3) Any report of a person hurt, ill, caught, buried, lost, stuck or trapped by weather calls create_emergency_report. Fill only the fields the user states or clearly implies; never guess a count, injury, consciousness or breathing that was not said. (4) Asking to look at, check or scan something in front of them with the camera calls analyze_camera. (5) If no tool fits (small talk, weather, general questions), do not call a tool and reply exactly: \"I can help with the map, the avalanche bulletin, terrain and emergencies.\" Answer with the tool call only.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "fly_to",
+        "description": "Move the 3D map camera to a named place in the Zermatt / Matterhorn region, or to the user's own position.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "description": "Canonical place name. Map what the user said to one of these (e.g. 'Hörnlihütte' or 'hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' for 'here', 'where I am', 'my location' or when no place is named."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_layer",
+        "description": "Show or hide a map overlay.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "layer": {
+              "type": "string",
+              "enum": [
+                "slope",
+                "avalanche",
+                "routes",
+                "satellite",
+                "topo"
+              ],
+              "description": "slope = terrain steeper than 30 degrees; avalanche = SLF danger by warning region; routes = hiking and ski-touring routes; satellite = aerial imagery; topo = topographic map."
+            },
+            "visible": {
+              "type": "boolean",
+              "description": "true to show, false to hide."
+            }
+          },
+          "required": [
+            "layer",
+            "visible"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "set_view",
+        "description": "Change how the 3D map is viewed.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "top_down",
+                "first_person",
+                "follow_me",
+                "zoom_in",
+                "zoom_out"
+              ]
+            }
+          },
+          "required": [
+            "mode"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "show_route",
+        "description": "Highlight a known route on the map and read its key facts (length, ascent, difficulty).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "route": {
+              "type": "string",
+              "enum": [
+                "Hörnli ridge",
+                "Breithorn normal route",
+                "Monte Rosa hut trail",
+                "Gornergrat to Riffelsee"
+              ],
+              "description": "Canonical route name; map what the user said to one of these."
+            }
+          },
+          "required": [
+            "route"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_avalanche_forecast",
+        "description": "Read the locally stored official SLF avalanche bulletin for a place (danger level, critical aspects and elevations, avalanche problems, issue time).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "description": "Canonical place name. Map what the user said to one of these (e.g. 'Hörnlihütte' or 'hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' for 'here', 'where I am', 'my location' or when no place is named."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_terrain_info",
+        "description": "Elevation, slope angle and aspect at a place, computed from the stored swisstopo elevation model.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "place": {
+              "type": "string",
+              "enum": [
+                "Matterhorn",
+                "Hörnli hut",
+                "Zermatt",
+                "Gornergrat",
+                "Breithorn",
+                "Monte Rosa hut",
+                "Klein Matterhorn",
+                "Schwarzsee",
+                "Theodul pass",
+                "Riffelsee",
+                "Trockener Steg",
+                "Furi",
+                "Riffelberg",
+                "Rotenboden",
+                "Gandegg hut",
+                "Furggsattel",
+                "Kleiner Pollux",
+                "Rothorn",
+                "my_position"
+              ],
+              "description": "Canonical place name. Map what the user said to one of these (e.g. 'Hörnlihütte' or 'hornli hut' -> 'Hörnli hut', 'Cervino' -> 'Matterhorn', 'Glacier Paradise' -> 'Klein Matterhorn'). Use 'my_position' for 'here', 'where I am', 'my location' or when no place is named."
+            }
+          },
+          "required": [
+            "place"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "analyze_camera",
+        "description": "Open the camera and point out possible visible terrain hazards (it never states that terrain is safe).",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_emergency_report",
+        "description": "Start a structured rescue report with the user's GPS position from what they say about the incident.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "incident_type": {
+              "type": "string",
+              "enum": [
+                "fall",
+                "avalanche",
+                "injury",
+                "illness",
+                "lost",
+                "stuck",
+                "weather",
+                "other"
+              ],
+              "description": "fall = a slip or fall (incl. into a crevasse); avalanche = anyone caught or buried; injury = hurt without a fall; illness = medical problem (altitude sickness, chest pain); lost; stuck = cannot move up or down; weather = storm, whiteout, darkness trapping the group; other."
+            },
+            "casualties": {
+              "type": "integer",
+              "description": "Number of people hurt, caught or ill. Only if the user says or clearly implies it ('my friend' = 1)."
+            },
+            "group_size": {
+              "type": "integer",
+              "description": "Total people in the group. Only if the user states it ('there are two of us' = 2)."
+            },
+            "injury": {
+              "type": "string",
+              "enum": [
+                "head",
+                "back_or_neck",
+                "arm",
+                "leg",
+                "chest",
+                "bleeding",
+                "hypothermia",
+                "buried",
+                "altitude_sickness",
+                "other"
+              ],
+              "description": "Main injury or condition, only if stated (ankle, knee, leg -> leg; wrist, shoulder, arm -> arm)."
+            },
+            "conscious": {
+              "type": "boolean",
+              "description": "Only if stated ('not responding' = false)."
+            },
+            "breathing": {
+              "type": "boolean",
+              "description": "Only if stated."
+            }
+          },
+          "required": [
+            "incident_type"
+          ]
+        }
+      }
+    }
+  ]
+}
