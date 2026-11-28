@@ -94,7 +94,7 @@ const fragmentShader = /* glsl */ `
     col = mix(col, vec3(0.05, 0.07, 0.09), c * uContourOp * (1.0 - 0.8 * uTopoMix) * 0.55);
 
     // The sweep's leading edge: a thin ring in the accent colour, about two pixels wide at any zoom.
-    float ring = 1.0 - smoothstep(1.0, 2.6, abs(sd - uRingR) / max(fwidth(sd), 1e-3));
+    float ring = 1.0 - smoothstep(0.7, 2.0, abs(sd - uRingR) / max(fwidth(sd), 1e-3));
     col = mix(col, vec3(0.5, 0.89, 1.0), ring * uRingOp);
 
     float f = smoothstep(uFogNear, uFogFar, vDist);
@@ -219,7 +219,7 @@ export class Layers {
     const c = this.sweepFrom?.() || { x: 0, z: 0 };
     this.u.uSweepC.value.set(c.x, c.z);
     uni.value = 0;
-    this.sweep = { uni, t: 0 };
+    this.sweep = { uni, t: 0, near: c.dist || 4000 }; // near = how far the camera is: the sweep paces itself to the view
   }
 
   isOn(layer) {
@@ -242,11 +242,12 @@ export class Layers {
     step(this.u.uContourOp, this.target.contours);
     if (this.sweep) {
       const sw = this.sweep;
-      sw.t = Math.min(1, sw.t + dt / 2.2);
-      const r = 24000 * (1 - (1 - sw.t) ** 2.2); // fast at first, easing out
+      sw.t = Math.min(1, sw.t + dt / 2.6);
+      // Steady across what is on screen, then racing off to the horizon.
+      const r = sw.near * 0.6 * sw.t + 26000 * sw.t ** 5;
       sw.uni.value = sw.t >= 1 ? 1e6 : r;
       this.u.uRingR.value = r;
-      this.u.uRingOp.value = 0.9 * (1 - sw.t) ** 0.6;
+      this.u.uRingOp.value = 0.95 * Math.min(1, (1 - sw.t) * 3);
       if (sw.t >= 1) { this.sweep = null; this.u.uRingOp.value = 0; }
       moving = true;
     }
