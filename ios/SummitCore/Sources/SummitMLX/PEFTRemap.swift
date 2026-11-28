@@ -13,7 +13,7 @@ import MLXNN
 ///   `language_model.model.layers.N...`. So the paths are remapped here: each adapter module is matched to the one
 ///   model module that ends with the same `layers.N.<rest>`.
 enum PEFTRemap {
-    static func loadAdapter(at directory: URL, for model: any LanguageModel) throws -> ModelAdapter {
+    static func loadAdapter(at directory: URL, for model: any MLXLMCommon.LanguageModel) throws -> ModelAdapter {
         let configURL = directory.appending(path: "adapter_config.json")
         let config = try JSONValueLite.object(at: configURL)
         if config["fine_tune_type"] != nil {

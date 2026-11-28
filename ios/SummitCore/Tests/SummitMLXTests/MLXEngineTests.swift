@@ -43,4 +43,30 @@ import Testing
         #expect(loud != base)
         #expect(back == base)
     }
+
+    /// The saved role-prefix state must give exactly what a fresh run gives (Qwen3.5 has recurrent layers).
+    @Test(.enabled(if: Paths.present("qwen3.5-2b-mlx-4bit")))
+    func prefixSnapshotMatchesAFreshRun() async throws {
+        let schema = try Paths.resources.loadSchema()
+        let tools = try schema.definitions(for: ["fly_to", "set_layer", "set_view", "show_route", "trace_route"])
+        let system = try Paths.resources.text("shared/prompts/controller.txt")
+        let first = PromptBuilder.render(system: system, user: "fly to the hornli hut", tools: tools)
+        let second = PromptBuilder.render(system: system, user: "show me a route to zermatt avoiding steep slopes",
+                                          tools: tools)
+        let engine = MLXEngine()
+        _ = try await engine.load(ModelFiles(model: try Paths.store.url(of: "qwen3.5-2b-mlx-4bit")))
+        let firstRun = try await engine.generate(EngineRequest(input: .rendered(first), maxTokens: 40))
+        let afterReuse = try await engine.generate(EngineRequest(input: .rendered(second), maxTokens: 40))
+        await engine.unload()
+        let fresh = MLXEngine()
+        _ = try await fresh.load(ModelFiles(model: try Paths.store.url(of: "qwen3.5-2b-mlx-4bit")))
+        let fromScratch = try await fresh.generate(EngineRequest(input: .rendered(second), maxTokens: 40))
+        await fresh.unload()
+        print("first prefill \(firstRun.metrics.prefillMilliseconds) ms; reused \(afterReuse.metrics.reusedPromptTokens)/"
+              + "\(afterReuse.metrics.promptTokens), prefill \(afterReuse.metrics.prefillMilliseconds) ms: "
+              + "\(afterReuse.text.debugDescription)\nfresh prefill \(fromScratch.metrics.prefillMilliseconds) ms: "
+              + "\(fromScratch.text.debugDescription)")
+        #expect(afterReuse.text == fromScratch.text)
+        #expect(afterReuse.metrics.reusedPromptTokens > 1000)
+    }
 }

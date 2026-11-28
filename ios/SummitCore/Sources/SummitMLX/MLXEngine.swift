@@ -23,6 +23,19 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
     private var container: ModelContainer?
     private var adapter: (url: URL, value: ModelAdapter)?
     private var modelName = ""
+    /// Cache state after each role's constant prompt prefix, keyed by prefix tokens and adapter (see
+    /// `PromptBuilder.cacheablePrefix`). Copied before use, so the saved state is never modified.
+    private var snapshots: [SnapshotKey: CacheSnapshot] = [:]
+
+    struct SnapshotKey: Hashable {
+        let prefix: [Int]
+        let adapter: URL?
+    }
+
+    final class CacheSnapshot: @unchecked Sendable {
+        let layers: [any KVCache]
+        init(_ layers: [any KVCache]) { self.layers = layers }
+    }
 
     /// GPU buffer cache MLX may keep between calls; small on the phone so freed memory goes back to iOS.
     public init(cacheLimitBytes: Int = 64 << 20) {
@@ -58,7 +71,7 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         if let container = old.0, let adapter = old.1 {
             await container.perform { context in context.model.unload(adapter: adapter.value) }
         }
-        set { $0.container = nil; $0.adapter = nil; $0.modelName = "" }
+        set { $0.container = nil; $0.adapter = nil; $0.modelName = ""; $0.snapshots = [:] }
         Memory.clearCache()
     }
 
@@ -87,13 +100,38 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         let parameters = GenerateParameters(maxTokens: request.maxTokens, temperature: 0)
         let stops = request.stop + [PromptBuilder.endOfTurn]
         let started = ContinuousClock.now
-        let result: (tokens: [Int], promptTokens: Int, prefill: Double, decode: Double) =
+        let adapterURL = get { $0.adapter?.url }
+        let known = get { $0.snapshots }
+        let result: (tokens: [Int], promptTokens: Int, prefill: Double, decode: Double, reused: Int,
+                     newSnapshot: (SnapshotKey, CacheSnapshot)?) =
             try await container.perform(nonSendable: request.input) { context, input in
                 let lmInput: LMInput
+                var cache: [any KVCache]? = nil
+                var reused = 0
+                var newSnapshot: (SnapshotKey, CacheSnapshot)? = nil
+                var promptCount = 0
                 switch input {
                 case .rendered(let prompt):
                     let ids = context.tokenizer.encode(text: prompt, addSpecialTokens: false)
-                    lmInput = LMInput(tokens: MLXArray(ids.map(Int32.init)))
+                    promptCount = ids.count
+                    var start = 0
+                    if let prefixText = PromptBuilder.cacheablePrefix(of: prompt) {
+                        let prefix = context.tokenizer.encode(text: prefixText, addSpecialTokens: false)
+                        if ids.starts(with: prefix), prefix.count < ids.count {
+                            let key = SnapshotKey(prefix: prefix, adapter: adapterURL)
+                            if let saved = known[key] {
+                                cache = saved.layers.map { $0.copy() }
+                                reused = prefix.count
+                            } else {
+                                let fresh = try context.model.newCache(parameters: parameters)
+                                Self.fill(fresh, with: prefix, model: context.model)
+                                newSnapshot = (key, CacheSnapshot(fresh.map { $0.copy() }))
+                                cache = fresh
+                            }
+                            start = prefix.count
+                        }
+                    }
+                    lmInput = LMInput(tokens: MLXArray(ids[start...].map(Int32.init)))
                 case .vision(let system, let user, let image):
                     guard let ciImage = CIImage(data: image) else {
                         throw EngineError.generationFailed("could not decode the image")
@@ -103,11 +141,12 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                     chat.append(.user(user, images: [.ciImage(ciImage)]))
                     let userInput = UserInput(chat: chat, additionalContext: ["enable_thinking": false])
                     lmInput = try await context.processor.prepare(input: userInput)
+                    promptCount = lmInput.text.tokens.size
                 }
-                let promptCount = lmInput.text.tokens.size
                 var tokens: [Int] = []
                 var prefill = 0.0, decode = 0.0
-                tokenLoop: for await event in try generateTokens(input: lmInput, parameters: parameters, context: context) {
+                tokenLoop: for await event in try generateTokens(input: lmInput, cache: cache, parameters: parameters,
+                                                                 context: context) {
                     switch event {
                     case .token(let t):
                         tokens.append(t)
@@ -119,17 +158,31 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                         decode = info.generateTime
                     }
                 }
-                return (tokens, promptCount, prefill, decode)
+                return (tokens, promptCount, prefill, decode, reused, newSnapshot)
             }
+        if let (key, snapshot) = result.newSnapshot { set { $0.snapshots[key] = snapshot } }
         var text = await container.tokenizer.decode(tokenIds: result.tokens, skipSpecialTokens: true)
         for stop in stops { if let r = text.range(of: stop) { text = String(text[..<r.lowerBound]) } }
         let total = millisecondsSince(started)
-        let prefillMs = Int(result.prefill * 1000)
+        let prefillMs = max(0, total - Int(result.decode * 1000))
         let decodeMs = result.decode > 0 ? Int(result.decode * 1000) : max(0, total - prefillMs)
         let metrics = GenerationMetrics(engine: kind.rawValue, promptTokens: result.promptTokens,
                                         generatedTokens: result.tokens.count, prefillMilliseconds: prefillMs,
-                                        decodeMilliseconds: decodeMs, memory: snapshot())
+                                        decodeMilliseconds: decodeMs, memory: snapshot(),
+                                        reusedPromptTokens: result.reused)
         return EngineOutput(text: text, metrics: metrics)
+    }
+
+    /// Runs the model over `tokens` into `cache` in 512-token chunks (no output kept).
+    static func fill(_ cache: [any KVCache], with tokens: [Int], model: any MLXLMCommon.LanguageModel) {
+        var offset = 0
+        while offset < tokens.count {
+            let end = min(tokens.count, offset + 512)
+            let chunk = MLXArray(tokens[offset..<end].map(Int32.init))[.newAxis]
+            _ = model(LMInput.Text(tokens: chunk), cache: cache, state: nil)
+            eval(cache)
+            offset = end
+        }
     }
 
     private static func endsWithStop(_ tokens: [Int], stops: [String], tokenizer: any MLXLMCommon.Tokenizer) -> Bool {

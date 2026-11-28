@@ -320,8 +320,8 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
     /// Where the per-role constant part of a rendered prompt ends (after the last `<|im_start|>user\n`), in
     /// tokens. 0 when it cannot be split cleanly.
     private func prefixTokenCount(_ prompt: String, tokens: [llama_token], vocab: OpaquePointer?) throws -> Int {
-        guard let r = prompt.range(of: "<|im_start|>user\n", options: .backwards) else { return 0 }
-        let prefix = try tokenize(String(prompt[..<r.upperBound]), vocab: vocab)
+        guard let prefixText = PromptBuilder.cacheablePrefix(of: prompt) else { return 0 }
+        let prefix = try tokenize(prefixText, vocab: vocab)
         return tokens.starts(with: prefix) ? prefix.count : 0
     }
 

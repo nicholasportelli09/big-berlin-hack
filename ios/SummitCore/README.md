@@ -6,28 +6,101 @@ can be worked on without a phone. The app (Wiktor, Aristé) adds this folder as 
 
 ```sh
 cd ios/SummitCore
-swift build                     # Mac
-swift test                      # 10 tests, under a second
+swift build                                   # Mac (needs the Metal toolchain once: xcodebuild -downloadComponent MetalToolchain)
+swift run summit-models status                # which model files are here, per engine
+swift run summit-models download llama.cpp    # or: download mlx  (sha256-checked, from Hugging Face)
+swift test --no-parallel                      # 28 tests; the real-model ones skip when files are missing
 xcodebuild -scheme SummitCore -destination 'generic/platform=iOS' -derivedDataPath .build/xcode build   # iPhone
 ```
 
+Models live outside git in `$SUMMIT_MODELS_DIR` (Mac default `~/summit-assets/models/summit`; on the phone the
+app's Application Support folder).
+
+## Two inference engines, one interface
+
+| | llama.cpp (`SummitLlama`) | MLX Swift (`SummitMLX`) |
+|---|---|---|
+| Model files | GGUF (`unsloth/Qwen3.5-2B-GGUF` Q4_K_M) | MLX safetensors (`mlx-community/Qwen3.5-2B-4bit`) |
+| Adapters | GGUF LoRA (`convert_lora_to_gguf.py` on distil's adapter) | MLX-native, or distil's PEFT folder as is |
+| Structured output | enforced while decoding (GBNF grammar from `tools.json`) + checked after | checked after |
+| Vision | 0.8B Q8 + `mmproj` (mtmd) | 0.8B 4-bit (MLXVLM) |
+| Library | b12816 xcframework (same as `spm-prefetch`) | `mlx-swift-lm` 3.33.0 |
+
+**Choosing the engine is configuration only.** `Config/summit-models.json` -> `"engine": "llama.cpp"` or `"mlx"`,
+or `SUMMIT_ENGINE=mlx` at run time. The app does:
+
+```swift
+let models = try SummitEngines.makeManager(configFile: configURL, modelsDirectory: modelsDir)
+let router = TaskRouter(model: models, systemPrompt: routerPrompt)          // same code for both engines
+let runner = SpecialistRunner(model: models, schema: schema, fixedReply: catalog.noneReply)
+let description = try await models.describe(image: jpeg, instruction: describerPrompt)
+let status = await models.status()                                          // loaded model, adapter, memory
+```
+
+`ModelManager` (both engines): one base model in memory, the role's LoRA adapter switched in per request (a missing
+adapter = plain base model), the vision describer in a second engine instance (`unloadVision()` frees it),
+requests strictly one at a time, and per-request `GenerationMetrics` (prompt / generated / reused tokens, prefill
+and decode time, engine and process memory). Both engines send the exact same prompt text (`PromptBuilder`) and
+return raw text, so `ToolCallParser` + `ToolSchema` check both the same way.
+
+Both engines save the model state after each role's fixed prompt part (system prompt + tool list) and restore it
+for the next request of that role, so only the user's sentence is read. Qwen3.5's recurrent layers cannot rewind a
+cache, so this is a saved state, not a trimmed cache; tests prove the answer equals a fresh run.
+
+### Measured on base models (no adapters yet), this Mac
+
+MacBook Air M2, 8 GB, under memory pressure; **not measured on the iPhone yet**. Same five requests and
+photo on both engines (`EngineCheck`, reports in `.build/engine-reports/`). All outputs valid against the schema.
+
+| | llama.cpp | MLX |
+|---|---|---|
+| Load 2B / 0.8B vision | 1.2 s / 2.0 s | 3.0 s / 3.3 s |
+| Router prefill, first / with saved prefix | 0.65 s / 0.06 s | 1.1 s / 0.13 s |
+| Controller prefill (1,915 tok), first / saved prefix | 2.6 s / 0.08 s | 3.5 s / 0.23 s |
+| Decode speed | ~20 tok/s (with grammar) | ~60 tok/s |
+| Process memory, text + vision loaded / after unload | 0.72 GB / 0.10 GB | 2.0 GB (peak 2.9) / 0.30 GB |
+
+llama.cpp maps the weights from the file, so iOS does not count them against the app's memory limit; MLX copies
+them into GPU buffers, which count. On an 8 GB iPhone that makes llama.cpp the default; MLX decodes about 3x
+faster. Decide on the phone with real numbers.
+
+### Importing Aristé's trained models
+
+distil labs exports a Hugging Face PEFT adapter folder (`adapter_config.json`, `adapter_model.safetensors`).
+
+```sh
+# MLX: import the folder as is (paths model.language_model.layers.N... are remapped to MLX's names)
+swift run summit-models import router-adapter-mlx ~/Downloads/router/model-adapter
+# llama.cpp: convert to GGUF first, against the base model it was trained on
+python ~/summit-assets/tools/llama.cpp-src/convert_lora_to_gguf.py ~/Downloads/router/model-adapter \
+    --base-model-id Qwen/Qwen3.5-2B --outfile router.gguf
+swift run summit-models import router-adapter-gguf router.gguf
+swift run summit-models status    # "trained adapters present: router-adapter-gguf"
+```
+
+Artifact ids per role: `<role>-adapter-gguf` / `<role>-adapter-mlx` with role = router, controller, emergency,
+knowledge, vision. A role can instead run a merged model of its own: set `"model": "<artifact>"` for that role.
+
+Test adapters without training: `scripts/make_test_adapters.py` writes a zero adapter (output must equal the base)
+and a loud one (output must differ) for each engine.
+
 ## Modules and owners
 
-Each agent edits **only its own folder** (plus its own test file in `Tests/SummitCoreTests/`). `SummitContract`
-and `Package.swift` are shared: change them only through the integration session.
+Each agent edits **only its own folder** (plus its own test file). `SummitContract`, `SummitInference`'s
+interfaces and `Package.swift` are shared: change them only through the integration session.
 
 | Folder (`Sources/`) | What is in it | Owner | Status |
 |---|---|---|---|
-| `SummitContract` | Shared types: `ToolCall`, `ToolSchema` (loads + checks against `shared/tools.json`), `SpecialistCatalog` (`shared/specialists.json`), `AppAction` / `TurnResult` for the app, `Position`, `EmergencyReport`, `SummitResources` (file paths), `Wording` (no "safe") | integration | done |
-| `SummitInference` | `PromptBuilder` (Qwen3.5 template, exact), `ToolCallParser` (Qwen3.5 tool-call format), `ModelManager` (one base + LoRA adapter per role), `TaskRouter`, `SpecialistRunner`, `ScriptedModel` (fake), `LlamaBackend` (**placeholder**) | Agent 1 | interfaces done; llama.cpp to build |
+| `SummitContract` | Shared types: `ToolCall`, `ToolSchema` (loads + checks against `shared/tools.json`), `SpecialistCatalog`, `AppAction` / `TurnResult`, `Position`, `EmergencyReport`, `SummitResources`, `Wording` (no "safe") | integration | done |
+| `SummitInference` | `InferenceEngine` interface, `ModelManager`, `ModelConfig`, `ModelStore`, `ModelDownloader`, `PromptBuilder`, `ToolCallParser`, `GrammarBuilder`, `TaskRouter`, `SpecialistRunner`, `EngineCheck`, metrics | Agent 1 | done |
+| `SummitLlama` | `LlamaEngine` | Agent 1 | done, tested on base models |
+| `SummitMLX` | `MLXEngine`, PEFT adapter remap | Agent 1 | done, tested on base models |
 | `SummitVoice` | `SpeechToText`, `TextToSpeech`, `FallbackSpeech` (Gradium API online, Phonon offline) | Agent 2 | interfaces only |
-| `SummitTools` | `ToolHandler`, `ToolRegistry`, `MapTools` (done: passes map calls to the terrain page), `LocationProvider`, `PlaceholderTools` | Agents 3, 4 | interfaces only |
-| `SummitVision` | `ImageDescriber`, `InterpreterInput` | Agent 5 | interfaces only |
-| `SummitPartners` | `ResearchClient` (Tavily), `ReportSender` (Vonage), `ReportOutbox` (sends when signal returns) | Agent 6 | interfaces only |
-| `SummitCore` | Re-exports everything for the app. No orchestrator: the router and specialist models decide the flow | integration | done |
-
-A tool module is done when it registers a real `ToolHandler` for its tool names, replacing the placeholder, which
-answers "That part of the app is not ready yet." and names its owner.
+| `SummitTools` | `ToolHandler`, `ToolRegistry`, `MapTools` (done), `LocationProvider`, `PlaceholderTools` | Agents 3, 4 | interfaces only |
+| `SummitVision` | `ImageDescriber`, `InterpreterInput` | Agent 5 | interfaces; `ManagerDescriber` runs the describer on either engine |
+| `SummitPartners` | `ResearchClient` (Tavily), `ReportSender` (Vonage), `ReportOutbox` | Agent 6 | interfaces only |
+| `SummitCore` | Re-exports everything; `SummitEngines` (engine factory from config) | integration | done |
+| `summit-models` | Mac tool: status, download, import, sha256 | Agent 1 | done |
 
 ## Facts every agent needs
 
@@ -35,28 +108,13 @@ answers "That part of the app is not ready yet." and names its owner.
   comes from a tool (stored text in `data/content/`, measured data, the SLF bulletin), never from model text.
 - **Qwen3.5 writes tool calls as XML-like text**, not JSON:
   `<tool_call>\n<function=set_layer>\n<parameter=layer>\nslope\n</parameter>\n...</function>\n</tool_call>`.
-  `ToolCallParser` reads it and `ToolSchema.typedCall` turns the text values into schema types and rejects
-  anything off-schema (wrong enum, missing required, a tool the specialist may not call).
-- **The prompt must match the model's own template exactly** (the adapters were trained on it). The iPhone
-  llama.cpp library cannot run the Jinja template, so `PromptBuilder` rebuilds it; the tests compare it with
-  prompts rendered by `llama-server --jinja` (`Tests/SummitCoreTests/Fixtures/`). Thinking is off
-  (`<think>\n\n</think>\n\n`). If `shared/prompts/` or `shared/tools.json` changes, re-render the fixtures (below).
-- **One base model in memory** (Qwen3.5-2B Q4_K_M, ~1.3 GB) with one LoRA adapter per role. A missing adapter
-  file means the plain base model runs, so everything works before training ends.
-- **Files**: `SummitResources(root:)` points at the repo on the Mac; the app copies `shared/`, `terrain/public/data/`
-  and `data/content/` into its bundle with the same layout. Models live outside git (`models/`; on the Mac they
-  are in `~/summit-assets/models/base-gguf/`).
+  Booleans may come as `True` (the template's Jinja `string` filter); the parser accepts both.
+- **The prompt must match the model's own template exactly** (the adapters were trained on it). `PromptBuilder`
+  rebuilds it; tests compare it with prompts rendered by `llama-server --jinja` (`Tests/SummitCoreTests/Fixtures/`).
+  Thinking is off (`<think>\n\n</think>\n\n`). If `shared/prompts/` or `shared/tools.json` changes, re-render them.
+- Base models already pick sensible calls, but guess fields: MLX's base emergency call added `breathing: true`,
+  which nobody said. That is what the trained adapters fix; it is why the eval vs base matters.
 - `data/content/` (knowledge packs) is still on `lane/content`, not on `main`.
-
-## Assets already on this Mac (`~/summit-assets/`)
-
-| What | Where |
-|---|---|
-| Base models | `models/base-gguf/Qwen3.5-2B-Q4_K_M.gguf`, `Qwen3.5-0.8B-Q8_0.gguf` |
-| llama.cpp for iOS | `ios/llama-b12816-xcframework.zip` (same build as `ios/spm-prefetch/Package.swift`) |
-| WhisperKit | `ios/whisperkit/`, package `argmax-oss-swift` 1.1.1 |
-| Gradium Phonon | `ios/PhononCore.xcframework.zip`, `ios/phonon-31m-en-coreml.zip`, `ios/Models/`, package `xn-ptts` 0.7.1 |
-| llama.cpp source | `tools/llama.cpp-src/` |
 
 ## Re-rendering the prompt fixtures
 
@@ -68,4 +126,5 @@ llama-server -m ~/summit-assets/models/base-gguf/Qwen3.5-2B-Q4_K_M.gguf --jinja 
 ## Open questions
 
 - Did distil train the adapters with thinking off (`<think>\n\n</think>`)? Ask Aristé; the prompts assume yes.
-- Does a Qwen3.5 LoRA adapter load in llama.cpp `b12816`? Agent 1 tests this first (fallback: merged GGUFs).
+- Real iPhone 16 Pro numbers for both engines (load, tok/s, memory, the app's memory limit).
+- distil's real adapter: which modules it targets, and that `convert_lora_to_gguf.py` accepts it for `qwen35`.

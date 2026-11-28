@@ -25,6 +25,14 @@ public enum PromptBuilder {
     /// Generation stops here.
     public static let endOfTurn = "<|im_end|>"
 
+    /// The part of a rendered prompt that is the same for every request of one role (system prompt and tool
+    /// list, up to and including the last `<|im_start|>user\n`). Engines save the model state after it once and
+    /// reuse it, so only the user's sentence is read per request. nil when the prompt has no user turn.
+    public static func cacheablePrefix(of prompt: String) -> String? {
+        guard let r = prompt.range(of: "<|im_start|>user\n", options: .backwards) else { return nil }
+        return String(prompt[..<r.upperBound])
+    }
+
     /// - Parameters:
     ///   - system: the specialist's prompt (`shared/prompts/<name>.txt`), sent unchanged.
     ///   - user: the transcript (or the vision interpreter's built input).
