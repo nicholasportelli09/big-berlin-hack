@@ -213,6 +213,9 @@ All in `terrain/public/data/` (bundled into the app, no network):
 **Detail patch** `terrain/public/data/detail/` (2 m heights, 0.24-0.49 m photos as KTX2, baked ambient occlusion,
 1 km tiles over LV95 2616000,1090000 - 2622000,1095000 = Matterhorn, Hörnli hut, Schwarzsee). Optional layer on top
 of the files above for close-up and first-person views; format and loading rules in that folder's `README.md`.
+**Horizon ring** `terrain/public/data/horizon/` (100 x 100 km at 100 m, Copernicus GLO-30, painted colour as KTX2):
+the far skyline for first-person views. **Buildings** `terrain/public/data/buildings.json` (OSM, ODbL):
+`{ attribution, count, buildings: [{ ring: [[e,n],...] LV95, base_m, height_m, kind, name? }] }`, to extrude.
 
 ## 4. Emergency report (ios)
 

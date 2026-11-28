@@ -27,7 +27,7 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Decide the specialist models | all | Nicholas | done | 16:00: Controller, Emergency, Vision, Knowledge (`context/img/system-overview.png`) |
 | **New:** Tavily pre-trip research: fetch for the demo region, cache as a local file the Knowledge path can read offline | online | | todo | API key in `.env.local` as `TAVILY_API_KEY`; cache format goes in CONTRACT |
 | **New:** Vonage: send the incident report to trusted contacts when signal returns | online | | todo | `VONAGE_API_KEY` / `VONAGE_API_SECRET` in `.env.local`; never needed offline |
-| Detail patch for close-up / first-person terrain (2 m heights, 0.24-0.49 m photos, KTX2, AO) | data | Wiktor + Claude | review | branch `claude/project-thread-qypq4l`; data in `terrain/public/data/detail/`; frontend loader still to do (terrain lane) |
+| Detail patch for close-up / first-person terrain (2 m heights, 0.24-0.49 m photos, KTX2, AO), horizon ring, ground grain, OSM buildings | data | Wiktor + Claude | review | PR #11; detail tiles drawn (loader in); horizon, grain, buildings are data only, page wiring to do |
 | Pre-event setup (data, dataset, baselines, assets) | all | Claude (prep) | done | see `context/SETUP.md` |
 | distil login + Slack credits | model | Nicholas | todo | needs a browser, before 10:00 |
 | Install Xcode after macOS update, Apple ID, iPhone Developer Mode | ios | Nicholas | todo | Xcode 27.2 needs macOS 26.6+ |
