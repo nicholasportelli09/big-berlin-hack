@@ -12,6 +12,8 @@ public struct LlamaSettings: Sendable, Equatable {
     public var threads: Int32 = Int32(max(2, min(6, ProcessInfo.processInfo.activeProcessorCount - 2)))
     /// Memory for saved prompt-prefix states (one per role in use; about 40 MB for the knowledge prompt).
     public var snapshotBudgetBytes: Int = 256 << 20
+    /// Image tokens at most per photo (the photo is also scaled to 1024 px first, about 770 tokens).
+    public var visionMaxImageTokens: Int32 = 1024
 
     public init() {}
 }
@@ -113,6 +115,8 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
             vp.use_gpu = settings.gpuLayers != 0
             vp.print_timings = false
             vp.n_threads = settings.threads
+            // A hard cap well inside the context, behind the 1024 px downscale in ImagePreparation.
+            vp.image_max_tokens = settings.visionMaxImageTokens
             guard let v = mtmd_init_from_file(projector.path, m, vp) else {
                 freeAll()
                 throw EngineError.loadFailed(projector.lastPathComponent)
@@ -179,7 +183,8 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
                                  context: context)
             promptTokens = tokens.count
         case .vision(let system, let user, let image):
-            promptTokens = try prefillVision(system: system, user: user, image: image, context: context)
+            promptTokens = try prefillVision(system: system, user: user, image: image, maxTokens: request.maxTokens,
+                                             context: context)
         }
         llama_synchronize(context)  // Metal runs decode asynchronously; stop the clock when the GPU is done
         let prefillMs = millisecondsSince(prefillStart)
@@ -327,7 +332,8 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
 
     /// The describer prompt in the model's chat format with mtmd's media marker where the image goes; mtmd adds
     /// `<|vision_start|>` / `<|vision_end|>` and the image embeddings itself.
-    private func prefillVision(system: String?, user: String, image: Data, context: OpaquePointer) throws -> Int {
+    private func prefillVision(system: String?, user: String, image: Data, maxTokens: Int,
+                               context: OpaquePointer) throws -> Int {
         guard let vision else { throw EngineError.unsupported("vision: no projector loaded") }
         clearCache()
         let marker = String(cString: mtmd_default_marker())
@@ -335,11 +341,11 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
         if let system { prompt += "<|im_start|>system\n\(system)<|im_end|>\n" }
         prompt += "<|im_start|>user\n\(marker)\(user)<|im_end|>\n" + PromptBuilder.assistantStart
 
-        let wrapper = image.withUnsafeBytes { raw in
-            mtmd_helper_bitmap_init_from_buf(vision, raw.bindMemory(to: UInt8.self).baseAddress, raw.count, false,
-                                             mtmd_helper_init_opt_default())
-        }
-        guard let bitmap = wrapper.bitmap else { throw EngineError.generationFailed("could not decode the image") }
+        // Decoded in Swift (HEIC, EXIF orientation, downscale), not by llama.cpp's stb_image (JPEG/PNG only).
+        let picture = try ImagePreparation.rgb(try ImagePreparation.cgImage(from: image))
+        guard let bitmap = picture.pixels.withUnsafeBufferPointer({
+            mtmd_bitmap_init(UInt32(picture.width), UInt32(picture.height), $0.baseAddress)
+        }) else { throw EngineError.generationFailed("could not make the image bitmap") }
         defer { mtmd_bitmap_free(bitmap) }
         guard let chunks = mtmd_input_chunks_init() else { throw EngineError.generationFailed("chunks") }
         defer { mtmd_input_chunks_free(chunks) }
@@ -349,6 +355,10 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
             return mtmd_tokenize(vision, chunks, &text, &bitmaps, 1)
         }
         guard tokenized == 0 else { throw EngineError.generationFailed("mtmd_tokenize failed (\(tokenized))") }
+        let needed = Int(mtmd_helper_get_n_tokens(chunks))
+        guard needed + maxTokens < Int(llama_n_ctx(context)) else {
+            throw EngineError.generationFailed("image prompt of \(needed) tokens does not fit the context")
+        }
         var nPast: llama_pos = 0
         let result = mtmd_helper_eval_chunks(vision, context, chunks, 0, 0, Int32(settings.batchSize), true, &nPast)
         guard result == 0 else { throw EngineError.generationFailed("image prefill failed (\(result))") }

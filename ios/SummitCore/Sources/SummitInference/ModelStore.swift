@@ -12,6 +12,15 @@ public struct ModelStore: Sendable {
         self.config = config
     }
 
+    /// Creates the models folder and keeps it out of iCloud / Finder backups (gigabytes of re-downloadable files).
+    public func prepareDirectory() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var url = directory
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try url.setResourceValues(values)
+    }
+
     public func url(of artifactID: String) throws -> URL {
         directory.appending(path: try config.artifact(artifactID).path)
     }
@@ -78,6 +87,9 @@ public struct ModelStore: Sendable {
         return (missing.isEmpty, missing, adapters)
     }
 
+    /// Engines cache adapters by path: after re-importing an artifact that is in use, call
+    /// `ModelManager.unloadAll()` so the next request loads the new file.
+    ///
     /// Copies a trained model or adapter (from distil labs, AirDrop, USB) into its place, after checking its
     /// format matches the artifact: a `.gguf` file for llama.cpp, a directory with `adapter_config.json` and
     /// `*.safetensors` (MLX adapter) or `config.json` and `*.safetensors` (MLX model).
@@ -86,13 +98,18 @@ public struct ModelStore: Sendable {
         guard Self.looksComplete(source, artifact: artifact) else {
             throw StoreError.wrongFormat(artifactID, expected: Self.expectedFormat(artifact))
         }
+        try prepareDirectory()
         let target = directory.appending(path: artifact.path)
         let fm = FileManager.default
         try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
         let staging = target.deletingLastPathComponent().appending(path: ".import-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: staging) }  // nothing is left behind if any step fails
         try fm.copyItem(at: source, to: staging)
-        if fm.fileExists(atPath: target.path) { try fm.removeItem(at: target) }
-        try fm.moveItem(at: staging, to: target)
+        if fm.fileExists(atPath: target.path) {
+            _ = try fm.replaceItemAt(target, withItemAt: staging)
+        } else {
+            try fm.moveItem(at: staging, to: target)
+        }
     }
 
     public func remove(_ artifactID: String) throws {

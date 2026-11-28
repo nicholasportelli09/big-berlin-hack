@@ -86,13 +86,25 @@ public enum GrammarBuilder {
         case "object":
             let props = schema["properties"]?.objectValue ?? []
             let required = Set(schema["required"]?.arrayValue?.compactMap(\.stringValue) ?? props.map(\.key))
-            // Properties in schema order; optional ones may be left out (a required one may not).
-            var parts: [String] = []
-            for (i, member) in props.enumerated() {
+            // Required properties first (in schema order), then the optional ones, each optional one carrying
+            // its own leading comma, so leaving any of them out never leaves a stray comma.
+            let ordered = props.filter { required.contains($0.key) } + props.filter { !required.contains($0.key) }
+            var pairs: [String] = []
+            for member in ordered {
                 let value = try jsonRule(member.value, name: "\(name)-\(ruleName(member.key))", rules: &rules)
-                let sep = i == 0 ? "" : "\",\" ws "
-                let item = "\(sep)\(literal("\"\(member.key)\"")) ws \":\" ws \(value) ws"
-                parts.append(required.contains(member.key) ? item : "(\(item))?")
+                pairs.append("\(literal("\"\(member.key)\"")) ws \":\" ws \(value) ws")
+            }
+            let requiredCount = ordered.filter { required.contains($0.key) }.count
+            var parts: [String] = []
+            if requiredCount > 0 {
+                parts.append(pairs[0])
+                for i in 1..<pairs.count { parts.append(i < requiredCount ? "\",\" ws \(pairs[i])" : "(\",\" ws \(pairs[i]))?") }
+            } else if !pairs.isEmpty {
+                // All optional: whichever comes first has no comma.
+                let starts = pairs.indices.map { k in
+                    ([pairs[k]] + pairs[(k + 1)...].map { "(\",\" ws \($0))?" }).joined(separator: " ")
+                }
+                parts.append("(" + starts.joined(separator: " | ") + ")?")
             }
             rules.append("\(name) ::= \"{\" ws \(parts.joined(separator: " ")) \"}\"")
             return name

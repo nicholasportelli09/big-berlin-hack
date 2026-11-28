@@ -69,4 +69,17 @@ import Testing
         #expect(afterReuse.text == fromScratch.text)
         #expect(afterReuse.metrics.reusedPromptTokens > 1000)
     }
+
+    /// A full-size HEIC photo with EXIF rotation, as the iPhone camera gives it, through the describer.
+    @Test(.enabled(if: Paths.present("qwen3.5-0.8b-mlx-4bit")))
+    func fullSizeHEICPhoto() async throws {
+        let manager = ModelManager(engineKind: .mlx, config: Paths.config, store: Paths.store,
+                                   makeEngine: { MLXEngine() })
+        let out = try await manager.describe(image: try PhotoFixture.heic(),
+                                             instruction: try Paths.resources.text("shared/prompts/vision_describer.txt"))
+        await manager.unloadAll()
+        print("MLX HEIC: \(out.metrics!.promptTokens) prompt tokens, \(out.text.debugDescription)")
+        #expect(out.text.lowercased().contains("ground:"))
+        #expect(out.metrics!.promptTokens < 1200)
+    }
 }

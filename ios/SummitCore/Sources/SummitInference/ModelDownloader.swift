@@ -46,13 +46,14 @@ public struct ModelDownloader: Sendable {
                file.size == nil || file.size == size { continue }
             let url = host.appending(path: "\(source.repo)/resolve/\(source.revision ?? "main")/\(file.path)")
             var request = URLRequest(url: url)
-            if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+            if let token, !token.isEmpty { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
             let (temp, response) = try await session.download(for: request)
             defer { try? fm.removeItem(at: temp) }
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                 throw DownloadError.http(file.path, (response as? HTTPURLResponse)?.statusCode ?? -1)
             }
             try Self.verify(temp, file: file)
+            try store.prepareDirectory()
             try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
             if fm.fileExists(atPath: target.path) { try fm.removeItem(at: target) }
             try fm.moveItem(at: temp, to: target)
@@ -72,7 +73,15 @@ public struct ModelDownloader: Sendable {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
         var hasher = SHA256()
-        while let chunk = try handle.read(upToCount: 8 << 20), !chunk.isEmpty { hasher.update(data: chunk) }
+        while true {
+            // Each 8 MB chunk is released before the next is read (otherwise iOS keeps them all until return).
+            let done: Bool = try autoreleasepool {
+                guard let chunk = try handle.read(upToCount: 8 << 20), !chunk.isEmpty else { return true }
+                hasher.update(data: chunk)
+                return false
+            }
+            if done { break }
+        }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }

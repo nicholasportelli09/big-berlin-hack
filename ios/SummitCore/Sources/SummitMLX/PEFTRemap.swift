@@ -29,6 +29,14 @@ enum PEFTRemap {
         guard let rank = config["r"] as? Int, let alpha = (config["lora_alpha"] as? NSNumber)?.floatValue else {
             throw ModelAdapterError.unsupportedAdapterType("PEFT config without r / lora_alpha")
         }
+        // Per-module ranks or alphas would need a scale per layer; refuse rather than apply the wrong one.
+        for key in ["rank_pattern", "alpha_pattern"] {
+            if let pattern = config[key] as? [String: Any], !pattern.isEmpty {
+                throw ModelAdapterError.unsupportedAdapterType("PEFT \(key) is not supported")
+            }
+        }
+        // rsLoRA scales by alpha / sqrt(r) instead of alpha / r.
+        let scale = (config["use_rslora"] as? Bool) == true ? alpha / Float(rank).squareRoot() : alpha / Float(rank)
         let raw = try MLX.loadArrays(url: directory.appending(path: "adapter_model.safetensors"))
         let modulePaths = Set(model.parameters().flattened().map { key, _ in
             String(key.split(separator: ".").dropLast().joined(separator: "."))
@@ -42,7 +50,9 @@ enum PEFTRemap {
             } else if key.hasSuffix(".lora_B.weight") {
                 (path, param) = (String(key.dropLast(".lora_B.weight".count)), "lora_b")
             } else {
-                continue
+                // A full trained tensor (modules_to_save, embeddings) cannot be applied as LoRA: loading only the
+                // LoRA part would run a different model than the one that was evaluated.
+                throw ModelAdapterError.unsupportedLayer(key: key, type: "not a LoRA A/B tensor")
             }
             guard let layerPart = layerSuffix(path) else {
                 throw ModelAdapterError.unsupportedLayer(key: key, type: "not inside a numbered layer")
@@ -58,7 +68,7 @@ enum PEFTRemap {
         guard !renamed.isEmpty else { throw ModelAdapterError.unsupportedAdapterType("no LoRA tensors") }
         let configuration = LoRAConfiguration(
             numLayers: 1024, fineTuneType: .lora,
-            loraParameters: .init(rank: rank, scale: alpha / Float(rank),
+            loraParameters: .init(rank: rank, scale: scale,
                                   dropout: 0, keys: relativeKeys.sorted()))
         return LoRAContainer(configuration: configuration, parameters: ModuleParameters.unflattened(renamed))
     }

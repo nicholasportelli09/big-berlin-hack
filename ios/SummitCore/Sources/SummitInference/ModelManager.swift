@@ -77,11 +77,15 @@ public actor ModelManager: LanguageModel {
         let plan = try plan(for: request.role)
         let engine = try textEngineInstance()
         if loadedText != plan.modelID {
+            // Engines free the old model before loading; on failure nothing is loaded, so say so.
+            loadedText = nil
+            activeAdapter = .none
             loads.append(try await engine.load(plan.files))
             loadedText = plan.modelID
-            activeAdapter = .none
         }
         if activeAdapter != .some(plan.adapter) {
+            // Unknown until the switch succeeds, so a failed switch is retried instead of trusted.
+            activeAdapter = .none
             try await engine.setAdapter(plan.adapter)
             activeAdapter = .some(plan.adapter)
         }
@@ -95,7 +99,8 @@ public actor ModelManager: LanguageModel {
 
     // MARK: - Vision
 
-    /// Runs the vision describer on a photo. Loads it on first use.
+    /// Runs the vision describer on a photo. Loads it on first use and keeps it loaded until `unloadVision()`
+    /// (call that when the camera screen closes; on MLX the describer counts fully against the app's memory).
     public func describe(image: Data, instruction: String, maxTokens: Int = 120) async throws -> GenerationResult {
         try await serialised { try await self.runVision(image: image, instruction: instruction, maxTokens: maxTokens) }
     }
@@ -107,6 +112,7 @@ public actor ModelManager: LanguageModel {
         let engine = try visionEngineInstance()
         guard engine.capabilities.vision else { throw EngineError.unsupported("vision on \(engineKind.rawValue)") }
         if !loadedVision {
+            try Task.checkCancellation()
             for id in [vision.model] + [vision.projector].compactMap({ $0 }) {
                 guard try store.status(of: id) == .present else { throw StoreError.missing(id) }
             }
@@ -156,8 +162,12 @@ public actor ModelManager: LanguageModel {
         let textMemory = await textEngine?.memory()
         let visionMemory = await visionEngine?.memory()
         let process = MemorySnapshot.process()
-        let engineBytes = (textMemory?.engineBytes ?? 0) + (visionMemory?.engineBytes ?? 0)
-        let enginePeak = (textMemory?.enginePeakBytes ?? 0) + (visionMemory?.enginePeakBytes ?? 0)
+        // MLX reports process-wide counters from every engine instance: take one, do not add them twice.
+        let shared = engineKind == .mlx
+        let engineBytes = shared ? max(textMemory?.engineBytes ?? 0, visionMemory?.engineBytes ?? 0)
+            : (textMemory?.engineBytes ?? 0) + (visionMemory?.engineBytes ?? 0)
+        let enginePeak = shared ? max(textMemory?.enginePeakBytes ?? 0, visionMemory?.enginePeakBytes ?? 0)
+            : (textMemory?.enginePeakBytes ?? 0) + (visionMemory?.enginePeakBytes ?? 0)
         return Status(engine: engineKind, loadedText: loadedText,
                       activeAdapter: (activeAdapter ?? nil)?.lastPathComponent, visionLoaded: loadedVision,
                       memory: MemorySnapshot(engineBytes: engineBytes, enginePeakBytes: enginePeak,
@@ -192,9 +202,14 @@ public actor ModelManager: LanguageModel {
         let previous = tail
         let task = Task { () async throws -> T in
             await previous?.value
+            try Task.checkCancellation()  // a request cancelled while queued never starts
             return try await job()
         }
         tail = Task { _ = try? await task.value }
-        return try await task.value
+        return try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
     }
 }

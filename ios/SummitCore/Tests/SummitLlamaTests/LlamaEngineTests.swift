@@ -85,11 +85,25 @@ import Testing
                                           orReply: catalog.noneReply))
         }
         constraints.append(.json(try JSONValue.parse(#"{"type":"object","properties":{"level":{"enum":["low","high"]},"n":{"type":"integer"}},"required":["level"]}"#)))
+        constraints.append(.json(try JSONValue.parse(#"{"type":"object","properties":{"a":{"type":"integer"},"b":{"type":"boolean"}},"required":[]}"#)))
         for c in constraints {
             let out = try await engine.generate(EngineRequest(input: .rendered("<|im_start|>user\nhi<|im_end|>\n"
                 + PromptBuilder.assistantStart), maxTokens: 2, constraint: c))
             #expect(out.metrics.generatedTokens <= 2)
         }
         await engine.unload()
+    }
+
+    /// A full-size HEIC photo with EXIF rotation, as the iPhone camera gives it, through the describer.
+    @Test(.enabled(if: Paths.present("qwen3.5-0.8b-gguf-mmproj")))
+    func fullSizeHEICPhoto() async throws {
+        let manager = ModelManager(engineKind: .llamaCpp, config: Paths.config, store: Paths.store,
+                                   makeEngine: { LlamaEngine() })
+        let out = try await manager.describe(image: try PhotoFixture.heic(),
+                                             instruction: try Paths.resources.text("shared/prompts/vision_describer.txt"))
+        await manager.unloadAll()
+        print("llama.cpp HEIC: \(out.metrics!.promptTokens) prompt tokens, \(out.text.debugDescription)")
+        #expect(out.text.lowercased().contains("ground:"))
+        #expect(out.metrics!.promptTokens < 1200)
     }
 }

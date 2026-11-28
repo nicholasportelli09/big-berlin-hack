@@ -71,7 +71,8 @@ public enum EngineCheck {
         for c in cases {
             if c.role == .router {
                 let d = try await router.route(c.transcript)
-                let labelsOK = d.raw.split(separator: " ").allSatisfy {
+                let labelsOK = !d.raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && d.raw.split(separator: " ").allSatisfy {
                     RouteLabel(rawValue: $0.trimmingCharacters(in: .whitespacesAndNewlines)) != nil
                 }
                 lines.append(Line(role: .router, input: c.transcript, output: d.raw,

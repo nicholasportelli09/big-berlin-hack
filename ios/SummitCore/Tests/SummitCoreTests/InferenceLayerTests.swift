@@ -183,3 +183,86 @@ extension ModelConfig {
         #expect(g.contains(#""Hörnli hut""#))
     }
 }
+
+import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
+
+/// A full-size iPhone-style photo: 4032x3024 HEIC, EXIF orientation 6 (portrait, rotated 90 degrees).
+func iPhoneStylePhoto() throws -> Data {
+    let jpeg = try Data(contentsOf: packageRoot.appending(path: "Tests/SummitCoreTests/Fixtures/crevasse.jpg"))
+    let source = try #require(CGImageSourceCreateWithData(jpeg as CFData, nil))
+    let small = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    let context = try #require(CGContext(data: nil, width: 4032, height: 3024, bitsPerComponent: 8, bytesPerRow: 0,
+                                         space: CGColorSpaceCreateDeviceRGB(),
+                                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+    context.interpolationQuality = .high
+    context.draw(small, in: CGRect(x: 0, y: 0, width: 4032, height: 3024))
+    let big = try #require(context.makeImage())
+    let out = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(out, UTType.heic.identifier as CFString, 1, nil))
+    CGImageDestinationAddImage(destination, big, [kCGImagePropertyOrientation: 6] as CFDictionary)
+    #expect(CGImageDestinationFinalize(destination))
+    return out as Data
+}
+
+@Suite struct Photos {
+    @Test func heicIsDecodedUprightAndSmall() throws {
+        let heic = try iPhoneStylePhoto()
+        let image = try ImagePreparation.cgImage(from: heic)
+        #expect(max(image.width, image.height) == ImagePreparation.defaultMaxPixelSize)
+        #expect(image.height > image.width)  // orientation 6 applied: landscape pixels shown as portrait
+        let rgb = try ImagePreparation.rgb(image)
+        #expect(rgb.pixels.count == rgb.width * rgb.height * 3)
+    }
+
+    @Test func notAnImageIsAClearError() {
+        #expect(throws: EngineError.self) { _ = try ImagePreparation.cgImage(from: Data("hello".utf8)) }
+    }
+}
+
+@Suite struct FailureRecovery {
+    /// An engine whose first adapter switch fails.
+    final class FlakyAdapterEngine: InferenceEngine, @unchecked Sendable {
+        let kind = EngineKind.llamaCpp
+        let capabilities = EngineCapabilities(vision: false, runtimeAdapters: true, constrainedDecoding: false)
+        private let lock = NSLock()
+        private var failures = 1
+        private(set) var adapterCalls = 0
+        func load(_ files: ModelFiles) async throws -> LoadReport {
+            LoadReport(engine: kind, model: "m", milliseconds: 0, memory: .process())
+        }
+        func unload() async {}
+        func setAdapter(_ adapter: URL?) async throws {
+            let fail = lock.withLock { () -> Bool in adapterCalls += 1; defer { failures -= 1 }; return failures > 0 }
+            if fail { throw EngineError.adapterFailed("first try") }
+        }
+        func generate(_ request: EngineRequest) async throws -> EngineOutput {
+            EngineOutput(text: "controller", metrics: GenerationMetrics(engine: "x", promptTokens: 0, generatedTokens: 0,
+                         prefillMilliseconds: 0, decodeMilliseconds: 0, memory: .process()))
+        }
+        func memory() async -> MemorySnapshot { .process() }
+    }
+
+    @Test func aFailedAdapterSwitchIsRetried() async throws {
+        let store = try tempStore(engine: .llamaCpp, present: ["qwen3.5-2b-gguf-q4km", "router-adapter-gguf"])
+        let engine = FlakyAdapterEngine()
+        let manager = ModelManager(engineKind: .llamaCpp, config: store.config, store: store, makeEngine: { engine })
+        await #expect(throws: EngineError.self) {
+            _ = try await manager.generate(GenerationRequest(role: .router, prompt: "x"))
+        }
+        _ = try await manager.generate(GenerationRequest(role: .router, prompt: "x"))
+        #expect(engine.adapterCalls == 2)
+        #expect(await manager.status().activeAdapter == "router.gguf")
+    }
+}
+
+@Suite struct JSONGrammar {
+    @Test func optionalPropertiesNeverLeaveAStrayComma() throws {
+        let allOptional = try JSONValue.parse(#"{"type":"object","properties":{"a":{"type":"integer"},"b":{"type":"integer"}},"required":[]}"#)
+        let g = try GrammarBuilder.gbnf(for: .json(allOptional))
+        #expect(g.contains(#"root-value ::= "{" ws ("\"a\"" ws ":" ws int ws ("," ws "\"b\"" ws ":" ws int ws)? | "\"b\"" ws ":" ws int ws)? "}""#))
+        let mixed = try JSONValue.parse(#"{"type":"object","properties":{"opt":{"type":"integer"},"req":{"type":"integer"}},"required":["req"]}"#)
+        #expect(try GrammarBuilder.gbnf(for: .json(mixed)).contains(#""{" ws "\"req\"" ws ":" ws int ws ("," ws "\"opt\""#))
+    }
+}

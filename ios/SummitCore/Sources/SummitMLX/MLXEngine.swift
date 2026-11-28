@@ -51,7 +51,6 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         guard FileManager.default.fileExists(atPath: directory.appending(path: "config.json").path) else {
             throw EngineError.fileMissing("\(directory.lastPathComponent)/config.json")
         }
-        Memory.peakMemory = 0
         let loader = LocalTokenizerLoader()
         let loaded: ModelContainer
         do {
@@ -79,18 +78,24 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
         guard let container = get(\.container) else { throw EngineError.noModelLoaded }
         let current = get(\.adapter)
         guard current?.url != url else { return }
-        let newAdapter: ModelAdapter? = try await container.perform { context in
-            if let current { context.model.unload(adapter: current.value) }
+        // Build the new adapter before touching the model, so a bad file leaves the current one in place.
+        let prepared: ModelAdapter? = try await container.perform { context in
             guard let url else { return nil }
-            do {
-                let adapter = try PEFTRemap.loadAdapter(at: url, for: context.model)
-                try context.model.load(adapter: adapter)
-                return adapter
-            } catch {
+            do { return try PEFTRemap.loadAdapter(at: url, for: context.model) } catch {
                 throw EngineError.adapterFailed("\(url.lastPathComponent): \(error)")
             }
         }
-        set { $0.adapter = newAdapter.map { (url!, $0) } }
+        if let current {
+            await container.perform { context in context.model.unload(adapter: current.value) }
+            set { $0.adapter = nil }
+        }
+        guard let prepared, let url else { return }
+        try await container.perform { context in
+            do { try context.model.load(adapter: prepared) } catch {
+                throw EngineError.adapterFailed("\(url.lastPathComponent): \(error)")
+            }
+        }
+        set { $0.adapter = (url, prepared) }
     }
 
     // MARK: - Generation
@@ -133,9 +138,8 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                     }
                     lmInput = LMInput(tokens: MLXArray(ids[start...].map(Int32.init)))
                 case .vision(let system, let user, let image):
-                    guard let ciImage = CIImage(data: image) else {
-                        throw EngineError.generationFailed("could not decode the image")
-                    }
+                    // Same picture as llama.cpp gets: HEIC, EXIF orientation, 1024 px.
+                    let ciImage = CIImage(cgImage: try ImagePreparation.cgImage(from: image))
                     var chat: [Chat.Message] = []
                     if let system { chat.append(.system(system)) }
                     chat.append(.user(user, images: [.ciImage(ciImage)]))
@@ -145,8 +149,10 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                 }
                 var tokens: [Int] = []
                 var prefill = 0.0, decode = 0.0
-                tokenLoop: for await event in try generateTokens(input: lmInput, cache: cache, parameters: parameters,
-                                                                 context: context) {
+                let (stream, task) = try generateTokensTask(input: lmInput, cache: cache, parameters: parameters,
+                                                            context: context)
+                defer { task.cancel() }
+                tokenLoop: for await event in stream {
                     switch event {
                     case .token(let t):
                         tokens.append(t)
@@ -158,6 +164,8 @@ public final class MLXEngine: InferenceEngine, @unchecked Sendable {
                         decode = info.generateTime
                     }
                 }
+                task.cancel()
+                await task.value  // generation has fully stopped before the model is used again
                 return (tokens, promptCount, prefill, decode, reused, newSnapshot)
             }
         if let (key, snapshot) = result.newSnapshot { set { $0.snapshots[key] = snapshot } }
