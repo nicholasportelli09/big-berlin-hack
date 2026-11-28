@@ -346,9 +346,14 @@
               "allergic_reaction",
               "spine_injury",
               "chest_pain",
+              "choking",
+              "carbon_monoxide",
+              "stroke",
+              "seizure",
+              "breathing_difficulty",
               "other"
             ],
-            "description": "suspension_trauma = after hanging in a harness; avalanche_victim = care after someone is dug out; unresponsive_breathing = recovery position; cpr = chest compressions and rescue breaths; low_blood_sugar = shaky or weak from not eating, or a diabetic low; other = feeling unwell with no clear cause."
+            "description": "suspension_trauma = after hanging in a harness; avalanche_victim = care after someone is dug out; unresponsive_breathing = recovery position; cpr = chest compressions and rescue breaths; low_blood_sugar = shaky or weak from not eating, or a diabetic low; choking = something stuck in the throat; carbon_monoxide = headache, dizziness or drowsiness after cooking or heating in a tent, snow hole or closed room; stroke = sudden drooping face, weak arm or slurred speech; seizure = a fit or convulsions; breathing_difficulty = asthma or trouble breathing with no injury; other = feeling unwell with no clear cause."
           }
         },
         "required": [
