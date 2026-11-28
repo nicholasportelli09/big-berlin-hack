@@ -47,7 +47,7 @@ let package = Package(
                 .product(name: "Tokenizers", package: "swift-transformers"),
             ]
         ),
-        .executableTarget(name: "summit-models", dependencies: ["SummitInference"]),
+        .executableTarget(name: "summit-models", dependencies: ["SummitContract", "SummitInference", "SummitPartners"]),
         // Voice interfaces: speech in, speech out, online-with-offline fallback, resampling.
         .target(name: "SummitVoice", dependencies: ["SummitContract"]),
         // Speech in, offline: WhisperKit (Core ML, openai_whisper-base).
@@ -76,6 +76,8 @@ let package = Package(
             dependencies: ["SummitContract", "SummitInference", "SummitTools"],
             resources: [.copy("Fixtures")]
         ),
+        // Tavily research cache and Vonage report sharing (network stubbed; live tests only with keys).
+        .testTarget(name: "SummitPartnersTests", dependencies: ["SummitPartners", "SummitContract"]),
         // The local tools on the real region data (fast, no models).
         .testTarget(name: "SummitToolsTests", dependencies: ["SummitTools", "SummitVision", "SummitContract"]),
         // Real-model tests, one target per engine so each builds and runs on its own. They skip themselves when

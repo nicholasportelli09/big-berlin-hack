@@ -254,6 +254,30 @@ type RescueReport = {
 };
 ```
 
+## 6. Online extras (backend, `ios/SummitCore`; only with signal, never needed offline)
+
+**Tavily pre-trip briefing** `SummitAssets/research/trip-briefing.json` (fetched on the Mac before departure with
+`summit-models research`; the phone can refresh it with signal into Application Support):
+
+```ts
+type TripBriefing = {
+  region: string; created_at: string /* ISO 8601 */; valid_hours: number /* at most 72 */;
+  items: { id: string; title: string; query: string; fetched_at?: string;
+           notes: { title: string; url: string; snippet: string; published?: string; score?: number }[] }[];
+  errors: { id: string; message: string }[];
+};
+```
+
+Snippets are quoted web text with their source, never a model-written answer; sentences with "safe"/all-clear
+wording or page boilerplate are dropped; results must mention the region (`region_terms`) and not another one
+(`exclude_terms`). Cards say "Web research from <date>, not checked by the team." and a briefing older than
+`valid_hours` is shown as out of date. Queries: `ios/SummitCore/Config/trip-research.json`.
+
+**Vonage report sharing**: after the user confirms, the app enqueues the `EmergencyReport` (section 4) for the
+trusted contacts (`Application Support/Summit/trusted-contacts.json`, `[{name, number}]`); the outbox
+(`report-outbox.json`) keeps it through restarts and sends its `sms` text by SMS when signal returns, once per
+number.
+
 ## 5. Environment variables
 
 Names only (values in `.env.local`, never in git). Keep `.env.example` in sync.
