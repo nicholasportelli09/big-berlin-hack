@@ -53,6 +53,7 @@ All in `terrain/public/data/` (bundled into the app, no network):
 | `heightmap.png` | same grid as a 16-bit PNG (for tools; browsers decode it to 8 bit = ~12 m steps) |
 | `terrain.json` | `{ bbox_lv95: [e0,n0,e1,n1], bbox_wgs84: [lon0,lat0,lon1,lat1], width, height, min_m, max_m, cell_m }` |
 | `texture.jpg` | SWISSIMAGE orthophoto, same bbox, north up |
+| `topo.jpg` | swisstopo national map (WMS `ch.swisstopo.pixelkarte-farbe`), 4000x3111, same bbox, north up |
 | `slope.png` | RGBA overlay 1800x1400, transparent below 30°, yellow 30-35°, orange 35-40°, red 40-45°, purple > 45° |
 | `trails.png` | RGBA overlay 4000x3111, swisstopo hiking trails (WMS `ch.swisstopo.swisstlm3d-wanderwege`) |
 | `skitouring.png` | RGBA overlay 4000x3111, swisstopo ski-touring routes (WMS `ch.swisstopo-karto.skitouren`) |

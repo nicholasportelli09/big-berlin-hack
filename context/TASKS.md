@@ -30,6 +30,7 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | iOS shell: WKWebView via WKURLSchemeHandler, bridge | ios | | todo | see CONTRACT section 2 |
 | iOS: push-to-talk -> WhisperKit -> llama.cpp -> tool call -> webview / Phonon | ios | | todo | |
 | iOS: emergency report screen (coords, LV95, SMS draft to 112) | ios | | todo | |
+| Topographic map for `set_layer` topo (`topo.jpg`) | data | Claude (Wiktor's Mac) | review | branch `lane/topo` |
 | Refresh SLF bulletin Saturday morning and before the demo | data | | todo | `python3 data/fetch_slf.py` |
 | Content packs read aloud by lookup tools (hazards, first aid, gear fixes, avalanche levels, emergency signals), proposed tools `get_hazard_advice` / `get_first_aid` / `get_gear_fix`, SLF warning regions | data | Wiktor + Claude (cloud) | doing | branch `lane/content`, files in `data/content/`. New tools must be added to `shared/tools.json` + seed rows BEFORE the first distil upload (`python3 model/build_distil.py`) |
 | Pitch: 2-min demo video + model-vs-base slide | pitch | | todo | numbers from `model/results.jsonl` only |
