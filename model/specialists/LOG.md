@@ -124,6 +124,8 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 | controller | it2 | C3 (2,203 rows) | a4d62dee-e3f6-461e-9c30-01f6b741706f | 0.646 | **0.963** (= teacher; best) | 0.96 | 1.25 |
 | knowledge | it1 | K2 (1,839 rows) | 5f830772-643d-4f81-8895-6f58da506110 | 0.557 | **0.865** | 0.974 | 2.58 |
 | router | it3 | R4 (3,027 rows: R3 + balancing top-up-2) | 3dd7fdfd-e0dc-4af9-be79-5816f4e18f36 | 0.521 | **0.976** (best, final) | 0.99 | 0.06 |
+| knowledge 0.8B | it1 | K2 | ac3fe6ca-3939-42ab-8003-c51bec5712ab | 0.229 | **0.813** | 0.974 | 1.03 |
+| emergency 0.8B | it1 | E2 | 4e45f7dc-a5c1-44ef-94b9-36c4105f34c6 | 0.087 | **0.739** | 0.83 | 0.13 |
 
 - 2026-11-28 15:40: Trainings take about 10–15 minutes, not 30. Error analysis (hackathon.md, student wrong
   where the teacher is right = coverage gaps):
@@ -242,3 +244,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
 - 2026-11-28 16:56: vision teacher round 2 (v2) on account 2: real_photo 22/50 + generated 185/191 and 186/191
   (overall 0.859 / 0.863, was 0.81 / 0.82): kept and frozen. Targets: generated 0.97, real_photo 0.44 (describer-
   capped). V1 (account 2) already carries v2; vision smoke-1 queued there.
+- 2026-11-28 16:58: 0.8B fallbacks: router 0.216 -> 0.942, knowledge 0.229 -> 0.813, emergency 0.087 -> 0.739.
+  Knowledge aimed-1 ($26.13, account 1): 2,598 rows kept of 2,598 -> K3; it2-2B and it2-0.8B training.
+  llama.cpp lift so far (Q4_K_M, same runtime as the phone): router base 0.654 -> tuned 0.976 (0.05 s median per
+  request with the system prompt cached); controller base 0.683.
