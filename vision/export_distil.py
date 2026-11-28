@@ -1,6 +1,6 @@
 """Write the checked hazard photos in distil labs' vision format (visual_task: true, task question-answering).
 
-python3 data/vision/export_distil.py  -> data/vision/distil/{train.jsonl,test.jsonl,train-traces.jsonl,test-traces.jsonl}
+python3 vision/export_distil.py  -> vision/distil/{train.jsonl,test.jsonl,train-traces.jsonl,test-traces.jsonl}
 
 Format (https://www.distillabs.ai/docs/reference/vision-models/, .../build/dataset/traces/):
 - every photo is embedded as a data:image/jpeg;base64 string (URLs and file paths are refused); max 1024 px long side

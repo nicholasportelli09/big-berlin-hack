@@ -1,6 +1,6 @@
 """Build the checked hazard photo set: image folders + manifest, with a fixed train/val split.
 
-Inputs (all in data/vision/):
+Inputs (all in vision/):
   candidates.jsonl   rows from collect_commons.py (class, title, author, licence, ... , id)
   review.csv         id,decision,label,note   decision = keep | drop; label overrides the class when set
   raw/<class>/<id>.jpg

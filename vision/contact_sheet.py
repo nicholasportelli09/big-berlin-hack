@@ -1,6 +1,6 @@
 """Make numbered contact sheets so every downloaded photo can be checked by eye.
 
-python3 data/vision/contact_sheet.py RAW_DIR OUT_DIR  -> OUT_DIR/<class>_<n>.jpg, 4x4 tiles, each labelled with its id
+python3 vision/contact_sheet.py RAW_DIR OUT_DIR  -> OUT_DIR/<class>_<n>.jpg, 4x4 tiles, each labelled with its id
 """
 import sys
 from pathlib import Path

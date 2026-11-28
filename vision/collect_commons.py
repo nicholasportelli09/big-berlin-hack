@@ -1,7 +1,7 @@
 """Collect openly licensed hazard photos from Wikimedia Commons.
 
-Step 1 (search):   python3 data/vision/collect_commons.py search   -> data/vision/candidates.jsonl
-Step 2 (download): python3 data/vision/collect_commons.py download -> data/vision/raw/<class>/<id>.jpg
+Step 1 (search):   python3 vision/collect_commons.py search   -> vision/candidates.jsonl
+Step 2 (download): python3 vision/collect_commons.py download -> vision/raw/<class>/<id>.jpg
 Then every photo is checked by eye (contact sheets), and build_split.py writes the final set.
 
 Only Public domain, CC0, CC BY and CC BY-SA files are kept. The User-Agent names the public repo as contact,
