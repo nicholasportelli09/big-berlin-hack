@@ -66,8 +66,10 @@ def text(body, font_file, size, y_px_from_top, spacing, color, name):
     return ob
 
 # Wordmark and tagline sit in the open sky of shot 14.
-text("SUMMIT", "InterTight-Medium.ttf", 1.30, 300, 1.55, "#F7F8FA", "wordmark")
-text("Find another way. Offline.", "InterTight-Light.ttf", 0.46, 392, 1.06, "#F1F4F8", "tagline")
+# Gauntlet r1: both lines moved up into the clear sky of the 3D shot 14 (the horizon haze sits at ~y 400) and the
+# tagline is white and heavier; the cut adds a soft shadow under both lines for legibility on the pale sky.
+text("SUMMIT", "InterTight-Medium.ttf", 1.30, 190, 1.55, "#FFFFFF", "wordmark")
+text("Find another way. Offline.", "InterTight-Medium.ttf", 0.52, 282, 1.06, "#FFFFFF", "tagline")
 
 sc.render.filepath = OUT
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

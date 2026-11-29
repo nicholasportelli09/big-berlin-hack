@@ -80,17 +80,17 @@ def animate(rig, phone, ground):
                            'chest': (6, -2, 3), 'neck': (-6, 8, 0), 'head': (-12, 12, 8),
                            'shoulder.L': (0, 0, 4), 'shoulder.R': (0, 0, 4),
                            'upper_arm.R': (4, 0, -4), 'forearm.R': (12, 0, 0)}),
-         (0.92, -0.36, 4.05), 0.0, 'sigh', 1.0, 'phone'),
+         (0.92, -0.36, 4.05), 0.0, 'sigh', 1.0, 'camera'),
         (31, dict(ARMS, **{'hips': {'loc': (0, -0.006, 0.0), 'rot': (3, -2, 0)}, 'spine': (5, -2, 2),
                            'chest': (7, -2, 3), 'neck': (-5, 7, 0), 'head': (-10, 10, 9),
                            'shoulder.L': (0, 0, 2), 'shoulder.R': (0, 0, 6),
                            'upper_arm.R': (4, 0, -2), 'forearm.R': (12, 0, 0)}),
-         (0.95, -0.40, 3.95), 0.0, 'one_brow_up', 1.0, 'phone'),
+         (0.95, -0.40, 3.95), 0.0, 'one_brow_up', 1.0, 'camera'),
         (36, dict(ARMS, **{'hips': {'loc': (0, -0.006, 0.0), 'rot': (3, -2, 0)}, 'spine': (5, -2, 2),
                            'chest': (7, -2, 3), 'neck': (-4, 7, 0), 'head': (-9, 10, 10),
                            'shoulder.L': (0, 0, 2), 'shoulder.R': (0, 0, 6),
                            'upper_arm.R': (4, 0, -2), 'forearm.R': (12, 0, 0)}),
-         (0.97, -0.42, 3.88), 0.0, 'one_brow_up', 1.0, 'phone'),
+         (0.97, -0.42, 3.88), 0.0, 'one_brow_up', 1.0, 'camera'),
     ]
     for f, body, pc, tilt, expr, ew, look in keys:
         with G.Unkeyed(rig):
@@ -108,7 +108,9 @@ def animate(rig, phone, ground):
                 RP.jaw(rig, 3)
             bpy.context.view_layer.update()
             pm = phone.matrix_world.translation.copy()
-            RP.look_at(rig, pm if look == 'phone' else look)
+            # gauntlet r1: once the head comes down he glances to camera (deadpan); aiming at the raised phone
+            # rolled the irises up behind the lids and left blank white eyes.
+            RP.look_at(rig, pm if look == 'phone' else (tuple(CAM0) if look == 'camera' else look))
         G.key_body(rig, f)
     G.key_blink(rig, (7,))
     G.key_blink(rig, (28, 29), amount=0.8)

@@ -130,6 +130,16 @@ def fit(img):
 def main():
     f_first, f_last = args.frames if args.frames else (1, 720)
     endcard = load_rgb(ENDCARD, rgba=True) if os.path.exists(ENDCARD) else None
+    shadow = None
+    if endcard is not None:   # soft drop shadow from the text alpha (3 box-blur passes), offset 2/3 px
+        a = endcard[:, :, 3].copy()
+        r = 7
+        for _ in range(3):
+            c = np.cumsum(np.pad(a, ((0, 0), (r + 1, r))), axis=1)
+            a = (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
+            c = np.cumsum(np.pad(a, ((r + 1, r), (0, 0))), axis=0)
+            a = (c[2 * r + 1:, :] - c[:-2 * r - 1, :]) / (2 * r + 1)
+        shadow = np.roll(np.roll(np.clip(a * 1.6, 0, 1), 3, axis=0), 2, axis=1)[:, :, None] * 0.42
     start14 = SL.start_frame("14")
     cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-y",
            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{SL.W}x{SL.H}", "-r", str(SL.FPS), "-i", "-"]
@@ -160,6 +170,7 @@ def main():
                     a = min(1.0, (f - start14) / 12.0)
                     a = a * a * (3 - 2 * a)
                     al = endcard[:, :, 3:4] * a
+                    img = img * (1 - shadow * a)
                     img = img * (1 - al) + endcard[:, :, :3] * al
                 out8 = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
                 enc.stdin.write(out8.tobytes())
