@@ -224,9 +224,11 @@ def main():
                     img = moved_still(sid, still2x(src), i)
                 else:
                     img = fit(load_rgb(src[min(i, len(src) - 1)]))
-                if args.grade and sid in ("10", "11", "12", "13", "14"):
+                if args.grade and sid in ("09", "10", "11", "12", "13", "14"):
                     img = add_mist(img, sid, i, n)
-                    img = warm_grade(img, 1.0)
+                    # r2: no grade jump on the 09->10 cut: 35 % on 09, ramping to full over 10's first 18 frames
+                    k = 0.35 if sid == "09" else (0.35 + 0.65 * float(_smooth(0, 17, i)) if sid == "10" else 1.0)
+                    img = warm_grade(img, k)
                 if sid == "01" and i < 6:
                     img = img * (i / 6.0)
                 if endcard is not None and f >= start14:
