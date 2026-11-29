@@ -46,6 +46,14 @@ final class OnlineExtras: ObservableObject {
     @Published private(set) var lastCheckIn: String?
     @Published private(set) var canText = false
     @Published private(set) var canResearch = false
+    /// Contact numbers confirmed with a Vonage code (2FA). Only these get the emergency SMS and the check-in.
+    @Published private(set) var verified: Set<String> = []
+    /// number -> the line under that contact while verifying ("Code sent…", "Wrong code…").
+    @Published private(set) var verifyNote: [String: String] = [:]
+    /// Numbers with a code sent and not yet checked.
+    @Published private(set) var awaitingCode: Set<String> = []
+    @Published private(set) var verifyBusy: String?
+    @Published private(set) var canVerify = false
 
     #if canImport(SummitCore)
     private var summit: SummitCore.SummitApp?
@@ -54,6 +62,9 @@ final class OnlineExtras: ObservableObject {
     private var outbox: ReportOutbox?
     /// payload / check-in id -> outbox entry id
     private var entryFor: [String: String] = [:]
+    private var verifier: VonageVerifyClient?
+    /// number -> Vonage Verify request id
+    private var verifyRequest: [String: String] = [:]
     private var watchers: [Task<Void, Never>] = []
     #endif
 
@@ -73,6 +84,12 @@ final class OnlineExtras: ObservableObject {
         } catch {
             // No Vonage key in this build: the SMS button says so; the phone's own SMS draft still works.
             print("[summit] Vonage SMS off: \(error)")
+        }
+        do {
+            verifier = try core.summit.makeVerifier()
+            canVerify = true
+        } catch {
+            print("[summit] Vonage Verify off: no Vonage key in this build")
         }
         loadContacts()
         loadBriefing()
@@ -121,6 +138,7 @@ final class OnlineExtras: ObservableObject {
         #if canImport(SummitCore)
         guard let summit, let current = try? summit.trustedContacts() else { return }
         try? summit.saveTrustedContacts(current.removing(number: contact.number))
+        try? summit.saveVerifiedNumbers(summit.verifiedNumbers().removing(contact.number))
         loadContacts()
         #endif
     }
@@ -131,11 +149,81 @@ final class OnlineExtras: ObservableObject {
         do {
             contacts = try summit.trustedContacts().contacts.map { OnlineContact(name: $0.name, number: $0.number) }
             contactsError = nil
+            verified = Set(summit.verifiedNumbers().numbers)
         } catch {
             contactsError = "The saved contacts could not be read."
         }
         #endif
     }
+
+    // MARK: number check (Vonage Verify, 2FA)
+
+    var verifiedContacts: [OnlineContact] { contacts.filter { verified.contains($0.number) } }
+    func isVerified(_ contact: OnlineContact) -> Bool { verified.contains(contact.number) }
+
+    /// Sends a one-time code by SMS to the contact's number. Online only; offline or without a key it says so and
+    /// changes nothing.
+    func startVerify(_ contact: OnlineContact) {
+        #if canImport(SummitCore)
+        let number = contact.number
+        guard let verifier else { verifyNote[number] = Self.verifyOffLine; return }
+        guard online else { verifyNote[number] = Self.verifyNoSignalLine; return }
+        guard verifyBusy == nil else { return }
+        verifyBusy = number
+        verifyNote[number] = "Sending a code…"
+        Task {
+            defer { verifyBusy = nil }
+            do {
+                verifyRequest[number] = try await verifier.start(number: number)
+                awaitingCode.insert(number)
+                verifyNote[number] = "Code sent by SMS to \(contact.shown). Ask \(contact.name) for it and type it here."
+            } catch let error as PartnerError {
+                verifyNote[number] = error == .offline ? Self.verifyNoSignalLine : Self.words(error)
+            } catch {
+                verifyNote[number] = "The code could not be sent."
+            }
+        }
+        #endif
+    }
+
+    /// Checks the code the contact read out. The right one marks the number verified (saved on this phone).
+    func checkCode(_ contact: OnlineContact, code: String) {
+        #if canImport(SummitCore)
+        let number = contact.number
+        guard let verifier, let summit else { verifyNote[number] = Self.verifyOffLine; return }
+        guard let request = verifyRequest[number] else { verifyNote[number] = "Send a code first."; return }
+        guard online else { verifyNote[number] = Self.verifyNoSignalLine; return }
+        guard verifyBusy == nil else { return }
+        verifyBusy = number
+        verifyNote[number] = "Checking…"
+        Task {
+            defer { verifyBusy = nil }
+            do {
+                switch try await verifier.check(requestID: request, code: code) {
+                case .verified:
+                    try summit.saveVerifiedNumbers(summit.verifiedNumbers().adding(number))
+                    verified.insert(number)
+                    awaitingCode.remove(number)
+                    verifyRequest[number] = nil
+                    verifyNote[number] = nil
+                case .wrongCode:
+                    verifyNote[number] = "That is not the code. Check it and try again."
+                case .expired:
+                    awaitingCode.remove(number)
+                    verifyRequest[number] = nil
+                    verifyNote[number] = "That code has expired. Send a new one."
+                }
+            } catch let error as PartnerError {
+                verifyNote[number] = error == .offline ? Self.verifyNoSignalLine : Self.words(error)
+            } catch {
+                verifyNote[number] = "The code could not be checked."
+            }
+        }
+        #endif
+    }
+
+    static let verifyNoSignalLine = "No signal. Checking a number needs signal; nothing was changed."
+    static let verifyOffLine = "Number check is off in this build (no Vonage key)."
 
     // MARK: SMS (Vonage)
 
@@ -203,7 +291,12 @@ final class OnlineExtras: ObservableObject {
             smsStatus[key] = "Add a contact first."
             return
         }
-        let numbers = contacts.map(\.number)
+        // Only numbers confirmed with a Vonage code (2FA): a mistyped number must not get the rescue text.
+        let numbers = verifiedContacts.map(\.number)
+        guard !numbers.isEmpty else {
+            smsStatus[key] = "Verify a contact's number first."
+            return
+        }
         // The outbox keys an entry on created_at + text, so the same report twice is one entry (new numbers added).
         let report = SummitContract.EmergencyReport(
             call: SummitContract.ToolCall(name: "create_emergency_report"), createdAt: Date(), position: nil,
