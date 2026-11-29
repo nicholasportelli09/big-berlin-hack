@@ -232,7 +232,7 @@ extension AppState {
             let start = Date()
             transcript = heard
             let turn: Turn
-            if let fixed = await bridge.match(heard) {
+            if let fixed = await fixedCommand(for: heard) {
                 turn = Turn(transcript: heard, calls: [fixed])
             } else {
                 turn = await core.turn(for: heard)

@@ -350,7 +350,8 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
         task = Task.detached { [weak self] in
             guard let self else { return }
             do {
-                let report = try await self.tts.speak(text) { chunk in self.enqueue(chunk, generation: current) }
+                // The team's wording rules on every spoken line, with or without the online voice (voice check F-V2).
+                let report = try await self.tts.speak(Wording.check(text)) { chunk in self.enqueue(chunk, generation: current) }
                 CoreVoice.lastVoice = report.voice + (report.fallbackReason.map { " (\($0))" } ?? "")
                 print("[summit] voice \(report.voice): \(report.audioSeconds) s audio, first audio "
                       + "\(report.timeToFirstAudioMilliseconds) ms\(report.fallbackReason.map { ", \($0)" } ?? "")")
