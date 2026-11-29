@@ -25,7 +25,8 @@ Concept ids: `aspects_elevations`, `slope_angle`, `bulletin_times`, `no_current_
 
 `get_avalanche_forecast(place)` first reads the facts from the stored bulletin (`terrain/public/data/slf_bulletin.json`):
 region, every danger rating with its elevation and time of day, aspects, problems, publication time and validity.
-Then it speaks and shows them in this order:
+Then it speaks and shows them in this order (the long form; while a bulletin with a level is current the voice says
+the short form described after step 5, and steps 2 to 4 are the text on the card):
 
 1. **Check that a current SLF bulletin applies.** In three cases the handler says the case line below and then
    reads the concept `no_current_bulletin` (its `spoken_summary`; `key_facts`, `call_for_help_if`, `uncertainty`,
@@ -74,6 +75,18 @@ Then it speaks and shows them in this order:
 | `aspects_elevations` | The answer said aspects or elevations aloud (steps 2 to 4), so whenever the handler reads aspects aloud | Whenever a rating or problem has aspects or elevations |
 | `slope_angle` | The highest level for the day is 1 to 4 (their summaries give slope angles) | When that trigger applies |
 | `avalanche_sizes` | The highest level for the day is 4 or 5 (their summaries name large or very large avalanches), or a problem in the stored file gives an avalanche size (`avalancheSize`, if SLF's CAAML has it) | Levels 3 to 5, and any problem with a size |
+
+**Spoken short form** (Nicholas, 29 Nov; code in `BulletinBrief.swift`). Read in full, steps 2 to 4 take about a minute.
+While a bulletin with a danger level is current the voice says instead, in this order: "SLF bulletin for <region>, issued
+<today / yesterday / weekday and date>, <time>."; that it expires, in its last two hours; one sentence per rating, with its
+subdivision "of level N", elevation and time of day; one sentence per place and time of day with the problems there (never
+one list for different places: the last slopes would be heard for all of them); then the advice. Level 1: "Avalanches can
+be triggered. Low is not no danger." Level 2: "Avalanches can be triggered. Choose your route carefully." With
+`persistent_weak_layers`: "Avalanches can be triggered, also from a distance." **From level 3 up the level's whole
+`spoken_summary` is read**, and at any level when `no_distinct_problem` is listed, because its own text asks for it. A
+problem without slopes says that the bulletin names none. Nothing is shortened in step 1 (Italy, no bulletin, expired)
+or when no rating has a level. The app does not show the card with the long form yet: its bulletin panel shows the level,
+aspects, problems and the SLF's own comment.
 
 Mapping notes for the data and iOS lanes:
 

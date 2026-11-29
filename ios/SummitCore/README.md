@@ -69,7 +69,7 @@ checked against `shared/tools.json` -> tools. Who answers which tool:
 | Tool | Answered by | Spoken |
 |---|---|---|
 | `fly_to`, `set_layer`, `set_view`, `show_route`, `trace_route`, `get_terrain_info`, `analyze_camera` | the terrain page | the page's `say` |
-| `get_avalanche_forecast` | page draws, **backend speaks** (`AvalancheTools`, follows `avalanche/README.md`: every level and problem, "as of", expired said as expired, Italian side not covered) | backend |
+| `get_avalanche_forecast` | page draws, **backend speaks** (`AvalancheTools`, the short form of `avalanche/README.md`: source and issue time, every level and problem, expired said as expired, Italian side not covered) | backend |
 | `get_hazard_advice`, `get_first_aid`, `get_gear_fix`, `get_alpine_info` | backend (`KnowledgeTools`, `data/content` packs) | backend, + card |
 | `get_my_position` | backend (`PositionTools`: GPS + compass, nearest place, LV95) | backend, + card |
 | `create_emergency_report` | page shows the screen; backend builds the `EmergencyReport` (CONTRACT section 4: GPS, LV95, verbatim transcript, call-script readout, SMS, card ids) | the page / app |

@@ -1,7 +1,8 @@
 import Foundation
 import SummitContract
 
-// The spoken bulletin summary, following `avalanche/README.md` steps 1 to 4. Every sentence is a bulletin field
+// The long form of the bulletin, following `avalanche/README.md` steps 1 to 4. The voice says the short form
+// (`BulletinBrief.swift`) while a bulletin with a danger level is current, and this one in every other case. Every sentence is a bulletin field
 // put into words, a pack `spoken_summary` / `title`, or one of the README's fixed lines. Step 5 (one concept per
 // answer, each once a day) needs per-day state and is left to the caller.
 
