@@ -126,9 +126,10 @@ import SummitContract
 
     // MARK: The switch
 
-    @Test func theSwitchShipsOffAndIsOneValue() throws {
-        #expect(modelConfig.engines["llama.cpp"]?.vision?.photoCheck == "describer")
-        #expect(modelConfig.photoCheck(for: .llamaCpp, environment: [:]) == .describer)
+    /// The team switched it on for llama.cpp (main's decision 29 Nov 11:27: STRICT ships); MLX keeps the describer.
+    @Test func theSwitchShipsOnForLlamaAndIsOneValue() throws {
+        #expect(modelConfig.engines["llama.cpp"]?.vision?.photoCheck == "yesno_strict")
+        #expect(modelConfig.photoCheck(for: .llamaCpp, environment: [:]) == .yesNoStrict)
         #expect(modelConfig.photoCheck(for: .mlx, environment: [:]) == .describer)
         var on = modelConfig
         on.engines["llama.cpp"]?.vision?.photoCheck = "yesno_strict"
@@ -193,7 +194,7 @@ import SummitContract
         #expect(engine.log == ["load:Qwen3.5-0.8B-Q8_0.gguf:mmproj-Qwen3.5-0.8B-F16.gguf", "yesno:9:512"])
         _ = try await manager.answerYesNo(check.request(image: Data([0])))
         #expect(engine.log.filter { $0.hasPrefix("load") }.count == 1)   // loaded once, kept like the describer
-        #expect(manager.photoCheck(environment: [:]) == .describer)
+        #expect(manager.photoCheck(environment: [:]) == .yesNoStrict)   // the shipped config (STRICT on)
 
         let plain = ModelManager(engineKind: .llamaCpp, config: modelConfig, store: store,
                                  makeEngine: { FakeEngine(kind: .llamaCpp) })
