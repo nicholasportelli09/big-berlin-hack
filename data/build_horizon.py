@@ -48,7 +48,8 @@ def dem():
                 reproject(rasterio.band(src, 1), part, dst_transform=dst, dst_crs="EPSG:2056",
                           dst_nodata=np.nan, resampling=Resampling.average)
             z = np.where(np.isnan(z), part, z)
-    assert not np.isnan(z).any(), "gap in the ring"
+    if np.isnan(z).any():
+        raise ValueError("gap in the ring")
     return z
 
 
