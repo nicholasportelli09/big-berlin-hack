@@ -1,0 +1,114 @@
+{"id": "ov-295cc86a-9661-4292-bc01-9def3f8bff21", "class": "none", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.57}
+{"id": "wc-23323878", "class": "crevasse", "description": "ground: snow\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.61}
+{"id": "ov-0f70883c-d33a-48b9-92c0-508370059413", "class": "rockfall", "description": "ground: asphalt\nshapes: fallen rocks on the snow or path\npeople: 4", "seconds": 0.7}
+{"id": "ov-f4c42960-2041-4e52-9e50-0c3de5284aca", "class": "none", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.45}
+{"id": "ov-e746c324-9a8f-4628-b33f-de7686da5cb4", "class": "none", "description": "ground: grass, dirt\nshapes: none\npeople: none", "seconds": 0.49}
+{"id": "ov-e0e17fa9-d688-4f44-9c7b-03536d594918", "class": "none", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.29}
+{"id": "ov-921d97a6-59c1-4cf8-b237-a01c3f23e9b3", "class": "avalanche_debris", "description": "ground: snow and ice\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.74}
+{"id": "ov-59c43e76-05fb-4f48-962f-fa23e09cfa6d", "class": "none", "description": "ground: grass, dirt\nshapes: none\npeople: none", "seconds": 0.47}
+{"id": "ov-c3188232-e406-49f0-a61d-dd0ca4c86a77", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.49}
+{"id": "ov-b22b046f-1dbd-4340-9029-b071904c9232", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.49}
+{"id": "wc-63571834", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.51}
+{"id": "ov-c7efe8d0-c65b-42f3-8e0e-4d2845b23048", "class": "rockfall", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.26}
+{"id": "ov-90602f6c-6c9c-4393-90de-b2a20b1a1974", "class": "whiteout_fog", "description": "ground: snow\nshapes: none\npeople: 4", "seconds": 0.39}
+{"id": "ov-7a29a1e9-716c-4b40-86da-670b12a96f15", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.4}
+{"id": "ov-5b479236-5115-488a-8f5e-76f892849fdd", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.5}
+{"id": "ov-099edeea-1d10-49af-b638-4e64b439341b", "class": "loose_moraine", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.73}
+{"id": "ov-bcf4278a-176c-4721-b682-dda330b7503e", "class": "glacier_stream", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.51}
+{"id": "ov-f2e70146-6868-408b-898d-3ad3b7a9461b", "class": "loose_moraine", "description": "ground: rock, dirt\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.55}
+{"id": "ov-6cc387bc-c5d1-4d58-8628-8dec991cfcbd", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.49}
+{"id": "ov-f3d02144-b4d7-4c5d-b9f8-d001dd45ca5f", "class": "none", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.48}
+{"id": "ov-acd2aaaa-b0d6-4e36-b888-7776eb87ff92", "class": "none", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.3}
+{"id": "ov-444149ad-95b9-43e4-bf69-65701f1c657c", "class": "none", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.48}
+{"id": "ov-0c309f6e-7356-4131-b13f-b25a3b5ec163", "class": "none", "description": "ground: concrete\nshapes: none\npeople: none", "seconds": 0.45}
+{"id": "wc-40486599", "class": "serac_icefall", "description": "ground: rock and snow\nshapes: none\npeople: none", "seconds": 0.49}
+{"id": "ov-aa150a14-911c-4d0b-ad89-e284f0cee5a3", "class": "none", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.73}
+{"id": "ov-7e638275-18ed-4b4b-bcbf-14c7a6b2b3a7", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.48}
+{"id": "wc-68957270", "class": "crevasse", "description": "ground: rock\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.53}
+{"id": "ov-7097a7da-a101-4e88-9d6d-3ca74f6bb339", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.29}
+{"id": "ov-fc6ad3f6-d6de-47d7-aeb5-02cdd98594f0", "class": "none", "description": "ground: rock\nshapes: none\npeople: none", "seconds": 0.47}
+{"id": "ov-0637a2ea-c8e9-45ef-a37f-7da7b00c401b", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.47}
+{"id": "wc-63567832", "class": "serac_icefall", "description": "ground: snow\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.5}
+{"id": "ov-5e9d1b6a-d924-41a2-b834-ca1e00db36e9", "class": "glacier_stream", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.5}
+{"id": "ov-4692179a-2a43-46ae-ad32-da4a67679bb4", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.53}
+{"id": "ov-7547dad6-a7d5-4a93-83af-a723285a2bfb", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.52}
+{"id": "ov-0b1f73d7-0e25-424a-a2f9-6348f7b4550c", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.37}
+{"id": "wc-12504305", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.62}
+{"id": "ov-66441af3-b8e6-4899-891b-86b6301eb355", "class": "none", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.57}
+{"id": "ov-01025991-394a-4f57-8722-0225e088f27c", "class": "avalanche_debris", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.56}
+{"id": "ov-acf234df-5905-43ac-9a15-b07540648a44", "class": "none", "description": "ground: grass, dirt, rocks\nshapes: none\npeople: none", "seconds": 0.53}
+{"id": "wc-24428984", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.44}
+{"id": "wc-18212301", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.46}
+{"id": "wc-17943437", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.46}
+{"id": "wc-1088144", "class": "serac_icefall", "description": "ground: rock, gravel, ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.46}
+{"id": "wc-24447366", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.32}
+{"id": "wc-3367737", "class": "serac_icefall", "description": "ground: ice\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.51}
+{"id": "wc-98198351", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.51}
+{"id": "wc-187278724", "class": "avalanche_debris", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.54}
+{"id": "team-avalanche_debris_1063", "class": "avalanche_debris", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.48}
+{"id": "team-avalanche_debris_1073", "class": "avalanche_debris", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.62}
+{"id": "team-avalanche_debris_1086", "class": "avalanche_debris", "description": "ground: rock\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.59}
+{"id": "team-avalanche_debris_1089", "class": "avalanche_debris", "description": "ground: asphalt road\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.55}
+{"id": "team-avalanche_debris_1090", "class": "avalanche_debris", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.55}
+{"id": "team-avalanche_debris_1115", "class": "avalanche_debris", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.51}
+{"id": "team-avalanche_debris_1122", "class": "avalanche_debris", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.77}
+{"id": "team-avalanche_debris_1123", "class": "avalanche_debris", "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: one", "seconds": 0.5}
+{"id": "team-cornice_0463", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: two", "seconds": 0.43}
+{"id": "team-cornice_0468", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: one", "seconds": 0.49}
+{"id": "team-cornice_0476", "class": "cornice", "description": "ground: snow\nshapes: none\npeople: one", "seconds": 0.28}
+{"id": "team-cornice_0477", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.7}
+{"id": "team-cornice_0485", "class": "cornice", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.48}
+{"id": "team-cornice_0511", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.52}
+{"id": "team-cornice_0521", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.55}
+{"id": "team-cornice_0523", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.56}
+{"id": "team-cornice_0527", "class": "cornice", "description": "ground: rock\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.53}
+{"id": "team-cornice_0541", "class": "cornice", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.51}
+{"id": "team-cornice_0542", "class": "cornice", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.29}
+{"id": "team-crevasse_0007", "class": "crevasse", "description": "ground: ice\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.53}
+{"id": "team-crevasse_0199", "class": "crevasse", "description": "ground: rock, gravel, ice\nshapes: water running on the ice\npeople: none", "seconds": 0.53}
+{"id": "team-crevasse_0228", "class": "crevasse", "description": "ground: ice\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.49}
+{"id": "team-crevasse_0239", "class": "crevasse", "description": "ground: ice\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.48}
+{"id": "team-crevasse_0245", "class": "crevasse", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.52}
+{"id": "team-crevasse_0249", "class": "crevasse", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.51}
+{"id": "team-crevasse_0253", "class": "crevasse", "description": "ground: snow\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.55}
+{"id": "team-crevasse_0254", "class": "crevasse", "description": "ground: rock\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.56}
+{"id": "team-crevasse_0270", "class": "crevasse", "description": "ground: ice\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.51}
+{"id": "team-crevasse_0304", "class": "crevasse", "description": "ground: snow\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.51}
+{"id": "team-crevasse_0305", "class": "crevasse", "description": "ground: snow\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.53}
+{"id": "team-crevasse_0310", "class": "crevasse", "description": "ground: ice\nshapes: a crack or slot in the snow or ice\npeople: none", "seconds": 0.53}
+{"id": "team-crevasse_0335", "class": "crevasse", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.51}
+{"id": "team-crevasse_L07", "class": "crevasse", "description": "ground: snow\nshapes: a crack or slot in the snow or ice\npeople: one", "seconds": 0.52}
+{"id": "team-cornice_0540", "class": "none", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.69}
+{"id": "team-no_hazard_1795", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.43}
+{"id": "team-no_hazard_1803", "class": "none", "description": "ground: snow\nshapes: none\npeople: one", "seconds": 0.5}
+{"id": "team-no_hazard_1806", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.5}
+{"id": "team-no_hazard_1812", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.49}
+{"id": "team-no_hazard_1849", "class": "none", "description": "ground: grass, dirt\nshapes: none\npeople: none", "seconds": 0.49}
+{"id": "team-no_hazard_1851", "class": "none", "description": "ground: dirt\nshapes: none\npeople: none", "seconds": 0.51}
+{"id": "team-no_hazard_1860", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.52}
+{"id": "team-no_hazard_1861", "class": "none", "description": "ground: rock, dirt\nshapes: none\npeople: none", "seconds": 0.53}
+{"id": "team-no_hazard_1865", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.43}
+{"id": "team-no_hazard_1866", "class": "none", "description": "ground: snow\nshapes: none\npeople: none", "seconds": 0.41}
+{"id": "team-rockfall_debris_1335", "class": "none", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.54}
+{"id": "team-rockfall_debris_1346", "class": "none", "description": "ground: grass, dirt, rocks\nshapes: none\npeople: none", "seconds": 0.52}
+{"id": "team-rockfall_debris_1390", "class": "none", "description": "ground: grass, trees, rocks\nshapes: none\npeople: none", "seconds": 0.5}
+{"id": "team-avalanche_debris_1094", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.54}
+{"id": "team-avalanche_debris_1104", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.55}
+{"id": "team-avalanche_debris_1152", "class": "rockfall", "description": "ground: rock\nshapes: water running on the ice\npeople: none", "seconds": 0.55}
+{"id": "team-rockfall_debris_1304", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: two", "seconds": 0.54}
+{"id": "team-rockfall_debris_1338", "class": "rockfall", "description": "ground: rock, gravel, dirt\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.57}
+{"id": "team-rockfall_debris_1350", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.56}
+{"id": "team-rockfall_debris_1367", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.56}
+{"id": "team-rockfall_debris_1368", "class": "rockfall", "description": "ground: rock\nshapes: a pile of broken snow below a slope\npeople: none", "seconds": 0.52}
+{"id": "team-rockfall_debris_1388", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.51}
+{"id": "team-rockfall_debris_1409", "class": "rockfall", "description": "ground: rock\nshapes: fallen rocks on the snow or path\npeople: none", "seconds": 0.56}
+{"id": "team-crevasse_0196", "class": "serac_icefall", "description": "ground: rock\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.55}
+{"id": "team-serac_icefall_0874", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.53}
+{"id": "team-serac_icefall_0875", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.55}
+{"id": "team-serac_icefall_0883", "class": "serac_icefall", "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none", "seconds": 0.58}
+{"id": "team-serac_icefall_0926", "class": "serac_icefall", "description": "ground: rock\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.54}
+{"id": "team-serac_icefall_0951", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.51}
+{"id": "team-serac_icefall_0991", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.51}
+{"id": "team-serac_icefall_0992", "class": "serac_icefall", "description": "ground: ice\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.51}
+{"id": "team-serac_icefall_0999", "class": "serac_icefall", "description": "ground: rock\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.59}
+{"id": "team-serac_icefall_L08", "class": "serac_icefall", "description": "ground: snow\nshapes: a wall or tower of ice blocks\npeople: none", "seconds": 0.39}

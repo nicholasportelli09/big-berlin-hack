@@ -432,3 +432,17 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   photos, so describer it1 trained on them: its 25-photo score is void. Clean retrain it1c on distil ACCOUNT 1
   ($1.07, job 9a396c1e; in parallel to save time) on train_no_test25.jsonl: 471 photos x3 = 1,413 rows, no id shared
   with the 114 test photos.
+- 2026-11-29 10:50: describer it1 (void, trained on 18 of the 25 test photos) finished after 77 min. Merged and
+  converted fine (real adapter: LoRA r64 on the language model AND the vision tower: qkv, attn.proj, linear_fc1/2;
+  peft merge -> Q8_0 811,841,152 B + projector 204,986,560 B), but it COLLAPSED: "ground: snow | shapes: none |
+  people: none" for every photo (25/25 and 114/114): 0/50 exact, every hazard missed. Discarded.
+- 2026-11-29 11:12: describer it1c (clean, account 1, $1.07, job 9a396c1e) finished. Camera path (vision-it1,
+  llama.cpp), same with and without the system prompt. Today -> it1c: 25 photos exact 21 -> 37/50, MISSED 2 -> 6/50;
+  114 photos exact 57 -> 178/228, missed 2 -> 16/156, false alarms 66 -> 8/72; eye-confirmed 55 -> 144/186, missed
+  2 -> 12/146, false alarms 36 -> 4/40; creator-clean 35 -> 130/158, missed 2 -> 8/110, false alarms 46 -> 4/48.
+  FAILS the fixed rule (more missed hazards). Data worker's STRICT yes/no (P(none) >= 0.94, calibrated on train
+  only): 25 photos 28/50, 0/50 missed; 114: 150/228, 0/156, 38/72; creator-clean 114/158, 0/110, 24/48.
+- 2026-11-29 11:27: DECISION (Wiktor's rule): ship STRICT (port: branch vision-yesno 4fe9cb9, switch
+  engines.llama.cpp.vision.photo_check: yesno_strict); the describer does not ship; not combined. Sent to the merge
+  worker and the coordinator. Independent recheck (fresh agent: all numbers from the saved rows + STRICT, and a
+  pHash leakage check of every test photo against the it1c training rows) running.

@@ -1,0 +1,8 @@
+legacy: {"rows": 50, "exact": "37/50", "hazard": "37/50", "action": "44/50", "no_warning": "6/50", "false_alarm": "0/0"}
+legacy-sys: {"rows": 50, "exact": "37/50", "hazard": "37/50", "action": "44/50", "no_warning": "6/50", "false_alarm": "0/0"}
+test: {"rows": 228, "exact": "178/228", "hazard": "178/228", "action": "192/228", "no_warning": "16/156", "false_alarm": "8/72"}
+test-sys: {"rows": 228, "exact": "178/228", "hazard": "178/228", "action": "192/228", "no_warning": "16/156", "false_alarm": "8/72"}
+test eye-confirmed: {"rows": 186, "exact": "144/186", "hazard": "144/186", "action": "158/186", "no_warning": "12/146", "false_alarm": "4/40"}
+test creator-clean: {"rows": 158, "exact": "130/158", "hazard": "130/158", "action": "136/158", "no_warning": "8/110", "false_alarm": "4/48"}
+test-sys eye-confirmed: {"rows": 186, "exact": "144/186", "hazard": "144/186", "action": "158/186", "no_warning": "12/146", "false_alarm": "4/40"}
+test-sys creator-clean: {"rows": 158, "exact": "130/158", "hazard": "130/158", "action": "136/158", "no_warning": "8/110", "false_alarm": "4/48"}

@@ -10,10 +10,11 @@
 # Outputs: model/specialists/vision/describer-ft/<name>/ (descriptions, preds, scores.txt).
 set -eu
 cd "$(dirname "$0")/../../.." || exit 1
-ID="$1"; NAME="$2"
+ID="$1"; NAME="$2"; PROFILE="${3:-friend1}"   # distil login: friend1 = account 2, "-" = account 1 (main login)
 A="$HOME/summit-assets/models/adapters/$NAME"; OUT="$HOME/summit-assets/models/vision/$NAME"; R="model/specialists/vision/describer-ft/$NAME"
 mkdir -p "$A" "$OUT" "$R"
-XDG_CONFIG_HOME="$HOME/.config/distil-profiles/friend1" distil slm download --destination "$A" "$ID" >/dev/null
+if [ "$PROFILE" = "-" ]; then distil slm download --destination "$A" "$ID" >/dev/null
+else XDG_CONFIG_HOME="$HOME/.config/distil-profiles/$PROFILE" distil slm download --destination "$A" "$ID" >/dev/null; fi
 tar -xf "$A/model.tar" -C "$A"
 "$HOME/summit-assets/tools/venv/bin/python" model/specialists/vision/merge_describer.py "$A/model-adapter" "$OUT"
 PORT=8197   # our own port: other workers on this Mac run servers on 8091-8097
