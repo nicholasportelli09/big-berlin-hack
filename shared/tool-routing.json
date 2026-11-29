@@ -25,7 +25,5 @@
     "select_route": "selectRoute",
     "ui_action": "uiAction"
   },
-  "known_gaps": {
-    "trace_route.via, trace_route.avoid": "The page and the app's scripted demo already send via / avoid (DECISIONS 17:16), but shared/tools.json and the trained controller do not have them yet (branch claude/project-thread-1ksvzn). Until the controller is retrained on them, a spoken 'through X' cannot reach the page, and the backend's schema check would reject the arguments."
-  }
+  "known_gaps": {}
 }
