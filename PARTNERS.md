@@ -116,6 +116,10 @@ refresh when signal returns), topics and pages in
 
 **In the app.** Open the bulletin panel: **Live conditions**, with each card's date and sources, and "Update now".
 
+<p><img src="docs/partners/tavily-live-conditions-iphone.jpg" width="280" alt="Live conditions on the iPhone, powered by Tavily"> <img src="docs/partners/tavily-quotes-iphone.jpg" width="280" alt="The quotes of one card, each with its source"></p>
+
+*On the iPhone, 29 November 2026, 13:30: the stored web research with its date, each quote with its source, "not checked by the team".*
+
 **How we checked it.** 71 tests for the client, the page patterns and the briefing ([`TavilyTests`](ios/SummitCore/Tests/SummitPartnersTests/TavilyTests.swift),
 [`TavilyPagesTests`](ios/SummitCore/Tests/SummitPartnersTests/TavilyPagesTests.swift),
 [`BriefingTests`](ios/SummitCore/Tests/SummitPartnersTests/BriefingTests.swift)), and live runs against the API.
@@ -137,6 +141,8 @@ you open it. The same works for a check-in ("I'm on my way, at ...").
   number that Vonage accepted is never sent the same queued message again.
 - **A direct Vonage SMS client in Swift, no SDK:** one request per contact, unicode only when the text needs it, Vonage's status codes in
   plain words, and the key and secret removed from every error text.
+- **Only verified numbers get the emergency SMS** ([Vonage Verify](ios/SummitCore/Sources/SummitPartners/Vonage)): the app sends the contact a code by SMS, you type the
+  code they read to you, and the number is marked verified on this phone. A wrong digit cannot send your emergency to a stranger.
 - **Only on your tap.** No model can send a message, and nothing is queued without your tap.
 - **The text says what it knows:** position, altitude, Swiss grid, what happened. With the demo switch on, the position is marked "DEMO
   POSITION, not a GPS fix".
@@ -149,10 +155,14 @@ you open it. The same works for a check-in ("I'm on my way, at ...").
 
 **In the app.** Emergency screen: **Text my contacts**. Bulletin panel: **Check in**.
 
+<p><img src="docs/partners/vonage-emergency-iphone.jpg" width="280" alt="Emergency screen on the iPhone: text my contacts, powered by Vonage"> <img src="docs/partners/vonage-contacts-iphone.jpg" width="280" alt="Contacts with Verify number, powered by Vonage"></p>
+
+*On the iPhone, 29 November 2026, 13:34: the rescue report with "Text my contacts", and the contacts with the number check (contact hidden).*
+
 **How we checked it.** 25 tests for the sender and the outbox
 ([`VonageTests`](ios/SummitCore/Tests/SummitPartnersTests/VonageTests.swift),
-[`OutboxTests`](ios/SummitCore/Tests/SummitPartnersTests/OutboxTests.swift)), and one real SMS accepted by the Vonage API
-(28 November).
+[`OutboxTests`](ios/SummitCore/Tests/SummitPartnersTests/OutboxTests.swift)), one real SMS accepted by the Vonage API (28
+November), and a live number check on the iPhone (29 November): the code was sent from the app, received, typed in and accepted.
 
 **What it does not do.** "Sent" means Vonage accepted the message; we have no delivery receipt yet. It needs a Vonage key in
 the build, and iOS does not let it send while the app is suspended. A second tap queues a second message, and a timeout after Vonage
