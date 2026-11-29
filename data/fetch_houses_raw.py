@@ -7,9 +7,11 @@ Writes roofs/<k>.jpg + <k>.json  SWISSIMAGE (WMS) at 0.125 m over each outline i
                                  the nationwide 14 GB files in the same collection are skipped)
 Licence: swisstopo open data, credit "© swisstopo (swissBUILDINGS3D 3.0, SWISSIMAGE)". About 75 MB, a few minutes.
 """
-import io, json, sys, time, urllib.parse, urllib.request, zipfile
+import io, json, sys, time, urllib.parse, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from safe_fetch import check_url, open_url
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(next((a for a in sys.argv[1:] if not a.startswith("--")), "")) if any(not a.startswith("--") for a in sys.argv[1:]) else ROOT / "data" / "raw" / "houses"
@@ -20,9 +22,10 @@ BBOX_WGS = "7.61,45.92,7.86,46.06"
 
 
 def fetch(url, attempts=6, timeout=180):
+    check_url(url)
     for i in range(attempts):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as r:
+            with open_url(url, timeout=timeout) as r:
                 return r.read()
         except Exception as err:
             if i == attempts - 1:
