@@ -65,3 +65,4 @@ Shared, main-session only: `shared/tools.json` (the tool schema), `context/CONTR
 | Decide the uncovered use cases in `context/USE_CASES.md` (route progress, nearby huts, border-case rules) BEFORE the new root Dataset | model | Wiktor | todo | any tool change restarts the teacher check |
 | Confirm demo phone model (iPhone 16 Pro, 8 GB?) | ios | Nicholas | todo | phone only is decided (Wiktor, DECISIONS 28 Nov); ARCHITECTURE.md assumes iPhone 15 Pro or newer |
 | Pitch: 2-min demo video + model-vs-base slide | pitch | | todo | numbers from `model/results.jsonl` only |
+| Map memory on the iPhone: low-memory profile for the terrain page (2x pixels, KTX2/ASTC pictures, freed copies, layers released, `summit.ui.away`), simulator ETC2 crash fix | terrain | Aristé's Orca worker (app-slim) | review | branch `app-slim`; handoff `context/handoffs/2026-11-29-0945-app-slim.md`; merge agent: one `away(on)` line in RootView; iPhone numbers by the ios-engine worker after G6 |

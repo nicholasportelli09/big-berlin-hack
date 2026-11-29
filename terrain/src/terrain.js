@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { buildAvalancheTextures } from './avalanche.js';
 import { emptyStack } from './ground.js';
+import { freeAfterUpload } from './lowmem.js';
 
 const loader = new THREE.TextureLoader();
 
@@ -13,7 +14,7 @@ function loadTex(url) {
         t.anisotropy = 8;
         t.generateMipmaps = true;
         t.minFilter = THREE.LinearMipmapLinearFilter;
-        resolve(t);
+        resolve(freeAfterUpload(t)); // low-memory profile (src/lowmem.js): the decoded image goes once it is on the GPU
       },
       undefined,
       () => reject(new Error('could not load ' + url)),
@@ -51,7 +52,7 @@ export function buildReliefTexture(geo) {
   t.generateMipmaps = true;
   t.anisotropy = 4;
   t.needsUpdate = true;
-  return t;
+  return freeAfterUpload(t);
 }
 
 const EMPTY = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
@@ -430,17 +431,24 @@ export class Layers {
   }
 
   async init() {
-    this.u.uSat.value = await loadTex('data/texture.jpg');
+    this.u.uSat.value = await this.tex('data/texture.jpg');
+  }
+
+  // A layer's picture. The low-memory profile (src/lowmem.js) sets loadCompressed: the KTX2 copy when the bundle has
+  // one; otherwise, or without the profile, the JPEG/PNG as before.
+  async tex(url) {
+    const c = this.loadCompressed && (await this.loadCompressed(url).catch(() => null));
+    return c || loadTex(url);
   }
 
   async ensure(layer) {
     if (this.loaded[layer]) return this.loaded[layer];
     const u = this.u;
     const jobs = {
-      topo: async () => { u.uTopo.value = await loadTex('data/topo.jpg'); },
+      topo: async () => { u.uTopo.value = await this.tex('data/topo.jpg'); },
       slope: async () => { u.uSlope.value = await loadTex('data/slope.png'); },
       routes: async () => {
-        const [t, s] = await Promise.all([loadTex('data/trails.png'), loadTex('data/skitouring.png')]);
+        const [t, s] = await Promise.all([this.tex('data/trails.png'), this.tex('data/skitouring.png')]);
         u.uTrails.value = t;
         u.uSki.value = s;
       },
