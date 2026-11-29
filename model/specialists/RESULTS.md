@@ -2,37 +2,40 @@
 
 **Headline: our fine-tuned small models vs the same models untrained, on the runtime the iPhone app ships
 (llama.cpp: one Qwen3.5-2B Q4_K_M base + one LoRA adapter per specialist).** Through the whole voice path (router,
-then the specialist), exact answers rise from **0.449 to 0.904**; on the team's 50 hand-written commands from
-**36/50 to 49/50**.
+then the specialist), exact answers rise from **0.418 to 0.901**; on the team's 50 hand-written commands from
+**33/50 to 49/50** (292 test rows, with controller iteration 3, which the merge is taking in; the stack before it, with
+controller it2: 0.449 -> 0.904, 36/50 -> 49/50).
 
 ## Lift per model on llama.cpp Q4_K_M (the shipped runtime)
 
 One shared base, Qwen3.5-2B Q4_K_M GGUF (1,222 MB of language weights, memory-mapped), and one 87 MB LoRA adapter per
 specialist, switched per request. The adapters are in the private Hugging Face repo `riripatate/summit-adapters`.
 
-| Model | What it does | Untrained base | **Fine-tuned** | Teacher (GLM-5.3) | Test rows | Median latency (Mac) |
-|---|---|---|---|---|---|---|
-| Router | picks the specialist(s) for a transcript | 0.654 | **0.976** | 0.99 | 292 | 0.06 s |
-| Controller | map actions: fly, layers, views, routes, new walking route | 0.683 | **0.976** | 0.96 | 82 | 0.32 s |
-| Emergency | structured rescue report, only stated facts | 0.348 | **0.826** | 0.83 | 23 | 0.62 s |
-| Knowledge | picks the stored answer: bulletin, terrain, hazards, first aid, gear, position, alpine terms | 0.589 | **0.906** | 0.97 | 192 | 0.69 s |
-| Vision interpreter | photo description -> hazard, level, action, reroute | 0.282 | **0.867** | 0.86 | 241 | 1.09 s |
-| **End to end** | transcript -> router -> specialist(s) -> app actions | **0.449** | **0.904** | | 292 | 1.03 s |
+| Model | What it does | Untrained base | **Fine-tuned** | Teacher (GLM-5.3) | Test rows |
+|---|---|---|---|---|---|
+| Router | picks the specialist(s) for a transcript | 0.654 | **0.976** | 0.99 | 292 |
+| Controller (iteration 3) | map actions: fly, layers, views, known routes, new walking routes, also through or away from a named place | 0.670 | **0.968** | 0.98 | 94 |
+| Emergency | structured rescue report, only stated facts | 0.348 | **0.826** | 0.83 | 23 |
+| Knowledge | picks the stored answer: bulletin, terrain, hazards, first aid, gear, position, alpine terms | 0.589 | **0.906** | 0.97 | 192 |
+| Vision interpreter | photo description -> hazard, level, action, reroute | 0.282 | **0.867** | 0.86 | 241 |
+| **End to end** | transcript -> router -> specialist(s) -> app actions | **0.418** | **0.901** | | 292 |
 
-End to end by group (untrained -> fine-tuned, llama.cpp Q4_K_M):
+End to end by group (untrained -> fine-tuned, llama.cpp Q4_K_M, the stack with controller iteration 3):
 
 | Group | Untrained | Fine-tuned |
 |---|---|---|
-| Team's 50 hand-written commands | 36/50 | **49/50** |
-| Two commands in one sentence | 5/16 | **15/16** |
-| German, French, Italian | 18/33 | **32/33** |
+| Team's 50 hand-written commands | 33/50 | **49/50** |
+| Two commands in one sentence | 5/16 | **16/16** |
+| German, French, Italian | 17/33 | **32/33** |
 | Position and alpine knowledge | 12/20 | **19/20** |
-| New walking routes (trace_route) | 5/10 | **10/10** |
-| Lookups (hazards, first aid, gear) | 55/163 | **139/163** |
+| New walking routes (trace_route) | 4/10 | **9/10** |
+| Lookups (hazards, first aid, gear) | 51/163 | **138/163** |
+| New: routes through or away from a named place (not in the 292) | 6/12 | **12/12** |
 
 Vision interpreter by group (untrained -> fine-tuned): real hazard photos through the 0.8B describer **6/50 ->
-21/50** (capped by the describer); generated photo descriptions **62/191 -> 188/191**. Latencies are on a MacBook
-(system prompt cached per model) and vary with the Mac's load; on the iPhone 16 Pro the ios-engine worker measures them.
+21/50** (capped by the describer); generated photo descriptions **62/191 -> 188/191**. Median latency on a MacBook
+(system prompt cached per model; it varies with the Mac's load): router 0.06 s, controller 0.3-0.9 s, emergency
+0.6 s, knowledge 0.7 s, vision 1.1 s, about 1 s end to end. On the iPhone 16 Pro: the merge's G6 run measures it.
 
 ## New on 29 Nov: routes through or around a named place (controller iteration 3)
 
@@ -46,9 +49,12 @@ fixed before any result: at least 79/82 on the old rows and 11/12 on the new via
 | New via / avoid rows (4 languages, incl. 3 that must not use them) | 6/12 | 11/12 | **12/12** |
 | All | 0.670 | 0.957 | **0.968** |
 
-End to end with it3: 0.905 on 304 rows, 0.901 on the old 292 (it2: 0.904). It passed, and ships as one commit
-(prompt, schema, routing gap, config, prompt fixture: `lane/model-it3-release` 65d6439), applied by the merge agent;
-it2 stays the rollback (Hugging Face revision cd0ae98).
+End to end with it3: 0.901 on the old 292 rows (untrained 0.418; the it2 stack 0.904) and 0.905 on all 304. It
+passed, and ships as one commit (prompt, schema, routing gap, config, prompt fixture: `lane/model-it3-release`
+65d6439), applied by the merge agent; it2 stays the rollback (Hugging Face revision cd0ae98).
+
+Said plainly: it2 with only the new prompt and schema already gets 11 of the 12 new rows, so on this small test the
+retrain adds robustness (12/12, and via / avoid in its training data) more than score.
 
 ## The same adapters on other runtimes (comparison; MLX is not shipped since 28 Nov 22:05)
 
