@@ -56,15 +56,32 @@ struct EmergencySMSPanel: View {
             if online.contacts.isEmpty {
                 Text("No contacts saved. Add a friend, family or your hut's mobile number to send your position by SMS.")
                     .font(Brand.sans(13)).foregroundStyle(soft)
+            } else if online.verifiedContacts.isEmpty {
+                Text("No verified number yet. Verify a contact's number with a code before the SMS goes to it.")
+                    .font(Brand.sans(13)).foregroundStyle(soft)
             } else {
-                Text(online.contacts.map(\.name).joined(separator: ", "))
+                Text(online.verifiedContacts.map(\.name).joined(separator: ", "))
                     .font(Brand.sans(15)).foregroundStyle(.white).lineLimit(2)
+                let unchecked = online.contacts.count - online.verifiedContacts.count
+                if unchecked > 0 {
+                    Text("\(unchecked == 1 ? "1 contact is" : "\(unchecked) contacts are") not verified and get no SMS.")
+                        .font(Brand.sans(12)).foregroundStyle(soft.opacity(0.8))
+                }
             }
             if let line = online.smsStatus[payload.id] {
                 Text(line).font(Brand.sans(13)).foregroundStyle(soft)
             }
             HStack(spacing: 8) {
-                if !online.contacts.isEmpty {
+                if !online.contacts.isEmpty && online.verifiedContacts.isEmpty {
+                    Button { editing = true } label: {
+                        Label("Verify number", systemImage: "checkmark.shield")
+                            .font(Brand.sans(15, .medium)).foregroundStyle(Color(hex: 0x1A0605))
+                            .frame(maxWidth: .infinity).frame(height: 48)
+                            .background(RoundedRectangle(cornerRadius: Brand.radiusS, style: .continuous).fill(Color.white))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Verify a contact's number before sending the SMS")
+                } else if !online.contacts.isEmpty {
                     Button { online.sendEmergency(payload) } label: {
                         Label(sendTitle, systemImage: "paperplane")
                             .font(Brand.sans(15, .medium)).foregroundStyle(Color(hex: 0x1A0605))
@@ -74,7 +91,7 @@ struct EmergencySMSPanel: View {
                     .buttonStyle(.plain)
                     .disabled(!online.canText)
                     .opacity(online.canText ? 1 : 0.5)
-                    .accessibilityLabel("Send position and report by SMS to \(online.contacts.count) contacts")
+                    .accessibilityLabel("Send position and report by SMS to \(online.verifiedContacts.count) verified contacts")
                 }
                 Button { editing = true } label: {
                     Text(online.contacts.isEmpty ? "Add contact" : "Edit")
@@ -122,17 +139,17 @@ struct ContactsSheet: View {
                     if online.contacts.isEmpty {
                         Text("No contacts yet.").font(Brand.sans(15)).foregroundStyle(.secondary)
                     }
-                    ForEach(online.contacts) { c in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(c.name).font(Brand.sans(16))
-                            Text(c.shown).font(Brand.mono(13)).foregroundStyle(.secondary)
-                        }
-                    }
+                    ForEach(online.contacts) { c in ContactRow(contact: c, online: online) }
                     .onDelete { rows in rows.map { online.contacts[$0] }.forEach(online.removeContact) }
                 } header: {
                     Text("Who gets your SMS").font(Brand.sans(12, .medium))
                 } footer: {
-                    if let e = online.contactsError { Text(e) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let e = online.contactsError { Text(e) }
+                        if !online.contacts.isEmpty {
+                            Text("Only verified numbers get the emergency SMS. Verifying sends a code by SMS and needs signal.")
+                        }
+                    }
                 }
                 Section {
                     TextField("Name", text: $name).font(Brand.sans(16)).textContentType(.name)
@@ -159,6 +176,58 @@ struct ContactsSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }
+}
+
+/// One contact: name and number, then "Verified" or the Vonage Verify steps (send a code, type it, check).
+struct ContactRow: View {
+    let contact: OnlineContact
+    @ObservedObject var online: OnlineExtras
+    @State private var code = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(contact.name).font(Brand.sans(16))
+                    Text(contact.shown).font(Brand.mono(13)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                if online.isVerified(contact) {
+                    Label("Verified", systemImage: "checkmark.seal.fill")
+                        .font(Brand.sans(13, .medium)).foregroundStyle(Color(hex: 0x2FBF71))
+                        .accessibilityLabel("\(contact.name)'s number is verified")
+                } else if !online.awaitingCode.contains(contact.number) {
+                    Button(busy ? "Sending…" : "Verify number") { online.startVerify(contact) }
+                        .font(Brand.sans(14, .medium)).foregroundStyle(Brand.orangeInk)
+                        .buttonStyle(.borderless)
+                        .disabled(online.verifyBusy != nil)
+                }
+            }
+            if !online.isVerified(contact) && online.awaitingCode.contains(contact.number) {
+                HStack(spacing: 10) {
+                    TextField("Code", text: $code).font(Brand.mono(17))
+                        .keyboardType(.numberPad).textContentType(.oneTimeCode)
+                        .padding(.horizontal, 10).frame(height: 40)
+                        .glass(.button, in: RoundedRectangle(cornerRadius: Brand.radiusS, style: .continuous))
+                        .accessibilityLabel("Code sent to \(contact.name)")
+                    Button(busy ? "Checking…" : "Check") { online.checkCode(contact, code: code) }
+                        .font(Brand.sans(15, .medium)).foregroundStyle(Brand.orangeInk)
+                        .buttonStyle(.borderless)
+                        .disabled(code.isEmpty || online.verifyBusy != nil)
+                    Button("New code") { code = ""; online.startVerify(contact) }
+                        .font(Brand.sans(13)).foregroundStyle(.secondary)
+                        .buttonStyle(.borderless)
+                        .disabled(online.verifyBusy != nil)
+                }
+            }
+            if let note = online.verifyNote[contact.number], !online.isVerified(contact) {
+                Text(note).font(Brand.sans(12)).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var busy: Bool { online.verifyBusy == contact.number }
 }
 
 // MARK: - bulletin sheet: live conditions (Tavily) and check-in (Vonage)
@@ -234,13 +303,15 @@ struct CheckInCard: View {
             }
             Text(online.contacts.isEmpty
                  ? "Save a contact to text them where you are."
-                 : "Text \(online.contacts.map(\.name).joined(separator: ", ")) where you are, with the time.")
+                 : online.verifiedContacts.isEmpty
+                 ? "Verify a contact's number to text them where you are."
+                 : "Text \(online.verifiedContacts.map(\.name).joined(separator: ", ")) where you are, with the time.")
                 .font(Brand.sans(14)).foregroundStyle(Brand.ink2)
             if let key = online.lastCheckIn, let line = online.smsStatus[key] {
                 Text(line).font(Brand.sans(12)).foregroundStyle(Brand.ink2)
             }
             HStack(spacing: 8) {
-                if !online.contacts.isEmpty && online.canText {
+                if !online.verifiedContacts.isEmpty && online.canText {
                     WideButton(title: "Send check-in", symbol: "location", primary: true) { online.sendCheckIn() }
                 }
                 WideButton(title: online.contacts.isEmpty ? "Add contact" : "Contacts", symbol: "person.2") { editing = true }

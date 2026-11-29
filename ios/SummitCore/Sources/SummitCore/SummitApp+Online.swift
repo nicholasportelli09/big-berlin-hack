@@ -61,4 +61,18 @@ extension SummitApp {
     public func saveTrustedContacts(_ contacts: TrustedContacts) throws {
         try contacts.save(to: contactsFile)
     }
+
+    // MARK: number check (Vonage Verify, 2FA)
+
+    public var verifiedNumbersFile: URL { appFiles.appending(path: "verified-numbers.json") }
+
+    /// The contact numbers confirmed with a Vonage code. Read from disk, so it works offline.
+    public func verifiedNumbers() -> VerifiedNumbers { VerifiedNumbers.load(from: verifiedNumbersFile) }
+
+    public func saveVerifiedNumbers(_ numbers: VerifiedNumbers) throws { try numbers.save(to: verifiedNumbersFile) }
+
+    /// The Verify client with the shipped Vonage keys; throws `PartnerError.missingKey` without them.
+    public func makeVerifier(session: URLSession = .shared) throws -> VonageVerifyClient {
+        try VonageVerifyClient(apiKey: secrets.vonageAPIKey, apiSecret: secrets.vonageAPISecret, session: session)
+    }
 }
