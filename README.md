@@ -158,25 +158,33 @@ gets "No hazard recognised in this photo. The camera can miss things; check it y
   look-around mode driven by the phone's motion sensors.
 - **The route search shown live:** the planner's own A* searches replayed on the map in the order the cells were examined.
 - **Fixed phrases in four languages** (EN, DE, FR, IT) that press the app's buttons without a language model.
-- **More than 250 backend tests**, run with the network blocked, 0 failures on 29 November (tests without their model files or keys skip). Two inference engines, llama.cpp and MLX, behind one
+- **271 backend tests**, run with the network blocked, 0 failures on 29 November (tests without their model files or keys skip). Two inference engines, llama.cpp and MLX, behind one
   interface; our own JSON-schema to GBNF grammar generator; a per-role state cache for a recurrent model that cannot rewind.
 - **An SLF bulletin that knows its age:** expired, not yet valid, the Italian side and "no rating" are each said as what they
   are, and the phone refreshes the bulletin by itself when there is signal.
 - **321 openly licensed hazard photos**, each checked by eye, split by author and place so near-duplicates never cross. The photo
   model trained on distil labs was more accurate but missed more real hazards, so it does not ship (see Photos above).
 
-### On the iPhone 16 Pro
+### On the iPhone 16 Pro, in airplane mode
 
-| | Measured |
+29 November, 12:12, the app with every model, the map and both voice directions, Wi-Fi off: **10 of 10 spoken requests and 3 of 3
+photos answered, no crash, memory peak 1.4 GB** (the map's own web process not counted). Each request was spoken by Phonon, heard by
+WhisperKit and run by the models on the phone; the log records "offline" before the first request and after the last.
+
+| Measured on the phone | Seconds |
 |---|---|
-| Memory, peak of the app's process | 1.2 GB with all language and vision models in a bench app (no map, no voice models); 1.3 GB in the real app with the map, still without voice models (the map's own web process is not counted) |
-| Decode speed | about 12 tokens per second |
-| Seconds per request, prompts already read at launch | slope layer 3.8 · fly to + bulletin 6.7 · small talk 0.4 · emergency report 9.6 · photo 29.5 (first photo, with the earlier describer; the yes/no check is not timed on the phone) |
+| speech recognition (WhisperKit) | 0.4 to 0.5 |
+| "how high is the Matterhorn", "where am I" | 3 |
+| slope layer | 4 |
+| fly to a hut and read the avalanche bulletin | 7 |
+| a walking route, with the search replayed on the map | 10 |
+| small talk, answered with the fixed sentence | 0.3 |
+| a photo, checked and answered | 18 |
+| once after launch: models and prompts ready / voice ready | 73 / 96 |
 
-Measured on 28 November by the iOS team, on an earlier build. On 29 November the same
-sequence (10 spoken requests, 3 photos) ran through the app's backend on a Mac with the network blocked: 10 of 10 answered, peak
-1.5 GB. A run of this build on
-the iPhone in airplane mode was started; see [`context/handoffs/2026-11-29-0000-merge.md`](context/handoffs).
+The requests were played by the app, not by a person at the microphone, and WhisperKit heard 5 of them word for word ("slope layer"
+became "slope player" and still worked; "zoom out" became "Zermatt" and flew there). The three photos were all warned about;
+one hazard was named right (the cornice). Full log: [`context/handoffs/2026-11-29-0000-merge.md`](context/handoffs/2026-11-29-0000-merge.md).
 
 ## Setup and installation
 
