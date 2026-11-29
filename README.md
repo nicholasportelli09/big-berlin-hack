@@ -44,6 +44,7 @@ the code, how we checked it, and its limits.
 | **[Aikido](PARTNERS.md#5-aikido-security-of-the-code)** | scanned this repository. Real findings from the code scan are fixed on `main`; what is still open is listed, not hidden | – | [`SECURITY.md`](SECURITY.md), [screenshot](docs/partners/aikido-findings-before.png) |
 
 **Aikido, 29 November, 13:25: 26 issues solved that day, 0 critical and 0 high open.** Every open one is listed in [`SECURITY.md`](SECURITY.md).
+By [13:58](docs/partners/aikido-1358.png) both "exposed secret" entries (false alarms) had left the visible list.
 
 <img src="docs/partners/aikido-1325-top.png" width="720" alt="Aikido's list for this repository on 29 November at 13:25: 26 issues solved today, only medium and low findings left">
 

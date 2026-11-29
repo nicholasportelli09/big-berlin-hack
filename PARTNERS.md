@@ -201,6 +201,12 @@ rest is not. Its AI scan came later and is only partly worked through (below). O
 ![Aikido's list at 13:25, first part](docs/partners/aikido-1325-top.png)
 ![Aikido's list at 13:25, second part](docs/partners/aikido-1325-rest.png)
 
+**At 13:58** the two "exposed secret" entries (`TASKS.md`, `VonageTests.swift`) are no longer where they stood in the list.
+The other findings shown are the same and still open in Aikido, including ones our code already fixes but that its AI scan may not
+have looked at again. The picture ends at `trees.js`; what comes below it is not shown.
+
+![Aikido's list for big-berlin-hack at 13:58: 8 medium and 3 low findings visible, no exposed secrets among them](docs/partners/aikido-1358.png)
+
 | Open at 13:25 | State |
 |---|---|
 | Path traversal and input validation, `vision/build_split.py` | fixed on `main` after this scan: known classes, plain ids, no path outside its folder |

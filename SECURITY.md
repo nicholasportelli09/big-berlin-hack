@@ -40,6 +40,7 @@ Nothing in the app was changed for this list: the source on `main` should match 
 | Path traversal, input validation: `vision/build_split.py` | fixed: known classes, plain ids, no path outside its folder |
 | Secrets: `TASKS.md`, `VonageTests.swift` | not secrets: a file name and a made-up test value; both reworded, the older text stays in git history |
 | SSRF: `terrain/src/trees.js` | accepted: loads two fixed file names next to the page |
+| SSRF: `fetch_photo10.py`, `fetch_trees.py` (14th entry: in the 13:25 list, below the part we copied at 13:45) | fixed: official hosts only |
 | XSS: `terrain/src/ui/sheet.js` | fixed on `main` at 12:35: every inserted value is escaped |
 | Path traversal: `ModelDownloader.swift`; file name: `AppAssets.swift` | accepted: used by the Mac build tool only; the paths come from the configuration in this repository. Open: refuse `..` in them |
 | Sent data: `terrain/src/main.js` | open, browser preview only: in a frame the page posts its events to any parent. In the app they go to the app's own message handler |
