@@ -439,7 +439,7 @@ async function main() {
     if (!director.touching && (!director.lookLive || P.lookFps <= 30) && now - lastDraw < 30) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const moved = director.update(dt);
-    if (detail.ready && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
+    if (detail.ready && !(LOW && document.hidden) && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
     layers.standing = director.looking || director.fp;
     // Photographed ground for the last metres: fetched the first time the view comes down to it.
     if (params.get('ground') !== '0' && (layers.standing || director.detailOn())) loadGround(renderer, mesh.material.uniforms, invalidate);
@@ -480,7 +480,13 @@ async function main() {
     renderer.setAnimationLoop(tick);
   };
   renderer.setAnimationLoop(tick);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
+  document.addEventListener('visibilitychange', () => {
+    // Low-memory profile: while the map is out of sight (the app's camera and emergency screens cover it), its drawing
+    // buffer and close-up tiles go, so the photo model has the room. Both come back when the map shows again.
+    if (LOW && document.hidden) { renderer.setSize(1, 1, false); detail.update(director.detailFocus(), false); }
+    if (LOW && !document.hidden) resize();
+    if (!document.hidden) invalidate();
+  });
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);
