@@ -22,6 +22,10 @@ extension AppState {
             Task { await showView(name) }
             return
         }
+        if arguments.contains("-summit-record-sample") {
+            Task { await recordSample() }
+            return
+        }
         if arguments.contains("-summit-shots") {
             Task { await shots() }
             return
@@ -159,6 +163,74 @@ extension AppState {
         log.append(["press": "done", "through": "\(log.filter { $0["through"] == "true" }.count)/\(sentences.count)"])
         if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
             try? data.write(to: folder.appending(path: "mic.json"))
+        }
+    }
+
+    /// `-summit-record-sample`: the sample-photo sequence (home, camera, "Sample photo", the check, the card, "Show on
+    /// map", the reroute) recorded inside the app without ReplayKit: iOS kills the system recorder (replayd) under the
+    /// memory the models and the camera take (JetsamEvent 29 Nov 13:37 and 13:41). Screenshots about eight times a
+    /// second and the app's own voice go to Documents/SummitAppRun/rec/ (frames.json, voice.json, voice-N.wav), to be
+    /// stitched into a video on the Mac.
+    private func recordSample() async {
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        let rec = folder.appending(path: "rec", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: rec, withIntermediateDirectories: true)
+        func pause(_ s: Double) async { try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
+        while !mapReady || CorePipeline.warmedAt == nil { await pause(0.5) }
+        await pause(3)  // the "Models ready" toast goes
+        let start = Date()
+        let tape = VoiceTape(start: start)
+        CoreVoice.capture = { generation, chunk in tape.add(generation, chunk) }
+        let film = Film()
+        let encoder = DispatchQueue(label: "summit.rec")
+        let slots = DispatchSemaphore(value: 2)
+        let filming = Task { @MainActor in
+            var i = 0
+            while film.on {
+                if slots.wait(timeout: .now()) == .success {
+                    if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
+                       let window = scene.windows.first(where: \.isKeyWindow) ?? scene.windows.first {
+                        let format = UIGraphicsImageRendererFormat()
+                        format.scale = 2
+                        let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                        }
+                        let name = String(format: "f%05d.jpg", i)
+                        film.frames.append(["file": name, "ms": Int(Date().timeIntervalSince(start) * 1000)])
+                        i += 1
+                        encoder.async {
+                            try? image.jpegData(compressionQuality: 0.75)?.write(to: rec.appending(path: name))
+                            slots.signal()
+                        }
+                    } else {
+                        slots.signal()
+                    }
+                }
+                try? await Task.sleep(for: .milliseconds(90))
+            }
+        }
+        await pause(2.5)  // the map
+        cameraOpen = true
+        await pause(3)  // the camera screen
+        assess(photo: CameraCheckView.demoPhoto.image)  // "Sample photo"
+        let asked = Date()
+        while (assessing || hazard == nil) && Date().timeIntervalSince(asked) < 90 { await pause(0.2) }
+        await pause(0.6)
+        while speaking && Date().timeIntervalSince(asked) < 120 { await pause(0.2) }
+        await pause(2.5)  // the card, read
+        cameraOpen = false  // "Show on map"
+        await pause(1)
+        while (speaking || searching) && Date().timeIntervalSince(asked) < 150 { await pause(0.2) }
+        await pause(5)  // the reroute on the map
+        film.on = false
+        _ = await filming.value
+        CoreVoice.capture = nil
+        encoder.sync {}
+        tape.write(to: rec)
+        let info: [String: Any] = ["frames": film.frames, "ms": Int(Date().timeIntervalSince(start) * 1000), "done": "yes"]
+        if let data = try? JSONSerialization.data(withJSONObject: info, options: [.prettyPrinted]) {
+            try? data.write(to: rec.appending(path: "frames.json"))
         }
     }
 
@@ -428,12 +500,22 @@ extension AppState {
 
         let photos = Self.autoPhotos()
         let requests = Self.autoRequests
-        for text in requests.prefix(4) { await request(text) }
-        await photo(photos[0].image, name: photos[0].name)
-        for text in requests.dropFirst(4).prefix(3) { await request(text) }
-        await photo(photos[1].image, name: photos[1].name)
-        for text in requests.dropFirst(7) { await request(text) }
-        await photo(photos[2].image, name: photos[2].name)
+        // -summit-auto-rounds N: the same sequence N times in one session (memory over a demo-length session).
+        let arguments = CommandLine.arguments
+        let rounds = arguments.firstIndex(of: "-summit-auto-rounds").flatMap { i in
+            i + 1 < arguments.count ? Int(arguments[i + 1]) : nil } ?? 1
+        for round in 0..<max(1, rounds) {
+            if round > 0 {
+                note(["step": "round \(round + 1)", "ms": ms(launched), "sampled_peak_mb": peak,
+                      "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-"])
+            }
+            for text in requests.prefix(4) { await request(text) }
+            await photo(photos[0].image, name: photos[0].name)
+            for text in requests.dropFirst(4).prefix(3) { await request(text) }
+            await photo(photos[1].image, name: photos[1].name)
+            for text in requests.dropFirst(7) { await request(text) }
+            await photo(photos[2].image, name: photos[2].name)
+        }
 
         note(["step": "done", "ms": ms(launched), "sampled_peak_mb": peak, "network": await Self.network(),
               "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-"])
@@ -488,4 +570,41 @@ extension AppState {
         return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
     }
 }
+/// `-summit-record-sample`: whether the frames are still being taken, and each frame's file and time.
+@MainActor final class Film {
+    var on = true
+    var frames: [[String: Any]] = []
+}
+
+/// `-summit-record-sample`: the app's voice while recording, each sentence's audio and when it started playing.
+final class VoiceTape: @unchecked Sendable {
+    private let lock = NSLock()
+    private let start: Date
+    private var parts: [Int: (ms: Int, rate: Int, samples: [Float])] = [:]
+
+    init(start: Date) { self.start = start }
+
+    func add(_ generation: Int, _ chunk: AudioChunk) {
+        lock.withLock {
+            if parts[generation] == nil {
+                parts[generation] = (Int(Date().timeIntervalSince(start) * 1000), chunk.sampleRate, [])
+            }
+            parts[generation]?.samples.append(contentsOf: chunk.samples)
+        }
+    }
+
+    @MainActor func write(to folder: URL) {
+        let list = lock.withLock { parts.sorted { $0.key < $1.key } }
+        var info: [[String: Any]] = []
+        for (i, part) in list.enumerated() {
+            let name = "voice-\(i).wav"
+            AppState.writeWav(AudioChunk(samples: part.value.samples, sampleRate: part.value.rate), to: folder.appending(path: name))
+            info.append(["file": name, "ms": part.value.ms])
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: info, options: [.prettyPrinted]) {
+            try? data.write(to: folder.appending(path: "voice.json"))
+        }
+    }
+}
+
 #endif

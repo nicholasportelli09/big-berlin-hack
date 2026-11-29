@@ -80,6 +80,7 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
     private var ready = false
     private var readyCount = 0
     private var reloads = 0
+    private var lastReload: Date?
     private var queue: [() -> Void] = []
 
     init(page: String = "index.html?chrome=0") {
@@ -231,6 +232,11 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        // iOS ends the map's web process when memory runs short (the models, the map and the camera together: the
+        // phone's JetsamEvent reports, 29 Nov 13:37 and 13:41). Only a page that ends again within a minute of its
+        // last reload counts towards the cap, so a long session keeps its map.
+        if let last = lastReload, Date().timeIntervalSince(last) > 60 { reloads = 0 }
+        lastReload = Date()
         reloads += 1
         guard reloads <= 3 else {
             print("[summit] the map's web process ended again: not reloading a fourth time")

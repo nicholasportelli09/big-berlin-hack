@@ -410,6 +410,8 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
 
     /// The voice that spoke the last sentence ("phonon" or "gradium"), for the logs.
     nonisolated(unsafe) static var lastVoice = "none"
+    /// `-summit-record-sample` only: each sentence's audio as it is played (its number, the chunk).
+    nonisolated(unsafe) static var capture: ((Int, AudioChunk) -> Void)?
 
     init(tts: TextToSpeech) {
         self.tts = tts
@@ -472,6 +474,7 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
             chunk.samples.withUnsafeBufferPointer { source in
                 buffer.floatChannelData?[0].update(from: source.baseAddress!, count: chunk.samples.count)
             }
+            CoreVoice.capture?(current, chunk)
             player.scheduleBuffer(buffer)
             if !player.isPlaying { player.play() }
         }

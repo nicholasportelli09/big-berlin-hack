@@ -583,6 +583,13 @@ final class AppState: ObservableObject {
                     talkUp()
                 }
             case "emergency": await run(ScriptedPipeline.emergency)
+            // What the map's web processes do on a WebGL context loss (the page reloads itself) and on a reload
+            // (29 Nov 14:00: extra ~1.2 GB web processes on the phone).
+            case "glloss", "reload":
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                let js = screen == "reload" ? "location.reload(); true"
+                    : "(() => { const c = document.querySelector('canvas'); const gl = c && (c.getContext('webgl2') || c.getContext('webgl')); const x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!x })()"
+                bridge.webView.evaluateJavaScript(js) { r, e in print("[summit] walk \(screen): \(String(describing: r)) \(String(describing: e))") }
             case "camera": cameraOpen = true
             case "camera-result", "camera-result-map":
                 cameraOpen = true
