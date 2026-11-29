@@ -192,12 +192,16 @@ export function memReport({ renderer, scene, extra = {} }) {
     rows.push({ where, kind, size: `${w}x${h}${d > 1 ? 'x' + d : ''}`, gpuMB: MB(g), cpuMB: MB(c) });
   }
   rows.sort((a, b) => (b.gpuMB || 0) - (a.gpuMB || 0));
-  let geoBytes = 0;
+  let geoBytes = 0; // on the GPU
+  let geoJs = 0; // still held in JS too
   let tris = 0;
   const seen = new Set();
   for (const [g, o] of geos) {
     const arrs = [...Object.values(g.attributes), g.index, o.instanceMatrix, o.instanceColor].filter(Boolean);
-    for (const a of arrs) if (a.array && !seen.has(a.array)) { seen.add(a.array); geoBytes += a.array.byteLength; }
+    for (const a of arrs) {
+      if (a.array) { if (!seen.has(a.array)) { seen.add(a.array); geoBytes += a.array.byteLength; geoJs += a.array.byteLength; } }
+      else if (a.count) geoBytes += a.count * a.itemSize * (a.normalized ? 1 : 4); // array freed after upload (the houses)
+    }
     if (o.visible) tris += ((g.index ? g.index.count : g.attributes.position?.count || 0) / 3) * (o.isInstancedMesh ? o.count : 1);
   }
   const attrs = gl.getContextAttributes();
@@ -208,7 +212,7 @@ export function memReport({ renderer, scene, extra = {} }) {
   const fb = W * H * 8 * samples + (attrs.antialias ? W * H * 4 : 0) + 2 * W * H * 4;
   return {
     profile: LOW ? 'low' : 'full', simulator: SIMULATOR, buffer: `${W}x${H}`, antialias: attrs.antialias,
-    frameBufferMB: MB(fb), textureGpuMB: MB(gpu), textureJsMB: MB(cpu), geometryMB: MB(geoBytes),
+    frameBufferMB: MB(fb), textureGpuMB: MB(gpu), textureJsMB: MB(cpu), geometryMB: MB(geoBytes), geometryJsMB: MB(geoJs),
     trianglesInScene: Math.round(tris), three: renderer.info.memory, lastFrame: { triangles: renderer.info.render.triangles, calls: renderer.info.render.calls },
     ...extra, textures: rows,
   };

@@ -369,6 +369,8 @@ async function main() {
       pin: (on) => { if (!on) hud.pin(null); invalidate(); },
       // Look-around mode: on/off, and the phone's orientation in degrees ({ heading, pitch, roll }).
       look: (on) => lookAround(on !== false),
+      // The app covers the map with a full-screen screen (true) or shows it again (false). See "out of sight" below.
+      away: (on) => setAway(document.hidden || (appAway = !!on)),
       orient: (o) => director.orient(o),
     },
     get state() {
@@ -424,6 +426,21 @@ async function main() {
     post({ type: 'picked', lat: +lat.toFixed(6), lon: +lon.toFixed(6), elevation_m: Math.round(pi.elev), slope_deg: Math.round(pi.slope), aspect: pi.aspect, lv95: [Math.round(pi.e), Math.round(pi.n)], near: pi.near, in_bulletin_zone: pi.steepInZone });
   });
 
+  // ---- out of sight ----
+  // The app's camera and emergency screens are full-screen covers that do not hide the page, so the app says so:
+  // summit.ui.away(true | false). While away (or hidden) the map does not draw and loads no close-up tiles; the
+  // low-memory profile also lets go of its drawing buffer and close-up tiles, so the photo model has the room. Both
+  // come back when the map shows again.
+  let away = document.hidden;
+  let appAway = false;
+  function setAway(on) {
+    if (on === away) return;
+    away = on;
+    if (LOW && on) { renderer.setSize(1, 1, false); detail.update(director.detailFocus(), false); }
+    if (LOW && !on) resize();
+    if (!on) invalidate();
+  }
+
   // ---- frame loop ----
   const clock = new THREE.Clock();
   let hudAt = 0;
@@ -432,14 +449,14 @@ async function main() {
   let lastDraw = 0;
   let idle = 0;
   let asleep = false;
-  const hidden = () => document.hidden || document.body.dataset.mode !== 'map'; // emergency and camera screens cover the map
+  const hidden = () => away || document.body.dataset.mode !== 'map'; // emergency and camera screens cover the map
   const tick = (now) => {
     // Flights and fades run at 30 frames a second; only a finger on the map (or looking around) gets every frame.
     // (Low-memory profile: looking around also draws 30 a second, P.lookFps, so the models keep the GPU.)
     if (!director.touching && (!director.lookLive || P.lookFps <= 30) && now - lastDraw < 30) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const moved = director.update(dt);
-    if (detail.ready && !(LOW && document.hidden) && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
+    if (detail.ready && !away && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
     layers.standing = director.looking || director.fp;
     // Photographed ground for the last metres: fetched the first time the view comes down to it.
     if (params.get('ground') !== '0' && (layers.standing || director.detailOn())) loadGround(renderer, mesh.material.uniforms, invalidate);
@@ -480,13 +497,7 @@ async function main() {
     renderer.setAnimationLoop(tick);
   };
   renderer.setAnimationLoop(tick);
-  document.addEventListener('visibilitychange', () => {
-    // Low-memory profile: while the map is out of sight (the app's camera and emergency screens cover it), its drawing
-    // buffer and close-up tiles go, so the photo model has the room. Both come back when the map shows again.
-    if (LOW && document.hidden) { renderer.setSize(1, 1, false); detail.update(director.detailFocus(), false); }
-    if (LOW && !document.hidden) resize();
-    if (!document.hidden) invalidate();
-  });
+  document.addEventListener('visibilitychange', () => setAway(document.hidden || appAway));
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);
