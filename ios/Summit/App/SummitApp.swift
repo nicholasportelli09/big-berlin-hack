@@ -14,6 +14,7 @@ struct SummitApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .overlay { IntroCover() } // the opening animation, on every launch
                 .environmentObject(state)
                 .preferredColorScheme(.light)
         }
