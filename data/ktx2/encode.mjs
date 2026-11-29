@@ -1,7 +1,7 @@
 // Photo tiles (data/raw/detail_png/*.png, from build_detail.py) -> terrain/public/data/detail/photo/*.ktx2.
 // Basis ETC1S with mipmaps and sRGB: ~1 MB per 2048 px tile on disk; the phone transcodes it to ASTC 4x4,
 // so it stays compressed on the GPU (about 5.6 MB per 2048 tile with mips instead of 22 MB as RGBA).
-// Run: npm ci && node encode.mjs [jobs]
+// Run: npm ci && node encode.mjs [jobs]      or, for one image:  node encode.mjs --one in.png out.ktx2
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,20 +17,23 @@ const outPath = (rel) => rel.startsWith('horizon/')
   ? path.resolve(DETAIL, '../horizon', path.basename(rel, '.png') + '.ktx2')
   : path.join(DETAIL, rel.startsWith('hi/') ? 'photo_hi' : 'photo', path.basename(rel, '.png') + '.ktx2');
 
-async function encodeOne(name) {
+async function encodeOne(name, src = path.join(SRC, name), dest = outPath(name)) {
   const { encodeToKTX2 } = await import('ktx2-encoder');
   const sharp = (await import('sharp')).default;
-  const { data, info } = await sharp(path.join(SRC, name)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const ktx = await encodeToKTX2(new Uint8Array([0]), {
     isUASTC: false, qualityLevel: 200, compressionLevel: 2, generateMipmap: true,
     isSetKTX2SRGBTransferFunc: true, isPerceptual: true,
     imageDecoder: async () => ({ data: new Uint8Array(data), width: info.width, height: info.height }),
   });
-  fs.writeFileSync(outPath(name), ktx);
+  fs.writeFileSync(dest, ktx);
   return `${name} ${info.width}px ${(ktx.length / 1024) | 0} KB`;
 }
 
-if (isMainThread) {
+if (isMainThread && process.argv[2] === '--one') {
+  // One image: node encode.mjs --one in.png out.ktx2 (the roof atlas from data/build_houses.py)
+  console.log(await encodeOne(path.basename(process.argv[3]), process.argv[3], process.argv[4]));
+} else if (isMainThread) {
   for (const d of ['photo', 'photo_hi']) fs.mkdirSync(path.join(DETAIL, d), { recursive: true });
   const list = (d) => (fs.existsSync(path.join(SRC, d)) ? fs.readdirSync(path.join(SRC, d)) : []).filter((f) => f.endsWith('.png')).map((f) => path.join(d, f));
   const todo = [...list(''), ...list('hi'), ...list('horizon')]
