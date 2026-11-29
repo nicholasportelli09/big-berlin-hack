@@ -62,6 +62,8 @@ struct EmergencyView: View {
                         fact("Conscious", yesNo(r.conscious))
                         fact("Breathing", yesNo(r.breathing))
                     }
+                    EmergencySMSPanel(payload: payload, online: state.online)
+                        .padding(.top, 4)
                     if let said = r.transcript, !said.isEmpty {
                         Text("You said: “\(said)”").font(Brand.sans(13)).foregroundStyle(Color(hex: 0xF3D6D2)).padding(.top, 4)
                     }
