@@ -19,9 +19,16 @@ and Gitleaks were used to reproduce and check its findings.
 | An unknown danger level could stop the map from starting | unknown levels are ignored | the map starts in Chrome |
 | Download scripts accepted any URL; `build_routes.py` any path | official hosts only, redirects included; only inside the repo | 229 real URLs give the same requests; `routes.geojson` unchanged |
 
+| AI scan: `vision/build_split.py`, `model/tools/agent_loop.py`; SSRF in `fetch_photo10.py`, `fetch_trees.py` | checked names and paths; a person confirms sending; private file; official hosts only | same output on normal data, bad input refused |
+
+## Still open
+Aikido's AI scan (13:25) lists findings in app code that we did not change before the deadline and have not assessed yet:
+`EmergencyTools.swift` (business logic, data authenticity), `AppAssets.swift` and the model store (file paths), `JSONValue.swift`
+(resource use), `markers.js` (input validation), `main.js` (sent data), `trees.js` (requests; it loads fixed local files).
+
 ## Reviewed and accepted
 - **Other requests in Python scripts:** developer tools run by hand, with fixed addresses.
-- **File reads in build scripts:** fixed paths in this repo.
+- **File reads in build scripts:** paths in this repo or a folder the developer names.
 - **"Secrets" in `TASKS.md`, `VonageTests.swift`, `TavilyTests.swift`:** a file name and two made-up test values.
 
 ## Known limits

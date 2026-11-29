@@ -18,6 +18,8 @@ import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 
+from safe_fetch import check_url, open_url
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "raw" / "trees"
 META = json.loads((ROOT / "terrain" / "public" / "data" / "terrain.json").read_text())
@@ -30,10 +32,10 @@ ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTEN
 
 
 def get_json(url):
-    import urllib.request
+    check_url(url)
     for i in range(6):
         try:
-            with urllib.request.urlopen(url, timeout=120) as r:
+            with open_url(url, timeout=120) as r:
                 return json.loads(r.read())
         except Exception as err:
             if i == 5:
@@ -77,7 +79,7 @@ def read(href, size, bands=1, resampling=Resampling.average):
     with rasterio.Env(**ENV):
         for i in range(5):
             try:
-                with rasterio.open("/vsicurl/" + href) as ds:
+                with rasterio.open("/vsicurl/" + check_url(href)) as ds:
                     a = ds.read(list(range(1, bands + 1)) if bands > 1 else 1, out_shape=(bands, size, size) if bands > 1 else (size, size), resampling=resampling)
                     nod = ds.nodata
                 break

@@ -1,7 +1,7 @@
 # Summit demo video: storyline, shot list and script
 
 Copy of the team doc (29 Nov 2026, numbers from README.md on main): https://claude.ai/artifact/P8V5418XfCeYQXPXQMJUGR.
-The doc is the live version. Pitch plan: [PITCH-PLAN.md](PITCH-PLAN.md).
+The doc is the live version.
 
 The video is 2:00. Clips named **R** are screen recordings from the iPhone 16 Pro in airplane mode. Clips named **V** are
 voice-overs over slides that are already built (headlines, architecture, lift, partners, close).

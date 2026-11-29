@@ -9,7 +9,7 @@ checked it, and what it does not do.
 | **Gradium** | the voice: Phonon on the phone, the Gradium API with signal | Phonon: no. API: yes | [2](#2-gradium-the-voice) |
 | **Tavily** | official web pages for the trip, stored on the phone, with date and source | to refresh; reading: no | [3](#3-tavily-what-the-huts-lifts-and-trails-say) |
 | **Vonage** | the rescue report and a check-in by SMS, waiting on the phone until there is signal | to send; writing: no | [4](#4-vonage-the-message-that-leaves-the-mountain) |
-| **Aikido** | scanned the code; we fixed or explained every finding | no (development only) | [5](#5-aikido-security-of-the-code) |
+| **Aikido** | scanned the code; what was real in the code scan is fixed, the AI scan is partly open | no (development only) | [5](#5-aikido-security-of-the-code) |
 
 **The rule that shapes all five:** the core works in airplane mode. Nothing a person needs on the mountain waits for a partner's
 server. Every online feature has an offline behaviour; the screen shows whether there is signal and how old stored web research is.
@@ -162,8 +162,8 @@ accepted can send one twice.
 
 ## 5. Aikido: security of the code
 
-**What it does.** We connected this repository to Aikido, went through every finding, fixed what was real and wrote down why the
-rest is not. Opengrep, OSV-Scanner and Gitleaks were used to reproduce the findings before touching code.
+**What it does.** We connected this repository to Aikido, went through its code scan, fixed what was real and wrote down why the
+rest is not. Its AI scan came later and is only partly worked through (below). Opengrep, OSV-Scanner and Gitleaks were used to reproduce the findings before touching code.
 
 ![Aikido's findings in this repository, 29 November 2026, before the fixes](docs/partners/aikido-findings-before.png)
 
@@ -179,6 +179,20 @@ rest is not. Opengrep, OSV-Scanner and Gitleaks were used to reproduce the findi
 | File inclusion in Python scripts (Low) | no: build scripts read the repository or a folder the developer names | explained |
 | Exposed secret in `TASKS.md` (High) | no: it was a file name | reworded on `main` |
 | Exposed secret in `VonageTests.swift` (Low) | no: a made-up test value | the value says so on `main` |
+
+**Status at 13:25 on 29 November, before the last fixes:** 0 critical, 0 high, 9 medium, 5 low. Aikido counts 26 issues solved that day.
+
+![Aikido's list at 13:25, first part](docs/partners/aikido-1325-top.png)
+![Aikido's list at 13:25, second part](docs/partners/aikido-1325-rest.png)
+
+| Open at 13:25 | State |
+|---|---|
+| Path traversal and input validation, `vision/build_split.py` | fixed on `main` after this scan: known classes, plain ids, no path outside its folder |
+| Access control and information exposure, `model/tools/agent_loop.py` (sample script, not in the app) | fixed on `main` after this scan: sending asks a person, only offered tools, private file, local server only |
+| SSRF, `fetch_photo10.py`, `fetch_trees.py` | fixed on `main` after this scan: official hosts only |
+| XSS, `terrain/src/ui/sheet.js` | reworked on `main` at 12:35 (every value escaped); to be confirmed by a new AI scan |
+| Secrets, `TASKS.md` and `VonageTests.swift` | not secrets: a file name and a made-up value, reworded; the scanner may still see the old text in git history |
+| `EmergencyTools.swift` (two), `AppAssets.swift`, model store, `JSONValue.swift`, `markers.js`, `main.js`, `trees.js` | **open.** App code: left unchanged before the deadline so that the source matches the tested app. Not yet assessed, except that `trees.js` loads fixed local files |
 
 We also searched the whole git history for our real keys and for key patterns: none (only made-up test values).
 

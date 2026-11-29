@@ -45,9 +45,9 @@ or copy it from Nicholas by AirDrop / USB.
 1. **distil labs accounts + credits ($50 signup + $150 hackathon top-up each):** DONE 2026-11-28: all members signed up, team form sent. Still to do: `distil auth` on the model laptop.
    - Every team member signs up at https://distillabs.ai/ first.
    - Then ONE person fills in this form for the whole team (distil adds $150 to each account):
-     https://docs.google.com/forms/d/e/1FAIpQLSdDfW9XfNQ2c-JhXEwU8w2AXVawR_bIu6WqijEVVzDrCCgp7A/viewform
+     (link removed from the public repository)
      (hackathon.md still says "post your email in #general on Slack"; the organisers' newer message says the form.
-     If the credits don't show, ask in #general: https://join.slack.com/t/distil-labs-community/shared_invite/zt-36zqj87le-i3quWUn2bjErRq22xoE58g)
+     If the credits don't show, ask in the distil labs Slack
    - On the model laptop: `distil auth` (opens a browser), then `distil whoami` and `distil billing balance`.
 2. **Xcode:** after the macOS update, App Store -> Xcode -> Get (~15 GB incl. iOS platform). Open it once, install
    the iOS platform, Settings -> Accounts -> add Apple ID.

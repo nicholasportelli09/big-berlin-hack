@@ -66,6 +66,20 @@ def assign_splits(rows):
     return out
 
 
+def checked(row):
+    """A row's class and id become a folder and a file name: only known classes and plain ids."""
+    if row.get("class") not in TO_HAZARD or not re.fullmatch(r"[\w-]+", str(row.get("id", ""))):
+        raise ValueError(f"unexpected class or id: {row.get('class')!r}, {row.get('id')!r}")
+    return row
+
+
+def inside(folder, name):
+    path = (folder / name).resolve()
+    if not path.is_relative_to(folder.resolve()):
+        raise ValueError(f"{name!r} is outside {folder.name}")
+    return path
+
+
 def main():
     rows = []
     review = {}
@@ -77,19 +91,20 @@ def main():
             rv = review.get(c.get("id"))
             if not rv or rv["decision"] != "keep":
                 continue
+            checked(c)
             src = HERE / "raw" / c["class"] / f"{c['id']}.jpg"
             if not src.exists():
                 continue
             c["class"] = rv.get("label") or c["class"]
             c["notes"] = rv.get("note", "")
             c["src"] = src
-            rows.append(c)
+            rows.append(checked(c))
     legacy = HERE / "legacy" / "manifest.csv"
     if legacy.exists():
         for i, r in enumerate(csv.DictReader(legacy.open())):
             r["id"] = f"{r['class']}_L{i:02d}"
-            r["src"] = HERE / "legacy" / r["file"]
-            rows.append(r)
+            r["src"] = inside(HERE / "legacy", r["file"])
+            rows.append(checked(r))
 
     if OUT.exists():
         shutil.rmtree(OUT)

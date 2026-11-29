@@ -10,7 +10,7 @@ Writes data/raw/detail_png/xhi/<tile>_<i>_<j>.png, i = 0..3 west to east, j = 0.
 turns them into terrain/public/data/detail/photo_xhi/. Read straight from the 10 cm COGs over HTTP ranges.
 Licence: swisstopo open data, "© swisstopo".
 """
-import json, sys, time, urllib.request
+import json, sys, urllib.error
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +20,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from detail_tiles import TEN_CM  # noqa: E402
+from safe_fetch import check_url, open_url  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "raw" / "detail_png" / "xhi"
@@ -38,7 +39,7 @@ def href(tid):
     best = None
     for year in range(2026, 2014, -1):
         try:
-            with urllib.request.urlopen(f"{STAC}swissimage-dop10_{year}_{e}-{n}", timeout=60) as r:
+            with open_url(f"{STAC}swissimage-dop10_{year}_{e}-{n}", timeout=60) as r:
                 item = json.loads(r.read())
             best = next(a["href"] for k, a in item["assets"].items() if k.endswith("_0.1_2056.tif"))
             break
@@ -55,7 +56,7 @@ def main():
         e0, n0 = (int(v) * 1000 for v in tid.split("_"))
         src = href(tid)
         print(tid, src.rsplit("/", 1)[-1])
-        with rasterio.Env(**ENV), rasterio.open("/vsicurl/" + src) as ds:
+        with rasterio.Env(**ENV), rasterio.open("/vsicurl/" + check_url(src)) as ds:
             for i in range(4):
                 for j in range(4):
                     dest = OUT / f"{tid}_{i}_{j}.png"
