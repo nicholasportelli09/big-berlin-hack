@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#c026d3"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">BB</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SUMMIT">
+  <rect x=".5" y=".5" width="63" height="63" rx="14" fill="#F4F6F8" stroke="#0A0A0B" stroke-opacity=".12"/>
+  <circle cx="32" cy="32" r="17" fill="#fff" stroke="#FF5A1F" stroke-width="3"/>
 </svg>
