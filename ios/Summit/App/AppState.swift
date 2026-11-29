@@ -120,6 +120,27 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// The scripted stand-in is meant only in the Simulator preview and with `-scripted`; anywhere else it is a
+    /// fallback (the backend failed to load) and must not pretend to answer (review F2).
+    var scriptedFallback: Bool {
+        #if canImport(SummitCore)
+        return pipeline is ScriptedPipeline && !CommandLine.arguments.contains("-scripted")
+        #else
+        return false
+        #endif
+    }
+    var isScripted: Bool { pipeline is ScriptedPipeline }
+    static let noModels = "The on-device models are not in this build, so I can't answer that. The buttons still work."
+
+    /// A fixed spoken command (north up, option two, close, call rescue ...) runs without the models. A long sentence
+    /// that only contains "call ... help" is an emergency to report, not a button press (review F6).
+    func fixedCommand(for heard: String) async -> ToolCall? {
+        guard let fixed = await bridge.match(heard) else { return nil }
+        if fixed.name == "ui_action", (fixed.arguments["action"] as? String) == "call_rescue",
+           heard.split(separator: " ").count > 5 { return nil }
+        return fixed
+    }
+
     func talkUp() {
         guard voice == .listening else { return }
         voice = .thinking
@@ -130,7 +151,7 @@ final class AppState: ObservableObject {
                 // without the models, anything else goes through the router and the specialists.
                 let heard = await core.finishRecording()
                 transcript = heard
-                if let fixed = await bridge.match(heard) {
+                if let fixed = await fixedCommand(for: heard) {
                     await run(Turn(transcript: heard, calls: [fixed]))
                 } else {
                     await run(await core.turn(for: heard))
@@ -140,8 +161,9 @@ final class AppState: ObservableObject {
             }
             #endif
             var turn = await pipeline.finishListening()
+            if scriptedFallback { turn = Turn(transcript: turn.transcript, calls: [], sentence: Self.noModels) }
             // A fixed spoken command (north up, option two, close, call rescue ...) needs no model.
-            if let fixed = await bridge.match(turn.transcript) {
+            if let fixed = await fixedCommand(for: turn.transcript) {
                 turn.calls = [fixed]
                 turn.sentence = nil
                 turn.report = nil
@@ -154,6 +176,12 @@ final class AppState: ObservableObject {
 
     /// Runs a turn's tool calls in order. Only the last answer is shown and spoken.
     func run(_ turn: Turn) async {
+        let reportCall = turn.calls.contains { $0.name == "create_emergency_report" }
+        if (turn.report != nil || reportCall) && cameraOpen {
+            cameraOpen = false  // one full-screen cover at a time: the emergency screen waits for the camera's (F5)
+            try? await Task.sleep(for: .milliseconds(700))
+        }
+        if let report = turn.report, emergency == nil { emergency = report }
         var last: ToolResult?
         for call in turn.calls {
             if call.name == "trace_route", let to = call.arguments["to"] as? String { lastRouteGoal = to }
@@ -166,10 +194,14 @@ final class AppState: ObservableObject {
             last = await bridge.apply(call)
             searching = false
         }
-        // Every emergency turn opens the emergency screen: the page's own report, else the backend's.
-        if let report = turn.report, emergency == nil {
+        // A report the page could not make (map not ready, its web process ended) still opens the screen (F10).
+        if reportCall && emergency == nil {
             try? await Task.sleep(for: .milliseconds(400))
-            if emergency == nil { emergency = report }
+            #if canImport(SummitCore)
+            if emergency == nil, let core = pipeline as? CorePipeline {
+                emergency = await core.nativeReport(transcript: turn.transcript)
+            }
+            #endif
         }
         // The backend's own answer (bulletin, knowledge, report, fixed sentence) is shown and said instead of the
         // page's sentence; the page still draws.
@@ -177,8 +209,10 @@ final class AppState: ObservableObject {
             said = turn.transcript
             isHint = false
             answer = last?.show ?? sentence
-            speaking = true
-            speaker.say(sentence)
+            if voice != .listening {
+                speaking = true
+                speaker.say(sentence)
+            }
             let keepsSheet = ["get_avalanche_forecast", "trace_route", "show_route", "set_layer", "ui_action"]
             if let name = turn.calls.last?.name, !keepsSheet.contains(name) { detent = .peek }
             return
@@ -191,7 +225,7 @@ final class AppState: ObservableObject {
         isHint = false
         if result.ok {
             answer = result.show ?? result.say ?? "Done."
-            if let say = result.say {
+            if let say = result.say, voice != .listening {
                 speaking = true
                 speaker.say(say)
             }
@@ -376,7 +410,9 @@ final class AppState: ObservableObject {
         if let core = pipeline as? CorePipeline { core.goal = navTo.isEmpty ? lastRouteGoal : navTo }
         #endif
         Task {
-            let turn = await pipeline.assess(photo: photo)
+            // The scripted fallback never invents a hazard (review F2).
+            let turn = scriptedFallback ? Turn(transcript: "", calls: [], sentence: Self.noModels)
+                                        : await pipeline.assess(photo: photo)
             await run(turn)
             assessing = false
         }
