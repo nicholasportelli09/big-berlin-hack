@@ -2,6 +2,7 @@
 // ten requests and three photos through the on-device backend, as a person would, and writes the timings, what was
 // heard and answered, the memory footprint and a snapshot of the screen after each step to Documents/SummitAppRun.
 // It asks for no permission (no GPS, no microphone, no live camera): the demo position stands in for GPS.
+//   -wait-offline  wait (at most 4 min) until the phone has no network before the first request (Airplane Mode)
 //   -spoken   each request is spoken by the app's voice (Phonon offline) and heard by WhisperKit, so the whole voice
 //             loop runs; without it the sentence goes straight to the router.
 // Photos: Documents/SummitAppPhotos/*.jpg when present (sorted), else the bundled sample, three in all.
@@ -98,6 +99,12 @@ extension AppState {
 
         while !mapReady && ms(launched) < 60_000 { await pause(0.2) }
         note(["step": "map ready", "ms": ms(launched), "network": await Self.network()])
+        // -wait-offline: start only once the phone has no network (Airplane Mode switched on after the launch), at most
+        // 4 minutes; the state is logged either way.
+        if CommandLine.arguments.contains("-wait-offline") {
+            while await Self.network().hasPrefix("online") && ms(launched) < 240_000 { await pause(2) }
+            note(["step": "offline wait", "ms": ms(launched), "network": await Self.network()])
+        }
         while CorePipeline.warmedAt == nil && ms(launched) < 300_000 { await pause(0.5) }
         note(["step": "models and voice warm", "engine": CorePipeline.engine, "voice": core.tts.name, "ms": ms(launched),
               "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-",
