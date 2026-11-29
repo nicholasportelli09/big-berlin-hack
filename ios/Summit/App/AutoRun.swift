@@ -41,6 +41,16 @@ extension AppState {
             break
         }
         print("[summit] view \(name) shown")
+        try? await Task.sleep(for: .seconds(25))
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let override = CommandLine.arguments.contains("-web-override")
+        let entry: [String: Any] = ["view": name, "web_override": override, "footprint_mb": Self.footprintMB(),
+                                    "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-",
+                                    "page_cores": await bridge.pageJSON("navigator.hardwareConcurrency") ?? "-"]
+        if let data = try? JSONSerialization.data(withJSONObject: entry, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: folder.appending(path: "view-\(name)\(override ? "-override" : "").json"))
+        }
     }
 
     static let autoRequests = [
@@ -90,6 +100,8 @@ extension AppState {
         note(["step": "map ready", "ms": ms(launched), "network": await Self.network()])
         while CorePipeline.warmedAt == nil && ms(launched) < 300_000 { await pause(0.5) }
         note(["step": "models and voice warm", "engine": CorePipeline.engine, "voice": core.tts.name, "ms": ms(launched),
+              "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-",
+              "page_cores": await bridge.pageJSON("navigator.hardwareConcurrency") ?? "-",
               "models_ms": CorePipeline.modelsWarmedAt.map { Int($0.timeIntervalSince(launched) * 1000) } ?? -1])
         await pause(1)
         snapshot("00-home", into: folder)
@@ -126,7 +138,8 @@ extension AppState {
             note(["step": "\(id) request", "said": text, "heard": heard, "tts_ms": ttsMs, "asr_ms": asrMs,
                   "model_ms": modelMs, "until_shown_ms": shownMs, "speaking_ms": ms(spokenStart),
                   "calls": turn.calls.map { "\($0.name) \($0.arguments)" }, "sentence": turn.sentence ?? "",
-                  "answer": answer, "emergency_screen": emergency != nil, "trace": core.lastTrace])
+                  "answer": answer, "emergency_screen": emergency != nil, "voice": CoreVoice.lastVoice,
+                  "trace": core.lastTrace])
             if emergency != nil {
                 emergency = nil
                 await pause(1.5)
@@ -147,6 +160,7 @@ extension AppState {
             await pause(1.5)
             snapshot("\(id)-photo", into: folder)
             note(["step": "\(id) photo", "photo": name, "photo_ms": assessedMs, "goal": core.goal ?? "none",
+                  "voice": CoreVoice.lastVoice, "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-",
                   "hazard": hazard.map { "\($0.level) \($0.hazard ?? "-") rerouted to \($0.rerouted ?? "-"): \($0.title)" } ?? "none",
                   "trace": core.lastTrace])
             // "Show on map": the camera closes (the describer is unloaded), the map shows the marked hazard.
@@ -166,7 +180,8 @@ extension AppState {
         for text in requests.dropFirst(7) { await request(text) }
         await photo(photos[2].image, name: photos[2].name)
 
-        note(["step": "done", "ms": ms(launched), "peak_footprint_mb": peak, "network": await Self.network()])
+        note(["step": "done", "ms": ms(launched), "peak_footprint_mb": peak, "network": await Self.network(),
+              "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-"])
         print("[summit] auto: finished")
     }
 
