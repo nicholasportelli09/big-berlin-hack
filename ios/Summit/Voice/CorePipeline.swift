@@ -1,0 +1,321 @@
+// The on-device backend behind the app's CommandPipeline (SummitCore, everything from SummitAssets in the app):
+// microphone -> WhisperKit -> router -> specialists (llama.cpp, the five trained adapters) -> checked calls: the
+// page calls go to the map, the backend's own sentence is shown and said (Gradium with signal, Phonon offline).
+// The camera check runs the describer and the vision interpreter. Without SummitAssets the app keeps the scripted
+// stand-in, which also stays selectable with the launch argument `-scripted`.
+
+#if canImport(SummitCore)
+import AVFoundation
+import Foundation
+import SummitCore
+import UIKit
+
+final class CorePipeline: CommandPipeline {
+    let pipeline: SummitPipeline
+    let models: ModelManager
+    let ears: SpeechToText
+    let tts: TextToSpeech
+    let summit: SummitCore.SummitApp
+    /// The goal of the route on screen, so a hazard the camera finds can be routed around (set by AppState).
+    var goal: String?
+    var cameFrom: String?
+    /// Timings of the last turn, for the log.
+    private(set) var lastTrace: [String] = []
+    /// What WhisperKit heard last.
+    private(set) var lastHeard = ""
+
+    private let recorder = Recorder()
+    private var keepAlive: [AnyObject] = []
+
+    private init(summit: SummitCore.SummitApp, pipeline: SummitPipeline, models: ModelManager, ears: SpeechToText,
+                 tts: TextToSpeech) {
+        self.summit = summit
+        self.pipeline = pipeline
+        self.models = models
+        self.ears = ears
+        self.tts = tts
+    }
+
+    /// True when the app was launched for an unattended run: no permission prompts (no GPS, no microphone).
+    static let unattended = CommandLine.arguments.contains("-summit-auto")
+
+    /// The backend when SummitAssets is in the app (and `-scripted` was not given), else the scripted stand-in.
+    static func make() -> CommandPipeline {
+        guard !CommandLine.arguments.contains("-scripted") else { return ScriptedPipeline() }
+        do {
+            let summit = try SummitCore.SummitApp.fromBundle()
+            let network = NetworkConnectivity()
+            network.start()
+            let models = try summit.makeModels()
+            let ears = try summit.makeSpeechToText()
+            let tts = try summit.makeSpeech(connectivity: network)
+            let gps: SummitTools.LocationProvider? = unattended ? nil : CoreLocationProvider(timeoutS: 3)
+            let pipeline = try summit.makePipeline(models: models, location: DemoAwareLocation(gps: gps))
+            let core = CorePipeline(summit: summit, pipeline: pipeline, models: models, ears: ears, tts: tts)
+            // The SLF bulletin and the Tavily trip briefing refresh themselves when there is signal.
+            if let bulletins = summit.makeBulletinAutoRefresh() {
+                bulletins.start()
+                core.keepAlive.append(bulletins)
+            }
+            if let briefing = summit.makeBriefingAutoRefresh(connectivity: network) {
+                Task { await briefing.start(network: network) }
+                core.keepAlive.append(briefing)
+            }
+            core.keepAlive.append(network)
+            Self.engine = models.engineKind.rawValue
+            print("[summit] on-device backend: \(models.engineKind.rawValue), voice \(tts.name)")
+            // Load the 2B and read every role's prompt, then the voice models, in the background.
+            let resources = summit.resources
+            Task.detached(priority: .utility) { await warm(models, resources: resources, ears: ears, tts: tts) }
+            return core
+        } catch {
+            print("[summit] on-device backend unavailable (\(error)); using the scripted pipeline")
+            return ScriptedPipeline()
+        }
+    }
+
+    /// One one-token request per role with its real prompt and tools (loads the model and saves each role's prompt
+    /// prefix, router first), then one silent transcription and one unplayed sentence (loads WhisperKit and Phonon).
+    static func warm(_ manager: ModelManager, resources: SummitResources, ears: SpeechToText, tts: TextToSpeech) async {
+        let start = Date()
+        if let schema = try? resources.loadSchema(), let catalog = try? resources.loadCatalog() {
+            if let router = try? resources.text(catalog.router.promptPath) {
+                _ = try? await manager.generate(GenerationRequest(
+                    role: .router, prompt: PromptBuilder.render(system: router, user: "hello"), maxTokens: 1))
+            }
+            for role: ModelRole in [.controller, .emergency, .knowledge, .vision] {
+                guard let spec = catalog.specialists[role], let prompt = try? resources.text(spec.promptPath),
+                      let tools = try? schema.definitions(for: spec.tools) else { continue }
+                _ = try? await manager.generate(GenerationRequest(
+                    role: role, prompt: PromptBuilder.render(system: prompt, user: "hello", tools: tools), maxTokens: 1))
+            }
+        }
+        modelsWarmedAt = Date()
+        print("[summit] models loaded, every role's prompt read in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+        _ = try? await ears.transcribe(AudioChunk(samples: [Float](repeating: 0, count: 16_000), sampleRate: 16_000))
+        _ = try? await tts.synthesize("Ready.")
+        warmedAt = Date()
+        print("[summit] voice ready after \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+    }
+
+    /// When the models (then also the voice) finished warming up; nil while it runs.
+    nonisolated(unsafe) static var modelsWarmedAt: Date?
+    nonisolated(unsafe) static var warmedAt: Date?
+    /// The engine running the models, for the log.
+    nonisolated(unsafe) static var engine = "none"
+
+    // MARK: Speech in
+
+    func startListening(onPartial: @escaping (String, Double) -> Void) {
+        recorder.start { level in onPartial("", level) }
+    }
+
+    /// The talk button was released: the words WhisperKit heard (the app checks the fixed commands first).
+    func finishRecording() async -> String {
+        let audio = recorder.stop()
+        guard audio.seconds > 0.2 else { lastHeard = ""; return "" }
+        let heard = (try? await ears.transcribe(audio))?.text ?? ""
+        lastHeard = heard
+        return heard
+    }
+
+    func finishListening() async -> Turn {
+        await turn(for: await finishRecording())
+    }
+
+    // MARK: Turns
+
+    /// Text in, the page calls and the backend's sentence and report out. Transcripts are lowercased and stripped of
+    /// punctuation, as the models were trained on speech-recognition output.
+    func turn(for transcript: String) async -> Turn {
+        let plan = await pipeline.handle(transcript: Self.normalized(transcript))
+        lastTrace = plan.trace.map { "\($0.stage) \($0.milliseconds) ms: \($0.output)" }
+        return Self.turn(plan, transcript: transcript)
+    }
+
+    func assess(photo: UIImage?) async -> Turn {
+        guard let data = photo?.jpegData(compressionQuality: 0.9) else {
+            return Turn(transcript: "", calls: [], sentence: "There is no photo to check.")
+        }
+        let plan = await pipeline.assess(photo: data, said: "check this", goal: goal, cameFrom: cameFrom)
+        lastTrace = plan.trace.map { "\($0.stage) \($0.milliseconds) ms: \($0.output)" }
+        return Self.turn(plan, transcript: "")
+    }
+
+    /// The camera closed: free the describer (the 0.8B and its projector) until the next photo.
+    func cameraClosed() {
+        Task { await models.unloadVision() }
+    }
+
+    static func turn(_ plan: TurnPlan, transcript: String) -> Turn {
+        Turn(transcript: transcript,
+             calls: plan.pageCalls.map { ToolCall(name: $0.name, arguments: $0.pageArguments) },
+             sentence: plan.sentence, report: plan.emergency.map(Self.payload))
+    }
+
+    static func normalized(_ transcript: String) -> String {
+        let kept = transcript.lowercased().map { $0.isLetter || $0.isNumber || $0 == "'" || $0 == "’" ? $0 : " " }
+        return String(kept).split(separator: " ").joined(separator: " ")
+    }
+
+    /// The backend's rescue report as the emergency screen's payload, for when the page's own one does not arrive.
+    static func payload(_ report: SummitContract.EmergencyReport) -> EmergencyPayload {
+        let arguments = report.call.pageArguments
+        let type = arguments["incident_type"] as? String ?? "other"
+        let injury = arguments["injury"] as? String
+        let rescue = RescueReport(lat: report.position?.latitude ?? DemoAwareLocation.demo.latitude,
+                                  lon: report.position?.longitude ?? DemoAwareLocation.demo.longitude,
+                                  elevation_m: report.position?.elevationM, accuracy_m: report.position?.accuracyM,
+                                  lv95: report.lv95 ?? [], incident_type: type,
+                                  casualties: arguments["casualties"] as? Int, group_size: arguments["group_size"] as? Int,
+                                  injury: injury, conscious: arguments["conscious"] as? Bool,
+                                  breathing: arguments["breathing"] as? Bool, transcript: report.transcript)
+        let demo = report.position.map { DemoAwareLocation.isDemo($0) } ?? true
+        return EmergencyPayload(report: rescue, near: report.nearestPlace,
+                                incident: type.prefix(1).uppercased() + type.dropFirst(),
+                                injury: injury.map { $0.prefix(1).uppercased() + $0.dropFirst() },
+                                positionSource: demo ? "default" : "gps", readout: report.readout)
+    }
+}
+
+/// The backend's position: the phone's GPS when it is inside the map (the Zermatt region), else the map page's own
+/// demo spot by the Schwarzsee, so the voice, the map and the rescue report always name the same place.
+struct DemoAwareLocation: SummitTools.LocationProvider {
+    let gps: SummitTools.LocationProvider?
+    /// Where the map page puts the user without a fix (terrain/src/summit.js: past the Schwarzsee shore towards the
+    /// Hörnli hut, facing 245 degrees).
+    static let demo = Position(latitude: 45.99064, longitude: 7.70628, elevationM: 2559, headingDeg: 245,
+                               accuracyM: nil, timestamp: Date())
+
+    static func isDemo(_ p: Position) -> Bool { p.latitude == demo.latitude && p.longitude == demo.longitude }
+
+    func current() async throws -> Position {
+        if let gps, let fix = try? await gps.current(),
+           (45.92...46.06).contains(fix.latitude), (7.60...7.84).contains(fix.longitude) {
+            return fix
+        }
+        let d = Self.demo
+        return Position(latitude: d.latitude, longitude: d.longitude, elevationM: d.elevationM,
+                        headingDeg: d.headingDeg, accuracyM: nil, timestamp: Date())
+    }
+}
+
+/// The microphone while the talk button is held: samples at the input's own rate (WhisperKit resamples).
+final class Recorder: @unchecked Sendable {
+    private let audio = AVAudioEngine()
+    private let lock = NSLock()
+    private var samples: [Float] = []
+    private var rate = 48_000
+    private var running = false
+
+    func start(level: @escaping (Double) -> Void) {
+        lock.withLock { samples = []; samples.reserveCapacity(48_000 * 10) }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker])
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            let input = audio.inputNode
+            let format = input.outputFormat(forBus: 0)
+            rate = Int(format.sampleRate)
+            input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
+                guard let self, let data = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
+                let chunk = UnsafeBufferPointer(start: data, count: Int(buffer.frameLength))
+                var sum: Float = 0
+                for s in chunk { sum += s * s }
+                self.lock.withLock { self.samples.append(contentsOf: chunk) }
+                level(min(1, Double(sqrt(sum / Float(chunk.count))) * 8))
+            }
+            audio.prepare()
+            try audio.start()
+            running = true
+        } catch {
+            print("[summit] microphone could not start: \(error)")
+        }
+    }
+
+    func stop() -> AudioChunk {
+        if running {
+            audio.stop()
+            audio.inputNode.removeTap(onBus: 0)
+            running = false
+        }
+        return lock.withLock { AudioChunk(samples: samples, sampleRate: rate) }
+    }
+}
+
+/// The backend's voice for the app's Speaker: Gradium with signal, Phonon offline, streamed as it is made.
+final class CoreVoice: VoiceOut, @unchecked Sendable {
+    private let tts: TextToSpeech
+    private let engine = AVAudioEngine()
+    private let player = AVAudioPlayerNode()
+    private let queue = DispatchQueue(label: "summit.voice")
+    private var task: Task<Void, Never>?
+    private var connectedRate = 0
+    private var generation = 0
+
+    init(tts: TextToSpeech) {
+        self.tts = tts
+        engine.attach(player)
+    }
+
+    func say(_ text: String, onFinish: @escaping () -> Void) {
+        stop()
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? session.setActive(true)
+        let current = queue.sync { () -> Int in generation += 1; return generation }
+        task = Task.detached { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await self.tts.speak(text) { chunk in self.enqueue(chunk, generation: current) }
+            } catch {
+                print("[summit] voice failed: \(error)")
+            }
+            // Finished making the sentence: call back once the last queued audio has played.
+            self.queue.async {
+                guard current == self.generation, self.connectedRate > 0,
+                      let format = AVAudioFormat(standardFormatWithSampleRate: Double(self.connectedRate), channels: 1),
+                      let marker = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1) else {
+                    DispatchQueue.main.async(execute: onFinish)
+                    return
+                }
+                marker.frameLength = 1
+                self.player.scheduleBuffer(marker, completionCallbackType: .dataPlayedBack) { _ in
+                    DispatchQueue.main.async(execute: onFinish)
+                }
+            }
+        }
+    }
+
+    private func enqueue(_ chunk: AudioChunk, generation current: Int) {
+        queue.async { [self] in
+            guard current == generation, !chunk.samples.isEmpty,
+                  let format = AVAudioFormat(standardFormatWithSampleRate: Double(chunk.sampleRate), channels: 1),
+                  let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(chunk.samples.count))
+            else { return }
+            if connectedRate != chunk.sampleRate {
+                engine.stop()
+                engine.disconnectNodeOutput(player)
+                engine.connect(player, to: engine.mainMixerNode, format: format)
+                connectedRate = chunk.sampleRate
+            }
+            if !engine.isRunning { try? engine.start() }
+            buffer.frameLength = AVAudioFrameCount(chunk.samples.count)
+            chunk.samples.withUnsafeBufferPointer { source in
+                buffer.floatChannelData?[0].update(from: source.baseAddress!, count: chunk.samples.count)
+            }
+            player.scheduleBuffer(buffer)
+            if !player.isPlaying { player.play() }
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        task = nil
+        queue.sync {
+            generation += 1
+            if player.isPlaying { player.stop() }
+        }
+    }
+}
+#endif

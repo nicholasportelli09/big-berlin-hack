@@ -68,8 +68,8 @@ Page-only commands (no model writes them; buttons and fixed phrases in `terrain/
 `clear_hazards`, `clear_route`, `select_route`, `ui_action`.
 
 Known gaps (listed in the JSON, printed by the check): `trace_route` `via` / `avoid` are used by the page and the app
-but not yet in `shared/tools.json` or the trained controller; the app still runs `ScriptedPipeline`, so
-`SummitPipeline` is not live on the phone until section 5.
+but not yet in `shared/tools.json` or the trained controller. (The app runs `SummitPipeline` on the phone since
+the merge, 29 Nov; `ScriptedPipeline` stays as the fallback and the Simulator preview.)
 
 ## 2. Swift <-> terrain page bridge
 

@@ -30,7 +30,14 @@ final class AppState: ObservableObject {
     // screens
     @Published var detent: SheetDetent = .peek
     @Published var tab: SheetTab = .bulletin
-    @Published var cameraOpen = false
+    @Published var cameraOpen = false {
+        didSet {
+            #if canImport(SummitCore)
+            // The describer is only needed while the camera is up.
+            if oldValue && !cameraOpen { (pipeline as? CorePipeline)?.cameraClosed() }
+            #endif
+        }
+    }
     @Published var photo: UIImage?
     @Published var assessing = false
 
@@ -62,8 +69,14 @@ final class AppState: ObservableObject {
     let motion = MotionProvider()
     /// Set by the camera screen while the system camera is up, so "take the photo" can be said.
     var shutter: (() -> Void)?
-    /// Swap in the on-device pipeline here once the models are in the app.
+    /// The on-device backend (SummitCore) when its assets are in the app, else the scripted stand-in.
+    #if canImport(SummitCore)
+    var pipeline: CommandPipeline = CorePipeline.make()
+    #else
     var pipeline: CommandPipeline = ScriptedPipeline()
+    #endif
+    /// The destination of the last traced route: the camera check routes around a hazard towards it.
+    var lastRouteGoal: String?
 
     init() {
         bridge.state = self
@@ -73,10 +86,15 @@ final class AppState: ObservableObject {
         location.onFix = { [weak self] lat, lon, heading, accuracy in
             Task { @MainActor in self?.bridge.setPosition(lat: lat, lon: lon, heading: heading, accuracy: accuracy) }
         }
-        location.start()
+        // An unattended run (-summit-auto) asks for no permission: the map and the backend use the demo position.
+        if !CommandLine.arguments.contains("-summit-auto") { location.start() }
+        #if canImport(SummitCore)
+        if let core = pipeline as? CorePipeline { speaker.voice = CoreVoice(tts: core.tts) }
+        #endif
         motion.onOrientation = { [weak self] heading, pitch, roll in
             Task { @MainActor in self?.bridge.ui("orient(o)", ["o": ["heading": heading, "pitch": pitch, "roll": roll]]) }
         }
+        autoRunIfRequested()
     }
 
     var firstPerson: Bool { view.mode == "first_person" }
@@ -104,9 +122,28 @@ final class AppState: ObservableObject {
         guard voice == .listening else { return }
         voice = .thinking
         Task {
+            #if canImport(SummitCore)
+            if let core = pipeline as? CorePipeline {
+                // What WhisperKit heard; a fixed spoken command (north up, option two, close, call rescue ...) runs
+                // without the models, anything else goes through the router and the specialists.
+                let heard = await core.finishRecording()
+                transcript = heard
+                if let fixed = await bridge.match(heard) {
+                    await run(Turn(transcript: heard, calls: [fixed]))
+                } else {
+                    await run(await core.turn(for: heard))
+                }
+                voice = .idle
+                return
+            }
+            #endif
             var turn = await pipeline.finishListening()
             // A fixed spoken command (north up, option two, close, call rescue ...) needs no model.
-            if let fixed = await bridge.match(turn.transcript) { turn.calls = [fixed] }
+            if let fixed = await bridge.match(turn.transcript) {
+                turn.calls = [fixed]
+                turn.sentence = nil
+                turn.report = nil
+            }
             transcript = turn.transcript
             await run(turn)
             voice = .idle
@@ -117,6 +154,7 @@ final class AppState: ObservableObject {
     func run(_ turn: Turn) async {
         var last: ToolResult?
         for call in turn.calls {
+            if call.name == "trace_route", let to = call.arguments["to"] as? String { lastRouteGoal = to }
             // The page replays its search before it answers a trace_route (not with reduced motion).
             if call.name == "trace_route" && !UIAccessibility.isReduceMotionEnabled {
                 detent = .peek
@@ -125,6 +163,23 @@ final class AppState: ObservableObject {
             }
             last = await bridge.apply(call)
             searching = false
+        }
+        // Every emergency turn opens the emergency screen: the page's own report, else the backend's.
+        if let report = turn.report, emergency == nil {
+            try? await Task.sleep(for: .milliseconds(400))
+            if emergency == nil { emergency = report }
+        }
+        // The backend's own answer (bulletin, knowledge, report, fixed sentence) is shown and said instead of the
+        // page's sentence; the page still draws.
+        if let sentence = turn.sentence, !sentence.isEmpty {
+            said = turn.transcript
+            isHint = false
+            answer = last?.show ?? sentence
+            speaking = true
+            speaker.say(sentence)
+            let keepsSheet = ["get_avalanche_forecast", "trace_route", "show_route", "set_layer", "ui_action"]
+            if let name = turn.calls.last?.name, !keepsSheet.contains(name) { detent = .peek }
+            return
         }
         guard let result = last else { return }
         let isAction = turn.calls.last?.name == "ui_action"
@@ -315,6 +370,9 @@ final class AppState: ObservableObject {
         self.photo = photo
         hazard = nil
         assessing = true
+        #if canImport(SummitCore)
+        if let core = pipeline as? CorePipeline { core.goal = navTo.isEmpty ? lastRouteGoal : navTo }
+        #endif
         Task {
             let turn = await pipeline.assess(photo: photo)
             await run(turn)

@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A1B2C3D4E5F6000000000022 /* SummitCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F6000000000021 /* SummitCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		A1B2C3D4E5F6000000000001 /* Summit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Summit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1B2C3D4E5F6000000000022 /* SummitCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -66,6 +71,7 @@
 			);
 			name = Summit;
 			packageProductDependencies = (
+				A1B2C3D4E5F6000000000021 /* SummitCore */,
 			);
 			productName = Summit;
 			productReference = A1B2C3D4E5F6000000000001 /* Summit.app */;
@@ -95,6 +101,9 @@
 			);
 			mainGroup = A1B2C3D4E5F6000000000004;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1B2C3D4E5F6000000000020 /* XCLocalSwiftPackageReference "SummitCore" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A1B2C3D4E5F6000000000005 /* Products */;
 			projectDirPath = "";
@@ -133,7 +142,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The map is the web page built from terrain/. Copy it into the app as the folder \"web\".\nSRC=\"${SRCROOT}/../terrain/dist\"\nif [ ! -f \"$SRC/index.html\" ]; then\n  echo \"error: terrain/dist is missing. Run: cd terrain && npm install && npm run build\"\n  exit 1\nfi\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nmkdir -p \"$DST\"\nrsync -a --delete --exclude simulator.html \"$SRC/\" \"$DST/\"\n";
+			shellScript = "# The map is the web page built from terrain/. Copy it into the app as the folder \"web\".\nSRC=\"${SRCROOT}/../terrain/dist\"\nif [ ! -f \"$SRC/index.html\" ]; then\n  echo \"error: terrain/dist is missing. Run: cd terrain && npm install && npm run build\"\n  exit 1\nfi\nDST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nmkdir -p \"$DST\"\nrsync -a --delete --exclude simulator.html \"$SRC/\" \"$DST/\"\n# SummitCore's assets (models, voices, data, keys) from `summit-models bundle llama.cpp --out ..`: ios/SummitAssets.\nASSETS_SRC=\"${SRCROOT}/SummitAssets\"\nif [ -f \"$ASSETS_SRC/Config/summit-models.json\" ]; then\n  rsync -a --delete \"$ASSETS_SRC/\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/SummitAssets/\"\nelse\n  echo \"warning: ios/SummitAssets is missing: the app runs the scripted pipeline. Build it: cd ios/SummitCore && swift run summit-models bundle llama.cpp --out ..\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -155,7 +164,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = dwarf;
@@ -174,7 +183,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -263,6 +272,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A1B2C3D4E5F6000000000020 /* XCLocalSwiftPackageReference "SummitCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = SummitCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1B2C3D4E5F6000000000021 /* SummitCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1B2C3D4E5F6000000000020 /* XCLocalSwiftPackageReference "SummitCore" */;
+			productName = SummitCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A1B2C3D4E5F6000000000010 /* Project object */;
 }
