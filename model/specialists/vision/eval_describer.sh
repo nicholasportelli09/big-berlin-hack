@@ -16,14 +16,17 @@ mkdir -p "$A" "$OUT" "$R"
 XDG_CONFIG_HOME="$HOME/.config/distil-profiles/friend1" distil slm download --destination "$A" "$ID" >/dev/null
 tar -xf "$A/model.tar" -C "$A"
 "$HOME/summit-assets/tools/venv/bin/python" model/specialists/vision/merge_describer.py "$A/model-adapter" "$OUT"
+PORT=8197   # our own port: other workers on this Mac run servers on 8091-8097
+if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then echo "port $PORT is taken; stop" >&2; exit 1; fi
 /opt/homebrew/bin/llama-server -m "$OUT/describer-Q8_0.gguf" --mmproj "$OUT/describer-mmproj-F16.gguf" --jinja \
-  --chat-template-kwargs '{"enable_thinking": false}' -c 4096 -np 2 --port 8097 > "$R/server.log" 2>&1 &
+  --chat-template-kwargs '{"enable_thinking": false}' -c 4096 -np 2 --port $PORT > "$R/server.log" 2>&1 &
 SERVER=$!
-curl -s --retry 90 --retry-delay 1 --retry-connrefused --retry-all-errors -o /dev/null http://127.0.0.1:8097/health
+curl -s --retry 90 --retry-delay 1 --retry-connrefused --retry-all-errors -o /dev/null http://127.0.0.1:$PORT/health
+if [ "$(lsof -nP -iTCP:$PORT -sTCP:LISTEN -t)" != "$SERVER" ]; then echo "port $PORT is not our server; stop" >&2; exit 1; fi
 for SYS in "" --system; do
   TAG=${SYS:+-sys}
-  python3 model/specialists/vision/describe.py "$HOME/summit-assets/hazard-photos" --port 8097 --out "$R/legacy$TAG.jsonl" $SYS | tail -1
-  python3 model/specialists/vision/describe_export.py "$HOME/summit-assets/vision-data/distil/test.jsonl" "$R/test$TAG.jsonl" --port 8097 --workers 2 $SYS
+  python3 model/specialists/vision/describe.py "$HOME/summit-assets/hazard-photos" --port $PORT --out "$R/legacy$TAG.jsonl" $SYS | tail -1
+  python3 model/specialists/vision/describe_export.py "$HOME/summit-assets/vision-data/distil/test.jsonl" "$R/test$TAG.jsonl" --port $PORT --workers 2 $SYS
   python3 - "$R/test$TAG.jsonl" "$R/test_eye$TAG.jsonl" <<'EOF'
 import json, sys
 eye = set(json.load(open("model/specialists/vision/describer-ft/test_eye_ids.json")))
