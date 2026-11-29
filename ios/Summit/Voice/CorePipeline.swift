@@ -37,7 +37,7 @@ final class CorePipeline: CommandPipeline {
     }
 
     /// True when the app was launched for an unattended run: no permission prompts (no GPS, no microphone).
-    static let unattended = CommandLine.arguments.contains("-summit-auto")
+    static let unattended = unattendedRun
 
     /// The backend when SummitAssets is in the app (and `-scripted` was not given), else the scripted stand-in.
     static func make() -> CommandPipeline {

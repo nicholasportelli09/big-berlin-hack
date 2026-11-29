@@ -5,6 +5,9 @@
 import Foundation
 import UIKit
 
+/// Launched for an unattended check (`-summit-auto`, `-summit-view`): ask for no permission (no GPS, no microphone).
+let unattendedRun = CommandLine.arguments.contains("-summit-auto") || CommandLine.arguments.contains("-summit-view")
+
 struct Turn {
     var transcript: String
     var calls: [ToolCall]

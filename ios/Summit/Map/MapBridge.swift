@@ -8,7 +8,16 @@ import UniformTypeIdentifiers
 /// Serves summit://app/<path> from the "web" folder in the app bundle (a copy of terrain/dist).
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "summit"
-    private let root: URL? = Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
+    private let root: URL? = {
+        // Measurement only (launch argument `-web-override`): another build of the page, copied to
+        // Documents/web-override, so two map pages can be compared in the same app.
+        let override = URL.documentsDirectory.appending(path: "web-override", directoryHint: .isDirectory)
+        if CommandLine.arguments.contains("-web-override"),
+           FileManager.default.fileExists(atPath: override.appending(path: "index.html").path) {
+            return override
+        }
+        return Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
+    }()
     /// SLF bulletins the backend downloaded at run time (SummitCore `BulletinRefresher`); they win over the bundled copy.
     static let refreshedBulletins = URL.applicationSupportDirectory.appendingPathComponent("SummitBulletins", isDirectory: true)
     static let refreshable: Set<String> = ["/data/slf_bulletin.geojson", "/data/slf_zermatt.json", "/data/slf_bulletin.json"]

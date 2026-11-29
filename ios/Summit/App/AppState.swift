@@ -87,7 +87,7 @@ final class AppState: ObservableObject {
             Task { @MainActor in self?.bridge.setPosition(lat: lat, lon: lon, heading: heading, accuracy: accuracy) }
         }
         // An unattended run (-summit-auto) asks for no permission: the map and the backend use the demo position.
-        if !CommandLine.arguments.contains("-summit-auto") { location.start() }
+        if !unattendedRun { location.start() }
         #if canImport(SummitCore)
         if let core = pipeline as? CorePipeline { speaker.voice = CoreVoice(tts: core.tts) }
         #endif
