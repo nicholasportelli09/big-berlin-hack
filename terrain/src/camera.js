@@ -419,7 +419,7 @@ export class CameraDirector {
     return this.pose().t;
   }
   detailOn() {
-    if (this.looking || this.fp) return true;
+    if (this.looking || this.fp || this.hold) return true; // hold: a scan area framed from afar keeps its 2 m tiles
     const { p, t } = this.pose();
     return p.distanceTo(t) < 3000;
   }

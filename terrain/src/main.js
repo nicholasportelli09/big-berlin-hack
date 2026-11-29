@@ -118,7 +118,7 @@ async function main() {
   markers.guide.setStyle(+params.get('arrowstyle') || 1); // which arrows, while the look is being chosen
   detail.onChange = () => { markers.reseat(); scatter.stale = true; trees.reseat(); }; // route lines, grass and stones sit on the fine ground
   markers.addPlaces(places);
-  layers.sweepFrom = () => director.probe() || summit.meScene();
+  layers.sweepFrom = () => summit.focus || director.probe() || summit.meScene(); // a framed scan area (Summit.scanArea) first
   const applyMotion = () => {
     director.reduced = markers.reduced = layers.reduced = reduced();
     if (layers.fx) layers.fx.reduced = reduced();
@@ -243,6 +243,7 @@ async function main() {
     },
   });
   director.onMode = (mode) => {
+    if (mode !== 'map') summit.clearFocus(); // back on the ground: the whole map again
     document.body.dataset.view = mode;
     $('look').setAttribute('aria-pressed', String(mode === 'look'));
     hud.tick(); // tells the app the new mode

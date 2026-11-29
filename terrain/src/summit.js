@@ -97,6 +97,55 @@ export class Summit {
     return this.geo.latLonToScene(this.me.lat, this.me.lon);
   }
 
+  // The area around the user that is drawn in full (the 2 m tiles: the user's 1 km tile and its eight neighbours,
+  // src/detail.js), framed from above and behind along the way they were facing. Outside it the map fades into
+  // haze (uFocus), so the reveal plays on ground that is all there. Cleared by clearFocus().
+  async scanArea() {
+    const d = this.director;
+    const me = this.meScene();
+    const heading = d.bearing();
+    const [e, n] = this.geo.sceneToLv95(me.x, me.z);
+    const e0 = Math.max(this.geo.e0, Math.floor(e / 1000) * 1000 - 1000);
+    const n0 = Math.max(this.geo.n0, Math.floor(n / 1000) * 1000 - 1000);
+    const e1 = Math.min(this.geo.e1, e0 + 3000);
+    const n1 = Math.min(this.geo.n1, n0 + 3000);
+    const a = this.geo.lv95ToScene(e0, n1);
+    const b = this.geo.lv95ToScene(e1, n0);
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let x = a.x; x <= b.x; x += 100) for (let z = a.z; z <= b.z; z += 100) { const y = this.geo.heightAt(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const box = new THREE.Box3(new THREE.Vector3(a.x, lo, a.z), new THREE.Vector3(b.x, hi, b.z));
+    this.focus = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, box: [a.x, a.z, b.x, b.z] };
+    const u = this.layers.u;
+    u.uFocus.value.set(a.x, a.z, b.x, b.z);
+    d.hold = true;
+    this.fadeFocus(1);
+    await d.fitBox(box, { pitch: 58, towards: heading, full: true });
+    this.focus.dist = d.pose().p.distanceTo(d.pose().t);
+  }
+
+  clearFocus() {
+    if (!this.focus) return;
+    this.focus = null;
+    this.director.hold = false;
+    this.fadeFocus(0);
+  }
+
+  fadeFocus(to) {
+    const u = this.layers.u.uFocusOp;
+    const from = u.value;
+    const t0 = performance.now();
+    const secs = this.reduced?.() ? 0.001 : 0.7;
+    cancelAnimationFrame(this.focusRaf);
+    const step = () => {
+      const t = Math.min(1, (performance.now() - t0) / (secs * 1000));
+      u.value = from + (to - from) * (t * t * (3 - 2 * t));
+      this.ui?.invalidate?.();
+      if (t < 1) this.focusRaf = requestAnimationFrame(step);
+    };
+    this.focusRaf = requestAnimationFrame(step);
+  }
+
   resolvePlace(name) {
     if (name === 'my_position' || name == null) {
       const s = this.meScene();
@@ -203,6 +252,11 @@ export class Summit {
 
   async setLayer({ layer, visible = true }) {
     if (!['slope', 'avalanche', 'routes', 'satellite', 'topo'].includes(layer)) return { ok: false, error: `unknown layer: ${layer}` };
+    // Standing in the view from the ground (look-around, first person) an overlay's reveal can't be seen: step back
+    // to above the area around you first, so it plays out there.
+    const d = this.director;
+    if (visible && ['slope', 'avalanche', 'routes'].includes(layer) && (d.looking || d.fp)) await this.scanArea();
+    if (!visible && this.focus && !['slope', 'avalanche', 'routes'].some((k) => k !== layer && this.layers.isOn(k))) this.clearFocus();
     await this.layers.set(layer, visible);
     this.ui?.onLayers?.(this.layers);
     const acts = [`${cap(layer)} ${visible ? 'on' : 'off'}`];

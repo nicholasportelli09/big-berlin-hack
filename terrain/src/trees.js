@@ -442,6 +442,7 @@ const vertexShader = /* glsl */ `
   varying float vY;
   varying float vSeed;
   varying float vDist;
+  varying vec2 vWXZ;
   void main() {
     float h = aTree.x;
     float r = aTree.y;
@@ -464,6 +465,7 @@ const vertexShader = /* glsl */ `
     vPart = aPart;
     vY = position.y;
     vSeed = aTree.w;
+    vWXZ = aAt.xz;
     vec4 mv = modelViewMatrix * vec4(aAt + local, 1.0);
     vDist = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -474,6 +476,9 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uSun, uFog;
   uniform float uFogNear, uFogFar, uTopoMix, uKind;
   uniform sampler2D uNeedles;
+  uniform vec4 uFocus;
+  uniform float uFocusOp;
+  varying vec2 vWXZ;
   varying vec3 vN;
   varying vec3 vCol;
   varying vec2 vUv;
@@ -510,6 +515,11 @@ const fragmentShader = /* glsl */ `
     vec3 amb = mix(vec3(0.33, 0.31, 0.27), vec3(0.48, 0.55, 0.66), sky);
     col *= amb + vec3(1.0, 0.95, 0.86) * 0.7 * sunK;
     col = mix(col, vec3(0.55, 0.66, 0.5), uTopoMix * 0.85); // on the topo map: plain wood green
+    if (uFocusOp > 0.0) { // outside a framed scan area: haze, like the ground (src/terrain.js)
+      vec2 o = max(uFocus.xy - vWXZ, vWXZ - uFocus.zw);
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(col, mix(vec3(l), uFog, 0.75), smoothstep(0.0, 140.0, max(o.x, o.y)) * uFocusOp * 0.9);
+    }
     float f = smoothstep(uFogNear, uFogFar, vDist);
     gl_FragColor = vec4(mix(clamp(col, 0.0, 1.0), uFog, f * 0.8), 1.0);
   }
@@ -548,7 +558,7 @@ export class Trees {
     const u = this.base.material.uniforms;
     this.materials = [0, 1, 2].map((k) => new THREE.ShaderMaterial({
       vertexShader, fragmentShader, side: THREE.DoubleSide,
-      uniforms: { uSun: u.uSun, uFog: u.uFog, uFogNear: u.uFogNear, uFogFar: u.uFogFar, uTopoMix: u.uTopoMix, uKind: { value: k }, uNeedles: { value: this.needles } },
+      uniforms: { uSun: u.uSun, uFog: u.uFog, uFogNear: u.uFogNear, uFogFar: u.uFogFar, uTopoMix: u.uTopoMix, uKind: { value: k }, uNeedles: { value: this.needles }, uFocus: u.uFocus, uFocusOp: u.uFocusOp },
     }));
     const dv = new DataView(buf);
     const { geo } = this;
