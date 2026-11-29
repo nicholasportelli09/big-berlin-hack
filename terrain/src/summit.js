@@ -97,18 +97,19 @@ export class Summit {
     return this.geo.latLonToScene(this.me.lat, this.me.lon);
   }
 
-  // The area around the user that is drawn in full (the 2 m tiles: the user's 1 km tile and its eight neighbours,
-  // src/detail.js), framed from above and behind along the way they were facing. Outside it the map fades into
+  // The area around the user that is drawn in full (2 m tiles, src/detail.js), seen from above and behind along the
+  // way they were facing, close enough that nothing outside it is on screen. Outside it the map fades into
   // haze (uFocus), so the reveal plays on ground that is all there. Cleared by clearFocus().
   async scanArea() {
     const d = this.director;
     const me = this.meScene();
     const heading = d.bearing();
+    // A 2 km square centred on the user: always inside the 3 x 3 tiles loaded around the tile they stand on.
     const [e, n] = this.geo.sceneToLv95(me.x, me.z);
-    const e0 = Math.max(this.geo.e0, Math.floor(e / 1000) * 1000 - 1000);
-    const n0 = Math.max(this.geo.n0, Math.floor(n / 1000) * 1000 - 1000);
-    const e1 = Math.min(this.geo.e1, e0 + 3000);
-    const n1 = Math.min(this.geo.n1, n0 + 3000);
+    const e0 = Math.max(this.geo.e0, e - 1000);
+    const n0 = Math.max(this.geo.n0, n - 1000);
+    const e1 = Math.min(this.geo.e1, e + 1000);
+    const n1 = Math.min(this.geo.n1, n + 1000);
     const a = this.geo.lv95ToScene(e0, n1);
     const b = this.geo.lv95ToScene(e1, n0);
     let lo = Infinity;
@@ -120,8 +121,36 @@ export class Summit {
     u.uFocus.value.set(a.x, a.z, b.x, b.z);
     d.hold = true;
     this.fadeFocus(1);
-    await d.fitBox(box, { pitch: 58, towards: heading, full: true });
-    this.focus.dist = d.pose().p.distanceTo(d.pose().t);
+    // As far back as the camera can go while every corner of the screen (and the middle of its top edge) still
+    // lands inside the square: nothing outside it is in view. Each ray is marched over the real ground; 40 m margin.
+    const T = new THREE.Vector3(this.focus.x, (lo + hi) / 2, this.focus.z);
+    const pitch = 60;
+    const az = -heading; // stand behind, looking the way the user faced
+    const cam = d.camera.clone();
+    const m = 40;
+    const hit = (P, v) => {
+      for (let t = 10; t < 30000; t += Math.max(10, t * 0.01)) {
+        const x = P.x + v.x * t;
+        const z = P.z + v.z * t;
+        if (P.y + v.y * t <= this.geo.heightAt(x, z)) return { x, z };
+      }
+      return null;
+    };
+    const inside = (P) => {
+      cam.position.copy(P);
+      cam.lookAt(T);
+      cam.updateMatrixWorld();
+      for (const [nx, ny] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1]]) {
+        const v = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(P).normalize();
+        const h = hit(P, v);
+        if (!h || h.x < a.x + m || h.x > b.x - m || h.z < a.z + m || h.z > b.z - m) return false;
+      }
+      return true;
+    };
+    let D = 8000;
+    while (D > 250 && !inside(d.poseFor(T, D, pitch, az))) D *= 0.95;
+    await d.flyArc(d.poseFor(T, D, pitch, az), T);
+    this.focus.dist = D;
   }
 
   clearFocus() {
