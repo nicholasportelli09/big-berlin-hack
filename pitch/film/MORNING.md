@@ -3,6 +3,8 @@
 **Online (29 Nov, 13:14):** the v8 50 s cut is at https://summit-film.vercel.app (Vercel project `summit-film`, deployed on
 Nicholas's request; source in `site/`, videos made with `sh tools/web.sh out/summit-v8-50s-4k.mp4`, redeploy with
 `cd site && vercel deploy --prod --yes`). 4K, 1080p and 720p versions; the page picks by screen.
+The project must stay **disconnected from the GitHub repo**: `vercel link` had connected it, and every push to `main`
+then replaced the film with a 404 (fixed 13:45 with `vercel git disconnect`, then a redeploy).
 
 **Newest: v8, the 50 s cut with the measured scores and the 12:42 corrections:** `summit-v8-50s-4k.mp4`,
 `summit-v8-50s-1080.mp4`. Against v7's 50 s cut:
