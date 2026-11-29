@@ -54,13 +54,25 @@ flash (bright run under 6 frames), one-frame brightness steps over 12: frames 10
 holds 15.9 % of the film, longest 1.0 s (v5: 20.5 %, 1.12 s). -14.1 LUFS, true peak -2.7 dBTP. Sound within 1.62 frames
 of picture at worst, no cut without a sound. All 19 captions pass the reading-time rule. The word "safe" appears nowhere.
 
-## v7 (29 Nov, 11:15): the 50 s cut
+## v7 (29 Nov, 12:00): two cuts, 50 s and 30 s
 Asked after v6: "slow down the transitions between use cases to showcase a bit more, make it 50 seconds", "showcase what
-the app actually does a bit more and highlight the pain point a little more". Built: STORYBOARD.md (v7 table).
+the app actually does a bit more and highlight the pain point a little more", then "make a 30 second version as well of
+the new 50-second version". Built from one timeline (STORYBOARD.md).
 
-Checks on the final render: 3840 x 2160 and 1920 x 1080, 60 fps, exactly 3000 frames, every frame differs from the one
-before, no black frames, no white flash, one-frame brightness steps over 12: frames 2058 (+12.3), 2059 (-12.2), 2352
-(+12.2). Low-motion holds 12.5 % of the film (v6: 15.9 %); longest 2.25 s, the end card's last seconds; next 1.1 s in the
-architecture; none in the opening. -14.1 LUFS, true peak -2.7 dBTP. Sound within 1.5 frames of picture at worst, no
-scene change without a sound. All 23 captions pass the reading-time rule. The word "safe" appears nowhere.
-The 4K render took 26 minutes on this machine (memory pressure); a 1080p render takes 2.
+A first 50 s render went to two critics (stills only): "the pain is stated, not felt" (needs small in a corner, the talk
+button arriving before the loss registers), the crevasse result up for about 1 s, the slower flight lingering on dark
+terrain patches, the answer cards enlarging the least useful text. Fixed: needs large and struck before the button,
+photo check lengthened, flight re-timed and the slope scan kept over Zermatt, the app's read-outs enlarged, the report
+callout no longer cropped, the architecture filling within one beat. No critic has seen the final renders.
+
+| Check (final renders) | 50 s | 30 s |
+|---|---|---|
+| Stream | 3840 x 2160 and 1920 x 1080, 60 fps, 3000 frames | same, 1800 frames |
+| Frames differing from the one before | 3000 | 1800 |
+| Black frames, white flashes | none | none |
+| One-frame brightness steps over 12 | 2005 (-12.6), 2352 (+12.2) | 1086 (-12.8), 1418 (+12.2) |
+| Loudness, true peak | -14.1 LUFS, -2.7 dBTP | -14.1 LUFS, -2.6 dBTP |
+| Worst sound-to-picture offset; scene changes without sound | 1.56 frames; none | 1.78 frames; none |
+| Low-motion holds | 13.3 %, longest 1.38 s | 12.6 %, longest 1.50 s |
+| Captions (reading-time rule) | 24 of 24 | 24 of 24 |
+The word "safe" appears nowhere. A 4K render of the 50 s cut takes 8 to 26 minutes on this machine, depending on memory.

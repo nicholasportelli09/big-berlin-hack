@@ -2,7 +2,7 @@
 // own camera and its own interface). Every change on screen is one of the page's real tool calls, made on the beat.
 (() => {
   const { ZM, M, H, Z, polar, track, want, sm, io, out, lerp, clamp, V, S, d, geo, T } = window.film;
-  const E = T.EV, BEAT = T.BEAT, b = (n) => n * BEAT, WIDE = window.film.wide;
+  const E = T.EV, LONG = T.CUT === 50, BEAT = T.BEAT, b = (n) => n * BEAT, WIDE = window.film.wide;
   const A = (name, args = {}) => S.apply({ name, arguments: args });
   const layer = (l, v) => A('set_layer', { layer: l, visible: v });
   const said = (t) => { if (!WIDE) S.voice({ state: 'thinking', transcript: t }); };
@@ -19,8 +19,7 @@
     { f: E.ridge, run: async () => { said('Show the Hörnli ridge'); await layer('routes', false); S._layers.set('satellite', true); A('show_route', { route: 'Hörnli ridge' }); } },
     { f: E.trace, run: async () => { said('Find a route to the Hörnli hut'); film.trace = A('trace_route', { to: 'Hörnli hut' }).then((r) => { film.traceResult = r; film.setLine(0); }); } },
     // the three lines are compared: line 2, then back to line 1
-    { f: E.lines + 24, run: () => A('select_route', { option: 2 }) },
-    { f: E.lines + 50, run: () => A('select_route', { option: 1 }) },
+    ...(LONG ? [{ f: E.lines + 24, run: () => A('select_route', { option: 2 }) }, { f: E.lines + 50, run: () => A('select_route', { option: 1 }) }] : []),
     { f: E.go, run: () => { S._core.search?.stop?.(); said('Let’s go'); A('ui_action', { action: 'start_route' }); } },
     { f: E.ground, run: () => { if (!WIDE) A('ui_action', { action: 'look_around' }); } },
     { f: E.photo, run: () => { if (!WIDE) { A('ui_action', { action: 'map_view' }); S.ui.show('camera'); } } },
@@ -31,15 +30,18 @@
     // the end card: the page's opening view, a little closer, then its own flight home
     { f: E.end - 13, run: () => { if (!WIDE) S.ui.zoom(0.5); } },
     { f: E.end + 14, run: () => { if (!WIDE) S.ui.home(); } },
+    { f: E.end + 170, run: () => { if (!WIDE) S.ui.zoom(0.8); } },
   ];
   // How far the page's clock moves per film frame, in real-time frames. The 50 s film runs close to real time; only
   // the slope scan, the stored route and the route search (8 s in the app) are quicker. 1 = real time.
-  const SPEED = [[E.fly, 1], [E.slope, 1.6], [E.aval, 1.1], [E.topo, 1], [E.ridge, 1.2], [E.trace, 5.1], [E.lines, 1.2], [E.go, 1], [E.end - 15, 3], [E.end, 0.6]];
+  const SPEED = LONG
+    ? [[E.fly, 1], [E.slope, 1.6], [E.aval, 1.1], [E.topo, 1], [E.ridge, 1.2], [E.trace, 5.1], [E.lines, 1.2], [E.go, 1], [E.end - 15, 3], [E.end, 0.6]]
+    : [[E.fly, 1.9], [E.slope, 3.2], [E.aval, 2.2], [E.topo, 1.6], [E.ridge, 2.4], [E.trace, 9.5], [E.lines, 2.6], [E.go, 1.4], [E.photo, 1.6], [E.hazard, 1.5], [E.sos, 1], [E.end - 15, 3], [E.end, 0.6]]; // the 30 s cut: every reveal in a bar or less
   film.speed = (f) => { let v = 1; for (const [at, s] of SPEED) if (f >= at) v = s; return v; };
 
   // ---- the wide take's camera: one move from the title to the red cut ----
   // Camera keys keep the beats of the 30 s cut (v6); each shot's keys are stretched to its new length.
-  const OLD = [[6, E.open - 90], [8, E.open], [12, E.phoneIn], [16, E.fly], [19, E.slope], [22, E.aval], [25, E.topo], [27.5, E.ridge], [30, E.trace], [33, E.go]];
+  const OLD = [[6, E.open - 3 * BEAT], [8, E.open], [12, E.phoneIn], [16, E.fly], [17.2, E.fly + (LONG ? 0.2 : 0.3) * (E.slope - E.fly)], [18.3, E.fly + (LONG ? 0.43 : 0.6) * (E.slope - E.fly)], [19, E.slope], [22, E.aval], [25, E.topo], [27.5, E.ridge], [30, E.trace], [33, E.go]];
   const ob = (n) => { let i = 0; while (i < OLD.length - 2 && n > OLD[i + 1][0]) i++; const [a0, f0] = OLD[i], [a1, f1] = OLD[i + 1]; return f0 + (n - a0) / (a1 - a0) * (f1 - f0); };
   const mid = (a, c, u, up = 0) => new V(lerp(a.x, c.x, u), lerp(a.y, c.y, u) + up, lerp(a.z, c.z, u));
   const C = (f, c, az, pitch, dist, fov) => ({ f, p: polar(c, az, pitch, dist), t: c.clone(), fov });
@@ -54,7 +56,8 @@
     at(ob(17.2), off(M, 4300, 150, -2500), mid(M, ZM, 0.62, 0), 44),   // over Schwarzsee, turning down the valley
     C(ob(18.3), off(ZM, 0, 60, 0), 326, 38, 3000, 42),          // the village from the south: the page's photo ends just north of it
     C(ob(19.4), off(ZM, -200, 200, 300), 340, 38, 3300, 42),
-    C(ob(22), mid(H, M, 0.5, -20), 140, 24, 4300, 40),            // back to the mountain for the bulletin
+    C(ob(21.4), off(ZM, -300, 250, 500), 350, 40, 3900, 42),     // the scan climbs the valley sides: stay with the village
+    C(ob(22.5), mid(H, M, 0.5, -20), 140, 24, 4300, 40),            // back to the mountain for the bulletin
     C(ob(24.2), mid(H, M, 0.5, -20), 130, 26, 4700, 40),         // stays with the mountain, then goes
     C(ob(25), mid(Z, ZM, 0.3, 0), 6, 52, 5200, 40),          // the topo map from the south, north up: its names read the right way
     C(ob(26.8), mid(Z, ZM, 0.3, 0), 2, 54, 4700, 40),
@@ -81,7 +84,7 @@
   const eyeAt = (f) => { const m = film.line.len * 0.42 + (f - E.ground) * WALKV; const a = along(Math.max(0, m)); let y = 0; for (let k = -4; k <= 4; k++) y += along(Math.max(0, m + k * 3)).y; a.y = Math.max(a.y, y / 9) + 4.2 + 5 * Math.exp(-Math.max(0, f - E.ground) / 22); return { m, a }; };
   film.camera = (f) => {
     want.roll = roll(f).p.x; want.ox = side(f); want.oy = -0.085 * (1 - sm((f - (E.phoneIn - 24)) / 100)); want.near = 20; want.focus = undefined;
-    const D0 = E.go + 6, D1 = E.ground + 4, U0 = E.hazard - 12, U1 = E.hazard + 80;
+    const D0 = E.go + 6, D1 = E.ground + 4, U0 = E.hazard - 12, U1 = E.hazard + (LONG ? 80 : 46);
     if (f <= D0 || !film.line) { const c = take(f); want.p.copy(c.p); want.t.copy(c.t); want.fov = c.fov; want.p.y = Math.max(want.p.y, geo.heightAt(want.p.x, want.p.z) + 500); return; } // never inside a slope: the page draws its ground from above only
     const start = take(D0), { m, a } = eyeAt(clamp(f, D1, U0));
     const look = along(m + 34), dl = Math.hypot(look.x - a.x, look.z - a.z), dm = Math.hypot(M.x - a.x, M.z - a.z);

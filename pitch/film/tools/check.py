@@ -1,6 +1,6 @@
 """Cheap checks on a render: python3 -I tools/check.py out/x.mp4 . Frames, size, duplicates, black or flash frames, sound."""
 import os, re, subprocess, sys
-N = os.environ.get("FRAMES", "3000")
+N = os.environ.get("FRAMES") or subprocess.run(["node", "-e", "import('./timeline.mjs').then(T=>console.log(T.FRAMES))"], capture_output=True, text=True).stdout.strip()
 p = sys.argv[1]; bad = []
 def ff(*a): return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", p, *a, "-f", "null", "-"], capture_output=True, text=True).stderr
 pr = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip()

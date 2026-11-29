@@ -11,7 +11,7 @@ const out = path.join(FILM, 'footage', dir); fs.mkdirSync(out, { recursive: true
 const r = await open(wide
   ? { page: path.join(FILM, 'footage/page'), dsf, css: '#scan,#search{display:none !important}' }
   : { page: path.join(FILM, 'footage/page'), dsf, query: 'shot&inset=62,34', w: 402, h: 874, still: false });
-await r.page.evaluate(({ t, wide }) => { window.__TL = t; window.__wide = wide; }, { t: { BEAT: TL.BEAT, EV: TL.EV }, wide });
+await r.page.evaluate(({ t, wide }) => { window.__TL = t; window.__wide = wide; }, { t: { BEAT: TL.BEAT, EV: TL.EV, CUT: TL.CUT, FRAMES: TL.FRAMES }, wide });
 await r.page.evaluate(() => window.__clk.freeze());
 for (const f of ['page.js', 'shots.js']) await r.page.addScriptTag({ path: path.join(FILM, 'capture', f) });
 // Everything the take will need is loaded before the first frame: close-up tiles, houses, both overlays.

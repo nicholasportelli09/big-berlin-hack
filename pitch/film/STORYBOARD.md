@@ -1,4 +1,9 @@
-# SUMMIT opening film, v7 storyboard
+# SUMMIT opening film, v7 storyboard (two cuts)
+
+The same film in two lengths, from one timeline (`timeline.mjs`; `sh tools/cut.sh 50|30` picks one): **50 s** at 120 BPM
+(table below) and **30 s** at 128 BPM, with the same scenes in the same order. The 30 s cut gives the pain 5.6 s, each
+use case 1.2 to 1.6 s, the emergency 2.8 s, the architecture 2.8 s and the end 2.8 s; its route search does not compare
+lines, and its map reveals run 1.5 to 9.5 times faster than the app.
 
 50.0 s, 3000 frames, 60 fps, 3840 x 2160. 120 BPM, 100 beats = 25 bars. Works muted. (v6 was the 30 s cut at 128 BPM:
 same scenes, half the time for each use case, a 4 s opening.)
