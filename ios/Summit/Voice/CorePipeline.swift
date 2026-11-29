@@ -21,6 +21,10 @@ final class CorePipeline: CommandPipeline {
     var cameFrom: String?
     /// Timings of the last turn, for the log.
     private(set) var lastTrace: [String] = []
+    /// Hears "interpret" when the photo has been looked at and the interpreter starts (the camera's progress line).
+    var onAssessStep: (@MainActor (String) -> Void)?
+    /// Hears the router's labels as soon as it has decided (the listening overlay's line).
+    var onRouted: (@MainActor ([String]) -> Void)?
     /// What WhisperKit heard last.
     private(set) var lastHeard = ""
 
@@ -180,7 +184,9 @@ final class CorePipeline: CommandPipeline {
     /// Text in, the page calls and the backend's sentence and report out. Transcripts are lowercased and stripped of
     /// punctuation, as the models were trained on speech-recognition output.
     func turn(for transcript: String) async -> Turn {
-        let plan = await pipeline.handle(transcript: Self.normalized(transcript))
+        let routed = onRouted
+        let plan = await pipeline.handle(transcript: Self.normalized(transcript),
+                                         onRouted: { labels in Task { @MainActor in routed?(labels) } })
         lastTrace = plan.trace.map { "\($0.stage) \($0.milliseconds) ms: \($0.output)" }
         var turn = Self.turn(plan, transcript: transcript)
         if DemoPosition.enabled, let sentence = turn.sentence,
@@ -194,7 +200,9 @@ final class CorePipeline: CommandPipeline {
         guard let data = photo?.jpegData(compressionQuality: 0.9) else {
             return Turn(transcript: "", calls: [], sentence: "There is no photo to check.")
         }
-        let plan = await pipeline.assess(photo: data, said: "check this", goal: goal, cameFrom: cameFrom)
+        let step = onAssessStep
+        let plan = await pipeline.assess(photo: data, said: "check this", goal: goal, cameFrom: cameFrom,
+                                         onStep: { name in Task { @MainActor in step?(name) } })
         lastTrace = plan.trace.map { "\($0.stage) \($0.milliseconds) ms: \($0.output)" }
         return Self.turn(plan, transcript: "")
     }

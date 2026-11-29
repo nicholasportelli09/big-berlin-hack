@@ -42,6 +42,9 @@ final class AppState: ObservableObject {
     }
     @Published var photo: UIImage?
     @Published var assessing = false
+    /// The photo check's step for its progress line: 1 = looking at the photo, 2 = deciding what to do.
+    @Published var assessStep = 1
+    @Published var assessStarted = Date()
 
     // navigation: where to, through where, what to keep away from, how steep at most (0 = any)
     @Published var navTo = ""
@@ -107,6 +110,11 @@ final class AppState: ObservableObject {
             speaker.voice = CoreVoice(tts: core.tts)
             // An honest "Getting ready…" until the models and the voice have loaded (launch warm-up, CorePipeline).
             CorePipeline.onWarm = { [weak self] in self?.warmFinished() }
+            core.onAssessStep = { [weak self] step in if step == "interpret" { self?.assessStep = 2 } }
+            core.onRouted = { [weak self] labels in
+                guard let self, self.voice == .thinking else { return }
+                self.phase = Self.phase(for: labels, ready: CorePipeline.modelsWarmedAt != nil)
+            }
             if CorePipeline.warmedAt == nil {
                 gettingReady = true
                 answer = Self.readyHint
@@ -124,6 +132,15 @@ final class AppState: ObservableObject {
 
     static let defaultHint = "Hold the button and ask. Try: “What is the avalanche danger here?”"
     static let readyHint = "Getting ready… loading the on-device models. You can already hold the button and ask."
+
+    /// The overlay's line once the router has decided: what the slow part of this turn is.
+    static func phase(for labels: [String], ready: Bool) -> String {
+        if !ready { return "Getting ready" }
+        if labels.contains("emergency") { return "Writing the rescue report" }
+        if labels.contains("controller") { return "Working out the map" }
+        if labels.contains("knowledge") { return "Looking it up" }
+        return "Thinking"
+    }
 
     func warmFinished() {
         guard gettingReady else { return }
@@ -467,6 +484,8 @@ final class AppState: ObservableObject {
     func assess(photo: UIImage?) {
         self.photo = photo
         hazard = nil
+        assessStep = 1
+        assessStarted = Date()
         assessing = true
         #if canImport(SummitCore)
         if let core = pipeline as? CorePipeline { core.goal = navTo.isEmpty ? lastRouteGoal : navTo }
@@ -543,10 +562,16 @@ final class AppState: ObservableObject {
                 }
             case "emergency": await run(ScriptedPipeline.emergency)
             case "camera": cameraOpen = true
-            case "camera-result":
+            case "camera-result", "camera-result-map":
                 cameraOpen = true
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 assess(photo: CameraCheckView.sample)
+                if screen == "camera-result-map" {
+                    // Back to the map once the card is up: the rerouted lines must be on it.
+                    while assessing { try? await Task.sleep(nanoseconds: 100_000_000) }
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    cameraOpen = false
+                }
             default: print("[summit] unknown -walk screen: \(screen)")
             }
         }
