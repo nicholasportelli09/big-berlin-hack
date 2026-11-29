@@ -252,12 +252,12 @@
    "path": "gguf/adapters/controller.gguf",
    "source": {
     "repo": "riripatate/summit-adapters",
-    "revision": "cd0ae98bb796e72f4ad3642b226eab57dfa02590",
+    "revision": "468d9e2003083bd85d406de73364e26727125bff",
     "files": [
      {
       "path": "gguf/controller.gguf",
       "size": 87307264,
-      "sha256": "ecb109624db4a5ed69fa450ff19afe3d58bebe160678c2a17ac8446b3f02ed28"
+      "sha256": "7dfdf0aff0dc7a24f025a68a8e819a8c26bcbeb0bd0666e46b1e9650af909a91"
      }
     ]
    }
