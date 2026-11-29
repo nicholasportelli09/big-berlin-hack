@@ -131,14 +131,15 @@ The camera path (photo -> hazard warning) through the fine-tuned interpreter (vi
 photos (the data worker's 114, split by creator, plus the 25 Wikimedia photos); every number rechecked by an
 independent agent from the saved per-row outputs, and no test photo is in any training data (dHash check).
 
-| | Today's describer | Fine-tuned describer (it1c) | **Yes/no check, strict (ships)** |
+Each cell: exact answers · missed hazards (a hazard photo with no warning) · false alarms (a hazard-free photo
+warned). Every photo is scored in two spoken contexts, so N photos give 2N rows.
+
+| Test set | Today's describer | Fine-tuned describer (it1c) | **Yes/no check, strict (ships)** |
 |---|---|---|---|
-| 25 Wikimedia photos: exact | 21/50 | 37/50 | **28/50** |
-| ... missed hazards (no warning) | 2/50 | 6/50 | **0/50** |
-| 114 held-out photos: exact | 57/228 | 178/228 | **150/228** |
-| ... missed hazards | 2/156 | 16/156 | **0/156** |
-| ... false alarms on hazard-free photos | 66/72 | 8/72 | **38/72** |
-| 79 photos whose photographer has no training photo: exact / missed / false alarms | 35/158, 2/110, 46/48 | 130/158, 8/110, 4/48 | **114/158, 0/110, 24/48** |
+| 25 Wikimedia photos (all hazards) | 21/50 · 2/50 · – | 37/50 · 6/50 · – | **28/50 · 0/50 · –** |
+| 114 held-out photos (36 hazard-free) | 57/228 · 2/156 · 66/72 | 178/228 · 16/156 · 8/72 | **150/228 · 0/156 · 38/72** |
+| 93 of them confirmed by eye | 55/186 · 2/146 · 36/40 | 144/186 · 12/146 · 4/40 | **130/186 · 0/146 · 18/40** |
+| 79 of them whose photographer has no training photo | 35/158 · 2/110 · 46/48 | 130/158 · 8/110 · 4/48 | **114/158 · 0/110 · 24/48** |
 
 The yes/no check asks the same 0.8B model nine short yes/no questions (one per hazard, plus "no hazard"), combines the
 answers with weights fitted on training photos only, and says "no hazard" only above 0.94 (the level at which, on the
