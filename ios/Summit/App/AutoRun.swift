@@ -8,6 +8,7 @@
 // Off unless the launch argument is given.
 
 #if canImport(SummitCore)
+import Network
 import SummitCore
 import UIKit
 
@@ -21,10 +22,10 @@ extension AppState {
         "show me the slope layer",
         "fly to the hornli hut and whats the avalanche danger there",
         "find a walking route to the gandegg hut",
+        "not that way go through trockener steg nothing steeper than twenty five degrees",
         "where am i",
         "my friend twisted his ankle what should i do",
         "zoom out",
-        "hide the slope layer",
         "how high is the matterhorn",
         "my friend fell his leg is broken he is conscious there are two of us",
         "tell me a joke",
@@ -61,7 +62,7 @@ extension AppState {
         }
 
         while !mapReady && ms(launched) < 60_000 { await pause(0.2) }
-        note(["step": "map ready", "ms": ms(launched)])
+        note(["step": "map ready", "ms": ms(launched), "network": await Self.network()])
         while CorePipeline.warmedAt == nil && ms(launched) < 300_000 { await pause(0.5) }
         note(["step": "models and voice warm", "engine": CorePipeline.engine, "voice": core.tts.name, "ms": ms(launched),
               "models_ms": CorePipeline.modelsWarmedAt.map { Int($0.timeIntervalSince(launched) * 1000) } ?? -1])
@@ -133,15 +134,27 @@ extension AppState {
 
         let photos = Self.autoPhotos()
         let requests = Self.autoRequests
-        for text in requests.prefix(3) { await request(text) }
+        for text in requests.prefix(4) { await request(text) }
         await photo(photos[0].image, name: photos[0].name)
-        for text in requests.dropFirst(3).prefix(3) { await request(text) }
+        for text in requests.dropFirst(4).prefix(3) { await request(text) }
         await photo(photos[1].image, name: photos[1].name)
-        for text in requests.dropFirst(6) { await request(text) }
+        for text in requests.dropFirst(7) { await request(text) }
         await photo(photos[2].image, name: photos[2].name)
 
-        note(["step": "done", "ms": ms(launched), "peak_footprint_mb": peak])
+        note(["step": "done", "ms": ms(launched), "peak_footprint_mb": peak, "network": await Self.network()])
         print("[summit] auto: finished")
+    }
+
+    /// The phone's network right now: "offline" in Airplane Mode with Wi-Fi off, else which interfaces are up.
+    static func network() async -> String {
+        let monitor = NWPathMonitor()
+        monitor.start(queue: DispatchQueue(label: "summit.auto.network"))
+        try? await Task.sleep(for: .milliseconds(500))
+        let path = monitor.currentPath
+        monitor.cancel()
+        guard path.status == .satisfied else { return "offline (\(path.status))" }
+        let kinds: [(NWInterface.InterfaceType, String)] = [(.wifi, "wifi"), (.cellular, "cellular"), (.wiredEthernet, "wired")]
+        return "online: " + kinds.filter { path.usesInterfaceType($0.0) }.map(\.1).joined(separator: ", ")
     }
 
     private func photoReset() {
