@@ -13,7 +13,6 @@ import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -21,6 +20,8 @@ import numpy as np
 import rasterio
 from PIL import Image
 from pyproj import Transformer
+
+from safe_fetch import check_url, open_url
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "alti3d"
@@ -39,9 +40,10 @@ to_lv95 = Transformer.from_crs("EPSG:4326", "EPSG:2056", always_xy=True)
 
 def fetch(url: str, attempts: int = 5) -> bytes:
     """GET with retries; swisstopo returns 504s under load."""
+    check_url(url)
     for i in range(attempts):
         try:
-            with urllib.request.urlopen(url, timeout=120) as r:
+            with open_url(url, timeout=120) as r:
                 return r.read()
         except (urllib.error.URLError, TimeoutError) as err:
             if i == attempts - 1:

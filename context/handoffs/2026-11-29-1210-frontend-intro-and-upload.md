@@ -36,3 +36,10 @@ the camera screen and pick a picture. One line in your merge handoff: taken in <
 
 **Gotchas:** if the animation costs start-up time on the phone while the models load, the switch is the one line in
 `SummitApp.swift`. No tool, contract, routing or prompt change.
+
+**12:20 update (Wiktor 11:54 and 11:55):** the animation is now black name and orange lines **on white**, and the
+lines are projected through the map's own first camera, so when the white fades they lie exactly on the real
+Matterhorn before fading themselves. Same two files (`IntroView.swift`, `terrain/src/ui/intro.js`), no new hook.
+`IntroCover` reads the safe area to move the lines as `RootView.reportCover` moves the map (sheet at its lowest:
+bottom - top = safe bottom - safe top + 128); if you change `reportCover` or `homePose`, the match is off
+(`terrain/README.md`, "Opening animation"). The white start also matches the white system launch screen.
