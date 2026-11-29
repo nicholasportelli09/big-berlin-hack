@@ -162,7 +162,7 @@ enum IntroDrawing {
             // The scan line and the light it leaves behind.
             if s < 1.05 {
                 let end = (1 - ease((s - 0.92) / 0.13)) * white
-                let wide = 26 + (w * 0.5 - 26) * min(1, progress * 2.4)
+                let wide = 26 + (w - 26) * min(1, progress * 2.4)
                 let from = CGPoint(x: tip.x - wide, y: 0)
                 let to = CGPoint(x: tip.x + wide, y: 0)
                 let trail = CGRect(x: tip.x - wide, y: scanY - 54, width: wide * 2, height: 54)

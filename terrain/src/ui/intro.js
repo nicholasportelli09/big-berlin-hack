@@ -124,7 +124,7 @@ function draw(g, layer, w, h, t, out, inset) {
 
     // The scan line and the light it leaves behind.
     if (s < 1.05) {
-      const end = (1 - ease((s - 0.92) / 0.13)) * white, wide = mix(26, w * 0.5, Math.min(1, p * 2.4));
+      const end = (1 - ease((s - 0.92) / 0.13)) * white, wide = mix(26, w, Math.min(1, p * 2.4));
       const across = (alpha) => {
         const lg = g.createLinearGradient(tip.x - wide, 0, tip.x + wide, 0);
         lg.addColorStop(0, `rgba(${ORANGE},0)`); lg.addColorStop(0.5, `rgba(${ORANGE},${alpha})`); lg.addColorStop(1, `rgba(${ORANGE},0)`);
