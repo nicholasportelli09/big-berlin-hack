@@ -5,7 +5,7 @@
 [releases](https://github.com/nicholasportelli09/big-berlin-hack/releases/tag/film).
 
 What you see is the real 3D map page that the app embeds, with the page's own interface, filmed in a browser on a Mac. The phone
-around it is drawn. No model ran: the voice and the answers are scripted, as the last frame says. The iPhone app's own screens are
+around it is drawn. No model ran while filming: the voice and the answers in the film are scripted. The iPhone app's own screens are
 SwiftUI and look a little different. What ran on the phone is in the main README, "On the iPhone 16 Pro, in airplane mode".
 
 | What | Source | Licence |
