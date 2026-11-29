@@ -1,6 +1,7 @@
 // Summit app page: the 3D terrain is the screen, the UI floats on it. Driven by window.summit.apply(cmd)
 // (CONTRACT section 2). Runs alone in the iOS web view, in a desktop browser, or inside simulator.html.
 import './ui/app.css';
+import './ui/intro.js'; // the opening animation; it covers the page while the map loads
 import * as THREE from 'three';
 import { loadTerrain } from './geo.js';
 import { buildTerrainMesh, Layers } from './terrain.js';
