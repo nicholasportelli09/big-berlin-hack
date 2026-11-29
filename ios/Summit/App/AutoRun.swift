@@ -21,8 +21,57 @@ extension AppState {
             Task { await showView(name) }
             return
         }
+        if let i = arguments.firstIndex(of: "-summit-photos"), i + 1 < arguments.count, let times = Int(arguments[i + 1]) {
+            Task { await photoCheck(times: times) }
+            return
+        }
         guard arguments.contains("-summit-auto") else { return }
         Task { await autoRun() }
+    }
+
+    /// `-summit-photos N`: the demo photo and every photo in Documents/SummitAppPhotos, N times each, through the
+    /// app's camera path (the shipped photo check, then the interpreter), with a route goal and without one. Writes
+    /// Documents/SummitAppRun/photos.json (hazard, level, action, reroute, time, memory per run).
+    private func photoCheck(times: Int) async {
+        guard let core = pipeline as? CorePipeline else { return }
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        while CorePipeline.modelsWarmedAt == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        let extra = URL.documentsDirectory.appending(path: "SummitAppPhotos", directoryHint: .isDirectory)
+        let files = ((try? FileManager.default.contentsOfDirectory(at: extra, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension.lowercased() == "jpg" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let photos = [("demo-photo.jpg", CameraCheckView.demoPhoto.image)] + files.map { ($0.lastPathComponent, UIImage(contentsOfFile: $0.path)) }
+        var log: [[String: String]] = []
+        for (name, image) in photos {
+            for goal in ["Gandegg hut", nil] as [String?] {
+                for run in 1...max(1, times) {
+                    core.goal = goal
+                    core.cameFrom = goal == nil ? "Schwarzsee" : nil
+                    let start = Date()
+                    let turn = await core.assess(photo: image)
+                    let ms = Int(Date().timeIntervalSince(start) * 1000)
+                    await core.models.unloadVision()  // as when the camera screen closes
+                    let call = turn.calls.first { $0.name == "assess_hazards" }
+                    let args = call?.arguments ?? [:]
+                    let entry = ["photo": name, "goal": goal ?? "none", "run": "\(run)", "ms": "\(ms)",
+                                 "hazard": "\(args["hazard"] ?? "-")", "level": "\(args["level"] ?? "-")",
+                                 "action": "\(args["action"] ?? "-")", "reroute_to": "\(args["reroute_to"] ?? "-")",
+                                 "sentence": turn.sentence ?? "", "trace": core.lastTrace.joined(separator: " | "),
+                                 "footprint_mb": "\(Self.footprintMB())",
+                                 "peak_footprint_mb": "\(MemorySnapshot.process().processPeakFootprint / 1_048_576)"]
+                    log.append(entry)
+                    print("[summit] photo check: \(entry)")
+                    if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+                        try? data.write(to: folder.appending(path: "photos.json"))
+                    }
+                }
+            }
+        }
+        log.append(["photo": "done"])
+        if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: folder.appending(path: "photos.json"))
+        }
     }
 
     /// One map view for a memory measurement (the debug walk's go-look and first-person, in any build).
