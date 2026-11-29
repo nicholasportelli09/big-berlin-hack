@@ -23,7 +23,8 @@
    },
    "vision": {
     "model": "qwen3.5-0.8b-gguf-q8",
-    "projector": "qwen3.5-0.8b-gguf-mmproj"
+    "projector": "qwen3.5-0.8b-gguf-mmproj",
+    "photo_check": "describer"
    }
   },
   "mlx": {
