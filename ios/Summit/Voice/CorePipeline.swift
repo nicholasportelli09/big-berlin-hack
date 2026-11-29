@@ -272,11 +272,32 @@ final class Recorder: @unchecked Sendable {
     func start(level: @escaping (Double) -> Void) {
         guard !running else { return }
         lock.withLock { samples = []; samples.reserveCapacity(48_000 * 10) }
+        // AVAudioEngine raises an Objective-C exception (not catchable in Swift) when a tap goes on an input it cannot
+        // record from: a playback-only session (the unattended runs), no microphone permission, no input. Check
+        // first; without a microphone the press records nothing (G6 crash, 29 Nov 11:43).
+        let session = AVAudioSession.sharedInstance()
+        guard session.category == .playAndRecord || session.category == .record else {
+            print("[summit] microphone: this session does not record (unattended run)")
+            return
+        }
+        switch AVAudioApplication.shared.recordPermission {
+        case .granted: break
+        case .undetermined:
+            AVAudioApplication.requestRecordPermission { _ in }
+            return
+        default:
+            print("[summit] microphone: no permission")
+            return
+        }
         let input = audio.inputNode
         input.removeTap(onBus: 0)  // never two taps on one bus (review F4)
         do {
-            try AVAudioSession.sharedInstance().setActive(true)
+            try session.setActive(true)
             let format = input.outputFormat(forBus: 0)
+            guard format.sampleRate > 0, format.channelCount > 0 else {
+                print("[summit] microphone: no input")
+                return
+            }
             rate = Int(format.sampleRate)
             input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
                 guard let self, let data = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
