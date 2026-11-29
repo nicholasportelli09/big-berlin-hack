@@ -31,6 +31,22 @@ Aikido's AI scan (13:25) lists findings in app code that we did not change befor
 - **File reads in build scripts:** paths in this repo or a folder the developer names.
 - **"Secrets" in `TASKS.md`, `VonageTests.swift`, `TavilyTests.swift`:** a file name and two made-up test values.
 
+## Aikido's list at 13:45 on 29 November (14 issues), one by one
+Nothing in the app was changed for this list: the source on `main` should match the app that was tested. Assessed by reading the code.
+
+| Finding | State |
+|---|---|
+| Access control, sensitive information: `model/tools/agent_loop.py` | fixed (sample script, not in the app): only offered tools, sending asks a person, state file readable by its owner only, local server only |
+| Path traversal, input validation: `vision/build_split.py` | fixed: known classes, plain ids, no path outside its folder |
+| Secrets: `TASKS.md`, `VonageTests.swift` | not secrets: a file name and a made-up test value; both reworded, the older text stays in git history |
+| SSRF: `terrain/src/trees.js` | accepted: loads two fixed file names next to the page |
+| XSS: `terrain/src/ui/sheet.js` | fixed on `main` at 12:35: every inserted value is escaped |
+| Path traversal: `ModelDownloader.swift`; file name: `AppAssets.swift` | accepted: used by the Mac build tool only; the paths come from the configuration in this repository. Open: refuse `..` in them |
+| Sent data: `terrain/src/main.js` | open, browser preview only: in a frame the page posts its events to any parent. In the app they go to the app's own message handler |
+| Input validation: `terrain/src/markers.js` | open: values come from tool calls checked against the schema and from the app's own buttons |
+| Business logic, data authenticity: `EmergencyTools.swift`, `terrain/src/summit.js` | open: the report is filled from what was heard. It cannot send or call; a person checks it and taps |
+| Resource use: `JSONValue.swift`, `PhotoUpload.swift` | open: no size or depth limit on JSON, or on a photo the user picks |
+
 ## Known limits
 - No penetration test, and no independent audit of the Swift code.
 - The submitted iPhone build may have been made before the map page change; the source here has it.

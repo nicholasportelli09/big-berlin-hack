@@ -208,7 +208,7 @@ rest is not. Its AI scan came later and is only partly worked through (below). O
 | SSRF, `fetch_photo10.py`, `fetch_trees.py` | fixed on `main` after this scan: official hosts only |
 | XSS, `terrain/src/ui/sheet.js` | reworked on `main` at 12:35 (every value escaped); to be confirmed by a new AI scan |
 | Secrets, `TASKS.md` and `VonageTests.swift` | not secrets: a file name and a made-up value, reworded; the scanner may still see the old text in git history |
-| `EmergencyTools.swift` (two), `AppAssets.swift`, model store, `JSONValue.swift`, `markers.js`, `main.js`, `trees.js` | **open.** App code: left unchanged before the deadline so that the source matches the tested app. Not yet assessed, except that `trees.js` loads fixed local files |
+| `EmergencyTools.swift` (two), `AppAssets.swift`, `ModelDownloader.swift`, `JSONValue.swift`, `PhotoUpload.swift`, `markers.js`, `main.js`, `trees.js` | app code, left unchanged before the deadline so that the source matches the tested app. Each one is assessed in [`SECURITY.md`](SECURITY.md): accepted or open |
 
 We also searched the whole git history for our real keys and for key patterns: none (only made-up test values).
 
