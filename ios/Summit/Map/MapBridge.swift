@@ -133,6 +133,11 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         }
     }
 
+    /// A value from the page as JSON text, for measurements (`window.summit._mem()`); nil if the page has none.
+    func pageJSON(_ expression: String) async -> String? {
+        await run("try { return JSON.stringify(\(expression)) } catch (e) { return null }", [:]) as? String
+    }
+
     private func run(_ body: String, _ arguments: [String: Any]) async -> Any? {
         await withCheckedContinuation { (done: CheckedContinuation<Any?, Never>) in
             whenReady { [weak self] in
