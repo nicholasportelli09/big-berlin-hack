@@ -123,8 +123,29 @@ camera path = description -> the fine-tuned vision interpreter (llama.cpp Q4_K_M
 Not worth switching: the 2B says "shapes: none" far more often, so real hazards get no warning. The 0.8B wins partly
 by naming an overhanging lip of snow on most photos; false alarms on photos without a hazard are not measured (no
 such photos in the test set). Mac: one llama-server with the 2B, its projector and the five adapters used 2,752 MB;
-MLX 2B 4-bit describing alone peaked at 2.97 GB. A describer fine-tuned on labelled photos (distil supports vision
-students) was prepared overnight but not trained: only 17 photos were labelled by morning.
+MLX 2B 4-bit describing alone peaked at 2.97 GB.
+
+## Photo check, 29 Nov: what ships
+
+The camera path (photo -> hazard warning) through the fine-tuned interpreter (vision-it1, llama.cpp), on held-out
+photos (the data worker's 114, split by creator, plus the 25 Wikimedia photos); every number rechecked by an
+independent agent from the saved per-row outputs, and no test photo is in any training data (dHash check).
+
+| | Today's describer | Fine-tuned describer (it1c) | **Yes/no check, strict (ships)** |
+|---|---|---|---|
+| 25 Wikimedia photos: exact | 21/50 | 37/50 | **28/50** |
+| ... missed hazards (no warning) | 2/50 | 6/50 | **0/50** |
+| 114 held-out photos: exact | 57/228 | 178/228 | **150/228** |
+| ... missed hazards | 2/156 | 16/156 | **0/156** |
+| ... false alarms on hazard-free photos | 66/72 | 8/72 | **38/72** |
+| 79 photos whose photographer has no training photo: exact / missed / false alarms | 35/158, 2/110, 46/48 | 130/158, 8/110, 4/48 | **114/158, 0/110, 24/48** |
+
+The yes/no check asks the same 0.8B model nine short yes/no questions (one per hazard, plus "no hazard"), combines the
+answers with weights fitted on training photos only, and says "no hazard" only above 0.94 (the level at which, on the
+training photos, it misses no more than today). It ships because it beats today on every measure and missed no real
+hazard. The fine-tuned describer (distil vision student, 471 photos x3) is the most accurate but misses real hazards
+3-8 times as often, which the rule fixed before the results forbids. Read with care: 7 of the 25 Wikimedia photos are
+also in the 114; on the phone the photo is decoded differently (Swift matches the Python reference on 24/25 classes).
 
 ## Read with care
 

@@ -446,3 +446,11 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   engines.llama.cpp.vision.photo_check: yesno_strict); the describer does not ship; not combined. Sent to the merge
   worker and the coordinator. Independent recheck (fresh agent: all numbers from the saved rows + STRICT, and a
   pHash leakage check of every test photo against the it1c training rows) running.
+- 2026-11-29 11:31: independent recheck (fresh agent, own code, from the saved per-row outputs; STRICT run through the
+  interpreter by the agent itself): all numbers confirmed; it1c fails on misses (every miss = a hazard photo described
+  "shapes: none"); STRICT fails only the 35/50 accuracy bar (allowed by Wiktor's rule); no leakage (closest test vs
+  training photo dHash 11; no shared ids); 7 of the 25 Wikimedia photos are also in the 114. Decision stands: STRICT.
+- 2026-11-29 11:33: demo photo candidates sent (ranked): 1 crevasse/chachacomani_crevasse_mountaineer.jpg (margin
+  0.829, P(none) 0.0000, Swift drift 0.022, CC BY 3.0 Loic Perrin), 2 glacier_du_tour_climber_in_crevasse.jpg (0.892,
+  CC BY-SA 3.0 Jef132), 3 pitztal_crevasse_snowfield.jpg (0.766, CC BY-SA 2.5 Niklas Dehne); all exact in both
+  interpreter contexts under STRICT. The merge worker verifies them on the iPhone.
