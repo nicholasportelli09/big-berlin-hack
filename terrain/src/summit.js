@@ -280,8 +280,9 @@ export class Summit {
       o.points[o.points.length - 1] = { x: b.x, z: b.z, y: this.geo.heightAt(b.x, b.z) };
     }
     // Show the search itself before its result: the map turns to the ground in question, then the planner's own
-    // steps are replayed on it (src/search.js). Skipped with reduced motion.
-    if (this.search && searches.length && !this.reduced?.()) {
+    // steps are replayed on it (src/search.js). Skipped with reduced motion, and while the map is out of sight (the
+    // app's camera screen covers it: a photo's reroute would otherwise wait ~7 s for a replay nobody sees).
+    if (this.search && searches.length && !this.reduced?.() && !this.hidden?.()) {
       const box = new THREE.Box3();
       for (const p of [a, b, ...vias]) box.expandByPoint(new THREE.Vector3(p.x, this.geo.heightAt(p.x, p.z), p.z));
       for (const o of opts) for (let k = 0; k < o.points.length; k += 8) box.expandByPoint(new THREE.Vector3(o.points[k].x, o.points[k].y, o.points[k].z));

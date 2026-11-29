@@ -450,6 +450,7 @@ async function main() {
     if (LOW && !on) resize();
     if (!on) invalidate();
   }
+  summit.hidden = () => away; // no route search replay while nothing can see it
 
   // ---- frame loop ----
   const clock = new THREE.Clock();
