@@ -10,7 +10,7 @@ voice-overs over slides that are already built (headlines, architecture, lift, p
 
 | Time | Section | On screen | Audio |
 | --- | --- | --- | --- |
-| 0:00–0:16 | Pain | Real headlines (outlet + date), then "No service" | V1 |
+| 0:00–0:16 | Pain | Headlines full screen, then "No service"; Wiktor's face from face-intro in a round bubble in the bottom-right corner the whole time | Wiktor's own audio from face-intro (V1 lines) |
 | 0:16–0:22 | Airplane mode | R1 | Phone sound |
 | 0:22–0:34 | Architecture | Router → specialists + vision path, distil labs badge | V4 |
 | 0:34–1:24 | The app | R2–R10, each with a caption strip naming the model that answered | Spoken commands + Summit voice |
@@ -42,6 +42,7 @@ Record on the iPhone 16 Pro, airplane mode on (except R10), screen recording wit
 
 | File | Length | Say | Show |
 | --- | --- | --- | --- |
+| face-intro.mov | 16 s | The V1 lines, to the lens | Wiktor's face, cut into a circle over the slides (see below) |
 | R1-airplane.mov | 6 s | (nothing) | Control Centre, airplane mode on, open Summit on the 3D Zermatt map |
 | R2-scan.mov | 10 s | "Find a route to the Gandegg hut." | Route scan animation and the route options |
 | R3-pov.mov | 10 s | "Option one." "Let's go." "Look around." | First-person view, full turn of the camera |
@@ -54,8 +55,20 @@ Record on the iPhone 16 Pro, airplane mode on (except R10), screen recording wit
 | R10-sms.mov | 7 s | Airplane mode off | Report sent by SMS (Vonage) |
 | R11-tavily.mov (optional) | 6 s | Pre-trip briefing online | Tavily live conditions |
 
-Voice-overs (record as .m4a, quiet room, phone 20 cm away): V1-pain (16 s), V4-architecture (12 s), V2-lift (20 s),
+Voice-overs (record as .m4a, quiet room, phone 20 cm away): V1-pain only as a backup if face-intro audio is noisy, V4-architecture (12 s), V2-lift (20 s),
 V3-close (8 s).
+
+## Recording face-intro
+
+The face is cropped into a circle (about 300 px wide) that sits in the bottom-right corner of the headline slides for the whole pain section.
+
+- Back camera, 4K 30 fps, portrait or landscape, phone at eye level on a stand or leaned on books, about 70 cm away.
+- Frame tight: head and the top of the shoulders, face in the middle of the picture, with space all round so the circle crop doesn't cut the chin or hair.
+- Plain, calm background (a wall), lighter or darker than the face; no window behind.
+- Face a window so the light is even on the face.
+- Keep the head fairly still, so it stays centred in the circle.
+- Quiet room; an AirPods mic is better than the phone mic.
+- Look into the lens. Say the V1 lines once at a normal pace (16 s), 2 seconds of silence before and after. Do 3 takes.
 
 ## Recording and sending
 
@@ -75,7 +88,7 @@ V3-close (8 s).
 
 ## Script to read
 
-**V1, pain (Wiktor, 16 s).** "In May 2025, five ski tourers were found dead on a glacier near Zermatt. Last year Swiss
+**V1, pain (Wiktor, face bubble from face-intro, 16 s).** "In May 2025, five ski tourers were found dead on a glacier near Zermatt. Last year Swiss
 air rescue Rega helped 36 patients a day. And up there, this is what your phone shows: no service. Exactly when you
 need the map, the avalanche bulletin and a way to call for help."
 
