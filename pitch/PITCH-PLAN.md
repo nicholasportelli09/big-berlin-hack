@@ -1,6 +1,6 @@
 # Summit 2-minute pitch plan
 
-Copy of the team doc (28 Nov 2026): https://claude.ai/artifact/DTgumbgnaEBcwEpVnWkSkU. The doc is the live version.
+Copy of the team doc (updated 29 Nov 2026 with the numbers in README.md): https://claude.ai/artifact/DTgumbgnaEBcwEpVnWkSkU. The doc is the live version.
 
 ## At a glance
 
@@ -12,7 +12,7 @@ the distil labs track scores. Pitches Sunday 29 Nov 15:30, deadline 14:00. Speak
 | 0:00–0:20 | Pain: real headlines | Wiktor | Slide 1: 3 real headlines (outlet + date), then a black screen with "No service" |
 | 0:20–0:30 | Solution in one line + airplane mode on | Wiktor | iPhone mirrored: Control Centre, airplane mode on, Summit on the 3D Zermatt map |
 | 0:30–1:05 | Live demo, 4 spoken commands | Nicholas (holds the phone and speaks) | iPhone mirrored full screen |
-| 1:05–1:35 | The lift: tuned vs base | Aristé | Slide 2: one big number 0.449 → 0.904, five rows below |
+| 1:05–1:35 | The lift: tuned vs base | Aristé | Slide 2: one big number 0.418 → 0.901, five rows below |
 | 1:35–1:50 | How it runs offline + partners | Aristé | Slide 3: the system diagram with 4 partner logos |
 | 1:50–2:00 | Zermatt + the ask | Wiktor | Slide 4: Zermatt photo, one line, team names |
 
@@ -39,9 +39,9 @@ entirely on this iPhone. Airplane mode is on."
 
 **1:05 Aristé (the lift).** *Slide 2.* "Every answer you just saw was picked by a small model we fine-tuned with
 distil labs. Same base model, same runtime as the phone, on test requests it never saw in training. Untrained, Qwen 2B
-gets 45 percent of requests exactly right, end to end. Fine-tuned, 90 percent. 0.449 to 0.904, on 292 held-out
+gets 42 percent of requests exactly right, end to end. Fine-tuned, 90 percent. 0.418 to 0.901, on 292 held-out
 requests. And each of our five models beats its own base: the emergency report goes from 0.35 to 0.83, the photo
-hazard interpreter from 0.28 to 0.87."
+hazard interpreter from 0.28 to 0.87. And it runs on the phone: on an iPhone 16 Pro in airplane mode, 10 of 10 spoken requests answered, 1.4 GB of memory at peak."
 
 **1:35 Aristé (offline + partners).** *Slide 3.* "Five specialist adapters of 87 MB each share one 2B base in
 llama.cpp on the phone. WhisperKit hears you, Gradium's Phonon voice answers, nothing needs the internet. Trained with
@@ -72,11 +72,11 @@ share, any Zermatt innovation project, a recent headline blaming missing signal.
 | Model | Untrained Qwen3.5-2B | Fine-tuned | Test rows |
 | --- | --- | --- | --- |
 | Router | 0.654 | **0.976** | 292 |
-| Controller | 0.683 | **0.976** | 82 |
+| Controller | 0.670 | **0.968** | 94 |
 | Emergency | 0.348 | **0.826** | 23 |
 | Knowledge | 0.589 | **0.906** | 192 |
 | Vision interpreter | 0.282 | **0.867** | 241 |
-| **End to end** | **0.449** | **0.904** | 292 |
+| **End to end** | **0.418** | **0.901** | 292 |
 
 Caveats for Q&A: emergency set is 23 rows (1 row = 4 points); measured on a MacBook with the phone's runtime.
 
@@ -105,15 +105,14 @@ Caveats for Q&A: emergency set is 23 rows (1 row = 4 points); measured on a MacB
 
 | Question | Short answer |
 | --- | --- |
-| How do you know fine-tuning helped? | Same base, prompt, llama.cpp Q4_K_M; held-out sets; exact match. 0.449 → 0.904 |
-| Measured on the phone? | Scores on a MacBook with the phone's runtime; iPhone 16 Pro run: 1.2 GB peak, 12 tok/s |
+| How do you know fine-tuning helped? | Same base, prompt, llama.cpp Q4_K_M; held-out sets; exact match. 0.418 → 0.901 |
+| Measured on the phone? | Scores on a MacBook with the phone's engine; iPhone 16 Pro, airplane mode: 10/10 spoken requests, 3/3 photos, peak 1.4 GB, 3-10 s per request |
 | Why several small models? | distil labs' advice; each beats its own base; one base + 87 MB adapters |
 | Model wrong in an emergency? | It only fills a form from what you said; you check it; the call is a normal call to 1414/112 |
 | Does it say a slope is safe? | Never. Official SLF bulletin with its date, steep-slope layer. An aid, not a guide |
-| Crevasse from a photo? | Sometimes: 21 of 50 real photos; says "possible hazard", never "no hazard" |
-| Languages? | EN, DE, FR, IT; 19 → 33 of 33 non-English test sentences (MLX, same adapters) |
+| Crevasse from a photo? | Sometimes: yes/no questions + trained interpreter, 228 held-out photo rows: exact 57 → 150, missed hazards 2 → 0, 38/72 false alarms; says "possible hazard", never "no hazard" |
+| Languages? | Speech is English in this build; written DE/FR/IT sentences 17 → 32 of 33 |
 
 ## Words to avoid
 
-Never "safe", "no danger", "no crevasse"; never "replaces a guide"; no number not in `RESULTS.md` (don't mix MLX 0.911
-with llama.cpp 0.904); no "through X / keep away from X"; never call scripted mode live.
+Never "safe", "no danger", "no crevasse"; never "replaces a guide"; no number not in `RESULTS.md` (the headline is llama.cpp 0.901); no "through X / keep away from X"; never call scripted mode live.
