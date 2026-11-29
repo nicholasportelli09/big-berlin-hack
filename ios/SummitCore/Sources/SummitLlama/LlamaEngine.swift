@@ -1,3 +1,4 @@
+import Accelerate
 import Foundation
 import SummitInference
 import llama
@@ -79,6 +80,10 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
 
     public func memory() async -> MemorySnapshot {
         await onQueueValue { self.memorySync() }
+    }
+
+    public func answerYesNo(_ request: YesNoRequest) async throws -> YesNoOutput {
+        try await onQueue { try self.answerYesNoSync(request) }
     }
 
     // MARK: - Loading
@@ -363,6 +368,133 @@ public final class LlamaEngine: InferenceEngine, @unchecked Sendable {
         let result = mtmd_helper_eval_chunks(vision, context, chunks, 0, 0, Int32(settings.batchSize), true, &nPast)
         guard result == 0 else { throw EngineError.generationFailed("image prefill failed (\(result))") }
         return Int(mtmd_helper_get_n_tokens(chunks))
+    }
+
+    // MARK: - Yes/no photo check
+
+    /// Each question is the describer's prompt (`prefillVision`, no system prompt) with that question:
+    /// `<|im_start|>user\n<image>question<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n`. The part up to
+    /// and including the image is the same for every question, so it is read once and the model state after it is
+    /// saved; each question restores that state (a saved state restores exactly, also for Qwen3.5's recurrent
+    /// layers) and reads only its own text chunk, as mtmd tokenized it, at the same positions as a full prompt.
+    private func answerYesNoSync(_ request: YesNoRequest) throws -> YesNoOutput {
+        guard let model, let context else { throw EngineError.noModelLoaded }
+        guard let vision else { throw EngineError.unsupported("vision: no projector loaded") }
+        let start = ContinuousClock.now
+        let vocab = llama_model_get_vocab(model)
+        let vocabSize = Int(llama_vocab_n_tokens(vocab))
+        let picture = try ImagePreparation.yesNoPicture(from: request.image, longestSide: request.longestSide,
+                                                        jpegQuality: request.jpegQuality)
+        guard let bitmap = picture.pixels.withUnsafeBufferPointer({
+            mtmd_bitmap_init(UInt32(picture.width), UInt32(picture.height), $0.baseAddress)
+        }) else { throw EngineError.generationFailed("could not make the image bitmap") }
+        defer { mtmd_bitmap_free(bitmap) }
+        let marker = String(cString: mtmd_default_marker())
+        let batch = Int32(settings.batchSize)
+
+        var answers: [[AnswerToken]] = []
+        var questionMs: [Int] = []
+        var imageMs = 0, imageTokens = 0
+        var saved: [UInt8] = []
+        var prefixChunks = 0
+        var prefixEnd: llama_pos = 0
+        defer { clearCache() }
+        for (index, question) in request.questions.enumerated() {
+            let questionStart = ContinuousClock.now
+            let prompt = "<|im_start|>user\n\(marker)\(question)<|im_end|>\n" + PromptBuilder.assistantStart
+            guard let chunks = mtmd_input_chunks_init() else { throw EngineError.generationFailed("chunks") }
+            defer { mtmd_input_chunks_free(chunks) }
+            let tokenized: Int32 = prompt.withCString { cText in
+                var text = mtmd_input_text(text: cText, text_len: strlen(cText), add_special: false, parse_special: true)
+                var bitmaps: [OpaquePointer?] = [bitmap]
+                return mtmd_tokenize(vision, chunks, &text, &bitmaps, 1)
+            }
+            guard tokenized == 0 else { throw EngineError.generationFailed("mtmd_tokenize failed (\(tokenized))") }
+            let count = mtmd_input_chunks_size(chunks)
+            guard count >= 2, let last = mtmd_input_chunks_get(chunks, count - 1),
+                  mtmd_input_chunk_get_type(last) == MTMD_INPUT_CHUNK_TYPE_TEXT else {
+                throw EngineError.generationFailed("unexpected yes/no prompt layout (\(count) chunks)")
+            }
+            if index == 0 {
+                guard Int(mtmd_helper_get_n_tokens(chunks)) + 1 < Int(llama_n_ctx(context)) else {
+                    throw EngineError.generationFailed("image prompt does not fit the context")
+                }
+                clearCache()
+                var nPast: llama_pos = 0
+                for i in 0..<(count - 1) {
+                    let chunk = mtmd_input_chunks_get(chunks, i)
+                    if mtmd_input_chunk_get_type(chunk) == MTMD_INPUT_CHUNK_TYPE_IMAGE {
+                        imageTokens += Int(mtmd_input_chunk_get_n_tokens(chunk))
+                    }
+                    let result = mtmd_helper_eval_chunk_single(vision, context, chunk, nPast, 0, batch, false, &nPast)
+                    guard result == 0 else { throw EngineError.generationFailed("image prefill failed (\(result))") }
+                }
+                prefixChunks = count - 1
+                prefixEnd = nPast
+                let size = llama_state_seq_get_size(context, 0)
+                saved = [UInt8](repeating: 0, count: size)
+                let written = saved.withUnsafeMutableBufferPointer {
+                    llama_state_seq_get_data(context, $0.baseAddress, size, 0)
+                }
+                guard size > 0, written == size else { throw EngineError.generationFailed("could not save the image state") }
+                llama_synchronize(context)
+                imageMs = millisecondsSince(questionStart)
+            } else {
+                guard count - 1 == prefixChunks else {
+                    throw EngineError.generationFailed("the image part changed between questions")
+                }
+                clearCache()
+                let restored = saved.withUnsafeBufferPointer {
+                    llama_state_seq_set_data(context, $0.baseAddress, $0.count, 0)
+                }
+                guard restored == saved.count else { throw EngineError.generationFailed("could not restore the image state") }
+            }
+            let questionClock = ContinuousClock.now
+            var nPast = prefixEnd
+            let result = mtmd_helper_eval_chunk_single(vision, context, last, nPast, 0, batch, true, &nPast)
+            guard result == 0 else { throw EngineError.generationFailed("question prefill failed (\(result))") }
+            guard let logits = llama_get_logits_ith(context, -1) else { throw EngineError.generationFailed("no logits") }
+            let top = Self.mostProbable(logits: logits, vocabSize: vocabSize, count: request.topCount)
+            answers.append(top.map { AnswerToken(text: String(decoding: piece($0.token, vocab: vocab), as: UTF8.self),
+                                                 probability: $0.probability) })
+            questionMs.append(millisecondsSince(index == 0 ? questionClock : questionStart))
+        }
+        return YesNoOutput(answers: answers, imageTokens: imageTokens, imageMilliseconds: imageMs,
+                           questionMilliseconds: questionMs, totalMilliseconds: millisecondsSince(start))
+    }
+
+    /// The `count` most likely next tokens with their probabilities (softmax over the whole vocabulary, as
+    /// llama-server's `top_logprobs`), most likely first.
+    static func mostProbable(logits: UnsafePointer<Float>, vocabSize: Int, count: Int)
+        -> [(token: llama_token, probability: Double)] {
+        guard vocabSize > 0, count > 0 else { return [] }
+        // Softmax denominator with Accelerate (the vocabulary is 248k tokens; fast in debug builds too).
+        var top: Float = 0
+        vDSP_maxv(logits, 1, &top, vDSP_Length(vocabSize))
+        var shifted = [Float](repeating: 0, count: vocabSize)
+        var minusTop = -top
+        vDSP_vsadd(logits, 1, &minusTop, &shifted, 1, vDSP_Length(vocabSize))
+        var n = Int32(vocabSize)
+        var exps = [Float](repeating: 0, count: vocabSize)
+        vvexpf(&exps, shifted, &n)
+        var sum: Float = 0
+        vDSP_sve(exps, 1, &sum, vDSP_Length(vocabSize))
+        // The `count` largest logits, most likely first (the first index wins a tie).
+        var best: [(index: Int, logit: Float)] = []
+        best.reserveCapacity(count + 1)
+        var floor = -Float.infinity
+        var i = 0
+        while i < vocabSize {
+            let v = logits[i]
+            if best.count < count || v > floor {
+                let at = best.firstIndex { v > $0.logit } ?? best.count
+                best.insert((i, v), at: at)
+                if best.count > count { best.removeLast() }
+                if best.count == count { floor = best[count - 1].logit }
+            }
+            i += 1
+        }
+        return best.map { (llama_token($0.index), Double(exps[$0.index]) / Double(sum)) }
     }
 
     private func clearCache() {
