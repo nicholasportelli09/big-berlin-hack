@@ -4,6 +4,7 @@
 // It steps aside inside the map itself. Read from the bundle, nothing from the network.
 import * as THREE from 'three';
 import { ktxLoader } from './detail.js';
+import { freeAfterUpload } from './lowmem.js';
 
 const BASE = 'data/horizon/';
 const STRIDE = 2; // every second 100 m post
@@ -104,6 +105,7 @@ export class Horizon {
     normal.minFilter = THREE.LinearMipmapLinearFilter;
     normal.generateMipmaps = true;
     normal.needsUpdate = true;
+    freeAfterUpload(normal);
     color.colorSpace = THREE.NoColorSpace; // raw sRGB values, like the map's own photo
     color.anisotropy = 4;
     color.needsUpdate = true;

@@ -24,7 +24,8 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
     $('avy-n').parentElement.style.background = b.level.color;
     $('avy-title').textContent = `${cap(b.level.word)} · level ${b.level.n}`;
     const issued = `issued ${formatZurich(b.issued)}`;
-    $('avy-sub').textContent = b.stale ? `Out of date · ${formatZurich(b.issued)}` : `SLF · ${issued}`;
+    // Short enough to fit beside the level on one line; the issue and validity times are in the bulletin pane.
+    $('avy-sub').textContent = b.stale ? 'Out of date' : `SLF ${formatZurich(b.issued)}`;
     avy.classList.toggle('stale', b.stale);
     avy.setAttribute('aria-label', `Avalanche danger ${b.level.n}, ${b.level.word}. SLF bulletin ${issued}${b.stale ? ', out of date' : ''}. Open details.`);
   } else {
@@ -32,6 +33,7 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
     $('avy-sub').textContent = 'none stored on this phone';
   }
   avy.onclick = on.bulletin;
+  avy.addEventListener('pointerdown', (e) => e.stopPropagation()); // a tap on it is not a tap on the sheet's head
   $('sos').onclick = on.sos;
   // The compass: north up, or, while a tapped point's altitude shows under it, that point is put away first.
   $('compass').onclick = () => { if (pinned) { pin(null); on.invalidate?.(); } else director.northUp(); };

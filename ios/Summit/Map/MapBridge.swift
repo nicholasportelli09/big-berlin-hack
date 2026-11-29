@@ -8,7 +8,16 @@ import UniformTypeIdentifiers
 /// Serves summit://app/<path> from the "web" folder in the app bundle (a copy of terrain/dist).
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "summit"
-    private let root: URL? = Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
+    private let root: URL? = {
+        // Measurement only (launch argument `-web-override`): another build of the page, copied to
+        // Documents/web-override, so two map pages can be compared in the same app.
+        let override = URL.documentsDirectory.appending(path: "web-override", directoryHint: .isDirectory)
+        if CommandLine.arguments.contains("-web-override"),
+           FileManager.default.fileExists(atPath: override.appending(path: "index.html").path) {
+            return override
+        }
+        return Bundle.main.resourceURL?.appendingPathComponent("web", isDirectory: true)
+    }()
     /// SLF bulletins the backend downloaded at run time (SummitCore `BulletinRefresher`); they win over the bundled copy.
     static let refreshedBulletins = URL.applicationSupportDirectory.appendingPathComponent("SummitBulletins", isDirectory: true)
     static let refreshable: Set<String> = ["/data/slf_bulletin.geojson", "/data/slf_zermatt.json", "/data/slf_bulletin.json"]
@@ -69,6 +78,8 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
     let webView: WKWebView
     weak var state: AppState?
     private var ready = false
+    private var readyCount = 0
+    private var reloads = 0
     private var queue: [() -> Void] = []
 
     init(page: String = "index.html?chrome=0") {
@@ -124,16 +135,30 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         }
     }
 
-    private func run(_ body: String, _ arguments: [String: Any]) async -> Any? {
+    /// A value from the page as JSON text, for measurements (`window.summit._mem()`); nil if the page has none.
+    func pageJSON(_ expression: String) async -> String? {
+        await run("try { return JSON.stringify(\(expression)) } catch (e) { return null }", [:]) as? String
+    }
+
+    private func run(_ body: String, _ arguments: [String: Any], waitAtMost: Double = 6) async -> Any? {
         await withCheckedContinuation { (done: CheckedContinuation<Any?, Never>) in
+            let call = PendingCall(done)
+            // The map may never come up (failed to load, its web process ended): drop the call instead of hanging (F3).
+            DispatchQueue.main.asyncAfter(deadline: .now() + waitAtMost) {
+                if !call.started {
+                    print("[summit] the map is not ready: page call dropped")
+                    call.finish(nil)
+                }
+            }
             whenReady { [weak self] in
-                guard let self else { return done.resume(returning: nil) }
+                guard let self, !call.finished else { return }
+                call.started = true
                 self.webView.callAsyncJavaScript(body, arguments: arguments, in: nil, in: .page) { result in
                     switch result {
-                    case .success(let value): done.resume(returning: value)
+                    case .success(let value): call.finish(value)
                     case .failure(let error):
                         print("[summit] page call failed: \(error)")
-                        done.resume(returning: nil)
+                        call.finish(nil)
                     }
                 }
             }
@@ -165,6 +190,13 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             state.mapReady = true
             queue.forEach { $0() }
             queue.removeAll()
+            readyCount += 1
+            if readyCount > 1 {
+                // A reloaded page starts empty (review F14): the old route card goes, and a page reloaded under the
+                // camera or emergency screen stops drawing again.
+                state.route = nil
+                ui("away(on)", ["on": state.cameraOpen || state.emergency != nil])
+            }
             #if DEBUG
             state.walk()
             #endif
@@ -178,7 +210,9 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             case "layers": if let l = PageJSON.decode(LayerState.self, from: data) { state.layers = l }
             case "route": state.showRoute(PageJSON.decode(RoutePayload.self, from: data))
             case "bulletin": state.showBulletin(PageJSON.decode(BulletinPayload.self, from: data))
-            case "emergency": state.emergency = PageJSON.decode(EmergencyPayload.self, from: data)
+            case "emergency":
+                // The same turn's report, made by the app, stays; any other report replaces the one on screen (F12).
+                if !state.reportTurnOpen { state.emergency = PageJSON.decode(EmergencyPayload.self, from: data) }
             case "hazard": state.hazard = PageJSON.decode(HazardPayload.self, from: data)
             case "camera": state.cameraOpen = true
             case "action":
@@ -190,6 +224,22 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         default:
             break
         }
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        ready = false  // a (re)load: calls wait for this page's "ready" (F14)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        reloads += 1
+        guard reloads <= 3 else {
+            print("[summit] the map's web process ended again: not reloading a fourth time")
+            return
+        }
+        print("[summit] the map's web process ended: reloading the page")
+        ready = false
+        state?.mapReady = false
+        webView.reload()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -205,4 +255,17 @@ struct MapWebView: UIViewRepresentable {
     let bridge: MapBridge
     func makeUIView(context: Context) -> WKWebView { bridge.webView }
     func updateUIView(_ view: WKWebView, context: Context) {}
+}
+
+/// One page call: finished once, by its answer or by the wait running out (main thread only).
+private final class PendingCall {
+    private var done: CheckedContinuation<Any?, Never>?
+    var started = false
+    var finished: Bool { done == nil }
+    init(_ done: CheckedContinuation<Any?, Never>) { self.done = done }
+    func finish(_ value: Any?) {
+        guard let done else { return }
+        self.done = nil
+        done.resume(returning: value)
+    }
 }

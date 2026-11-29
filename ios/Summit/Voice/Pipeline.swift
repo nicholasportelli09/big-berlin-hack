@@ -5,9 +5,30 @@
 import Foundation
 import UIKit
 
+/// Launched for an unattended check (`-summit-auto`, `-summit-view`): ask for no permission (no GPS, no microphone).
+let unattendedRun = ["-summit-auto", "-summit-view", "-summit-photos", "-summit-online-check"]
+    .contains { CommandLine.arguments.contains($0) }
+
+/// The demo-position switch (review F1): on only when set on purpose, with the launch argument
+/// `-demo-position on|off` (kept until changed) or Settings > Summit > Demo position, and in the unattended checks. Off: the phone's own GPS, or its error.
+enum DemoPosition {
+    static let key = "SummitDemoPosition"
+    static var enabled: Bool { unattendedRun || UserDefaults.standard.bool(forKey: key) }
+    static func applyLaunchArgument() {
+        let arguments = CommandLine.arguments
+        if let i = arguments.firstIndex(of: "-demo-position"), i + 1 < arguments.count {
+            UserDefaults.standard.set(arguments[i + 1] == "on", forKey: key)
+        }
+    }
+}
+
 struct Turn {
     var transcript: String
     var calls: [ToolCall]
+    /// The backend's answer (SummitPipeline), said instead of the page's own sentence; nil: the page answers.
+    var sentence: String? = nil
+    /// The backend's rescue report: opens the emergency screen even when the page's own report does not arrive.
+    var report: EmergencyPayload? = nil
 }
 
 protocol CommandPipeline: AnyObject {

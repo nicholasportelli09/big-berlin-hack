@@ -68,8 +68,8 @@ Page-only commands (no model writes them; buttons and fixed phrases in `terrain/
 `clear_hazards`, `clear_route`, `select_route`, `ui_action`.
 
 Known gaps (listed in the JSON, printed by the check): `trace_route` `via` / `avoid` are used by the page and the app
-but not yet in `shared/tools.json` or the trained controller; the app still runs `ScriptedPipeline`, so
-`SummitPipeline` is not live on the phone until section 5.
+but not yet in `shared/tools.json` or the trained controller. (The app runs `SummitPipeline` on the phone since
+the merge, 29 Nov; `ScriptedPipeline` stays as the fallback and the Simulator preview.)
 
 ## 2. Swift <-> terrain page bridge
 
@@ -121,6 +121,9 @@ window.summit.ui.northUp()            // compass button
 window.summit.ui.home()               // locate button: fly to my position (also leaves first-person view)
 window.summit.ui.zoom(factor)         // 0.5 = closer, 2 = further
 window.summit.ui.pin(false)           // remove the tapped-point marker
+window.summit.ui.away(on)             // true while a full-screen native screen (camera, emergency) covers the map:
+                                      // the page stops drawing and frees its drawing buffer and close-up tiles; false
+                                      // brings them back in about a second (added 29 Nov, app-slim / merge)
 ```
 
 Extra events in this mode, and extra fields on two existing ones:

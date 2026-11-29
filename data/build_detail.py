@@ -9,7 +9,7 @@ import json, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from detail_tiles import HI_TILES, TILES, bbox  # noqa: E402
+from detail_tiles import HI_TILES, TEN_CM, TILES, bbox  # noqa: E402
 
 import numpy as np
 import rasterio
@@ -145,12 +145,13 @@ def main():
                     for j in range(2):
                         part = full.crop((i * q, j * q, (i + 1) * q, (j + 1) * q))
                         part.resize((PHOTO_HI, PHOTO_HI), Image.LANCZOS).save(PNG_TMP / "hi" / f"{tid}_{i}_{j}.png")
-        tiles.append({"id": tid, "bbox_lv95": [e, n, e + TILE_M, n + TILE_M], "hi": hi})
+        tiles.append({"id": tid, "bbox_lv95": [e, n, e + TILE_M, n + TILE_M], "hi": hi, "xhi": tid in TEN_CM})
         print("tile", tid, "hi" if hi else "")
     index = {
         "bbox_lv95": [E0, N0, E1, N1], "tiles_sparse": True, "tile_m": TILE_M, "grid": N, "cell_m": CELL, "min_m": lo, "max_m": top,
         "height": "height/{id}.bin", "ao": "ao/{id}.png", "photo": "photo/{id}.ktx2", "photo_px": PHOTO,
         "photo_hi": "photo_hi/{id}_{i}_{j}.ktx2", "photo_hi_px": PHOTO_HI,
+        "photo_xhi": "photo_xhi/{id}_{i}_{j}.ktx2", "photo_xhi_px": 2500,  # data/fetch_photo10.py
         "border_filled_share": round(gap, 4), "tiles": tiles,
         "attribution": "© swisstopo (swissALTI3D 2 m, SWISSIMAGE 10 cm)",
     }

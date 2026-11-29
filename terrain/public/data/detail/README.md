@@ -12,7 +12,7 @@ Licence: swisstopo open data, credit "© swisstopo (swissALTI3D, SWISSIMAGE)".
 | | Now (whole map) | Detail patch |
 |---|---|---|
 | Height | 10 m grid | 2 m grid (swissALTI3D 2024) |
-| Photo | 4.5 m per pixel | 0.49 m per pixel everywhere, 0.24 m along the Hörnli trail |
+| Photo | 4.5 m per pixel | 0.49 m per pixel everywhere, 0.24 m along the Hörnli trail, 0.1 m at Schwarzsee and the Hörnli hut |
 | Shading | computed from 10 m normals | plus baked ambient occlusion at 2 m |
 
 ## Files
@@ -25,6 +25,7 @@ path patterns, and `tiles: [{ id, bbox_lv95: [e0,n0,e1,n1], hi }]`. Tile id = `<
 | `height/{id}.bin` | raw little-endian Uint16, 501 x 501, **row 0 = north**, column 0 = west. Samples are posts every 2 m from the tile's north-west corner to its south-east corner inclusive, so edges are shared with the neighbour (no cracks). Elevation m = `min_m + v/65535 * (max_m - min_m)` with the patch-wide `min_m`/`max_m` from `index.json` (~4 cm steps). 490 KB each |
 | `ao/{id}.png` | 8-bit grey, 501 x 501, same posts as the height tile. 255 = open sky, darker in gullies and at the foot of walls (16 horizons out to 160 m). Normals are not baked: compute them from the height tile (cheap) |
 | `photo/{id}.ktx2` | SWISSIMAGE, 2048 x 2048, covers the tile edge to edge, north up. KTX2 Basis ETC1S, sRGB, full mip chain |
+| `photo_xhi/{id}_{i}_{j}.ktx2` | only for tiles with `xhi: true` (Schwarzsee `2620_1093`, Hörnli hut `2618_1092`): SWISSIMAGE at its full 10 cm, 4 x 4 pieces of 250 m, 2500 x 2500 each. `i` = 0..3 west to east, `j` = 0..3 north to south. Used instead of `photo_hi` when the camera is on the tile (the tile then draws every post, in 16 groups). From `data/fetch_photo10.py`; the KTX2 encoder takes ~12.5 Mpx at most, hence 250 m pieces |
 | `photo_hi/{id}_{i}_{j}.ktx2` | only for tiles with `hi: true` (Hörnli trail and ridge, Riffelsee/Gornergrat): four quarters of 500 m, 2048 x 2048 each (0.24 m). `i` = 0 west / 1 east, `j` = 0 north / 1 south |
 
 | (ground grain) | replaced by the photographed CC0 materials in `../ground/` (see terrain/README.md); `data/build_ground_detail.py` can rebuild the old procedural one |
@@ -62,6 +63,7 @@ It adds no colour, only grain, so it never fights the photo.
 
 ## Budget
 
+- 10 cm pieces: see `photo_xhi/` (two tiles). GPU: 16 x 2500² ASTC 4x4 with mips ≈ 133 MB while the camera is on one of them.
 - On disk: 97 MB for 43 tiles: 21 MB heights, 6 MB AO, 37 MB photos (0.49 m), 30 MB hi photos (0.24 m), 3 MB grain. Dropping
   `photo_hi/` saves 30 MB, and the 13 route tiles about 25 MB, if the bundle gets tight.
 - GPU, if the app keeps at most the 3 x 3 tiles around the camera plus up to 4 hi quarters: ~9 x 5.6 + 4 x 5.6 ≈ 75 MB

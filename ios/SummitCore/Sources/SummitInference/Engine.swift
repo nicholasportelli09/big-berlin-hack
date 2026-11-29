@@ -95,6 +95,62 @@ public protocol InferenceEngine: AnyObject, Sendable {
     func generate(_ request: EngineRequest) async throws -> EngineOutput
     /// Memory right now (engine buffers and the whole process).
     func memory() async -> MemorySnapshot
+    /// The yes/no photo check (`YesNoPhotoCheck`): asks the loaded vision model each question about the same image
+    /// and reports the most probable first answer tokens. Engines that cannot do this throw
+    /// `EngineError.unsupported` (the default); the camera then uses the describer.
+    func answerYesNo(_ request: YesNoRequest) async throws -> YesNoOutput
+}
+
+extension InferenceEngine {
+    public func answerYesNo(_ request: YesNoRequest) async throws -> YesNoOutput {
+        throw EngineError.unsupported("yes/no questions on \(kind.rawValue)")
+    }
+}
+
+/// Yes/no questions about one photo. Each question is its own user turn after the same image, in the vision
+/// describer's chat format (no system prompt, thinking off), and only the first answer token is read.
+public struct YesNoRequest: Sendable, Equatable {
+    public let image: Data
+    public let questions: [String]
+    /// How many of the most probable first answer tokens to report per question.
+    public let topCount: Int
+    /// The photo is shrunk so its longest side is this many pixels (Lanczos), then stored as a JPEG of this quality
+    /// and decoded again, as the calibration's reference did (`ImagePreparation.yesNoPicture`).
+    public let longestSide: Int
+    public let jpegQuality: Int
+
+    public init(image: Data, questions: [String], topCount: Int, longestSide: Int, jpegQuality: Int) {
+        self.image = image; self.questions = questions; self.topCount = topCount
+        self.longestSide = longestSide; self.jpegQuality = jpegQuality
+    }
+}
+
+/// One candidate first answer token: its text and its probability (softmax over the whole vocabulary).
+public struct AnswerToken: Sendable, Equatable {
+    public let text: String
+    public let probability: Double
+
+    public init(text: String, probability: Double) {
+        self.text = text
+        self.probability = probability
+    }
+}
+
+public struct YesNoOutput: Sendable, Equatable {
+    /// Per question, in order: the most probable first answer tokens, most probable first.
+    public let answers: [[AnswerToken]]
+    public let imageTokens: Int
+    /// Preparing the photo and reading it (with the text before it) once.
+    public let imageMilliseconds: Int
+    /// Each question after that (restoring the state after the image, reading the question, the answer scores).
+    public let questionMilliseconds: [Int]
+    public let totalMilliseconds: Int
+
+    public init(answers: [[AnswerToken]], imageTokens: Int, imageMilliseconds: Int, questionMilliseconds: [Int],
+                totalMilliseconds: Int) {
+        self.answers = answers; self.imageTokens = imageTokens; self.imageMilliseconds = imageMilliseconds
+        self.questionMilliseconds = questionMilliseconds; self.totalMilliseconds = totalMilliseconds
+    }
 }
 
 public struct LoadReport: Sendable, Equatable {

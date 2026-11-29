@@ -7,6 +7,25 @@ import SummitContract
 /// Photo -> three lines of plain description ("ground: ...", "shapes: ...", "people: ...").
 public protocol ImageDescriber: Sendable {
     func describe(_ image: Data) async throws -> String
+    /// The description and a note for the turn's trace (which photo check ran, its numbers). Default: no note.
+    func describeWithNote(_ image: Data) async throws -> DescribedPhoto
+}
+
+extension ImageDescriber {
+    public func describeWithNote(_ image: Data) async throws -> DescribedPhoto {
+        DescribedPhoto(text: try await describe(image), note: nil)
+    }
+}
+
+/// What the camera's photo step gives the interpreter (`text`) and the trace (`note`).
+public struct DescribedPhoto: Sendable, Equatable {
+    public let text: String
+    public let note: String?
+
+    public init(text: String, note: String?) {
+        self.text = text
+        self.note = note
+    }
 }
 
 public enum VisionError: Error, Equatable {

@@ -73,7 +73,8 @@ There is no Apple voice in the app.
 
 **In the app.** Every spoken answer, and "Read the report aloud" on the emergency screen. The app's console log names the voice of each sentence.
 
-**How we checked it** (29 November, MacBook Air M2, not the phone): first Phonon audio after 14 to 22 ms, about 20
+**How we checked it.** On the iPhone 16 Pro in airplane mode (29 November, 12:12) Phonon spoke every answer of the ten requests and
+three photos. On a MacBook Air M2: first Phonon audio after 14 to 22 ms, about 20
 times faster than real time once loaded; Phonon's four demo sentences, heard back by WhisperKit, 3 of 4 word for word ("thirty" came back as
 "30"); Gradium API first audio after 0.4 to 1.9 s over Wi-Fi (slower than 1.5 s means Phonon speaks); with a wrong
 key the same sentence came from Phonon. Tests:
@@ -153,8 +154,7 @@ you open it. The same works for a check-in ("I'm on my way, at ...").
 
 **What it does not do.** "Sent" means Vonage accepted the message; we have no delivery receipt yet. It needs a Vonage key in
 the build, and iOS does not let it send while the app is suspended. A second tap queues a second message, and a timeout after Vonage
-accepted can send one twice. Known bug on 29 November: with no GPS fix at all the SMS carries 0, 0, marked "not a GPS fix", instead
-of "Position unknown" (the screen and the read-out say it right).
+accepted can send one twice.
 
 ---
 

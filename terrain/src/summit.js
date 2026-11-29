@@ -97,6 +97,84 @@ export class Summit {
     return this.geo.latLonToScene(this.me.lat, this.me.lon);
   }
 
+  // The area around the user that is drawn in full (2 m tiles, src/detail.js), seen from above and behind along the
+  // way they were facing, close enough that nothing outside it is on screen. Outside it the map fades into
+  // haze (uFocus), so the reveal plays on ground that is all there. Cleared by clearFocus().
+  async scanArea() {
+    const d = this.director;
+    const me = this.meScene();
+    const heading = d.bearing();
+    // A 2 km square centred on the user: always inside the 3 x 3 tiles loaded around the tile they stand on.
+    const [e, n] = this.geo.sceneToLv95(me.x, me.z);
+    const e0 = Math.max(this.geo.e0, e - 1000);
+    const n0 = Math.max(this.geo.n0, n - 1000);
+    const e1 = Math.min(this.geo.e1, e + 1000);
+    const n1 = Math.min(this.geo.n1, n + 1000);
+    const a = this.geo.lv95ToScene(e0, n1);
+    const b = this.geo.lv95ToScene(e1, n0);
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let x = a.x; x <= b.x; x += 100) for (let z = a.z; z <= b.z; z += 100) { const y = this.geo.heightAt(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const box = new THREE.Box3(new THREE.Vector3(a.x, lo, a.z), new THREE.Vector3(b.x, hi, b.z));
+    this.focus = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, box: [a.x, a.z, b.x, b.z] };
+    const u = this.layers.u;
+    u.uFocus.value.set(a.x, a.z, b.x, b.z);
+    d.hold = true;
+    this.fadeFocus(1);
+    // As far back as the camera can go while every corner of the screen (and the middle of its top edge) still
+    // lands inside the square: nothing outside it is in view. Each ray is marched over the real ground; 40 m margin.
+    const T = new THREE.Vector3(this.focus.x, (lo + hi) / 2, this.focus.z);
+    const pitch = 42; // low enough to see the relief in 3D
+    const az = -heading; // stand behind, looking the way the user faced
+    const cam = d.camera.clone();
+    const m = 40;
+    const hit = (P, v) => {
+      for (let t = 10; t < 30000; t += Math.max(10, t * 0.01)) {
+        const x = P.x + v.x * t;
+        const z = P.z + v.z * t;
+        if (P.y + v.y * t <= this.geo.heightAt(x, z)) return { x, z };
+      }
+      return null;
+    };
+    const inside = (P) => {
+      cam.position.copy(P);
+      cam.lookAt(T);
+      cam.updateMatrixWorld();
+      for (const [nx, ny] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1]]) {
+        const v = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(P).normalize();
+        const h = hit(P, v);
+        if (!h || h.x < a.x + m || h.x > b.x - m || h.z < a.z + m || h.z > b.z - m) return false;
+      }
+      return true;
+    };
+    let D = 8000;
+    while (D > 250 && !inside(d.poseFor(T, D, pitch, az))) D *= 0.95;
+    await d.flyArc(d.poseFor(T, D, pitch, az), T);
+    this.focus.dist = D;
+  }
+
+  clearFocus() {
+    if (!this.focus) return;
+    this.focus = null;
+    this.director.hold = false;
+    this.fadeFocus(0);
+  }
+
+  fadeFocus(to) {
+    const u = this.layers.u.uFocusOp;
+    const from = u.value;
+    const t0 = performance.now();
+    const secs = this.reduced?.() ? 0.001 : 0.7;
+    cancelAnimationFrame(this.focusRaf);
+    const step = () => {
+      const t = Math.min(1, (performance.now() - t0) / (secs * 1000));
+      u.value = from + (to - from) * (t * t * (3 - 2 * t));
+      this.ui?.invalidate?.();
+      if (t < 1) this.focusRaf = requestAnimationFrame(step);
+    };
+    this.focusRaf = requestAnimationFrame(step);
+  }
+
   resolvePlace(name) {
     if (name === 'my_position' || name == null) {
       const s = this.meScene();
@@ -203,6 +281,11 @@ export class Summit {
 
   async setLayer({ layer, visible = true }) {
     if (!['slope', 'avalanche', 'routes', 'satellite', 'topo'].includes(layer)) return { ok: false, error: `unknown layer: ${layer}` };
+    // Standing in the view from the ground (look-around, first person) an overlay's reveal can't be seen: step back
+    // to above the area around you first, so it plays out there.
+    const d = this.director;
+    if (visible && ['slope', 'avalanche', 'routes'].includes(layer) && (d.looking || d.fp)) await this.scanArea();
+    if (!visible && this.focus && !['slope', 'avalanche', 'routes'].some((k) => k !== layer && this.layers.isOn(k))) this.clearFocus();
     await this.layers.set(layer, visible);
     this.ui?.onLayers?.(this.layers);
     const acts = [`${cap(layer)} ${visible ? 'on' : 'off'}`];
@@ -250,7 +333,9 @@ export class Summit {
     const box = this.markers.addRoute(pts, { id: 'route', color: new THREE.Color(color).getHex(), main: true });
     this.shown = pts;
     this.ui?.onRoute?.({ kind: 'known', title: p.name, color, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
-    this.director.fitBox(box);
+    // From a low angle, looking from the start along to the end, so the relief the route climbs is seen in 3D.
+    const [s0, s1] = [pts[0], pts[pts.length - 1]];
+    this.director.fitBox(box, { pitch: 33, towards: (Math.atan2(s1.x - s0.x, s0.z - s1.z) * 180) / Math.PI, ahead: 0.2, strict: true });
     return { ok: true, say: p.spoken_summary || `Showing the ${p.name}.`, show: `${p.name}, ${p.length_km} km. Check conditions yourself.`, acts: ['Route shown'] };
   }
 
@@ -290,7 +375,8 @@ export class Summit {
       // The view for it: close on that ground, from an angle, looking from the start towards the goal, so the search
       // rolls away across the screen. Nothing else is on the screen meanwhile, so the whole screen is used.
       const towards = (Math.atan2(b.x - a.x, a.z - b.z) * 180) / Math.PI;
-      if (!this.director.looking && !this.director.fp) this.director.fitBox(box, { pitch: 30, towards, full: true, max: 14000, ahead: 0.3 });
+      // Turned that way first (also out of look-around or first person), then the search starts.
+      await this.director.fitBox(box, { pitch: 30, towards, full: true, max: 14000, ahead: 0.3, strict: true });
       const args = { to, ...(from !== 'my_position' && { from }), ...(list(via).length && { via }), ...(list(avoid).length && { avoid }), ...(avoid_marked_hazards && { avoid_marked_hazards }), ...(max_slope_deg && { max_slope_deg }) };
       await this.search.play(searches, this.planner, { call: `trace_route ${JSON.stringify(args)}`, found: opts.length });
     }
@@ -428,7 +514,9 @@ export class Summit {
     if (fit) {
       const box = t.opts[0].box.clone();
       t.opts.forEach((o) => box.union(o.box));
-      this.director.fitBox(box);
+      // The lines from a low angle, start to goal, so the ground they cross stands up in 3D.
+      const towards = (Math.atan2(t.b.x - t.a.x, t.a.z - t.b.z) * 180) / Math.PI;
+      this.director.fitBox(box, { pitch: 33, towards, ahead: 0.2, strict: true });
     }
   }
 
@@ -590,6 +678,8 @@ function emergencyReadout(v) {
   if (r.conscious != null) parts.push(r.conscious ? 'Conscious.' : 'Not conscious.');
   if (r.breathing != null) parts.push(r.breathing ? 'Breathing.' : 'Not breathing.');
   if (r.group_size != null) parts.push(`Group of ${r.group_size}.`);
+  // Without a GPS fix the map stands at its demo spot: say so, so nobody reads a made-up place to rescuers.
+  if (v.positionSource !== 'gps') parts.push('Demo position, not a GPS fix:');
   parts.push(`Swiss coordinates ${thin(r.lv95[0])}, ${thin(r.lv95[1])}.`);
   if (r.elevation_m != null) parts.push(`${r.elevation_m} metres.`);
   if (v.near) parts.push(`Near ${v.near}.`);

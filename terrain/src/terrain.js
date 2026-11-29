@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { buildAvalancheTextures } from './avalanche.js';
 import { emptyStack } from './ground.js';
+import { freeAfterUpload } from './lowmem.js';
 
 const loader = new THREE.TextureLoader();
 
@@ -13,7 +14,7 @@ function loadTex(url) {
         t.anisotropy = 8;
         t.generateMipmaps = true;
         t.minFilter = THREE.LinearMipmapLinearFilter;
-        resolve(t);
+        resolve(freeAfterUpload(t)); // low-memory profile (src/lowmem.js): the decoded image goes once it is on the GPU
       },
       undefined,
       () => reject(new Error('could not load ' + url)),
@@ -51,7 +52,7 @@ export function buildReliefTexture(geo) {
   t.generateMipmaps = true;
   t.anisotropy = 4;
   t.needsUpdate = true;
-  return t;
+  return freeAfterUpload(t);
 }
 
 const EMPTY = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
@@ -104,6 +105,9 @@ export const fragmentShader = /* glsl */ `
   uniform float uRingGlow, uSlopeWave, uSlopeGlow, uAvalPulse, uFxT;
   uniform vec2 uTapC;
   uniform float uTapR, uTapOp;
+  // The area a scan is shown on from above (x0, z0, x1, z1, scene metres): outside it the map fades into haze.
+  uniform vec4 uFocus;
+  uniform float uFocusOp;
   uniform vec3 uSun;
   uniform vec3 uFog;
   uniform float uFogNear, uFogFar;
@@ -337,7 +341,9 @@ export const fragmentShader = /* glsl */ `
     // The sweep's leading edge: a thin white ring, about two pixels wide at any zoom.
     float px = (uRingR - sd) / max(fwidth(sd), 1e-3); // pixels inside the ring
     float ring = 1.0 - smoothstep(0.7, 2.0, abs(px));
-    float trail = step(0.0, px) * exp(-px / 40.0); // a soft wake behind the edge, in the layer's colour
+    // A soft wake behind the edge, in the layer's colour. exp() only of px >= 0: far outside the ring px is hugely
+    // negative, exp(-px) overflows to infinity and 0 * infinity is NaN, which painted the close-up ground black.
+    float trail = step(0.0, px) * exp(-max(px, 0.0) / 40.0);
     col = mix(col, uRingCol, (ring + trail * 0.22 * uRingGlow) * uRingOp);
 
     // A tapped point sends two ripples across an overlay, in the colour of what is under the finger.
@@ -348,6 +354,12 @@ export const fragmentShader = /* glsl */ `
       col = mix(col, uTapCol, clamp(rip + inside, 0.0, 1.0) * uTapOp);
     }
 
+    if (uFocusOp > 0.0) {
+      vec2 o = max(uFocus.xy - vXZ, vXZ - uFocus.zw);
+      float outside = smoothstep(0.0, 140.0, max(o.x, o.y));
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(col, mix(vec3(l), uFog, 0.75), outside * uFocusOp * 0.9);
+    }
     float f = smoothstep(uFogNear, uFogFar, vDist);
     col = mix(col, uFog, f * 0.8);
     gl_FragColor = vec4(col, 1.0);
@@ -402,6 +414,7 @@ export function buildTerrainMesh(geo, stride = 2) {
     uRingCol: { value: new THREE.Color(1, 1, 1) }, uRingGlow: { value: 1 }, uSlopeWave: { value: 1e6 }, uSlopeGlow: { value: 0 },
     uAvalPulse: { value: 0 }, uFxT: { value: 0 }, uTapC: { value: new THREE.Vector2() }, uTapR: { value: 0 }, uTapOp: { value: 0 },
     uTapCol: { value: new THREE.Color(1, 1, 1) },
+    uFocus: { value: new THREE.Vector4(0, 0, 0, 0) }, uFocusOp: { value: 0 },
     uSun: { value: new THREE.Vector3(-0.55, 0.62, -0.45) },
     uFog: { value: new THREE.Color(0xccdef0) },
     uFogNear: { value: 12000 }, uFogFar: { value: 46000 },
@@ -430,17 +443,24 @@ export class Layers {
   }
 
   async init() {
-    this.u.uSat.value = await loadTex('data/texture.jpg');
+    this.u.uSat.value = await this.tex('data/texture.jpg');
+  }
+
+  // A layer's picture. The low-memory profile (src/lowmem.js) sets loadCompressed: the KTX2 copy when the bundle has
+  // one; otherwise, or without the profile, the JPEG/PNG as before.
+  async tex(url) {
+    const c = this.loadCompressed && (await this.loadCompressed(url).catch(() => null));
+    return c || loadTex(url);
   }
 
   async ensure(layer) {
     if (this.loaded[layer]) return this.loaded[layer];
     const u = this.u;
     const jobs = {
-      topo: async () => { u.uTopo.value = await loadTex('data/topo.jpg'); },
+      topo: async () => { u.uTopo.value = await this.tex('data/topo.jpg'); },
       slope: async () => { u.uSlope.value = await loadTex('data/slope.png'); },
       routes: async () => {
-        const [t, s] = await Promise.all([loadTex('data/trails.png'), loadTex('data/skitouring.png')]);
+        const [t, s] = await Promise.all([this.tex('data/trails.png'), this.tex('data/skitouring.png')]);
         u.uTrails.value = t;
         u.uSki.value = s;
       },

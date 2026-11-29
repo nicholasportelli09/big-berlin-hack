@@ -3,6 +3,7 @@
 // where and keeps the colour; these supply what it cannot, every blade and stone (the shader is in terrain.js).
 // The four are stacked into two array textures, so they take two texture slots instead of eight.
 import * as THREE from 'three';
+import { P, freeAfterUpload } from './lowmem.js';
 
 const BASE = 'data/ground/';
 
@@ -33,7 +34,7 @@ async function stack(urls, size, aniso) {
   t.generateMipmaps = true;
   t.anisotropy = aniso;
   t.needsUpdate = true;
-  return t;
+  return freeAfterUpload(t);
 }
 
 // Fills uMatD / uMatN / uMatMean / uMatOn in `uniforms` (the terrain's; detail tiles share them). Called the first
@@ -47,8 +48,9 @@ export async function loadGround(renderer, uniforms, invalidate) {
     const names = meta.materials.map((m) => m.name);
     const aniso = renderer.capabilities.getMaxAnisotropy(); // the ground is seen edge-on
     const [d, n] = await Promise.all([
-      stack(names.map((m) => `${BASE}${m}.jpg`), meta.size, aniso),
-      stack(names.map((m) => `${BASE}${m}_n.jpg`), meta.normal_size, Math.min(aniso, 4)),
+      // Low-memory profile (src/lowmem.js): half size, 512 px and 256 px normals.
+      stack(names.map((m) => `${BASE}${m}.jpg`), Math.round(meta.size * P.groundScale), aniso),
+      stack(names.map((m) => `${BASE}${m}_n.jpg`), Math.round(meta.normal_size * P.groundScale), Math.min(aniso, 4)),
     ]);
     uniforms.uMatD.value = d;
     uniforms.uMatN.value = n;

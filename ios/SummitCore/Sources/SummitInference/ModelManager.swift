@@ -106,6 +106,27 @@ public actor ModelManager: LanguageModel {
     }
 
     private func runVision(image: Data, instruction: String, maxTokens: Int) async throws -> GenerationResult {
+        let (engine, vision) = try await loadedVisionEngine()
+        let output = try await engine.generate(EngineRequest(
+            input: .vision(system: nil, user: instruction, image: image), maxTokens: maxTokens))
+        record(RoleMetrics(role: .visionDescriber, model: vision.model, adapter: nil, metrics: output.metrics))
+        return GenerationResult(text: output.text, metrics: output.metrics)
+    }
+
+    /// The yes/no photo check on the vision model (`YesNoPhotoCheck`), loaded and kept like `describe`'s.
+    public func answerYesNo(_ request: YesNoRequest) async throws -> YesNoOutput {
+        try await serialised { try await self.loadedVisionEngine().engine.answerYesNo(request) }
+    }
+
+    /// How the camera turns a photo into the interpreter's photo line (`summit-models.json` ->
+    /// `engines.<engine>.vision.photo_check`, or `SUMMIT_PHOTO_CHECK`).
+    public nonisolated func photoCheck(environment: [String: String] = ProcessInfo.processInfo.environment)
+        -> PhotoCheck {
+        config.photoCheck(for: engineKind, environment: environment)
+    }
+
+    /// The vision engine with the describer model loaded (loads it on first use).
+    private func loadedVisionEngine() async throws -> (engine: InferenceEngine, vision: ModelConfig.VisionModel) {
         guard let vision = try config.models(for: engineKind).vision else {
             throw EngineError.unsupported("no vision model configured for \(engineKind.rawValue)")
         }
@@ -121,10 +142,7 @@ public actor ModelManager: LanguageModel {
             loads.append(try await engine.load(files))
             loadedVision = true
         }
-        let output = try await engine.generate(EngineRequest(
-            input: .vision(system: nil, user: instruction, image: image), maxTokens: maxTokens))
-        record(RoleMetrics(role: .visionDescriber, model: vision.model, adapter: nil, metrics: output.metrics))
-        return GenerationResult(text: output.text, metrics: output.metrics)
+        return (engine, vision)
     }
 
     // MARK: - Unloading and status
