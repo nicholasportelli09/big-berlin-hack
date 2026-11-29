@@ -44,6 +44,7 @@ final class CorePipeline: CommandPipeline {
         guard !CommandLine.arguments.contains("-scripted") else { return ScriptedPipeline() }
         do {
             let summit = try SummitCore.SummitApp.fromBundle()
+            configureAudioSession()
             let network = NetworkConnectivity()
             network.start()
             let models = try summit.makeModels()
@@ -62,6 +63,12 @@ final class CorePipeline: CommandPipeline {
                 core.keepAlive.append(briefing)
             }
             core.keepAlive.append(network)
+            let warning = NotificationCenter.default.addObserver(
+                forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil) { _ in
+                print("[summit] memory warning: unloading the describer")
+                Task { await models.unloadVision() }
+            }
+            core.keepAlive.append(warning as AnyObject)
             Self.engine = models.engineKind.rawValue
             print("[summit] on-device backend: \(models.engineKind.rawValue), voice \(tts.name)")
             // Load the 2B and read every role's prompt, then the voice models, in the background.
@@ -71,6 +78,19 @@ final class CorePipeline: CommandPipeline {
         } catch {
             print("[summit] on-device backend unavailable (\(error)); using the scripted pipeline")
             return ScriptedPipeline()
+        }
+    }
+
+    /// The microphone and the voice share one audio session, set once: no category switch between talking and
+    /// listening (both voices deliver 24 kHz mono).
+    static func configureAudioSession() {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playAndRecord, mode: .default,
+                                    options: [.defaultToSpeaker, .duckOthers, .allowBluetoothA2DP])
+            try session.setActive(true)
+        } catch {
+            print("[summit] audio session: \(error)")
         }
     }
 
@@ -93,7 +113,11 @@ final class CorePipeline: CommandPipeline {
         modelsWarmedAt = Date()
         print("[summit] models loaded, every role's prompt read in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
         _ = try? await ears.transcribe(AudioChunk(samples: [Float](repeating: 0, count: 16_000), sampleRate: 16_000))
-        _ = try? await tts.synthesize("Ready.")
+        if let both = tts as? FallbackSpeech {
+            _ = try? await both.offline.synthesize("Ready.")
+        } else {
+            _ = try? await tts.synthesize("Ready.")
+        }
         warmedAt = Date()
         print("[summit] voice ready after \(Int(Date().timeIntervalSince(start) * 1000)) ms")
     }
@@ -211,9 +235,6 @@ final class Recorder: @unchecked Sendable {
     func start(level: @escaping (Double) -> Void) {
         lock.withLock { samples = []; samples.reserveCapacity(48_000 * 10) }
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker])
-            try session.setActive(true, options: .notifyOthersOnDeactivation)
             let input = audio.inputNode
             let format = input.outputFormat(forBus: 0)
             rate = Int(format.sampleRate)
@@ -253,6 +274,9 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
     private var connectedRate = 0
     private var generation = 0
 
+    /// The voice that spoke the last sentence ("phonon" or "gradium"), for the logs.
+    nonisolated(unsafe) static var lastVoice = "none"
+
     init(tts: TextToSpeech) {
         self.tts = tts
         engine.attach(player)
@@ -260,16 +284,17 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
 
     func say(_ text: String, onFinish: @escaping () -> Void) {
         stop()
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? session.setActive(true)
         let current = queue.sync { () -> Int in generation += 1; return generation }
         task = Task.detached { [weak self] in
             guard let self else { return }
             do {
-                _ = try await self.tts.speak(text) { chunk in self.enqueue(chunk, generation: current) }
+                let report = try await self.tts.speak(text) { chunk in self.enqueue(chunk, generation: current) }
+                CoreVoice.lastVoice = report.voice + (report.fallbackReason.map { " (\($0))" } ?? "")
+                print("[summit] voice \(report.voice): \(report.audioSeconds) s audio, first audio "
+                      + "\(report.timeToFirstAudioMilliseconds) ms\(report.fallbackReason.map { ", \($0)" } ?? "")")
             } catch {
-                print("[summit] voice failed: \(error)")
+                CoreVoice.lastVoice = "failed: \(error)"
+                print("[summit] voice failed (the answer stays on screen): \(error)")
             }
             // Finished making the sentence: call back once the last queued audio has played.
             self.queue.async {

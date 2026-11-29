@@ -1,45 +1,29 @@
-// Reads answers aloud: the backend's voice (Gradium with signal, Phonon offline) when SummitCore is in the app,
-// Apple's system voice in the scripted build.
+// Reads answers aloud with the backend's voice only: Gradium with signal, Phonon offline (SummitCore). Never Apple's
+// voice: without the backend (the Simulator preview, or no SummitAssets) the answer is shown and not spoken.
 
-import AVFoundation
+import Foundation
 
-/// A voice that speaks a sentence and calls back when it has been played (the backend's Phonon / Gradium).
+/// A voice that speaks a sentence and calls back when it has been played (the backend's Gradium / Phonon).
 protocol VoiceOut: AnyObject {
     func say(_ text: String, onFinish: @escaping () -> Void)
     func stop()
 }
 
-final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
-    private let synth = AVSpeechSynthesizer()
+final class Speaker {
     var onFinish: (() -> Void)?
-    /// The on-device voice when the backend is in the app; Apple's voice otherwise.
+    /// The backend's voice; nil: nothing is spoken (the text is on screen).
     var voice: VoiceOut?
-
-    override init() {
-        super.init()
-        synth.delegate = self
-    }
 
     func say(_ text: String) {
         stop()
-        if let voice {
-            voice.say(text) { [weak self] in self?.onFinish?() }
+        guard let voice else {
+            DispatchQueue.main.async { [weak self] in self?.onFinish?() }
             return
         }
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-GB")
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.96
-        synth.speak(utterance)
+        voice.say(text) { [weak self] in self?.onFinish?() }
     }
 
     func stop() {
         voice?.stop()
-        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
-    }
-
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        DispatchQueue.main.async { [weak self] in self?.onFinish?() }
     }
 }
