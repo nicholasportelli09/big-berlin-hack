@@ -11,15 +11,17 @@ struct ListeningOverlay: View {
             Rectangle().fill(.ultraThinMaterial).environment(\.colorScheme, .dark)
             Brand.glassDark
             VStack(alignment: .leading, spacing: 14) {
-                Cap(state.voice == .listening ? "Listening" : "Working on it", color: Brand.orange)
+                Cap(state.voice == .listening ? "Listening" : state.phase + "…", color: Brand.orange)
                 Text(state.transcript.isEmpty ? " " : state.transcript + (state.voice == .listening ? " …" : ""))
                     .font(Brand.sans(34, .ultraLight))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
-                Waveform(level: state.level, moving: state.voice == .listening && !reduceMotion)
+                // Still moving, low and slow, after release: the phone is working, not frozen.
+                Waveform(level: state.voice == .listening ? state.level : 0.22, moving: !reduceMotion)
                     .frame(height: 56)
                 HStack {
-                    Text(state.voice == .listening ? "Release to send" : "On this phone")
+                    Text(state.voice == .listening ? "Release to send"
+                         : state.gettingReady ? "Still loading: the first answer takes longer" : "On this phone")
                     Spacer()
                     Text("on device · EN DE FR IT")
                 }
