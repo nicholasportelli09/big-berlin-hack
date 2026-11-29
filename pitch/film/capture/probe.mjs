@@ -6,7 +6,7 @@ import * as TL from '../timeline.mjs';
 const jobs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const r = await open({ page: path.join(FILM, 'footage/page'), dsf: +(process.argv[3] ?? 1) });
 await r.page.evaluate((t) => { window.__TL = t; }, { ...TL, beat: undefined, at: undefined, to: undefined, len: undefined });
-await r.page.evaluate(() => window.__clk.freeze());
+await r.page.evaluate(() => { window.__wide = true; window.__clk.freeze(); });
 await r.page.addScriptTag({ path: path.join(FILM, 'capture/page.js') });
 for (const j of jobs) {
   const t0 = Date.now();

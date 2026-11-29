@@ -12,7 +12,14 @@ ym = [float(v) for v in re.findall(r"YMAX=([0-9.]+)", mx)]
 print(f"luma min {min(y):.1f} max {max(y):.1f}")
 print("black frames (brightest pixel < 60):", [i for i, v in enumerate(ym) if v < 60][:20])
 if any(v < 60 for v in ym): bad.append("black frames")
-if max(y) > 205: bad.append("white frame")
+# The brand's stage is white, so a bright shot is fine; a white FLASH is a bright run shorter than 6 frames.
+runs, start = [], None
+for i, v in enumerate(y + [0]):
+    if v > 205 and start is None: start = i
+    if v <= 205 and start is not None: runs.append((start, i - start)); start = None
+flash = [r for r in runs if r[1] < 6]
+print("white flashes (bright runs under 6 frames):", flash)
+if flash: bad.append("white flash")
 print("one-frame luma jumps > 12:", [(i, round(y[i] - y[i - 1], 1)) for i in range(1, len(y)) if abs(y[i] - y[i - 1]) > 12])
 fr = ff("-vf", "scale=640:-2,freezedetect=n=0.0003:d=0.1", "-an")
 print("freezes:", re.findall(r"freeze_start: ([0-9.]+)|freeze_duration: ([0-9.]+)", fr)[:20])

@@ -10,10 +10,11 @@ const FILM = path.dirname(here);
 const require = createRequire(path.join(FILM, '../../../frontend-dev/site/package.json'));
 const { chromium } = require('playwright');
 const DIST = path.join(FILM, '../../terrain/dist');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.geojson': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
+const PUBLIC = path.join(FILM, '../../terrain/public');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.geojson': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.bin': 'application/octet-stream', '.ktx2': 'image/ktx2' };
 
 export function serve(page) {
-  const roots = page ? [page, DIST] : [DIST];
+  const roots = page ? [page, PUBLIC, DIST] : [PUBLIC, DIST]; // public/ first: dist/ may be an older build
   return new Promise((ok) => {
     const s = http.createServer((q, r) => {
       const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
@@ -52,7 +53,7 @@ const CLOCK = `(() => {
   };
 })();`;
 
-export async function open({ page: dir, query = 'chrome=0&shot', w = 1280, h = 720, dsf = 3, css = '' } = {}) {
+export async function open({ page: dir, query = 'chrome=0&shot', w = 1280, h = 720, dsf = 3, css = '', still = true } = {}) {
   const server = await serve(dir);
   const browser = await chromium.launch({ channel: 'chromium', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader=false', '--force-color-profile=srgb', '--hide-scrollbars'] });
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, timezoneId: 'Europe/Zurich', locale: 'en-GB' });
@@ -60,10 +61,11 @@ export async function open({ page: dir, query = 'chrome=0&shot', w = 1280, h = 7
   page.on('pageerror', (e) => console.log('[page error]', e.message));
   const seen = new Set();
   page.on('console', (m) => { if (seen.has(m.text())) return; seen.add(m.text()); if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) console.log('[console]', m.text().slice(0, 200)); });
+  page.on('response', (r) => { if (r.status() >= 400) console.log('[http]', r.status(), r.url().replace(/^http:\/\/[^/]+/, '')); });
   await page.addInitScript(CLOCK);
   await page.goto(`http://127.0.0.1:${server.port}/index.html?${query}`);
   await page.waitForFunction(() => window.summit?.state, null, { timeout: 240000, polling: 500 });
-  await page.addStyleTag({ content: '*,*::before,*::after{transition:none !important;animation:none !important}' + css });
+  { const content = (still ? '*,*::before,*::after{transition:none !important;animation:none !important}' : '') + css; if (content) await page.addStyleTag({ content }); }
   const cdp = await ctx.newCDPSession(page);
   const real = await page.evaluate(() => window.devicePixelRatio);
   if (real !== dsf) throw new Error('device pixel ratio is ' + real);

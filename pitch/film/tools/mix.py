@@ -40,6 +40,8 @@ LEVEL_DB = {
     "press": -6.0, "swish": -6.0, "correct": -7.0, "reward": -6.0, "drag": -16.0, "riser": -2.0,
     "tap": -9.0, "patter": -9.0, "keys": -11.0, "land": -8.0, "beat": 2.0,
 }
+FX_DB = float(os.environ.get("MIX_FX_DB", "0"))  # all effects up or down against the music
+LEVEL_DB = {k: v + FX_DB for k, v in LEVEL_DB.items()}
 KEY_TAKES = ["click3.ogg", "click4.ogg", "switch35.ogg"]
 
 

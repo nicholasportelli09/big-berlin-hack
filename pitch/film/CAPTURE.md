@@ -1,21 +1,37 @@
-# What was captured, and what the film changes
+# What was captured, and what the film changes (v6)
 
-- **Commit captured:** `62b29f2` (origin/main, 28 Nov 2026). `terrain/` and `ios/` are unchanged on disk.
-- **App screens:** Debug build in the iPhone 17 **simulator** (iOS 27.2), `-walk bulletin`, `-walk emergency`, home;
-  native 1206 x 2622. Not run on an iPhone. Status bar set with `simctl status_bar` (9:41, no cellular, no wifi).
-- **Listening screen:** the same screen on the real terrain page (402 x 874 pt, 4x), driven by `summit.voice()`, because
-  the app's scripted pipeline has no "Fly to the Hörnli hut" sentence.
-- **Map:** the real page in `?chrome=0`, driven by `window.summit.apply()` (`fly_to`, `set_layer`, `trace_route`,
-  `select_route`, `ui_action start_route`), frame by frame on a controlled clock, 3840 x 2160.
-- **Bulletin:** SLF, issued Sat 28 Nov 2026 17:00, valid to Sun 29 Nov 17:00, fetched with the repo's own
-  `data/fetch_slf.py` into the untracked build output.
+- **Commit captured:** `a1a637d` (origin/main, 29 Nov 2026, merged into this lane). `terrain/` and `ios/` are unchanged on disk.
+- **Everything on the map and in the phone is the real page** (`terrain/`, the same page the app embeds), drawn by
+  itself: its daylight, its sky, its colours, its interface. v5's film light, mist, shadows and contour title are gone.
+- **Two takes of the same run**, frame by frame on a clock the film owns, driven only by the page's own tool calls
+  (`fly_to`, `set_layer`, `get_avalanche_forecast`, `show_route`, `trace_route`, `ui_action`, `assess_hazards`,
+  `create_emergency_report`) and `summit.voice()` for the listening screen:
+  - **wide**: the map alone (`?chrome=0`), 2560 x 1440, the film places the camera;
+  - **phone**: the page as the app shows it, 402 x 874 pt at 2x (804 x 1748), **its own interface and its own camera**.
+- **Not an iPhone.** The phone body, time, airplane symbol, battery and island are drawn by the film (they are iOS, not
+  Summit). The page ran in headless Chromium on a Mac. No model ran: answers are the page's scripted results.
+- **Bulletin:** SLF, issued Sat 28 Nov 2026 17:00, valid to Sun 29 Nov 17:00 (level 2, moderate), the newest one fetched
+  with the repo's `data/fetch_slf.py`. After 17:00 today the page itself would mark it out of date.
+- **Sample photo** in the photo check: the app's own `sample-crevasse.jpg`, Thomas Guthruf, CC BY-SA 4.0. The credit is the
+  app's own line on that screen and is readable in the film.
 
 ## Film-only changes (capture/vite.config.mjs patches the build, never the repo)
-1. Camera placed by the film; full resolution while moving; all close-up tiles kept loaded.
-2. Light: low dawn sun with shadows cast by the real heights, haze and mist. The page's own daylight returns at the end.
-3. Title: the mesh's own contour function on black, ring from the summit; the word SUMMIT stands behind the terrain.
-4. Layers are shaded by the relief and slightly thinner; contour lines fainter. Colours and areas are the app's.
-5. Route search replayed about 5 times faster than in the app (all cells and counts are the real search).
-6. The ground shot floats about 5 m over line 3 near the Hörnli hut; grass and stones are hidden. The app stands at 1.7 m.
-7. The airplane symbol and Dynamic Island are drawn: the simulator has neither airplane mode nor (always) the island.
-   The opening status bar is drawn: it is iOS, not Summit.
+1. The page's objects are put on `window.summit` so the film can place the wide take's camera.
+2. The page draws at full resolution while moving and on every step of the film's clock (the phone saves pixels there).
+Nothing else: no shader, light or colour is touched. Close-up photo tiles load by the page's own rule.
+
+## Speed
+The page's reveals take 2.6 to 8 s; the film gives each a bar or less, so its clock runs faster than real time:
+flight 1.9x, slope scan 3.2x, avalanche ring 2.2x, topo 1.6x, stored route 2.4x, route search 9.5x, the search after
+the photo check 10x. Interface transitions (sheets, fades) play at real speed. Every cell, count and line is the real search.
+
+## Choices made because of how the page draws
+- **The wide take is 2560 x 1440, scaled to 3840 in the master.** At 3840 the page's photo sharpening turns the
+  shadowed north face black. The phone screen, type and architecture shot are native 4K.
+- **The flight goes to Zermatt, not the Hörnli hut.** After `fly_to Hörnli hut` the page's own camera ends close to
+  steep rock and the phone screen is almost black (same for the Monte Rosa hut). Worth a look before the live demo,
+  whose first command is that one.
+- **The wide camera stays 500 m or more above ground** outside the ground shot, and views the Matterhorn from the
+  north: close to the ground and on faces turned from the page's sun, dark rock goes to black.
+- The ground shot floats about 4 m over line 1 (the app stands at 1.7 m).
+- The search and scan read-outs are hidden in the wide take; they are in the phone.

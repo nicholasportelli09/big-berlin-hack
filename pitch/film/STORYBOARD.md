@@ -1,22 +1,47 @@
-# SUMMIT, 30.0 s: storyboard (112 BPM, 56 beats, 1800 frames at 60 fps)
+# SUMMIT opening film, v6 storyboard
 
-Idea: night to day. A phone loses its last bar; that dot becomes the summit; the mountain draws itself and answers.
-Carried object: the orange dot (last signal bar, summit, talk button, voice, red on the emergency, full stop at the end).
-One unbroken camera take on the real terrain from 4.8 s to 22 s.
+30.0 s, 1800 frames, 60 fps, 3840 x 2160. 128 BPM (v5 was 112: 14 % faster), 64 beats = 16 bars. Works muted.
+Numbers live in `timeline.mjs`; this page is the reading version.
 
-| Beats | Seconds | Picture | Words | Into the next |
+**Look:** the brand kit as the app has it (`terrain/src/ui/app.css`, `ios/Summit/Theme/Theme.swift`): snow white stage,
+ink type, the wordmark in Geist Light with half an em of tracking, white liquid glass, one accent (orange), red only
+for the emergency. Icons are the product's own (`terrain/src/ui/icons.js`). No dark stage, no glow, no film light.
+
+**Footage:** the real page, drawn by itself (CAPTURE.md). A wide take for the mountain, a phone take for the app.
+
+**What carries through:** the talk button. It is what still answers when the bars are gone, it opens the film onto the
+mountain, it sits in front of every line that is said, and it is on the phone at the end.
+
+**The architecture runs through the film, then gets its own shot.** Every spoken line gets a pill: what was said, an
+arrow, and the model that takes it (Controller, Knowledge, Vision, Emergency). The same four names are the centre of
+the architecture shot, where a signal runs through each of them.
+
+| Beats | Time | Shot | What happens | Music |
 |---|---|---|---|---|
-| 0-8 | 0.0-4.3 | Near-dark macro of signal bars dying one per beat, "No Service" | 36 rescue patients a day. / No signal. | the dot falls into the summit, contours ripple out of it |
-| 8-15 | 4.3-8.0 | Contours draw the Matterhorn; on the lift the photo bursts out of the summit in dawn light; the name stands behind the peak | SUMMIT / Talk to the mountain. | letters sink behind the ridge, camera keeps orbiting |
-| 15-22 | 8.0-11.8 | Phone rises, talk button macro, live transcript; release drops the phone and launches a flight over the Hörnli ridge | Fly to the Hörnli hut | same flight |
-| 22-27 | 11.8-14.5 | Slope colours sweep out of the crosshair | Steeper than 30°? | same orbit |
-| 27-32 | 14.5-17.1 | Bulletin hatching spreads; real bulletin card on the phone | Avalanche danger? | phone leaves with the camera |
-| 32-41 | 17.1-22.0 | The planner's own search floods the ground, three lines, dive to the ridge and the arrows | Find a route | riser, near-silence |
-| 41-47 | 22.0-25.2 | Hard red cut: emergency report, Swiss grid, 1414 | Emergency. | |
-| 47-56 | 25.2-30.0 | Day. Pull back: the mountain is inside the phone, airplane mode | SUMMIT. No signal needed. + small print | |
+| 0-8 | 0.0-3.75 | Hook | Four signal bars go one by one, "No Service". "36 rescue patients a day." / "No signal." The talk button comes up, calls twice | break, then build |
+| 8-12 | 3.75-5.6 | Title | The button opens onto the Matterhorn (the real map). SUMMIT and "Talk to the mountain." in the sky | the drop |
+| 12-16 | 5.6-7.5 | Talk | The phone comes up: the real listening screen, "Fly to Zermatt" word by word. Pill: Controller | bar hit on 12 |
+| 16-19 | 7.5-8.9 | 1 Fly | Down the valley to the village and its 3D houses | bar hit on 16 |
+| 19-22 | 8.9-10.3 | 2 Slope | "Steeper than 30°?": the page's slope scan climbs the valley sides | groove |
+| 22-25 | 10.3-11.7 | 3 Avalanche | "Avalanche risk?": the bulletin's zone, today's real SLF bulletin in the phone. Pill: Knowledge | |
+| 25-27.5 | 11.7-12.9 | 4 Trails (new) | "Show trails": the topo map, trails and ski tours | |
+| 27.5-30 | 12.9-14.1 | 5 Stored route (new) | "The Hörnli ridge": the line up the ridge, its real facts in the phone (1.9 km, 1 240 m) | |
+| 30-33 | 14.1-15.5 | 6 Find a route | The search floods the ground, three numbered lines | |
+| 33-35 | 15.5-16.4 | 7 Go, look | "Let's go": down onto the line, arrows on the ground | |
+| 35-40 | 16.4-18.75 | 8 Photo check (new) | The camera screen, shutter, "Possible crevasse ahead", marked on the map, lines around it. Pill: Vision | riser |
+| 40-46 | 18.75-21.6 | 9 Emergency | Red spreads from the phone's own SOS button. The report: position on the Swiss grid, 144 / 1414 / 112. Pill: Emergency | hit on 40, then the track falls away |
+| 46-48 | 21.6-22.5 | Breath | The phone turns on its side; the red closes to white | near silence |
+| 48-56 | 22.5-26.25 | Architecture | Inside the phone: input, task router, four specialised models on llama.cpp, local tools and data, output. A signal runs through each model. Outside the phone: Tavily before departure; Vonage and Gradium API when there is a connection | the track's biggest hit, loudest bars |
+| 56-64 | 26.25-30 | End | The phone turns back, the map on it. SUMMIT. "No signal needed." Small print and credits | hit on 56 |
 
-## What the references taught (frames in bar/, not in git)
-Linear Insights and Linear Releases: dark stage, one long move per shot, shallow focus on angled UI, 2 to 6 words.
-Apple Emergency SOS: lost, then found; the interface is the hero. Framer: an object carried through every seam.
-Not reachable on 28 Nov: both Reddit posts (login wall), vimeo.com/118511092 (404), adeomole.com FATMAP page (redirects
-to the portfolio). Apple's film was only found as a re-upload (youtube UO8ABJ9PDh8).
+**Use cases shown: 9** (v5 had 5). New: trails on the topo map, a stored route with its facts, the photo hazard check.
+The flight also shows the new 3D houses.
+
+**Captions** all pass the reading-time rule (`tools/check-captions.mjs`): each said line stays through the next one,
+smaller, above it.
+
+**Never in the film:** a death, a score, the word "safe", a claim that this ran on an iPhone or that answers were live.
+Small print from 25.3 s: "Real app and map. Scripted voice and answers."
+
+**References:** as logged in PROGRESS.md (both Reddit posts, the Vimeo film and the FATMAP portfolio page could not be
+fetched; Linear Releases, Linear Insights, That's Framer and Apple's film, a re-upload, are the bars on disk).
