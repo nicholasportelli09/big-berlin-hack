@@ -86,6 +86,8 @@ extension AppState {
             let now = Self.footprintMB()
             peak = max(peak, now)
             entry["footprint_mb"] = now
+            // The kernel's lifetime peak (phys_footprint ledger), so a peak between two steps is not missed.
+            entry["peak_footprint_mb"] = MemorySnapshot.process().processPeakFootprint / 1_048_576
             log.append(entry)
             print("[summit] auto: \(entry)")
             save()
@@ -119,11 +121,19 @@ extension AppState {
             let id = String(format: "%02d", number)
             var heard = text
             var asrMs = 0, ttsMs = 0
-            if spoken, let audio = try? await core.tts.synthesize(text) {
-                ttsMs = audio.report.totalMilliseconds
-                let start = Date()
-                heard = (try? await core.ears.transcribe(audio.audio))?.text ?? ""
-                asrMs = ms(start)
+            var voiceError = ""
+            if spoken {
+                // A failed voice step is logged as such; the typed sentence then stands in so the run goes on.
+                do {
+                    let audio = try await core.tts.synthesize(text)
+                    ttsMs = audio.report.totalMilliseconds
+                    let start = Date()
+                    heard = try await core.ears.transcribe(audio.audio).text
+                    asrMs = ms(start)
+                } catch {
+                    voiceError = "\(error)"
+                    heard = text
+                }
             }
             let start = Date()
             transcript = heard
@@ -142,7 +152,8 @@ extension AppState {
             while speaking && ms(spokenStart) < 20_000 { await pause(0.2) }
             await pause(turn.calls.contains { $0.name == "trace_route" } ? 6 : 1.5)
             snapshot("\(id)-request", into: folder)
-            note(["step": "\(id) request", "said": text, "heard": heard, "tts_ms": ttsMs, "asr_ms": asrMs,
+            note(["step": "\(id) request", "said": text, "heard": heard, "voice_error": voiceError,
+                  "tts_ms": ttsMs, "asr_ms": asrMs,
                   "model_ms": modelMs, "until_shown_ms": shownMs, "speaking_ms": ms(spokenStart),
                   "calls": turn.calls.map { "\($0.name) \($0.arguments)" }, "sentence": turn.sentence ?? "",
                   "answer": answer, "emergency_screen": emergency != nil, "voice": CoreVoice.lastVoice,
@@ -187,7 +198,7 @@ extension AppState {
         for text in requests.dropFirst(7) { await request(text) }
         await photo(photos[2].image, name: photos[2].name)
 
-        note(["step": "done", "ms": ms(launched), "peak_footprint_mb": peak, "network": await Self.network(),
+        note(["step": "done", "ms": ms(launched), "sampled_peak_mb": peak, "network": await Self.network(),
               "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-"])
         print("[summit] auto: finished")
     }
