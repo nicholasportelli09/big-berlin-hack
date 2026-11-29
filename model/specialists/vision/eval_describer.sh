@@ -38,4 +38,7 @@ done
 for SET in test test-sys; do
   echo "$SET eye-confirmed: $(python3 model/specialists/vision/score_preds.py "$R/preds-$SET.jsonl" \
     --ids model/specialists/vision/describer-ft/test_eye_ids.json)" | tee -a "$R/scores.txt"
+  # creator-clean: the 79 test photos whose creator has no training photo (the team split is by author AND place)
+  echo "$SET creator-clean: $(python3 model/specialists/vision/score_preds.py "$R/preds-$SET.jsonl" \
+    --ids model/specialists/vision/describer-ft/test_creator_clean_ids.json)" | tee -a "$R/scores.txt"
 done
