@@ -92,6 +92,11 @@ struct RootView: View {
             CameraCheckView()
                 .environmentObject(state)
         }
+        // Under the camera and emergency screens the map draws nothing and frees its drawing buffer and close-up
+        // tiles (terrain lowmem.js), so the photo models have the memory.
+        .onChange(of: state.cameraOpen || state.emergency != nil) { _, covered in
+            state.bridge.ui("away(on)", ["on": covered])
+        }
     }
 
     /// Tells the map what the native controls hide, so it frames places and routes in the part you can see.
