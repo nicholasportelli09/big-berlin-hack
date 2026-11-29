@@ -200,9 +200,15 @@ final class CorePipeline: CommandPipeline {
     /// A report made here when the page could not make one (the map is not ready or its web process ended): the
     /// position from GPS (or the demo spot, said as such), Swiss coordinates, nothing guessed (review F10).
     func nativeReport(transcript: String) async -> EmergencyPayload {
-        let fix = try? await location.current()
-        let p = fix ?? DemoAwareLocation.demo
-        let demo = fix == nil || DemoAwareLocation.isDemo(p)
+        // The phone's own fix, the demo spot when the switch is on (said as such), else no position at all: a real
+        // report never carries made-up coordinates (review F1).
+        guard let p = try? await location.current() else {
+            let rescue = RescueReport(lat: 0, lon: 0, elevation_m: nil, accuracy_m: nil, lv95: [], incident_type: "other",
+                                      transcript: transcript)
+            return EmergencyPayload(report: rescue, near: nil, incident: "Emergency", injury: nil, positionSource: "none",
+                                    readout: "Emergency. Position unknown: the phone has no GPS fix.")
+        }
+        let demo = DemoAwareLocation.isDemo(p)
         let (e, n) = Geo.lv95(lat: p.latitude, lon: p.longitude)
         var readout = "Emergency. "
         if demo { readout += "Demo position, not a GPS fix: " }
@@ -219,18 +225,19 @@ final class CorePipeline: CommandPipeline {
         let arguments = report.call.pageArguments
         let type = arguments["incident_type"] as? String ?? "other"
         let injury = arguments["injury"] as? String
-        let rescue = RescueReport(lat: report.position?.latitude ?? DemoAwareLocation.demo.latitude,
-                                  lon: report.position?.longitude ?? DemoAwareLocation.demo.longitude,
-                                  elevation_m: report.position?.elevationM, accuracy_m: report.position?.accuracyM,
-                                  lv95: report.lv95 ?? [], incident_type: type,
+        let p = report.position
+        let demo = p.map { DemoAwareLocation.isDemo($0) } ?? false
+        let rescue = RescueReport(lat: p?.latitude ?? 0, lon: p?.longitude ?? 0,
+                                  elevation_m: p?.elevationM, accuracy_m: p?.accuracyM,
+                                  lv95: p == nil ? [] : (report.lv95 ?? []), incident_type: type,
                                   casualties: arguments["casualties"] as? Int, group_size: arguments["group_size"] as? Int,
                                   injury: injury, conscious: arguments["conscious"] as? Bool,
                                   breathing: arguments["breathing"] as? Bool, transcript: report.transcript)
-        let demo = report.position.map { DemoAwareLocation.isDemo($0) } ?? true
+        // No fix: no coordinates and "none" (the backend's readout already says the position is unknown, review F1).
         return EmergencyPayload(report: rescue, near: report.nearestPlace,
                                 incident: type.prefix(1).uppercased() + type.dropFirst(),
                                 injury: injury.map { $0.prefix(1).uppercased() + $0.dropFirst() },
-                                positionSource: demo ? "default" : "gps",
+                                positionSource: p == nil ? "none" : (demo ? "default" : "gps"),
                                 readout: demo ? "Demo position, not a GPS fix. " + report.readout : report.readout)
     }
 }

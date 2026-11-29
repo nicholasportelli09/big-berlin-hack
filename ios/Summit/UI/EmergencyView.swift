@@ -42,9 +42,12 @@ struct EmergencyView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     VStack(alignment: .leading, spacing: 5) {
                         Cap("Your position · Swiss grid LV95", color: Color(hex: 0xFF9D95))
-                        Text(grid).font(Brand.mono(24)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(String(format: "%.5f° N  %.5f° E", r.lat, r.lon) + (r.elevation_m.map { " · \(thin($0)) m" } ?? ""))
-                            .font(Brand.mono(13)).foregroundStyle(Color(hex: 0xF3D6D2))
+                        Text(payload.positionSource == "none" ? "Position unknown" : grid)
+                            .font(Brand.mono(24)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+                        if payload.positionSource != "none" {
+                            Text(String(format: "%.5f° N  %.5f° E", r.lat, r.lon) + (r.elevation_m.map { " · \(thin($0)) m" } ?? ""))
+                                .font(Brand.mono(13)).foregroundStyle(Color(hex: 0xF3D6D2))
+                        }
                         Text((payload.near.map { "Near \($0) · " } ?? "") + source).font(Brand.sans(13)).foregroundStyle(Color(hex: 0xF3D6D2))
                     }
                     .padding(12)
@@ -112,6 +115,17 @@ struct EmergencyView: View {
         }
         .background(Brand.sosBackground.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        // The scripted stand-in says so here too (review F2).
+        .overlay(alignment: .bottom) {
+            if state.isScripted {
+                Text("Scripted demo · no on-device models")
+                    .font(Brand.sans(12, .medium)).foregroundStyle(.white)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Capsule().fill(Color.black.opacity(0.65)))
+                    .padding(.bottom, 4)
+                    .allowsHitTesting(false)
+            }
+        }
     }
 
     private var title: String {
@@ -126,6 +140,7 @@ struct EmergencyView: View {
     }
 
     private var source: String {
+        if payload.positionSource == "none" { return "No GPS fix: tell the rescuers where you are" }
         if payload.positionSource == "gps" {
             return "GPS" + (payload.report.accuracy_m.map { " ±\(Int($0.rounded())) m" } ?? "")
         }

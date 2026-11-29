@@ -101,6 +101,17 @@ struct CameraCheckView: View {
                 .padding(.horizontal, Brand.margin)
                 .padding(.top, 8)
             }
+            if state.isScripted {
+                VStack {
+                    Text("Scripted demo · no on-device models")
+                        .font(Brand.sans(12, .medium)).foregroundStyle(.white)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(Capsule().fill(Color.black.opacity(0.65)))
+                    Spacer()
+                }
+                .padding(.top, 2)
+                .allowsHitTesting(false)
+            }
         }
     }
 

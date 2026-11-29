@@ -64,7 +64,13 @@ async function main() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: P.antialias, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
   // A lost GL context cannot be rebuilt here: the low-memory profile dropped the texture copies three.js would upload
   // again, so reload the page instead of showing an empty map (review F11; the app reads the page's state on 'ready').
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => location.reload(), 300); });
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    // At most three reloads per session (review F14): a context that keeps getting lost is not fixed by reloading.
+    let n = 0;
+    try { n = Number(sessionStorage.getItem('summitGlReloads') || 0); sessionStorage.setItem('summitGlReloads', String(n + 1)); } catch { /* no storage */ }
+    if (n < 3) setTimeout(() => location.reload(), 300);
+  });
   // Full sharpness when still, fewer pixels while the map moves (the phone's own 3x is never needed).
   // A still picture is drawn once, so it gets every pixel the screen has. Looking around is always in motion
   // (the phone is never quite still) and close to the ground, so it keeps more than the map does.

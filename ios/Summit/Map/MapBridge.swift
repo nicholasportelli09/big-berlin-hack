@@ -78,6 +78,8 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
     let webView: WKWebView
     weak var state: AppState?
     private var ready = false
+    private var readyCount = 0
+    private var reloads = 0
     private var queue: [() -> Void] = []
 
     init(page: String = "index.html?chrome=0") {
@@ -188,6 +190,13 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             state.mapReady = true
             queue.forEach { $0() }
             queue.removeAll()
+            readyCount += 1
+            if readyCount > 1 {
+                // A reloaded page starts empty (review F14): the old route card goes, and a page reloaded under the
+                // camera or emergency screen stops drawing again.
+                state.route = nil
+                ui("away(on)", ["on": state.cameraOpen || state.emergency != nil])
+            }
             #if DEBUG
             state.walk()
             #endif
@@ -202,8 +211,8 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             case "route": state.showRoute(PageJSON.decode(RoutePayload.self, from: data))
             case "bulletin": state.showBulletin(PageJSON.decode(BulletinPayload.self, from: data))
             case "emergency":
-                // The backend's report may already be open (it opens before the page calls): keep it.
-                if state.emergency == nil { state.emergency = PageJSON.decode(EmergencyPayload.self, from: data) }
+                // The same turn's report, made by the app, stays; any other report replaces the one on screen (F12).
+                if !state.reportTurnOpen { state.emergency = PageJSON.decode(EmergencyPayload.self, from: data) }
             case "hazard": state.hazard = PageJSON.decode(HazardPayload.self, from: data)
             case "camera": state.cameraOpen = true
             case "action":
@@ -217,7 +226,16 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         }
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        ready = false  // a (re)load: calls wait for this page's "ready" (F14)
+    }
+
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        reloads += 1
+        guard reloads <= 3 else {
+            print("[summit] the map's web process ended again: not reloading a fourth time")
+            return
+        }
         print("[summit] the map's web process ended: reloading the page")
         ready = false
         state?.mapReady = false

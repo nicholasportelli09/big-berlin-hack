@@ -75,6 +75,8 @@ final class AppState: ObservableObject {
     #else
     var pipeline: CommandPipeline = ScriptedPipeline()
     #endif
+    /// True while a turn that opened its own report runs (the page's report for the same turn must not replace it).
+    var reportTurnOpen = false
     /// The destination of the last traced route: the camera check routes around a hazard towards it.
     var lastRouteGoal: String?
 
@@ -135,6 +137,11 @@ final class AppState: ObservableObject {
     /// A fixed spoken command (north up, option two, close, call rescue ...) runs without the models. A long sentence
     /// that only contains "call ... help" is an emergency to report, not a button press (review F6).
     func fixedCommand(for heard: String) async -> ToolCall? {
+        // "my friend can't move his left leg" is an emergency, not "move left" (review F13).
+        let lower = heard.lowercased()
+        let urgent = ["can't", "cant", "cannot", "can not", "fell", "fallen", "hurt", "broken", "broke", "injur",
+                      "unconscious", "not breathing", "bleed", "stuck", "trapped", "buried", "help"]
+        if urgent.contains(where: { lower.contains($0) }) { return nil }
         guard let fixed = await bridge.match(heard) else { return nil }
         if fixed.name == "ui_action", (fixed.arguments["action"] as? String) == "call_rescue",
            heard.split(separator: " ").count > 5 { return nil }
@@ -161,7 +168,13 @@ final class AppState: ObservableObject {
             }
             #endif
             var turn = await pipeline.finishListening()
-            if scriptedFallback { turn = Turn(transcript: turn.transcript, calls: [], sentence: Self.noModels) }
+            if scriptedFallback {
+                // No sentence from the script, no fixed command matched on words nobody said (review F2).
+                transcript = ""
+                await run(Turn(transcript: "", calls: [], sentence: Self.noModels))
+                voice = .idle
+                return
+            }
             // A fixed spoken command (north up, option two, close, call rescue ...) needs no model.
             if let fixed = await fixedCommand(for: turn.transcript) {
                 turn.calls = [fixed]
@@ -181,7 +194,17 @@ final class AppState: ObservableObject {
             cameraOpen = false  // one full-screen cover at a time: the emergency screen waits for the camera's (F5)
             try? await Task.sleep(for: .milliseconds(700))
         }
-        if let report = turn.report, emergency == nil { emergency = report }
+        if let report = turn.report {
+            emergency = report
+            reportTurnOpen = true
+        } else if reportCall {
+            #if canImport(SummitCore)
+            if let core = pipeline as? CorePipeline {
+                emergency = await core.nativeReport(transcript: turn.transcript)
+                reportTurnOpen = true
+            }
+            #endif
+        }
         var last: ToolResult?
         for call in turn.calls {
             if call.name == "trace_route", let to = call.arguments["to"] as? String { lastRouteGoal = to }
@@ -194,14 +217,11 @@ final class AppState: ObservableObject {
             last = await bridge.apply(call)
             searching = false
         }
-        // A report the page could not make (map not ready, its web process ended) still opens the screen (F10).
-        if reportCall && emergency == nil {
-            try? await Task.sleep(for: .milliseconds(400))
-            #if canImport(SummitCore)
-            if emergency == nil, let core = pipeline as? CorePipeline {
-                emergency = await core.nativeReport(transcript: turn.transcript)
-            }
-            #endif
+        // The page's own report for this turn arrives just after its answer: it does not replace ours (F12); a later
+        // turn's does.
+        if reportTurnOpen {
+            try? await Task.sleep(for: .milliseconds(500))
+            reportTurnOpen = false
         }
         // The backend's own answer (bulletin, knowledge, report, fixed sentence) is shown and said instead of the
         // page's sentence; the page still draws.
