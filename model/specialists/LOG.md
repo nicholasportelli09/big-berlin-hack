@@ -409,3 +409,6 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 - 2026-11-29 08:24: vision: the data worker had 17 labelled photos (1,267 candidates, 104 checked) by morning, too
   few to train a describer; the gauntlet stays stopped until Wiktor decides (coordinator recommends stopping for
   today). via/avoid total spend $14.94 (account 2).
+- 2026-11-29 08:45: Wiktor: the photo-model retrain is stopped for today; the current camera model (0.8B describer +
+  vision-it1) ships. The vision gauntlet stays off (it left no candidates to clean up). The data worker finalizes its
+  dataset around 10:00 for after the hackathon. RESULTS.md headline: llama.cpp, controller it3 stack, 0.418 -> 0.901.
