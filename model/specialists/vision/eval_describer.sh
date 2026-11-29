@@ -27,17 +27,15 @@ for SYS in "" --system; do
   TAG=${SYS:+-sys}
   python3 model/specialists/vision/describe.py "$HOME/summit-assets/hazard-photos" --port $PORT --out "$R/legacy$TAG.jsonl" $SYS | tail -1
   python3 model/specialists/vision/describe_export.py "$HOME/summit-assets/vision-data/distil/test.jsonl" "$R/test$TAG.jsonl" --port $PORT --workers 2 $SYS
-  python3 - "$R/test$TAG.jsonl" "$R/test_eye$TAG.jsonl" <<'EOF'
-import json, sys
-eye = set(json.load(open("model/specialists/vision/describer-ft/test_eye_ids.json")))
-rows = [json.loads(l) for l in open(sys.argv[1])]
-open(sys.argv[2], "w").write("".join(json.dumps(r) + "\n" for r in rows if r["id"] in eye))
-EOF
 done
 kill "$SERVER" 2>/dev/null || true
-for SET in legacy legacy-sys test test-sys test_eye test_eye-sys; do
+for SET in legacy legacy-sys test test-sys; do
   python3 model/specialists/vision/camera_path.py "$R/$SET.jsonl" --port 8096 --lora 0 --label "cam-$NAME-$SET" \
-    --save-preds "$R/preds-$SET.jsonl" | tail -1 | python3 -c "
-import json, sys; r = json.loads(sys.stdin.read())
-print(f\"$SET: exact {r['per_group']['real_photo']} hazard {r['hazard_match']} action {r['action_match']} no_warning {r['no_warning']} false_alarm {r['false_alarm']}\")" | tee -a "$R/scores.txt"
+    --save-preds "$R/preds-$SET.jsonl" > /dev/null
+  echo "$SET: $(python3 model/specialists/vision/score_preds.py "$R/preds-$SET.jsonl")" | tee -a "$R/scores.txt"
+done
+# eye-confirmed photos: their rows inside the full 114-photo run (each photo keeps the same context as in the baseline)
+for SET in test test-sys; do
+  echo "$SET eye-confirmed: $(python3 model/specialists/vision/score_preds.py "$R/preds-$SET.jsonl" \
+    --ids model/specialists/vision/describer-ft/test_eye_ids.json)" | tee -a "$R/scores.txt"
 done
