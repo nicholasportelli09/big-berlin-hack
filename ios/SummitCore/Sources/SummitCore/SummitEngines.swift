@@ -52,3 +52,41 @@ public struct ManagerDescriber: ImageDescriber {
         try await manager.describe(image: image, instruction: instruction).text
     }
 }
+
+/// The yes/no photo check as the camera's describer (`photo_check: yesno_strict` or `yesno_default`): the vision
+/// model answers the pack's 9 questions about the photo, the calibration picks one class, and that class's fixed
+/// describer lines go to the vision interpreter. When the engine cannot answer (MLX, or the check failed), the
+/// free describer (`fallback`) runs instead and the trace says so.
+public struct YesNoDescriber: ImageDescriber {
+    public let manager: ModelManager
+    public let check: YesNoPhotoCheck
+    /// The operating point in `calibration.json` ("strict" or "default").
+    public let point: String
+    public let fallback: ImageDescriber
+
+    public init(manager: ModelManager, check: YesNoPhotoCheck, point: String, fallback: ImageDescriber) {
+        self.manager = manager; self.check = check; self.point = point; self.fallback = fallback
+    }
+
+    public func describe(_ image: Data) async throws -> String {
+        try await describeWithNote(image).text
+    }
+
+    public func describeWithNote(_ image: Data) async throws -> DescribedPhoto {
+        let decision: YesNoPhotoCheck.Decision
+        let output: YesNoOutput
+        do {
+            output = try await manager.answerYesNo(check.request(image: image))
+            decision = try check.decide(answers: output.answers, point: point)
+        } catch {
+            if error is CancellationError || Task.isCancelled { throw error }
+            let text = try await fallback.describe(image)
+            return DescribedPhoto(text: text, note: "yes/no check failed (\(error)); the describer answered")
+        }
+        let timing = "image \(output.imageMilliseconds) ms (\(output.imageTokens) tokens), "
+            + "questions \(output.questionMilliseconds.map(String.init).joined(separator: "/")) ms, "
+            + "total \(output.totalMilliseconds) ms"
+        return DescribedPhoto(text: check.description(of: decision.hazard),
+                              note: "\(check.summary(decision)); \(timing)")
+    }
+}
