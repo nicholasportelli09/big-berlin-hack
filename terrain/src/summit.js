@@ -124,7 +124,7 @@ export class Summit {
     // As far back as the camera can go while every corner of the screen (and the middle of its top edge) still
     // lands inside the square: nothing outside it is in view. Each ray is marched over the real ground; 40 m margin.
     const T = new THREE.Vector3(this.focus.x, (lo + hi) / 2, this.focus.z);
-    const pitch = 60;
+    const pitch = 42; // low enough to see the relief in 3D
     const az = -heading; // stand behind, looking the way the user faced
     const cam = d.camera.clone();
     const m = 40;
@@ -333,7 +333,9 @@ export class Summit {
     const box = this.markers.addRoute(pts, { id: 'route', color: new THREE.Color(color).getHex(), main: true });
     this.shown = pts;
     this.ui?.onRoute?.({ kind: 'known', title: p.name, color, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
-    this.director.fitBox(box);
+    // From a low angle, looking from the start along to the end, so the relief the route climbs is seen in 3D.
+    const [s0, s1] = [pts[0], pts[pts.length - 1]];
+    this.director.fitBox(box, { pitch: 33, towards: (Math.atan2(s1.x - s0.x, s0.z - s1.z) * 180) / Math.PI, ahead: 0.2 });
     return { ok: true, say: p.spoken_summary || `Showing the ${p.name}.`, show: `${p.name}, ${p.length_km} km. Check conditions yourself.`, acts: ['Route shown'] };
   }
 
@@ -511,7 +513,9 @@ export class Summit {
     if (fit) {
       const box = t.opts[0].box.clone();
       t.opts.forEach((o) => box.union(o.box));
-      this.director.fitBox(box);
+      // The lines from a low angle, start to goal, so the ground they cross stands up in 3D.
+      const towards = (Math.atan2(t.b.x - t.a.x, t.a.z - t.b.z) * 180) / Math.PI;
+      this.director.fitBox(box, { pitch: 33, towards, ahead: 0.2 });
     }
   }
 
