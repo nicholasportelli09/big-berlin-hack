@@ -1,28 +1,17 @@
 # SUMMIT film: production state and handoff
 
-## MORNING STATUS (Sun 29 Nov, 08:35) — read this first
+## FINAL STATUS (Sun 29 Nov, ~09:10)
 
-- Orca crashed ~00:20–07:45; restarted 07:49. Final MP4 due **12:00** (coordinator: one gauntlet round, fix only
-  clear breakage; any unrendered shot uses its 3D playblast, never a storyboard still).
-- **Finals rendered on Verda and promoted** (`~/summit-assets/film/renders/final/shot-XX`): 02 03 04 05 06 07 08 11 12 14.
-  Rendering at 08:35: 13 (run A, 4x RTX PRO 6000), 09 (run D, 1x Ada), 01 + 10 (run I, on-demand 4x RTX PRO 6000).
-  Logs: `~/summit-assets/film/remote/_run_{A,D,I}.log`; promote with `sh film/scripts/comp/promote.sh 01 09 10 13`.
-- Settings: 128 spp (most), crest 11–14 at 64 spp and 75 % resolution (cloud volumes are slow), 96 spp for 10 and
-  late frames of 01/02/05/06/07. Ledger ~$11 of the $50 cap. `python3 film/remote/verda_run.py status` / `cleanup`.
-- 3D playblast fallbacks for every shot in `renders/blocking/shot-XX` (05 and 14 rendered this morning).
-- Soundtrack v2 `~/summit-assets/film/sound/mix/summit-mix-v2.wav` (recorded breaths, music edit with the real
-  ending; -16.0 LUFS, -1.6 dBTP), rebuilt 07:58 from `film/scripts/sound/mix.py`.
-- Cut: `$BP -I film/scripts/comp/cut_np.py --blocking --audio ~/summit-assets/film/sound/mix/summit-mix-v2.wav
-  --crf 16 --out ~/summit-assets/film/final/summit-film.mp4` (40 s). Interim: `~/summit-assets/film/final/summit-film-interim.mp4`.
-- Gauntlet round 1: `film/review/GAUNTLET_BRIEF.md`, pack `~/summit-assets/film/review/round-1/` (REVIEW.md when done).
-
-
-Lead: the film worker on branch `launch-film` (worktree
-`/Users/aristeguillochet/orca/workspaces/big-berlin-hack/launch-film`), Opus 5.5, ultracode, orchestrating
-builder agents. Local commits only (no push, no PR, no team-board edits). **Finished film due Sun 29 Nov 12:00
-Berlin** (submission 14:00). Rules for every worker: `film/PRODUCTION.md` (read it first).
-
-Updated 2026-11-28 ~19:20.
+- **Final film v2:** `~/summit-assets/film/final/summit-film-v2.mp4` (1920×1080, 24 fps, 30.0 s, H.264 CRF 16 + AAC
+  320k) and web copy `summit-film-v2-web.mp4` (12.98 MB, faststart). Fallback `summit-film-v1b.mp4` (+ `-web`).
+  Stills: `~/summit-assets/film/final/stills/`. Repo preview: `film/previews/summit-film-final-360p.mp4`.
+- All 14 shots are real 3D Cycles renders from Verda (`renders/final/shot-XX`); soundtrack v2
+  (`sound/mix/summit-mix-v2.wav`). Rebuild: `$BP -I film/scripts/comp/cut_np.py --blocking --grade --audio
+  ~/summit-assets/film/sound/mix/summit-mix-v2.wav --crf 16 --out <file>.mp4` (~30 s).
+- Gauntlet: round 1 (`~/summit-assets/film/review/round-1/REVIEW.md`) → fixed the end card (legible, in clear sky)
+  and shot 05's eyes (re-rendered); accepted: real-app status bar, no SUMMIT title in the real UI. Round 2 on v2:
+  `~/summit-assets/film/review/round-2/REVIEW.md`. Comp grade (`--grade`): golden-hour split-tone 10–14, mist 13–14.
+- Verda: every instance deleted; ledger `~/summit-assets/film/remote/spend.json` (~$17 of the $50 cap counted).
 
 ## 1. Where the film is
 
