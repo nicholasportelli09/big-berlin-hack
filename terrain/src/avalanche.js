@@ -71,6 +71,7 @@ export async function buildAvalancheTextures(geo, bulletin) {
   const cctx = cc.getContext('2d');
   const img = cctx.createImageData(W, H);
   const zones = coreZones(bulletin);
+  let inZone = 0;
   if (zones.length) {
     for (let py = 0; py < H; py++) {
       for (let px = 0; px < W; px++) {
@@ -88,11 +89,13 @@ export async function buildAvalancheTextures(geo, bulletin) {
         img.data[i + 1] = c[1];
         img.data[i + 2] = c[2];
         img.data[i + 3] = 255;
+        inZone++;
       }
     }
     cctx.putImageData(img, 0, 0);
   }
-  return { regions: canvasTex(rc), core: canvasTex(cc) };
+  const coreArea = inZone * (geo.sizeX / W) * (geo.sizeZ / H); // m² of ground in the bulletin's zone
+  return { regions: canvasTex(rc), core: canvasTex(cc), coreArea };
 }
 
 function hex(h) {

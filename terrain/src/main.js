@@ -11,6 +11,7 @@ import { loadGround } from './ground.js';
 import { Buildings } from './buildings.js';
 import { Scatter } from './scatter.js';
 import { SearchView } from './search.js';
+import { MapFx, SLOPE_CLASSES } from './fx.js';
 import { Markers } from './markers.js';
 import { Summit } from './summit.js';
 import { icon } from './ui/icons.js';
@@ -101,10 +102,11 @@ async function main() {
     horizon.init();
   }
 
-  // Zermatt, the hamlets and the huts as boxes (data/buildings.json, OpenStreetMap). They arrive after the first frame.
-  const buildings = new Buildings({ geo, scene, base: mesh, invalidate });
+  // Zermatt, the hamlets and the huts: swisstopo's 3D buildings with photographed roofs (data/houses/), or the
+  // OpenStreetMap outlines as simple houses (data/buildings.json, also with ?houses=osm). After the first frame.
+  const buildings = new Buildings({ geo, renderer, scene, base: mesh, invalidate });
   const scatter = new Scatter({ geo, scene, base: mesh, invalidate }); // grass and stones around the user, from the ground
-  if (params.get('buildings') !== '0') buildings.init();
+  if (params.get('buildings') !== '0') buildings.init({ baked: params.get('houses') !== 'osm' });
 
   const director = new CameraDirector(camera, canvas, geo);
   director.wake = () => wake();
@@ -116,6 +118,7 @@ async function main() {
   layers.sweepFrom = () => director.probe() || summit.meScene();
   const applyMotion = () => {
     director.reduced = markers.reduced = layers.reduced = reduced();
+    if (layers.fx) layers.fx.reduced = reduced();
     document.body.classList.toggle('reduced', reduced());
   };
   applyMotion();
@@ -189,6 +192,11 @@ async function main() {
   if (params.get('search') !== '0') {
     summit.search = new SearchView({ uniforms: mesh.material.uniforms, invalidate, top: () => (bare ? director.cover.top + 10 : 142) });
     summit.reduced = reduced;
+  }
+  // Each overlay's own reveal when it is asked for, and a ripple where the map is tapped (src/fx.js).
+  if (params.get('fx') !== '0') {
+    layers.fx = new MapFx({ uniforms: mesh.material.uniforms, geo, invalidate, top: () => (bare ? director.cover.top + 10 : 142), bulletin: () => summit.bulletinInfo() });
+    layers.fx.reduced = reduced();
   }
 
   // Runs tool calls in order and reports each to the app; `said` is the transcript they answer.
@@ -328,7 +336,7 @@ async function main() {
 
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
-    _detail: detail, _horizon: horizon, _buildings: buildings, _scatter: scatter, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
+    _detail: detail, _horizon: horizon, _buildings: buildings, _director: director, _scatter: scatter, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
@@ -400,6 +408,11 @@ async function main() {
     invalidate();
     const [lat, lon] = geo.sceneToLatLon(hit.point.x, hit.point.z);
     const pi = summit.pointInfo(hit.point.x, hit.point.z);
+    // The ripple says what is under the finger: the bulletin's colour inside its zone, else the slope class, else white.
+    const cls = SLOPE_CLASSES.find((k) => pi.slope >= k.lo && pi.slope < k.hi);
+    const lvl = summit.bulletinInfo()?.level;
+    const tint = layers.isOn('avalanche') && pi.steepInZone && lvl ? lvl.color : layers.isOn('slope') && cls ? cls.color : '#ffffff';
+    layers.fx?.tap(hit.point.x, hit.point.z, parseInt(tint.slice(1), 16), hit.distance);
     post({ type: 'picked', lat: +lat.toFixed(6), lon: +lon.toFixed(6), elevation_m: Math.round(pi.elev), slope_deg: Math.round(pi.slope), aspect: pi.aspect, lv95: [Math.round(pi.e), Math.round(pi.n)], near: pi.near, in_bulletin_zone: pi.steepInZone });
   });
 

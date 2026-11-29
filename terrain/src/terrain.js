@@ -98,6 +98,12 @@ export const fragmentShader = /* glsl */ `
   uniform float uTopoMix, uSlopeOp, uRoutesOp, uAvalOp, uContourOp, uStanding;
   uniform vec2 uSweepC;
   uniform float uSlopeR, uRoutesR, uAvalR, uRingR, uRingOp;
+  // Voice-triggered reveals (src/fx.js): the ring's colour and glow, the slope scan's rising front (metres),
+  // the avalanche zones' pulse, a ripple from a tapped point, and a clock in seconds.
+  uniform vec3 uRingCol, uTapCol;
+  uniform float uRingGlow, uSlopeWave, uSlopeGlow, uAvalPulse, uFxT;
+  uniform vec2 uTapC;
+  uniform float uTapR, uTapOp;
   uniform vec3 uSun;
   uniform vec3 uFog;
   uniform float uFogNear, uFogFar;
@@ -151,6 +157,18 @@ export const fragmentShader = /* glsl */ `
 
   // A layer that was just switched on spreads out from uSweepC: 1 inside its radius, 0 outside.
   float reveal(float r, float d) { return 1.0 - smoothstep(r - 260.0, r, d); }
+
+  // Steepness as one continuous ramp, in the slope layer's own colours (30 yellow, 35 orange, 40 red, 45 violet),
+  // starting from a cool blue on gentler ground: what the slope scan paints just behind its front.
+  vec3 steepCol(float d) {
+    vec3 c = mix(vec3(0.30, 0.79, 1.0), vec3(1.0, 0.9, 0.0), smoothstep(24.0, 30.0, d));
+    c = mix(c, vec3(1.0, 0.55, 0.0), smoothstep(31.0, 36.0, d));
+    c = mix(c, vec3(0.94, 0.12, 0.12), smoothstep(36.0, 41.0, d));
+    return mix(c, vec3(0.67, 0.0, 0.67), smoothstep(41.0, 46.0, d));
+  }
+
+  // A thin line, "px" pixels wide, where d crosses zero.
+  float hairline(float d, float px) { return 1.0 - smoothstep(px * 0.5, px * 0.5 + 1.2, abs(d) / max(fwidth(d), 1e-3)); }
 
   void main() {
     vec4 rel = texture2D(uRelief, vUv);
@@ -270,7 +288,30 @@ export const fragmentShader = /* glsl */ `
     col = over(col, aval, uAvalOp * 0.22 * ra);
     vec4 core = texture2D(uAvalCore, vUv);
     col = over(col, core, uAvalOp * 0.8 * ra);
-    col = over(col, texture2D(uSlope, vUv), uSlopeOp * 0.85 * reveal(uSlopeR, sd));
+    // Just after it is asked for, the bulletin's zone throbs a few times in waves running out from the centre,
+    // its edges drawn bright, so the eye finds where the danger applies.
+    if (uAvalPulse > 0.0) {
+      float beat = pow(0.5 + 0.5 * sin(uFxT * 6.0 - sd * 0.0035), 3.0);
+      float edge = clamp(fwidth(core.a) * 5.0, 0.0, 1.0);
+      float k = uAvalPulse * uAvalOp * ra;
+      col += core.rgb * core.a * beat * 0.55 * k;
+      col = mix(col, mix(core.rgb, vec3(1.0), 0.55), edge * k);
+    }
+    // The slope layer rises out of the valleys: it is there below the scan's front (uSlopeWave, in metres).
+    float under = 1.0 - smoothstep(uSlopeWave - 4.0, uSlopeWave + 4.0, vElev);
+    col = over(col, texture2D(uSlope, vUv), uSlopeOp * 0.85 * reveal(uSlopeR, sd) * under);
+    if (uSlopeGlow > 0.0) {
+      vec3 sc = steepCol(slopeDeg);
+      float steep = smoothstep(16.0, 30.0, slopeDeg);
+      // Behind the front the ground shows its steepness as one smooth ramp, which then settles into the classes.
+      float behind = under * exp(-max(uSlopeWave - vElev, 0.0) / 380.0);
+      col = mix(col, sc, steep * behind * 0.8 * uSlopeGlow);
+      // The front: a bright contour that climbs the mountains, in the colour of the slope it crosses, with a haze above it.
+      float front = hairline(vElev - uSlopeWave, 2.0);
+      float haze = (1.0 - smoothstep(0.0, 90.0, vElev - uSlopeWave)) * step(uSlopeWave, vElev);
+      col = mix(col, mix(vec3(1.0), sc, steep), front * uSlopeGlow);
+      col += mix(vec3(0.6, 0.85, 1.0), sc, steep) * haze * 0.22 * uSlopeGlow;
+    }
     float rr = reveal(uRoutesR, sd);
     col = over(col, texture2D(uTrails, vUv), uRoutesOp * rr);
     col = over(col, texture2D(uSki, vUv), uRoutesOp * rr);
@@ -294,8 +335,18 @@ export const fragmentShader = /* glsl */ `
     col = mix(col, vec3(0.03, 0.05, 0.07), c * uContourOp * (1.0 - 0.8 * uTopoMix) * 0.6 * (1.0 - uStanding));
 
     // The sweep's leading edge: a thin white ring, about two pixels wide at any zoom.
-    float ring = 1.0 - smoothstep(0.7, 2.0, abs(sd - uRingR) / max(fwidth(sd), 1e-3));
-    col = mix(col, vec3(1.0), ring * uRingOp);
+    float px = (uRingR - sd) / max(fwidth(sd), 1e-3); // pixels inside the ring
+    float ring = 1.0 - smoothstep(0.7, 2.0, abs(px));
+    float trail = step(0.0, px) * exp(-px / 40.0); // a soft wake behind the edge, in the layer's colour
+    col = mix(col, uRingCol, (ring + trail * 0.22 * uRingGlow) * uRingOp);
+
+    // A tapped point sends two ripples across an overlay, in the colour of what is under the finger.
+    if (uTapOp > 0.0) {
+      float td = distance(vXZ, uTapC);
+      float rip = hairline(td - uTapR, 2.0) + hairline(td - uTapR * 0.62, 1.4) * 0.6;
+      float inside = (1.0 - smoothstep(0.0, uTapR, td)) * 0.18;
+      col = mix(col, uTapCol, clamp(rip + inside, 0.0, 1.0) * uTapOp);
+    }
 
     float f = smoothstep(uFogNear, uFogFar, vDist);
     col = mix(col, uFog, f * 0.8);
@@ -348,6 +399,9 @@ export function buildTerrainMesh(geo, stride = 2) {
     uTopoMix: { value: 0 }, uSlopeOp: { value: 0 }, uRoutesOp: { value: 0 }, uAvalOp: { value: 0 }, uContourOp: { value: 0 },
     uSweepC: { value: new THREE.Vector2() }, uSlopeR: { value: 1e6 }, uRoutesR: { value: 1e6 }, uAvalR: { value: 1e6 },
     uRingR: { value: 0 }, uRingOp: { value: 0 }, uStanding: { value: 0 },
+    uRingCol: { value: new THREE.Color(1, 1, 1) }, uRingGlow: { value: 1 }, uSlopeWave: { value: 1e6 }, uSlopeGlow: { value: 0 },
+    uAvalPulse: { value: 0 }, uFxT: { value: 0 }, uTapC: { value: new THREE.Vector2() }, uTapR: { value: 0 }, uTapOp: { value: 0 },
+    uTapCol: { value: new THREE.Color(1, 1, 1) },
     uSun: { value: new THREE.Vector3(-0.55, 0.62, -0.45) },
     uFog: { value: new THREE.Color(0xccdef0) },
     uFogNear: { value: 12000 }, uFogFar: { value: 46000 },
@@ -391,9 +445,10 @@ export class Layers {
         u.uSki.value = s;
       },
       avalanche: async () => {
-        const { regions, core } = await buildAvalancheTextures(this.geo, this.bulletin);
+        const { regions, core, coreArea } = await buildAvalancheTextures(this.geo, this.bulletin);
         u.uAval.value = regions;
         u.uAvalCore.value = core;
+        if (this.fx) this.fx.coreArea = coreArea;
       },
       satellite: async () => {},
     };
@@ -412,6 +467,7 @@ export class Layers {
       const was = this.target[layer];
       this.target[layer] = visible ? 1 : 0;
       if (visible && !was) this.startSweep(layer);
+      if (!visible && was) this.fx?.stop(layer);
     }
   }
 
@@ -419,8 +475,11 @@ export class Layers {
   startSweep(layer) {
     const uni = { slope: this.u.uSlopeR, routes: this.u.uRoutesR, avalanche: this.u.uAvalR }[layer];
     if (!uni || this.reduced) return;
-    if (this.sweep) this.sweep.uni.value = 1e6; // finish the one still running
     const c = this.sweepFrom?.() || { x: 0, z: 0 };
+    // Each layer's own reveal (src/fx.js); the slope layer has its own instead of the ring.
+    if (this.fx) this.fx.reduced = this.reduced;
+    if (this.fx?.start(layer, c)) return;
+    if (this.sweep) this.sweep.uni.value = 1e6; // finish the one still running
     this.u.uSweepC.value.set(c.x, c.z);
     uni.value = 0;
     this.sweep = { uni, t: 0, near: c.dist || 4000 }; // near = how far the camera is: the sweep paces itself to the view
@@ -445,6 +504,7 @@ export class Layers {
     step(this.u.uAvalOp, this.target.avalanche);
     step(this.u.uContourOp, this.target.contours);
     step(this.u.uStanding, this.standing ? 1 : 0);
+    if (this.fx?.tick(dt)) moving = true;
     if (this.sweep) {
       const sw = this.sweep;
       sw.t = Math.min(1, sw.t + dt / 2.6);

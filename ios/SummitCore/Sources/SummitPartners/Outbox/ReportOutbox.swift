@@ -20,7 +20,7 @@ public actor ReportOutbox {
     private let defaultCountryCode: String
     private var running: Task<OutboxFlushSummary, Never>?
     /// Set when `flush()` is called while one runs: the running flush then makes one more pass.
-    private var rerunRequested = false
+    private(set) var rerunRequested = false
 
     /// Loads the entries already in `fileURL` (a missing file is an empty outbox; an unreadable one throws).
     public init(fileURL: URL, sender: TextMessageSender, connectivity: Connectivity,

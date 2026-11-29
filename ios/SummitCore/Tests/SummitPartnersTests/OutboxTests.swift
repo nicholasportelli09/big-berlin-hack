@@ -8,20 +8,25 @@ import Testing
 final class OutboxSpySender: TextMessageSender {
     private let state = Mutex<(sent: [String], failing: Set<String>, started: Int)>(([], [], 0))
     private let delay: Duration
+    /// While closed, a begun send waits, so a test decides when it ends instead of racing a clock.
+    private let open: Mutex<Bool>
 
-    init(failing: Set<String> = [], delay: Duration = .zero) {
+    init(failing: Set<String> = [], delay: Duration = .zero, closed: Bool = false) {
         self.delay = delay
+        open = Mutex(!closed)
         state.withLock { $0.failing = failing }
     }
 
     var sent: [String] { state.withLock { $0.sent } }
     /// Sends begun (counted before the delay), so a test can tell a flush is under way.
     var started: Int { state.withLock { $0.started } }
+    func release() { open.withLock { $0 = true } }
     func setFailing(_ numbers: Set<String>) { state.withLock { $0.failing = numbers } }
 
     func sendText(_ text: String, to number: String) async throws -> String {
         state.withLock { $0.started += 1 }
         if delay > .zero { try await Task.sleep(for: delay) }
+        while !open.withLock({ $0 }) { try await Task.sleep(for: .milliseconds(2)) }
         let fails = state.withLock { state -> Bool in
             state.sent.append(number)
             return state.failing.contains(number)
@@ -166,20 +171,22 @@ enum OutboxFixture {
 
     /// Review fix: a flush that joined a running one used to return that run's summary, and a report enqueued
     /// meanwhile waited for the next reconnect. Now the running flush makes one more pass for it.
-    @Test func reportQueuedDuringAFlushGoesOutInThatFlush() async throws {
+    @Test(.timeLimit(.minutes(2))) func reportQueuedDuringAFlushGoesOutInThatFlush() async throws {
         let url = OutboxFixture.fileURL()
         defer { OutboxFixture.cleanUp(url) }
-        let spy = OutboxSpySender(failing: [OutboxFixture.anna], delay: .milliseconds(50))
+        let spy = OutboxSpySender(failing: [OutboxFixture.anna], closed: true)
         let outbox = try ReportOutbox(fileURL: url, sender: spy, connectivity: FixedConnectivity(online: true))
         let firstEntry = try await outbox.enqueue(VonageFixture.report(), contacts: [OutboxFixture.anna])
         async let first = outbox.flush()
-        var waited = 0
-        while spy.started == 0, waited < 500 { try await Task.sleep(for: .milliseconds(2)); waited += 1 }
+        while spy.started == 0 { try await Task.sleep(for: .milliseconds(2)) }
         #expect(spy.started == 1)
 
         let secondEntry = try await outbox.enqueue(VonageFixture.report(sms: "second report"),
                                                    contacts: [OutboxFixture.ben])
-        let joined = await outbox.flush()
+        async let second = outbox.flush()
+        while await !outbox.rerunRequested { try await Task.sleep(for: .milliseconds(2)) }  // it has joined the first
+        spy.release()
+        let joined = await second
         let firstSummary = await first
         // Ben went out in the same flush; Anna (failing) was tried once, not again in the extra pass.
         #expect(spy.sent == [OutboxFixture.anna, OutboxFixture.ben])
@@ -187,8 +194,8 @@ enum OutboxFixture {
         #expect(joined.delivered.map(\.number) == [OutboxFixture.ben])
         #expect(joined.failed.map(\.number) == [OutboxFixture.anna])
         #expect(joined.stillPending == 1)
-        let second = try #require(await outbox.entry(id: secondEntry.id))
-        #expect(second.isComplete && second.attempts == 1 && second.lastError == nil)
+        let sent = try #require(await outbox.entry(id: secondEntry.id))
+        #expect(sent.isComplete && sent.attempts == 1 && sent.lastError == nil)
         let failed = try #require(await outbox.entry(id: firstEntry.id))
         #expect(failed.attempts == 1 && failed.lastError != nil)
 
