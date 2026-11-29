@@ -67,6 +67,8 @@ final class AppState: ObservableObject {
     let speaker = Speaker()
     let location = LocationProvider()
     let motion = MotionProvider()
+    /// Online extras (Vonage SMS, Tavily live conditions): act only with signal, quiet without it.
+    let online = OnlineExtras()
     /// Set by the camera screen while the system camera is up, so "take the photo" can be said.
     var shutter: (() -> Void)?
     /// The on-device backend (SummitCore) when its assets are in the app, else the scripted stand-in.
@@ -93,6 +95,7 @@ final class AppState: ObservableObject {
         #if canImport(SummitCore)
         if let core = pipeline as? CorePipeline { speaker.voice = CoreVoice(tts: core.tts) }
         #endif
+        online.attach(pipeline)
         motion.onOrientation = { [weak self] heading, pitch, roll in
             Task { @MainActor in self?.bridge.ui("orient(o)", ["o": ["heading": heading, "pitch": pitch, "roll": roll]]) }
         }
