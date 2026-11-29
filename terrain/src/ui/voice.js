@@ -2,6 +2,7 @@
 // In the iOS app Swift owns the microphone: the page posts { type: 'talk', state: 'start' | 'end' } and Swift
 // answers with summit.voice({ state, transcript, level }) and then the tool calls through summit.apply().
 import { icon } from './icons.js';
+import { fill, html, raw } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,7 +35,7 @@ export function makeVoice({ native, post, run, reduced }) {
   const talk = $('talk');
   const wave = $('wave');
   const ctx = wave.getContext('2d');
-  talk.innerHTML = icon.mic;
+  fill(talk, raw(icon.mic));
   let level = 0.5;
   let demo = 0;
   let screenStep = {};
@@ -54,7 +55,7 @@ export function makeVoice({ native, post, run, reduced }) {
   };
 
   const setTranscript = (text, rest = '') => {
-    $('transcript').innerHTML = `${escape(text)}<span class="dim">${escape(rest)}</span>`;
+    fill($('transcript'), html`${text}<span class="dim">${rest}</span>`);
     api.said = text;
   };
 
@@ -153,5 +154,3 @@ export function makeVoice({ native, post, run, reduced }) {
   api.fake = (text, done = false) => { setTranscript(text, done ? '' : ' …'); setState('listening'); };
   return api;
 }
-
-const escape = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

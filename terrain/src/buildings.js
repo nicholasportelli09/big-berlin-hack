@@ -119,15 +119,15 @@ export class Buildings {
   }
 
   // The baked swissBUILDINGS3D mesh and its roof photo atlas (layout in data/houses/houses.json).
-  async loadBaked(base = 'data/houses/') {
+  async loadBaked() {
     const { geo } = this;
     let meta;
     let buf;
     try {
-      meta = await (await fetch(base + 'houses.json')).json();
+      meta = await (await fetch('data/houses/houses.json')).json();
       const [ec, nc] = meta.scene_centre_lv95;
       if (Math.abs(ec - geo.ec) > 0.01 || Math.abs(nc - geo.nc) > 0.01) throw new Error('baked for another map');
-      buf = await (await fetch(base + 'houses.bin')).arrayBuffer();
+      buf = await (await fetch('data/houses/houses.bin')).arrayBuffer();
     } catch (e) {
       console.warn('[summit] no baked houses:', e.message);
       return false;
@@ -146,7 +146,7 @@ export class Buildings {
     this.source = 'swissBUILDINGS3D';
     this.finish(g, meta.indices / 3);
     if (this.renderer && meta.atlas) {
-      ktxLoader(this.renderer).loadAsync(base + meta.atlas).then((tex) => {
+      ktxLoader(this.renderer).loadAsync('data/houses/' + meta.atlas).then((tex) => {
         tex.colorSpace = THREE.NoColorSpace; // raw sRGB values, like the map photo the rest of the shader uses
         tex.anisotropy = 4;
         tex.needsUpdate = true;
@@ -159,10 +159,10 @@ export class Buildings {
     return true;
   }
 
-  async fromOutlines(url = 'data/buildings.json') {
+  async fromOutlines() {
     let list;
     try {
-      list = (await (await fetch(url)).json()).buildings;
+      list = (await (await fetch('data/buildings.json')).json()).buildings;
       if (!list?.length) throw new Error('empty');
     } catch (e) {
       console.warn('[summit] no buildings:', e.message);
