@@ -14,6 +14,8 @@ checked it, and what it does not do.
 **The rule that shapes all five:** the core works in airplane mode. Nothing a person needs on the mountain waits for a partner's
 server. Every online feature has an offline behaviour; the screen shows whether there is signal and how old stored web research is.
 
+[![Where each partner sits in the architecture](docs/architecture/architecture.png)](docs/architecture/architecture.svg)
+
 ---
 
 ## 1. distil labs: the five models

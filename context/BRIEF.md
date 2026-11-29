@@ -14,7 +14,9 @@
 
 ## Models and system (updated 28 Nov, 16:00: the team diagram `context/img/system-overview.png` is the plan)
 
-![System overview](img/system-overview.png)
+![How SUMMIT works, as built](../docs/architecture/architecture.png)
+
+*As built, 29 Nov. The plan of 28 Nov was [`img/system-overview.png`](img/system-overview.png).*
 
 Each trained model runs on the iPhone with no internet and is **scored against its own base model on its own
 held-out test set**; every model gets its own row on the results slide. Details: `context/ARCHITECTURE.md`.
