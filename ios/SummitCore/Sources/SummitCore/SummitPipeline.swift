@@ -117,7 +117,9 @@ public actor SummitPipeline {
     // MARK: Speech
 
     /// One spoken turn.
-    public func handle(transcript raw: String) async -> TurnPlan {
+    /// `onRouted` hears the router's labels ("emergency", "controller", ...) as soon as it has decided, before the
+    /// specialists run (for the app's "what is happening" line); it changes nothing in the turn.
+    public func handle(transcript raw: String, onRouted: (@Sendable ([String]) -> Void)? = nil) async -> TurnPlan {
         var turn = TurnBuilder(transcript: raw)
         let transcript = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !transcript.isEmpty else { return turn.fallback(Wording.didNotUnderstand).build() }
@@ -130,6 +132,7 @@ public actor SummitPipeline {
             return turn.fallback(Wording.didNotUnderstand).build()
         }
         turn.trace("router", decision.raw, start)
+        onRouted?(decision.labels.map(\.rawValue))
         for label in decision.labels {
             switch label {
             case .none:
@@ -169,7 +172,10 @@ public actor SummitPipeline {
 
     /// A camera photo: the describer sees it, the vision interpreter decides with the user's words, place, goal
     /// and today's avalanche danger, and the page marks the hazard (and reroutes when told to).
-    public func assess(photo: Data, said: String?, goal: String? = nil, cameFrom: String? = nil) async -> TurnPlan {
+    /// `onStep` hears "interpret" once the photo has been looked at and the interpreter starts (for the app's
+    /// progress line); it changes nothing in the turn.
+    public func assess(photo: Data, said: String?, goal: String? = nil, cameFrom: String? = nil,
+                       onStep: (@Sendable (String) -> Void)? = nil) async -> TurnPlan {
         var turn = TurnBuilder(transcript: said)
         let start = ContinuousClock.now
         let description: String
@@ -182,6 +188,7 @@ public actor SummitPipeline {
             turn.trace("vision_describer", "error: \(error)", start)
             return turn.fallback(Wording.notBuiltYet).build()
         }
+        onStep?("interpret")
         let position = try? await context.location.current()
         let near = position.flatMap { p in
             (try? context.data.places())?.nearest(to: (p.latitude, p.longitude))
