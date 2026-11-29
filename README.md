@@ -14,7 +14,7 @@ Aristé.
 [![The SUMMIT film: click to watch, 50 seconds](docs/video/film-preview.gif)](docs/video/summit-film-1080p.mp4)
 
 **[Watch the film (50 seconds, with sound)](docs/video/summit-film-1080p.mp4)** · [4K original](https://github.com/nicholasportelli09/big-berlin-hack/releases/tag/film)
-· *the real app and map; voice and answers are scripted* · [credits](docs/video/README.md)
+· *the real map page with scripted voice and answers, filmed in a browser; not an iPhone recording* · [credits](docs/video/README.md)
 
 ![Four screens: the 3D map, the slope layer, the avalanche bulletin, the emergency report](context/img/app-screens.jpg)
 
@@ -104,29 +104,9 @@ MacBook Pro (M5 Pro). (`model/results.jsonl` on this branch is an earlier plan w
 
 ## How it works
 
-```mermaid
-flowchart TD
-    V["Voice: WhisperKit, on the phone"] --> F{"Fixed phrase?"}
-    F -- yes --> T
-    F -- no --> R["Task router (trained)"]
-    R --> C["Controller (trained)"]
-    R --> E["Emergency (trained)"]
-    R --> K["Knowledge (trained)"]
-    R -- vision --> CAM["Camera opens"]
-    R -- none --> N["Fixed sentence"]
-    CAM --> P["Photo"]
-    P --> D["Photo check: Qwen3.5-0.8B, nine yes/no questions"]
-    D --> VI["Vision interpreter (trained)"]
-    X["Place, goal, today's danger level"] --> VI
-    C --> G["Grammar and schema check: shared/tools.json"]
-    E --> G
-    K --> G
-    VI --> G
-    G --> T["Local tools: 3D map, SLF bulletin, GPS and compass, knowledge packs, rescue report"]
-    SOS["SOS button, no model"] --> T
-    T --> O["Screen, and Phonon's voice"]
-    N --> O
-```
+[![How SUMMIT works: voice, buttons and camera go through fixed phrases, the router, the specialists and the photo check to local tools and data, then to the voice and the screen](docs/architecture/architecture.png)](docs/architecture/architecture.svg)
+
+*Drawn by [`docs/architecture/make.py`](docs/architecture/make.py). Scores: share of test rows exactly right, untrained → fine-tuned.*
 
 Five design decisions carry the project:
 

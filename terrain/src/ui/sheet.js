@@ -1,9 +1,10 @@
 // Bottom sheet: peek (the last answer), half and full (Bulletin / Routes / Layers). Detail on demand, one tap deep.
-import { icon } from './icons.js';
-import { esc } from './hud.js';
+import { icon as icons } from './icons.js';
+import { fill, html, rawAll } from './dom.js';
 import { formatZurich, hoursText, thin } from '../summit.js';
 import { ASPECTS, ASPECT_WORDS } from '../geo.js';
 
+const icon = rawAll(icons);
 const $ = (id) => document.getElementById(id);
 const TABS = { bulletin: ['Bulletin', icon.snow], routes: ['Routes', icon.route], layers: ['Layers', icon.layers] };
 const HINT = 'Hold the button and ask. Try: “What is the avalanche danger here?”';
@@ -20,7 +21,7 @@ export function makeSheet({ summit, layers, on }) {
 
   for (const b of document.querySelectorAll('#tabs button')) {
     const [name, svg] = TABS[b.dataset.tab];
-    b.innerHTML = svg + name;
+    fill(b, html`${svg}${name}`);
     b.onclick = () => open(b.dataset.tab, state === 'peek' ? 'half' : state);
   }
   $('answer').textContent = HINT;
@@ -147,7 +148,7 @@ export function makeSheet({ summit, layers, on }) {
     const r = route?.kind === 'traced' ? route : null;
     if (!r) cardOpen = false;
     lines.hidden = !r;
-    lines.innerHTML = r ? r.options.map((o, i) => `<button data-act="line:${i}" class="${o.selected ? 'sel' : ''}" aria-pressed="${!!(o.selected && cardOpen)}" aria-label="Line ${i + 1}: ${esc(o.label)}" style="--c:${o.color}">${i + 1}</button>`).join('') : '';
+    fill(lines, html`${r ? r.options.map((o, i) => html`<button data-act="line:${i}" class="${o.selected ? 'sel' : ''}" aria-pressed="${!!(o.selected && cardOpen)}" aria-label="Line ${i + 1}: ${o.label}" style="--c:${o.color}">${i + 1}</button>`) : ''}`);
     const i = r ? r.options.findIndex((o) => o.selected) : -1;
     const show = cardOpen && i >= 0;
     card.classList.toggle('on', show);
@@ -157,17 +158,17 @@ export function makeSheet({ summit, layers, on }) {
     if (i >= 0) {
       const o = r.options[i];
       card.setAttribute('aria-label', `Line ${i + 1}`);
-      card.innerHTML = `
-        <div class="lc-head"><span class="no" style="background:${o.color}">${i + 1}</span><span class="ttl">${esc(o.label)}<small>${esc(o.why)}</small></span><button class="x" data-act="closeline" aria-label="Close">${icon.close}</button></div>
+      fill(card, html`
+        <div class="lc-head"><span class="no" style="background:${o.color}">${i + 1}</span><span class="ttl">${o.label}<small>${o.why}</small></span><button class="x" data-act="closeline" aria-label="Close">${icon.close}</button></div>
         <div class="stats">
           <div><span class="num">${(o.length_m / 1000).toFixed(1)} km</span><span class="cap">Distance</span></div>
           <div><span class="num">${thin(o.ascent_m)} m</span><span class="cap">Climb</span></div>
           <div><span class="num">${hoursText(o.hours, true)}</span><span class="cap">Time</span></div>
           <div><span class="num">${o.max_slope_deg}°</span><span class="cap">Steepest</span></div>
         </div>
-        <div class="zone">${o.bulletin_zone_m >= 50 ? `▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names` : '&nbsp;'}</div>
+        <div class="zone">${o.bulletin_zone_m >= 50 ? `▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names` : html`&nbsp;`}</div>
         <p class="note">Possible line, worked out from steepness only. It knows nothing about snow, ice, crevasses or closures. Check it yourself.</p>
-        <div class="lc-btns">${r.going ? '' : `<button class="btn pri" data-act="go">${icon.nav}Go</button>`}<button class="btn" data-act="edit">Change</button><button class="btn" data-act="clear">${icon.close}End</button></div>`;
+        <div class="lc-btns">${r.going ? '' : html`<button class="btn pri" data-act="go">${icon.nav}Go</button>`}<button class="btn" data-act="edit">Change</button><button class="btn" data-act="clear">${icon.close}End</button></div>`);
     }
     document.body.dataset.line = show ? 'open' : '';
     if (i >= 0) document.documentElement.style.setProperty('--linecard', `${card.offsetHeight}px`);
@@ -183,47 +184,48 @@ export function makeSheet({ summit, layers, on }) {
 
   function whereTo() {
     const names = summit.places.map((p) => p.name);
-    const opts = (cur, none, skip = []) => `<option value="">${none}</option>` + names.filter((n) => !skip.includes(n)).map((n) => `<option${n === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
-    return `<div class="navhead"><h3>Where to?</h3><button class="go" data-act="trace" aria-label="Show possible lines" ${nav.to ? '' : 'disabled'}>${icon.nav}</button></div>
+    const opts = (cur, none, skip = []) => html`<option value="">${none}</option>${names.filter((n) => !skip.includes(n)).map((n) => (n === cur ? html`<option selected>${n}</option>` : html`<option>${n}</option>`))}`;
+    return html`<div class="navhead"><h3>Where to?</h3><button class="go" data-act="trace" aria-label="Show possible lines" ${nav.to ? '' : 'disabled'}>${icon.nav}</button></div>
       <div class="navform">
         <label class="navrow"><span class="cap">To</span><select data-nav="to" aria-label="Destination">${opts(nav.to, 'Choose a place')}</select></label>
         <label class="navrow"><span class="cap">Through</span><select data-nav="via" aria-label="Go through">${opts(nav.via, 'No stop on the way', [nav.to])}</select></label>
         <label class="navrow"><span class="cap">Keep away</span><select data-nav="avoid" aria-label="Keep away from">${opts(nav.avoid, 'From nothing', [nav.to, nav.via])}</select></label>
-        <div class="navrow chips"><span class="cap">Steepest</span><div class="opts">${[0, 25, 30, 35].map((d) => `<button data-act="max:${d}" aria-pressed="${nav.max === d}">${d ? d + '°' : 'Any'}</button>`).join('')}</div></div>
-        ${route ? `<button class="btn wide" data-act="back">${icon.back}Back to the lines</button>` : ''}
+        <div class="navrow chips"><span class="cap">Steepest</span><div class="opts">${[0, 25, 30, 35].map((d) => html`<button data-act="max:${d}" aria-pressed="${nav.max === d}">${d ? d + '°' : 'Any'}</button>`)}</div></div>
+        ${route ? html`<button class="btn wide" data-act="back">${icon.back}Back to the lines</button>` : ''}
       </div>
       <p class="note">Or say it: “Find a route to the Gandegg hut through Trockener Steg, nothing steeper than 25 degrees.”</p>`;
   }
 
   function render() {
-    pane.innerHTML = { bulletin, routes, layers: layersPane }[tab]();
+    const panes = { bulletin, routes, layers: layersPane };
+    fill(pane, panes[tab]());
     pane.scrollTop = 0;
   }
 
   function bulletin() {
     const b = summit.bulletinInfo();
-    if (!b?.level) return '<p>No avalanche bulletin is stored on this phone. Check the SLF bulletin when you have signal.</p>';
+    if (!b?.level) return html`<p>No avalanche bulletin is stored on this phone. Check the SLF bulletin when you have signal.</p>`;
     const h = here;
     const hereTxt = h
       ? `About ${thin(Math.round(h.elev / 10) * 10)} m, the ground faces ${ASPECT_WORDS[h.aspect]}: ${h.inZone ? 'inside the aspects and elevations the bulletin names' : 'outside the aspects and elevations the bulletin names. That does not rule out danger'}. Slope here about ${Math.round(h.slope)}°.`
       : '';
-    return `
+    return html`
       <div class="bul-top">
         <div class="bul-lvl" style="background:${b.level.color}"><b>${b.level.n}</b></div>
         <div><strong>${cap(b.level.word)}</strong>
-          <div class="meta">SLF bulletin · ${esc(b.region)}<br>Issued <span class="num">${formatZurich(b.issued)}</span><br>Valid to <span class="num">${formatZurich(b.validUntil)}</span></div>
+          <div class="meta">SLF bulletin · ${b.region}<br>Issued <span class="num">${formatZurich(b.issued)}</span><br>Valid to <span class="num">${formatZurich(b.validUntil)}</span></div>
         </div>
       </div>
-      ${b.stale ? `<div class="warnline" style="margin-bottom:12px">${icon.warn}<span>This bulletin is out of date. Conditions may have changed.</span></div>` : ''}
+      ${b.stale ? html`<div class="warnline" style="margin-bottom:12px">${icon.warn}<span>This bulletin is out of date. Conditions may have changed.</span></div>` : ''}
       <div class="bul-grid">
         ${rose(b.aspects, b.level.color)}
         <div class="bul-facts">
-          <div class="fact"><span class="cap">Problem</span><span>${esc(cap(b.problems.join(', ')))}</span></div>
-          <div class="fact"><span class="cap">Slopes facing</span><span>${esc(cap(b.arc))}</span></div>
+          <div class="fact"><span class="cap">Problem</span><span>${cap(b.problems.join(', '))}</span></div>
+          <div class="fact"><span class="cap">Slopes facing</span><span>${cap(b.arc)}</span></div>
           <div class="fact"><span class="cap">Elevation</span><span class="num">${b.lower ? `above ${thin(b.lower)} m` : 'all elevations'}</span></div>
         </div>
       </div>
-      ${h ? `<div class="here"><span class="cap">${esc(h.place)}</span><span>${hereTxt}</span></div>` : ''}
+      ${h ? html`<div class="here"><span class="cap">${h.place}</span><span>${hereTxt}</span></div>` : ''}
       <button class="btn wide ${layers.isOn('avalanche') ? '' : 'pri'}" data-act="layer:avalanche">${icon.eye}${layers.isOn('avalanche') ? 'Hide on the map' : 'Show these slopes on the map'}</button>
       <p class="note" style="margin-top:12px">Official SLF bulletin stored on this phone. The map marks the slopes the bulletin names; it is not our own assessment. Summit is an aid, not a replacement for training, a guide or the bulletin.</p>`;
   }
@@ -232,52 +234,51 @@ export function makeSheet({ summit, layers, on }) {
     const r = route;
     if (nav.editing) return whereTo();
     if (r?.kind === 'traced') {
-      return `<h3>${esc(r.title)}</h3>` + r.options.map((o, i) => `
+      return html`<h3>${r.title}</h3>${r.options.map((o, i) => html`
         <button class="route ${o.selected ? 'sel' : ''}" data-act="select:${i}" aria-pressed="${o.selected}">
           <span class="no" style="background:${o.color}">${i + 1}</span>
           <span>
-            <span class="ttl">${esc(o.label)}<small>${esc(o.why)}</small></span>
+            <span class="ttl">${o.label}<small>${o.why}</small></span>
             <span class="stats">
               <div><span class="num">${(o.length_m / 1000).toFixed(1)} km</span><span class="cap">Distance</span></div>
               <div><span class="num">${thin(o.ascent_m)} m</span><span class="cap">Climb</span></div>
               <div><span class="num">${hoursText(o.hours, true)}</span><span class="cap">Time</span></div>
               <div><span class="num">${o.max_slope_deg}°</span><span class="cap">Steepest</span></div>
             </span>
-            ${o.bulletin_zone_m >= 50 ? `<span class="zone">▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names</span>` : ''}
+            ${o.bulletin_zone_m >= 50 ? html`<span class="zone">▲ ${thin(Math.round(o.bulletin_zone_m / 50) * 50)} m on slopes the bulletin names</span>` : ''}
           </span>
-        </button>`).join('') + `
+        </button>`)}
         <p class="note">Possible lines, worked out from steepness only. They know nothing about snow, ice, crevasses or closures. Check them yourself.</p>
-        ${r.going ? '' : `<button class="btn wide pri" data-act="go">${icon.nav}Go with line ${r.options.findIndex((o) => o.selected) + 1}</button>`}
+        ${r.going ? '' : html`<button class="btn wide pri" data-act="go">${icon.nav}Go with line ${r.options.findIndex((o) => o.selected) + 1}</button>`}
         <div class="btnrow"><button class="btn" data-act="edit">Change</button><button class="btn" data-act="clear">${icon.close}End</button></div>`;
     }
     if (r?.kind === 'known') {
-      return `<h3><i class="known-sw" style="background:${r.color || '#fff'}"></i>${esc(r.title)}</h3>
+      return html`<h3><i class="known-sw" style="background:${r.color || '#fff'}"></i>${r.title}</h3>
         <div class="stats" style="grid-template-columns:repeat(3,auto);margin-bottom:14px">
           <div><span class="num">${r.length_km} km</span><span class="cap">Distance</span></div>
           <div><span class="num">${thin(r.ascent_m)} m</span><span class="cap">Climb</span></div>
           <div><span class="num">${thin(r.descent_m)} m</span><span class="cap">Descent</span></div>
         </div>
         <div class="kv">
-          ${r.time ? `<span class="cap">Time</span><span>${esc(r.time)}</span>` : ''}
-          ${r.difficulty ? `<span class="cap">Grade</span><span>${esc(r.difficulty)}</span>` : ''}
-          ${r.requires.length ? `<span class="cap">Needs</span><span>${esc(r.requires.join(', '))}</span>` : ''}
-          ${r.dangers.length ? `<span class="cap">Possible dangers</span><span>${esc(r.dangers.join(', '))}</span>` : ''}
+          ${r.time ? html`<span class="cap">Time</span><span>${r.time}</span>` : ''}
+          ${r.difficulty ? html`<span class="cap">Grade</span><span>${r.difficulty}</span>` : ''}
+          ${r.requires.length ? html`<span class="cap">Needs</span><span>${r.requires.join(', ')}</span>` : ''}
+          ${r.dangers.length ? html`<span class="cap">Possible dangers</span><span>${r.dangers.join(', ')}</span>` : ''}
         </div>
         <p class="note">From stored route notes. Conditions change. Check them yourself.</p>
         <button class="btn wide" data-act="clear">${icon.close}Clear route</button>`;
     }
-    return whereTo() + `<div class="cap" style="margin:14px 0 8px">Stored routes</div>`
-      + summit.routes.features.map((f) => `<button class="rowbtn" data-act="show:${esc(f.properties.name)}"><span>${esc(f.properties.name)}<small>${f.properties.length_km} km · ${thin(f.properties.ascent_m)} m climb</small></span>${icon.back}</button>`).join('');
+    return html`${whereTo()}<div class="cap" style="margin:14px 0 8px">Stored routes</div>${summit.routes.features.map((f) => html`<button class="rowbtn" data-act="show:${f.properties.name}"><span>${f.properties.name}<small>${f.properties.length_km} km · ${thin(f.properties.ascent_m)} m climb</small></span>${icon.back}</button>`)}`;
   }
 
   function layersPane() {
     const sat = layers.isOn('satellite');
-    const row = (act, on_, svg, name, sub) => `<button class="layer" data-act="${act}" aria-pressed="${on_}">${svg}<span><span class="name">${name}</span><span class="sub">${sub}</span></span><span class="switch"></span></button>`;
-    return `
+    const row = (act, on_, svg, name, sub) => html`<button class="layer" data-act="${act}" aria-pressed="${on_}">${svg}<span><span class="name">${name}</span><span class="sub">${sub}</span></span><span class="switch"></span></button>`;
+    return html`
       <div class="seg"><button data-act="base:satellite" aria-pressed="${sat}">Aerial photo</button><button data-act="base:topo" aria-pressed="${!sat}">Topo map</button></div>
-      ${row('layer:slope', layers.isOn('slope'), icon.slope, 'Slope angle', '<span><i style="background:#f5e400"></i>30°</span><span><i style="background:#ff9800"></i>35°</span><span><i style="background:#f02020"></i>40°</span><span><i style="background:#a020f0"></i>45°+</span>')}
+      ${row('layer:slope', layers.isOn('slope'), icon.slope, 'Slope angle', html`<span><i style="background:#f5e400"></i>30°</span><span><i style="background:#ff9800"></i>35°</span><span><i style="background:#f02020"></i>40°</span><span><i style="background:#a020f0"></i>45°+</span>`)}
       ${row('layer:avalanche', layers.isOn('avalanche'), icon.snow, 'Avalanche bulletin', 'Slopes the SLF bulletin names')}
-      ${row('layer:routes', layers.isOn('routes'), icon.route, 'Trails and ski tours', '<span><i style="background:#fbc100"></i>trail</span><span><i style="background:#fd0000"></i>mountain trail</span><span><i style="background:#6e8bff"></i>ski tour</span>')}
+      ${row('layer:routes', layers.isOn('routes'), icon.route, 'Trails and ski tours', html`<span><i style="background:#fbc100"></i>trail</span><span><i style="background:#fd0000"></i>mountain trail</span><span><i style="background:#6e8bff"></i>ski tour</span>`)}
       ${row('contours', layers.target.contours > 0.5, icon.contour, 'Contour lines', 'Every 100 m, bold every 500 m')}
       <p class="note">Map data © swisstopo. Avalanche bulletin © SLF. All of it is stored on this phone.</p>`;
   }
@@ -298,8 +299,8 @@ export function makeSheet({ summit, layers, on }) {
     setAnswer(a) {
       $('said').textContent = a.said ? `You said: “${a.said}”` : '';
       $('answer').classList.toggle('hint', !!a.hint);
-      $('answer').innerHTML = (a.speaking ? '<span class="speaking"><i></i><i></i><i></i></span>' : '') + esc(a.text || HINT);
-      $('acts').innerHTML = '';
+      fill($('answer'), html`${a.speaking ? html`<span class="speaking"><i></i><i></i><i></i></span>` : ''}${a.text || HINT}`);
+      $('acts').replaceChildren();
       place();
     },
     quiet() { $('answer').querySelector('.speaking')?.remove(); },
@@ -312,14 +313,14 @@ function rose(aspects, color) {
   const sectors = ASPECTS.map((a, i) => {
     const on = aspects.includes(a);
     const d = `M0 0 L${pt(i * 45 - 22.5, 50)} A50 50 0 0 1 ${pt(i * 45 + 22.5, 50)} Z`;
-    return `<path d="${d}" fill="${on ? color : 'rgba(10,10,11,0.08)'}"/>${on ? `<path d="${d}" fill="url(#hatch)"/>` : ''}`;
-  }).join('');
+    return html`<path d="${d}" fill="${on ? color : 'rgba(10,10,11,0.08)'}"/>${on ? html`<path d="${d}" fill="url(#hatch)"/>` : ''}`;
+  });
   const label = `Aspects named in the bulletin: ${aspects.map((a) => ASPECT_WORDS[a]).join(', ')}`;
-  return `<svg viewBox="-62 -62 124 124" role="img" aria-label="${label}">
+  return html`<svg viewBox="-62 -62 124 124" role="img" aria-label="${label}">
     <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="rgba(0,0,0,0.4)" stroke-width="2"/></pattern></defs>
     <g stroke="#ffffff" stroke-width="2">${sectors}</g>
     <circle r="13" fill="#ffffff"/>
-    ${['N', 'E', 'S', 'W'].map((t, i) => `<text x="${pt(i * 90, 57).split(' ')[0]}" y="${+pt(i * 90, 57).split(' ')[1] + 3.5}" fill="${t === 'N' ? '#0a0a0b' : 'rgba(10,10,11,0.5)'}" font-size="10" font-weight="700" text-anchor="middle">${t}</text>`).join('')}
+    ${['N', 'E', 'S', 'W'].map((t, i) => html`<text x="${pt(i * 90, 57).split(' ')[0]}" y="${+pt(i * 90, 57).split(' ')[1] + 3.5}" fill="${t === 'N' ? '#0a0a0b' : 'rgba(10,10,11,0.5)'}" font-size="10" font-weight="700" text-anchor="middle">${t}</text>`)}
   </svg>`;
 }
 

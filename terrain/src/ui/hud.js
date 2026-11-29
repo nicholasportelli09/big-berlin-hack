@@ -1,5 +1,6 @@
 // Instrument overlays on the map: avalanche chip, legend, compass with the altitude under it, scale bar, zoom rail.
 import { icon, compassRose } from './icons.js';
+import { fill, html, raw } from './dom.js';
 import { formatZurich, thin } from '../summit.js';
 
 const WINDS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -8,11 +9,11 @@ const $ = (id) => document.getElementById(id);
 const NICE = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
 
 export function makeHud({ summit, director, layers, camera, markers, on }) {
-  $('rose').innerHTML = compassRose;
-  $('nav').innerHTML = icon.nav;
-  $('look').innerHTML = icon.look;
-  $('zoom-in').innerHTML = icon.plus;
-  $('zoom-out').innerHTML = icon.minus;
+  fill($('rose'), raw(compassRose));
+  fill($('nav'), raw(icon.nav));
+  fill($('look'), raw(icon.look));
+  fill($('zoom-in'), raw(icon.plus));
+  fill($('zoom-out'), raw(icon.minus));
   const rose = $('rose').firstElementChild;
 
   // Avalanche level: number + word + issue time, always on screen. Colour is the official scale, never the only signal.
@@ -43,10 +44,10 @@ export function makeHud({ summit, director, layers, camera, markers, on }) {
 
   function legend() {
     const rows = [];
-    if (layers.isOn('slope')) rows.push('<div class="row"><b>SLOPE</b><span><i style="background:#f5e400"></i>30°</span><span><i style="background:#ff9800"></i>35°</span><span><i style="background:#f02020"></i>40°</span><span><i style="background:#a020f0"></i>45°+</span></div>');
-    if (layers.isOn('avalanche') && b?.level) rows.push(`<div class="row"><b>BULLETIN</b><span><i style="background:${b.level.color}"></i>named slopes over 30°</span></div>`);
-    if (layers.isOn('routes')) rows.push('<div class="row"><b>ROUTES</b><span><i style="background:#fbc100"></i>trail</span><span><i style="background:#fd0000"></i>mountain</span><span><i style="background:#6e8bff"></i>ski</span></div>');
-    $('legend').innerHTML = rows.join('');
+    if (layers.isOn('slope')) rows.push(html`<div class="row"><b>SLOPE</b><span><i style="background:#f5e400"></i>30°</span><span><i style="background:#ff9800"></i>35°</span><span><i style="background:#f02020"></i>40°</span><span><i style="background:#a020f0"></i>45°+</span></div>`);
+    if (layers.isOn('avalanche') && b?.level) rows.push(html`<div class="row"><b>BULLETIN</b><span><i style="background:${b.level.color}"></i>named slopes over 30°</span></div>`);
+    if (layers.isOn('routes')) rows.push(html`<div class="row"><b>ROUTES</b><span><i style="background:#fbc100"></i>trail</span><span><i style="background:#fd0000"></i>mountain</span><span><i style="background:#6e8bff"></i>ski</span></div>`);
+    fill($('legend'), html`${rows}`);
   }
   legend();
 

@@ -117,7 +117,7 @@ struct RootView: View {
         let top = geo.safeAreaInsets.top + 8 + Brand.tap + 8
         let sheet: CGFloat
         switch state.detent {
-        case .peek: sheet = 96
+        case .peek: sheet = 140 // the avalanche row plus the answer
         case .half: sheet = geo.size.height * 0.46
         case .full: sheet = max(200, geo.size.height - 56 - 8 - 20 - 96)
         }
@@ -126,32 +126,14 @@ struct RootView: View {
     }
 }
 
-// MARK: - top: avalanche level with its issue time, and SOS
+// MARK: - top: SOS (the avalanche level is at the top of the answer sheet, AvalancheRow)
 
 struct TopBar: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { state.openBulletin() } label: {
-                HStack(spacing: 10) {
-                    DangerSquare(level: state.bulletin?.level, size: 44, radius: 12, font: Brand.sans(24, .medium))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink)
-                        Text(sub).font(Brand.mono(11)).foregroundStyle(stale ? Brand.warnInk : Brand.ink2)
-                    }
-                    .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .padding(.leading, 6)
-                .padding(.trailing, 12)
-                .frame(height: Brand.tap)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .glass(.panel, in: RoundedRectangle(cornerRadius: Brand.radiusM, style: .continuous))
-            .accessibilityLabel("Avalanche danger. \(title). \(sub). Open details.")
-
+            Spacer(minLength: 0)
             Button { state.sos() } label: {
                 Text("SOS")
                     .font(Brand.sans(14, .semibold)).tracking(1.4)
@@ -164,18 +146,43 @@ struct TopBar: View {
             .accessibilityLabel("Emergency")
         }
     }
+}
+
+/// The avalanche level in one line at the top of the sheet, always there, also folded: the number on its colour,
+/// the word, and an "Out of date" tag when the bulletin is. The issue and validity times are in the Bulletin pane.
+/// A tap opens the bulletin.
+struct AvalancheRow: View {
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        Button { state.openBulletin() } label: {
+            HStack(spacing: 10) {
+                DangerSquare(level: state.bulletin?.level, size: 30, radius: 8, font: Brand.sans(17, .semibold))
+                Text(title).font(Brand.sans(15, .medium)).foregroundStyle(Brand.ink).lineLimit(1)
+                if stale {
+                    Text("Out of date")
+                        .font(Brand.sans(11, .semibold))
+                        .foregroundStyle(Brand.warnInk)
+                        .padding(.horizontal, 7).padding(.vertical, 4)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(hex: 0xFFD24D)))
+                } else if state.bulletin?.level == nil {
+                    Text("none stored on this phone").font(Brand.mono(11)).foregroundStyle(Brand.ink2).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.bottom, 10)
+            .overlay(alignment: .bottom) { Rectangle().fill(Brand.hairline).frame(height: 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Avalanche danger. \(title).\(stale ? " Out of date." : "") Open details.")
+    }
 
     private var stale: Bool { state.bulletin?.stale ?? false }
 
     private var title: String {
         guard let level = state.bulletin?.level else { return "No avalanche bulletin" }
         return "\(level.word.prefix(1).uppercased())\(level.word.dropFirst()) · level \(level.n)"
-    }
-
-    /// The bulletin's issue time is always on screen.
-    private var sub: String {
-        guard let b = state.bulletin, b.level != nil else { return "none stored on this phone" }
-        return b.stale ? "Out of date · \(swissTime(b.issued))" : "SLF · issued \(swissTime(b.issued))"
     }
 }
 

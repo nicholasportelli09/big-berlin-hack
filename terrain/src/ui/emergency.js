@@ -1,9 +1,10 @@
 // Emergency report: its own full-screen, high-contrast red state. Everything on it is stored on the phone;
 // nothing is sent by itself. Facts nobody said are shown as "Not stated", never guessed.
-import { icon } from './icons.js';
-import { esc } from './hud.js';
+import { icon as icons } from './icons.js';
+import { fill, html, rawAll } from './dom.js';
 import { thin } from '../summit.js';
 
+const icon = rawAll(icons);
 const el = () => document.getElementById('emergency');
 // 144 is the main rescue number in canton Valais (Zermatt); 1414 is Rega; 112 works on any network.
 const NUMBERS = [['144', 'Rescue, Valais'], ['1414', 'Rega air rescue'], ['112', 'Any network']];
@@ -16,10 +17,10 @@ export function makeEmergency({ post, speak, on }) {
     const r = v.report;
     const yn = (b) => (b == null ? 'Not stated' : b ? 'Yes' : 'No');
     const src = v.positionSource === 'gps' ? `GPS${r.accuracy_m != null ? ` ±${Math.round(r.accuracy_m)} m` : ''}` : 'Demo position, no GPS fix yet';
-    el().innerHTML = `
+    fill(el(), html`
       <header>
         <div class="row"><span class="cap">Emergency report · ready</span><button id="em-close">Close</button></div>
-        <h1>${esc(v.incident)}${v.injury ? ` · ${esc(injuryTitle(v.injury))}` : ''}</h1>
+        <h1>${v.incident}${v.injury ? ` · ${injuryTitle(v.injury)}` : ''}</h1>
         <p>Call and read this out. Nothing is sent by itself.</p>
       </header>
       <div id="em-body">
@@ -27,7 +28,7 @@ export function makeEmergency({ post, speak, on }) {
           <span class="cap">Your position · Swiss grid LV95</span>
           <div class="big">${thin(r.lv95[0])} / ${thin(r.lv95[1])}</div>
           <span class="num">${r.lat.toFixed(5)}° N  ${r.lon.toFixed(5)}° E${r.elevation_m != null ? ` · ${thin(r.elevation_m)} m` : ''}</span>
-          <span>${v.near ? `Near ${esc(v.near)} · ` : ''}${src}</span>
+          <span>${v.near ? `Near ${v.near} · ` : ''}${src}</span>
         </div>
         <div class="em-facts">
           <div><span class="cap">People hurt</span><strong>${r.casualties ?? 'Not stated'}</strong></div>
@@ -35,13 +36,13 @@ export function makeEmergency({ post, speak, on }) {
           <div><span class="cap">Conscious</span><strong>${yn(r.conscious)}</strong></div>
           <div><span class="cap">Breathing</span><strong>${yn(r.breathing)}</strong></div>
         </div>
-        ${r.transcript ? `<div class="em-said">You said: “${esc(r.transcript)}”</div>` : ''}
+        ${r.transcript ? html`<div class="em-said">You said: “${r.transcript}”</div>` : ''}
       </div>
       <div id="em-actions">
-        ${NUMBERS.map(([n, t]) => `<a href="tel:${n}" data-call="${n}"><b>${n}</b><span>${t}</span></a>`).join('')}
+        ${NUMBERS.map(([n, t]) => html`<a href="tel:${n}" data-call="${n}"><b>${n}</b><span>${t}</span></a>`)}
         <button class="wide" id="em-read">${icon.speaker}Read the report aloud</button>
         <a class="wide ghost" id="em-sms" href="sms:?&body=${encodeURIComponent(v.readout)}">${icon.sms}Text message draft</a>
-      </div>`;
+      </div>`);
     el().classList.add('open');
     document.body.dataset.mode = 'emergency';
     el().querySelector('#em-close').onclick = close;

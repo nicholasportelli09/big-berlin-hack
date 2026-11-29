@@ -93,7 +93,7 @@ final class VonageRecorder: Sendable {
 
 enum VonageFixture {
     static let key = "k3y-abc123"
-    static let secret = "s3cr3t-xyz789"
+    static let secret = "not-a-secret"
     static let number = "41791234567"
 
     static func reply(status: String, errorText: String? = nil, to: String = number) -> Data {
