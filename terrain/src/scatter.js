@@ -5,11 +5,12 @@
 // rock walls get nothing. Two instanced meshes; nothing is fetched (the photo and the rock material are already in).
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { LOW, P, scatterPhoto } from './lowmem.js';
 
 const R_GRASS = 34; // m around the eye
 const R_STONE = 60;
-const TUFTS = 12000;
-const STONES = 600;
+const TUFTS = Math.round(12000 * P.scatter); // half of each in the low-memory profile (src/lowmem.js)
+const STONES = Math.round(600 * P.scatter);
 
 // Deterministic scatter: the same place always grows the same tufts.
 function rng(seed) {
@@ -171,9 +172,10 @@ export class Scatter {
   // The aerial photo, small, to read a colour from: about 9 m a pixel, enough to tell meadow from scree.
   photo() {
     if (this.px) return this.px;
-    const img = this.base.material.uniforms.uSat.value?.image;
+    // Low-memory profile: a small copy of the photo (the compressed one on the GPU cannot be read back).
+    const img = LOW ? scatterPhoto() : this.base.material.uniforms.uSat.value?.image;
     if (!img || !img.width || img.width < 8) return null;
-    const w = 2048;
+    const w = P.scatterPhotoW;
     const h = Math.round((w * img.height) / img.width);
     const c = document.createElement('canvas');
     c.width = w;

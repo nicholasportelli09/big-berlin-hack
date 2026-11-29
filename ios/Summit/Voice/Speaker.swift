@@ -1,32 +1,29 @@
-// Reads answers aloud. This uses the system voice, which works offline; Gradium Phonon replaces it when the
-// voice lane wires it in (context/ARCHITECTURE.md).
+// Reads answers aloud with the backend's voice only: Gradium with signal, Phonon offline (SummitCore). Never Apple's
+// voice: without the backend (the Simulator preview, or no SummitAssets) the answer is shown and not spoken.
 
-import AVFoundation
+import Foundation
 
-final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
-    private let synth = AVSpeechSynthesizer()
+/// A voice that speaks a sentence and calls back when it has been played (the backend's Gradium / Phonon).
+protocol VoiceOut: AnyObject {
+    func say(_ text: String, onFinish: @escaping () -> Void)
+    func stop()
+}
+
+final class Speaker {
     var onFinish: (() -> Void)?
-
-    override init() {
-        super.init()
-        synth.delegate = self
-    }
+    /// The backend's voice; nil: nothing is spoken (the text is on screen).
+    var voice: VoiceOut?
 
     func say(_ text: String) {
         stop()
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-GB")
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.96
-        synth.speak(utterance)
+        guard let voice else {
+            DispatchQueue.main.async { [weak self] in self?.onFinish?() }
+            return
+        }
+        voice.say(text) { [weak self] in self?.onFinish?() }
     }
 
     func stop() {
-        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
-    }
-
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        DispatchQueue.main.async { [weak self] in self?.onFinish?() }
+        voice?.stop()
     }
 }

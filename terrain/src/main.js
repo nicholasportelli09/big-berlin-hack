@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { loadTerrain } from './geo.js';
 import { buildTerrainMesh, Layers } from './terrain.js';
 import { CameraDirector } from './camera.js';
-import { Detail } from './detail.js';
+import { Detail, ktxLoader } from './detail.js';
 import { Horizon } from './horizon.js';
 import { loadGround } from './ground.js';
 import { Buildings } from './buildings.js';
@@ -23,6 +23,7 @@ import { makeVoice } from './ui/voice.js';
 import { makeEmergency } from './ui/emergency.js';
 import { makeHazcam } from './ui/hazcam.js';
 import { matchPhrase } from './phrases.js';
+import { LOW, P, loadCompressed, scatterPhoto, releaseLayers, memReport } from './lowmem.js';
 
 const $ = (id) => document.getElementById(id);
 const native = window.webkit?.messageHandlers?.summit;
@@ -62,13 +63,24 @@ async function main() {
 
   // ---- renderer: draws only when something changed (steady, cool phone) ----
   const canvas = $('map');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: P.antialias, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('shot') });
+  // A lost GL context cannot be rebuilt here: the low-memory profile dropped the texture copies three.js would upload
+  // again, so reload the page instead of showing an empty map (review F11; the app reads the page's state on 'ready').
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    // At most three reloads per session (review F14): a context that keeps getting lost is not fixed by reloading.
+    let n = 0;
+    try { n = Number(sessionStorage.getItem('summitGlReloads') || 0); sessionStorage.setItem('summitGlReloads', String(n + 1)); } catch { /* no storage */ }
+    if (n < 3) setTimeout(() => location.reload(), 300);
+  });
   // Full sharpness when still, fewer pixels while the map moves (the phone's own 3x is never needed).
   // A still picture is drawn once, so it gets every pixel the screen has. Looking around is always in motion
   // (the phone is never quite still) and close to the ground, so it keeps more than the map does.
-  const PR_STILL = Math.min(window.devicePixelRatio, 3);
-  const PR_MOVING = Math.min(window.devicePixelRatio, 1.5);
-  const PR_LOOKING = Math.min(window.devicePixelRatio, 2);
+  // In the iOS app the low-memory profile (src/lowmem.js) stops at 2x: less than half the pixels of 3x and of its
+  // multisample buffers, for a picture that is only a little softer on the phone's screen.
+  const PR_STILL = Math.min(window.devicePixelRatio, P.prStill);
+  const PR_MOVING = Math.min(window.devicePixelRatio, P.prMoving);
+  const PR_LOOKING = Math.min(window.devicePixelRatio, P.prLooking);
   let pr = PR_STILL;
   renderer.setPixelRatio(pr);
   renderer.setClearColor(0xccdef0);
@@ -91,6 +103,8 @@ async function main() {
   const mesh = buildTerrainMesh(geo, 3); // 30 m mesh; the 10 m relief texture carries the detail
   scene.add(mesh);
   const layers = new Layers(mesh, geo, bulletin);
+  // Low-memory profile: the photo and the big layers compressed for the GPU (data/*.ktx2), else the JPEG/PNG as before.
+  if (P.ktx2Copies) layers.loadCompressed = (url) => loadCompressed(ktxLoader(renderer), url);
   await layers.init();
   // Close up, 1 km tiles of 2 m heights and 0.5 m photos replace the 10 m map around the view (data/detail/).
   const detail = new Detail({ geo, renderer, scene, base: mesh, invalidate });
@@ -108,6 +122,7 @@ async function main() {
   // OpenStreetMap outlines as simple houses (data/buildings.json, also with ?houses=osm). After the first frame.
   const buildings = new Buildings({ geo, renderer, scene, base: mesh, invalidate });
   const scatter = new Scatter({ geo, scene, base: mesh, invalidate }); // grass and stones around the user, from the ground
+  if (LOW) scatterPhoto(invalidate); // low-memory profile: the scatter's small colour photo (the KTX2 one cannot be read back)
   if (params.get('buildings') !== '0') buildings.init({ baked: params.get('houses') !== 'osm' });
   // Every tree the lidar saw (data/trees/), at its real place and size. Arrives after the first frame.
   const trees = new Trees({ geo, scene, base: mesh, invalidate });
@@ -343,6 +358,8 @@ async function main() {
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
     _detail: detail, _horizon: horizon, _buildings: buildings, _director: director, _scatter: scatter, _trees: trees, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
+    // What the map holds in memory, in MB (textures, geometry, drawing buffer): src/lowmem.js.
+    _mem: () => memReport({ renderer, scene, extra: { detail: { ...detail.stats }, scatter: { ...scatter.count }, trees: { count: trees.count, drawn: trees.drawn }, frames, view: document.body.dataset.view || 'map' } }),
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
@@ -367,6 +384,8 @@ async function main() {
       pin: (on) => { if (!on) hud.pin(null); invalidate(); },
       // Look-around mode: on/off, and the phone's orientation in degrees ({ heading, pitch, roll }).
       look: (on) => lookAround(on !== false),
+      // The app covers the map with a full-screen screen (true) or shows it again (false). See "out of sight" below.
+      away: (on) => { appAway = !!on; setAway(document.hidden || appAway); },
       orient: (o) => director.orient(o),
     },
     get state() {
@@ -422,6 +441,21 @@ async function main() {
     post({ type: 'picked', lat: +lat.toFixed(6), lon: +lon.toFixed(6), elevation_m: Math.round(pi.elev), slope_deg: Math.round(pi.slope), aspect: pi.aspect, lv95: [Math.round(pi.e), Math.round(pi.n)], near: pi.near, in_bulletin_zone: pi.steepInZone });
   });
 
+  // ---- out of sight ----
+  // The app's camera and emergency screens are full-screen covers that do not hide the page, so the app says so:
+  // summit.ui.away(true | false). While away (or hidden) the map does not draw and loads no close-up tiles; the
+  // low-memory profile also lets go of its drawing buffer and close-up tiles, so the photo model has the room. Both
+  // come back when the map shows again.
+  let away = document.hidden;
+  let appAway = false;
+  function setAway(on) {
+    if (on === away) return;
+    away = on;
+    if (LOW && on) { renderer.setSize(1, 1, false); detail.update(director.detailFocus(), false); }
+    if (LOW && !on) resize();
+    if (!on) invalidate();
+  }
+
   // ---- frame loop ----
   const clock = new THREE.Clock();
   let hudAt = 0;
@@ -430,17 +464,19 @@ async function main() {
   let lastDraw = 0;
   let idle = 0;
   let asleep = false;
-  const hidden = () => document.hidden || document.body.dataset.mode !== 'map'; // emergency and camera screens cover the map
+  const hidden = () => away || document.body.dataset.mode !== 'map'; // emergency and camera screens cover the map
   const tick = (now) => {
     // Flights and fades run at 30 frames a second; only a finger on the map (or looking around) gets every frame.
-    if (!director.touching && !director.lookLive && now - lastDraw < 30) return;
+    // (Low-memory profile: looking around also draws 30 a second, P.lookFps, so the models keep the GPU.)
+    if (!director.touching && (!director.lookLive || P.lookFps <= 30) && now - lastDraw < 30) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const moved = director.update(dt);
-    if (detail.ready && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
+    if (detail.ready && !away && detail.update(director.detailFocus(), director.detailOn(), director.looking || director.fp)) dirty = true;
     layers.standing = director.looking || director.fp;
     // Photographed ground for the last metres: fetched the first time the view comes down to it.
     if (params.get('ground') !== '0' && (layers.standing || director.detailOn())) loadGround(renderer, mesh.material.uniforms, invalidate);
     const fading = layers.tick(dt);
+    releaseLayers(layers); // low-memory profile: a layer's texture goes once it has faded out
     markers.setStanding(layers.standing);
     if (scatter.update(dt, layers.standing && params.get('scatter') !== '0', layers.standing ? director.detailFocus() : null)) dirty = true;
     const drawing = markers.tick(dt); // also true while the arrowheads on the line being followed are moving
@@ -477,7 +513,7 @@ async function main() {
     renderer.setAnimationLoop(tick);
   };
   renderer.setAnimationLoop(tick);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) invalidate(); });
+  document.addEventListener('visibilitychange', () => setAway(document.hidden || appAway));
 
   $('loading').style.opacity = 0;
   setTimeout(() => $('loading').remove(), 500);

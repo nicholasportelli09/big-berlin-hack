@@ -69,8 +69,23 @@ public actor SummitPipeline {
                 briefing: @escaping @Sendable () -> TripBriefing? = { nil },
                 now: @escaping @Sendable () -> Date = { Date() }) throws {
         let instruction = (try? resources.text("shared/prompts/vision_describer.txt")) ?? ""
-        try self.init(model: models, describer: ManagerDescriber(manager: models, instruction: instruction),
+        let describer = Self.photoDescriber(models: models, resources: resources,
+                                            describer: ManagerDescriber(manager: models, instruction: instruction))
+        try self.init(model: models, describer: describer,
                       resources: resources, location: location, briefing: briefing, now: now)
+    }
+
+    /// The camera's photo step, as `summit-models.json` (`vision.photo_check`) or `SUMMIT_PHOTO_CHECK` says: the
+    /// yes/no check (`shared/vision_yesno/`), else the free describer. The describer stays when the switch is off,
+    /// when the check's files do not load, or as the check's fallback.
+    static func photoDescriber(models: ModelManager, resources: SummitResources, describer: ImageDescriber,
+                               environment: [String: String] = ProcessInfo.processInfo.environment)
+        -> ImageDescriber {
+        guard let point = models.photoCheck(environment: environment).operatingPoint,
+              let check = try? YesNoPhotoCheck(resources: resources), check.noneMin[point] != nil else {
+            return describer
+        }
+        return YesNoDescriber(manager: models, check: check, point: point, fallback: describer)
     }
 
     /// With any model and describer (tests use `ScriptedModel` and a fake describer).
@@ -159,12 +174,14 @@ public actor SummitPipeline {
         let start = ContinuousClock.now
         let description: String
         do {
-            description = try await describer.describe(photo)
+            let described = try await describer.describeWithNote(photo)
+            description = described.text
+            turn.trace("vision_describer", description, start)
+            if let note = described.note { turn.trace("vision_yesno", note, start) }
         } catch {
             turn.trace("vision_describer", "error: \(error)", start)
             return turn.fallback(Wording.notBuiltYet).build()
         }
-        turn.trace("vision_describer", description, start)
         let position = try? await context.location.current()
         let near = position.flatMap { p in
             (try? context.data.places())?.nearest(to: (p.latitude, p.longitude))

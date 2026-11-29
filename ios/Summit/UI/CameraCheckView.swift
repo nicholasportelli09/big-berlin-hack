@@ -43,6 +43,27 @@ struct CameraCheckView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
+            // Demo only (Settings > Summit > Demo position): a stored photo instead of the camera, checked by the same
+            // models on this phone.
+            if hasCamera && state.photo == nil && DemoPosition.enabled {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Button { state.assess(photo: Self.demoPhoto.image) } label: {
+                            Label("Sample photo", systemImage: "photo")
+                                .font(Brand.sans(14, .medium)).foregroundStyle(.white)
+                                .padding(.horizontal, 16).frame(height: Brand.tap)
+                        }
+                        .buttonStyle(.plain)
+                        .glass(.button, in: Capsule())
+                        .accessibilityHint("Checks a stored demo photo instead of the camera")
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, Brand.margin)
+                .padding(.top, 64)
+            }
+
             if state.photo != nil || !hasCamera {
                 VStack(spacing: 14) {
                     HStack {
@@ -57,6 +78,9 @@ struct CameraCheckView: View {
                         if state.photo == nil && !hasCamera {
                             Text("Sample photo: Thomas Guthruf, CC BY-SA 4.0").font(Brand.sans(10.5)).foregroundStyle(.white.opacity(0.8))
                                 .multilineTextAlignment(.trailing).frame(maxWidth: 150, alignment: .trailing)
+                        } else if let photo = state.photo, photo === Self.demoPhoto.image {
+                            Text("Sample photo: \(Self.demoPhoto.credit)").font(Brand.sans(10.5)).foregroundStyle(.white.opacity(0.8))
+                                .multilineTextAlignment(.trailing).frame(maxWidth: 170, alignment: .trailing)
                         }
                     }
                     HStack {
@@ -89,6 +113,17 @@ struct CameraCheckView: View {
                 .padding(.horizontal, Brand.margin)
                 .padding(.top, 8)
             }
+            if state.isScripted {
+                VStack {
+                    Text("Scripted demo · no on-device models")
+                        .font(Brand.sans(12, .medium)).foregroundStyle(.white)
+                        .padding(.horizontal, 12).padding(.vertical, 6)
+                        .background(Capsule().fill(Color.black.opacity(0.65)))
+                    Spacer()
+                }
+                .padding(.top, 2)
+                .allowsHitTesting(false)
+            }
         }
     }
 
@@ -99,6 +134,18 @@ struct CameraCheckView: View {
             .clipped()
             .ignoresSafeArea()
     }
+
+    /// The demo's stored photo: `demo-photo.jpg` and its credit line `demo-photo-credit.txt` in the app, else the
+    /// map page's sample.
+    static let demoPhoto: (image: UIImage?, credit: String) = {
+        if let url = Bundle.main.url(forResource: "demo-photo", withExtension: "jpg"), let image = UIImage(contentsOfFile: url.path) {
+            let credit = Bundle.main.url(forResource: "demo-photo-credit", withExtension: "txt")
+                .flatMap { try? String(contentsOf: $0, encoding: .utf8) }?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return (image, credit)
+        }
+        return (sample, "Thomas Guthruf, CC BY-SA 4.0")
+    }()
 
     static let sample: UIImage? = {
         guard let url = Bundle.main.resourceURL?.appendingPathComponent("web/img/sample-crevasse.jpg") else { return nil }

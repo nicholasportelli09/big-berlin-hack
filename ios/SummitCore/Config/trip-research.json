@@ -5,6 +5,31 @@
   "search_depth": "advanced",
   "topics": [
     {
+      "id": "weather",
+      "title": "Weather in Zermatt, next days",
+      "query": "Zermatt weather forecast next days snowfall wind freezing level",
+      "topic": "general",
+      "time_range": "day",
+      "include_domains": [
+        "meteoswiss.admin.ch",
+        "zermatt.swiss",
+        "zermatt.ch",
+        "meteoblue.com",
+        "srf.ch"
+      ],
+      "require_terms": [
+        " snow",
+        " wind",
+        " rain",
+        " sun",
+        " cloud",
+        "°",
+        "freezing",
+        "forecast"
+      ],
+      "search": true
+    },
+    {
       "id": "huts",
       "title": "Hörnli hut and Monte Rosa hut this season",
       "query": "Hörnlihütte Hörnli hut and Monte Rosa hut Zermatt open or closed this season opening dates",

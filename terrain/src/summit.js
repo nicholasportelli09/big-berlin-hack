@@ -678,6 +678,8 @@ function emergencyReadout(v) {
   if (r.conscious != null) parts.push(r.conscious ? 'Conscious.' : 'Not conscious.');
   if (r.breathing != null) parts.push(r.breathing ? 'Breathing.' : 'Not breathing.');
   if (r.group_size != null) parts.push(`Group of ${r.group_size}.`);
+  // Without a GPS fix the map stands at its demo spot: say so, so nobody reads a made-up place to rescuers.
+  if (v.positionSource !== 'gps') parts.push('Demo position, not a GPS fix:');
   parts.push(`Swiss coordinates ${thin(r.lv95[0])}, ${thin(r.lv95[1])}.`);
   if (r.elevation_m != null) parts.push(`${r.elevation_m} metres.`);
   if (v.near) parts.push(`Near ${v.near}.`);

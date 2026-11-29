@@ -25,6 +25,19 @@ struct RootView: View {
                         .transition(.opacity)
                 }
 
+                // The scripted stand-in says so on screen (review F2): no on-device models answer in this build.
+                if state.isScripted {
+                    VStack {
+                        Text("Scripted demo · no on-device models")
+                            .font(Brand.sans(12, .medium)).foregroundStyle(.white)
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(Capsule().fill(Color.black.opacity(0.65)))
+                        Spacer()
+                    }
+                    .padding(.top, 2)
+                    .allowsHitTesting(false)
+                }
+
                 VStack(spacing: 0) {
                     TopBar()
                     HStack(alignment: .top) {
@@ -91,6 +104,11 @@ struct RootView: View {
         .fullScreenCover(isPresented: $state.cameraOpen) {
             CameraCheckView()
                 .environmentObject(state)
+        }
+        // Under the camera and emergency screens the map draws nothing and frees its drawing buffer and close-up
+        // tiles (terrain lowmem.js), so the photo models have the memory.
+        .onChange(of: state.cameraOpen || state.emergency != nil) { _, covered in
+            state.bridge.ui("away(on)", ["on": covered])
         }
     }
 

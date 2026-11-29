@@ -114,6 +114,16 @@ struct BulletinPane: View {
     @EnvironmentObject var state: AppState
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            official
+            // Online extras: live web conditions (Tavily) and a check-in text (Vonage). Both stay quiet without signal.
+            LiveConditionsCard(online: state.online)
+            CheckInCard(online: state.online)
+        }
+    }
+
+    @ViewBuilder
+    private var official: some View {
         if let b = state.bulletin, let level = b.level {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 16) {

@@ -333,7 +333,7 @@ The code is under the [MIT licence](LICENSE). Third-party data, photos, fonts, m
   its issue time. The app does not replace training, a guide or the bulletin.
 - **Demo position.** A switch in the phone's settings (Settings > Summit) puts you at a spot near the Schwarzsee, for showing the
   app away from Zermatt. The screen, the read-out and the messages then say "demo position". Without the switch and without a
-  GPS fix the screen and the read-out say "Position unknown"; the SMS to contacts does not yet (it carries 0, 0, marked "not a GPS fix").
+  GPS fix the screen, the read-out and the SMS to contacts say "Position unknown" (no coordinates, no map link).
 - **With signal and a key, text leaves the phone:** spoken answers go to Gradium, which can include your position and the rescue
   report; an SMS you send goes to Vonage. In airplane mode nothing leaves it.
 - **The rescue report can be wrong.** 4 of 23 test reports have an error: one misheard "isn't breathing" became breathing,

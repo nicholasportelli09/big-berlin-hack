@@ -1,0 +1,348 @@
+// Unattended check on the phone: launched with `-summit-auto`, the app waits for the map and the models, then runs
+// ten requests and three photos through the on-device backend, as a person would, and writes the timings, what was
+// heard and answered, the memory footprint and a snapshot of the screen after each step to Documents/SummitAppRun.
+// It asks for no permission (no GPS, no microphone, no live camera): the demo position stands in for GPS.
+//   -wait-offline  wait (at most 4 min) until the phone has no network before the first request (Airplane Mode)
+//   -spoken   each request is spoken by the app's voice (Phonon offline) and heard by WhisperKit, so the whole voice
+//             loop runs; without it the sentence goes straight to the router.
+// Photos: Documents/SummitAppPhotos/*.jpg when present (sorted), else the bundled sample, three in all.
+// Off unless the launch argument is given.
+
+#if canImport(SummitCore)
+import Network
+import SummitCore
+import UIKit
+
+extension AppState {
+    func autoRunIfRequested() {
+        let arguments = CommandLine.arguments
+        if let i = arguments.firstIndex(of: "-summit-view"), i + 1 < arguments.count {
+            let name = arguments[i + 1]
+            Task { await showView(name) }
+            return
+        }
+        if arguments.contains("-summit-online-check") {
+            Task { await onlineCheck() }
+            return
+        }
+        if let i = arguments.firstIndex(of: "-summit-photos"), i + 1 < arguments.count, let times = Int(arguments[i + 1]) {
+            Task { await photoCheck(times: times) }
+            return
+        }
+        guard arguments.contains("-summit-auto") else { return }
+        Task { await autoRun() }
+    }
+
+    /// `-summit-online-check`: the online extras with this build's keys, without sending anything to anyone: Tavily
+    /// (refresh the live conditions as the screen's button does), the voice (one sentence: Gradium or Phonon, and
+    /// why), Vonage (is the SMS button on, and the text it would send for a report; nothing is queued or sent).
+    /// Writes Documents/SummitAppRun/online.json.
+    private func onlineCheck() async {
+        guard let core = pipeline as? CorePipeline else { return }
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var log: [String: String] = ["network": await Self.network(), "tavily_key": "\(online.canResearch)",
+                                     "vonage_button_on": "\(online.canText)"]
+        func save() {
+            if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+                try? data.write(to: folder.appending(path: "online.json"))
+            }
+        }
+        save()
+        let start = Date()
+        online.refreshConditions()
+        try? await Task.sleep(for: .milliseconds(300))
+        while online.refreshing && Date().timeIntervalSince(start) < 90 { try? await Task.sleep(for: .milliseconds(300)) }
+        log["tavily"] = "\(Int(Date().timeIntervalSince(start) * 1000)) ms; note: \(online.refreshNote ?? "none"); "
+            + "\(online.cards.count) cards; \(online.briefingLine)"
+        save()
+        do {
+            let spoken = try await core.tts.synthesize("Summit online voice check.")
+            let r = spoken.report
+            log["voice"] = "\(r.voice); first audio \(r.timeToFirstAudioMilliseconds) ms; total \(r.totalMilliseconds) ms; "
+                + "\(r.audioSeconds) s audio; fallback: \(r.fallbackReason ?? "none")"
+        } catch {
+            log["voice"] = "error: \(error)"
+        }
+        save()
+        let report = await core.nativeReport(transcript: "online check")
+        let text = OnlineExtras.emergencyText(report)
+        log["vonage_sms_text"] = "\(text.count) characters: \(text.prefix(140))"
+        log["done"] = "yes"
+        save()
+        print("[summit] online check: \(log)")
+    }
+
+    /// `-summit-photos N`: the demo photo and every photo in Documents/SummitAppPhotos, N times each, through the
+    /// app's camera path (the shipped photo check, then the interpreter), with a route goal and without one. Writes
+    /// Documents/SummitAppRun/photos.json (hazard, level, action, reroute, time, memory per run).
+    private func photoCheck(times: Int) async {
+        guard let core = pipeline as? CorePipeline else { return }
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        while CorePipeline.modelsWarmedAt == nil { try? await Task.sleep(for: .milliseconds(500)) }
+        let extra = URL.documentsDirectory.appending(path: "SummitAppPhotos", directoryHint: .isDirectory)
+        let files = ((try? FileManager.default.contentsOfDirectory(at: extra, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension.lowercased() == "jpg" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let photos = [("demo-photo.jpg", CameraCheckView.demoPhoto.image)] + files.map { ($0.lastPathComponent, UIImage(contentsOfFile: $0.path)) }
+        var log: [[String: String]] = []
+        for (name, image) in photos {
+            for goal in ["Gandegg hut", nil] as [String?] {
+                for run in 1...max(1, times) {
+                    core.goal = goal
+                    core.cameFrom = goal == nil ? "Schwarzsee" : nil
+                    let start = Date()
+                    let turn = await core.assess(photo: image)
+                    let ms = Int(Date().timeIntervalSince(start) * 1000)
+                    await core.models.unloadVision()  // as when the camera screen closes
+                    let call = turn.calls.first { $0.name == "assess_hazards" }
+                    let args = call?.arguments ?? [:]
+                    let entry = ["photo": name, "goal": goal ?? "none", "run": "\(run)", "ms": "\(ms)",
+                                 "hazard": "\(args["hazard"] ?? "-")", "level": "\(args["level"] ?? "-")",
+                                 "action": "\(args["action"] ?? "-")", "reroute_to": "\(args["reroute_to"] ?? "-")",
+                                 "sentence": turn.sentence ?? "", "trace": core.lastTrace.joined(separator: " | "),
+                                 "footprint_mb": "\(Self.footprintMB())",
+                                 "peak_footprint_mb": "\(MemorySnapshot.process().processPeakFootprint / 1_048_576)"]
+                    log.append(entry)
+                    print("[summit] photo check: \(entry)")
+                    if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+                        try? data.write(to: folder.appending(path: "photos.json"))
+                    }
+                }
+            }
+        }
+        log.append(["photo": "done"])
+        if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: folder.appending(path: "photos.json"))
+        }
+    }
+
+    /// One map view for a memory measurement (the debug walk's go-look and first-person, in any build).
+    private func showView(_ name: String) async {
+        while !mapReady { try? await Task.sleep(for: .milliseconds(200)) }
+        try? await Task.sleep(for: .milliseconds(1500))
+        switch name {
+        case "go-look":
+            await run(ScriptedPipeline.route)
+            await run(ScriptedPipeline.through)
+            if let call = await bridge.match("Let’s go") { await run(Turn(transcript: "Let’s go", calls: [call])) }
+            try? await Task.sleep(for: .milliseconds(1000))
+            toggleLookAround()
+        case "first-person":
+            toggleFirstPerson()
+        default:
+            break
+        }
+        print("[summit] view \(name) shown")
+        try? await Task.sleep(for: .seconds(25))
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let override = CommandLine.arguments.contains("-web-override")
+        let entry: [String: Any] = ["view": name, "web_override": override, "footprint_mb": Self.footprintMB(),
+                                    "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-",
+                                    "page_cores": await bridge.pageJSON("navigator.hardwareConcurrency") ?? "-"]
+        if let data = try? JSONSerialization.data(withJSONObject: entry, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: folder.appending(path: "view-\(name)\(override ? "-override" : "").json"))
+        }
+    }
+
+    static let autoRequests = [
+        "show me the slope layer",
+        "fly to the hornli hut and whats the avalanche danger there",
+        "find a walking route to the gandegg hut",
+        "not that way go through trockener steg nothing steeper than twenty five degrees",
+        "where am i",
+        "my friend twisted his ankle what should i do",
+        "zoom out",
+        "how high is the matterhorn",
+        "my friend fell his leg is broken he is conscious there are two of us",
+        "tell me a joke",
+    ]
+
+    private func autoRun() async {
+        guard let core = pipeline as? CorePipeline else {
+            print("[summit] auto: the on-device backend is not in the app (scripted pipeline)")
+            return
+        }
+        let spoken = CommandLine.arguments.contains("-spoken")
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var log: [[String: Any]] = []
+        var peak = Self.footprintMB()
+        let launched = Date()
+        func ms(_ since: Date) -> Int { Int(Date().timeIntervalSince(since) * 1000) }
+        func pause(_ seconds: Double) async { try? await Task.sleep(for: .milliseconds(Int(seconds * 1000))) }
+        func note(_ entry: [String: Any]) {
+            var entry = entry
+            let now = Self.footprintMB()
+            peak = max(peak, now)
+            entry["footprint_mb"] = now
+            // The kernel's lifetime peak (phys_footprint ledger), so a peak between two steps is not missed.
+            entry["peak_footprint_mb"] = MemorySnapshot.process().processPeakFootprint / 1_048_576
+            log.append(entry)
+            print("[summit] auto: \(entry)")
+            save()
+        }
+        func save() {
+            if let data = try? JSONSerialization.data(withJSONObject: log.map { $0.mapValues { "\($0)" } },
+                                                      options: [.prettyPrinted, .sortedKeys]) {
+                try? data.write(to: folder.appending(path: "log.json"))
+            }
+        }
+
+        while !mapReady && ms(launched) < 60_000 { await pause(0.2) }
+        note(["step": "map ready", "ms": ms(launched), "network": await Self.network()])
+        // -wait-offline: start only once the phone has no network (Airplane Mode switched on after the launch), at most
+        // 4 minutes; the state is logged either way.
+        if CommandLine.arguments.contains("-wait-offline") {
+            while await Self.network().hasPrefix("online") && ms(launched) < 240_000 { await pause(2) }
+            note(["step": "offline wait", "ms": ms(launched), "network": await Self.network()])
+        }
+        while CorePipeline.warmedAt == nil && ms(launched) < 300_000 { await pause(0.5) }
+        note(["step": "models and voice warm", "engine": CorePipeline.engine, "voice": core.tts.name, "ms": ms(launched),
+              "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-",
+              "page_cores": await bridge.pageJSON("navigator.hardwareConcurrency") ?? "-",
+              "models_ms": CorePipeline.modelsWarmedAt.map { Int($0.timeIntervalSince(launched) * 1000) } ?? -1])
+        await pause(1)
+        snapshot("00-home", into: folder)
+
+        var number = 0
+        func request(_ text: String) async {
+            number += 1
+            let id = String(format: "%02d", number)
+            var heard = text
+            var asrMs = 0, ttsMs = 0
+            var voiceError = ""
+            if spoken {
+                // A failed voice step is logged as such; the typed sentence then stands in so the run goes on.
+                do {
+                    let audio = try await core.tts.synthesize(text)
+                    ttsMs = audio.report.totalMilliseconds
+                    let start = Date()
+                    heard = try await core.ears.transcribe(audio.audio).text
+                    asrMs = ms(start)
+                } catch {
+                    voiceError = "\(error)"
+                    heard = text
+                }
+            }
+            let start = Date()
+            transcript = heard
+            let turn: Turn
+            if let fixed = await fixedCommand(for: heard) {
+                turn = Turn(transcript: heard, calls: [fixed])
+            } else {
+                turn = await core.turn(for: heard)
+            }
+            let modelMs = ms(start)
+            await run(turn)
+            let shownMs = ms(start)
+            // Wait for the answer to be spoken (at most 20 s), then let the map settle.
+            let spokenStart = Date()
+            await pause(0.3)
+            while speaking && ms(spokenStart) < 20_000 { await pause(0.2) }
+            await pause(turn.calls.contains { $0.name == "trace_route" } ? 6 : 1.5)
+            snapshot("\(id)-request", into: folder)
+            note(["step": "\(id) request", "said": text, "heard": heard, "voice_error": voiceError,
+                  "tts_ms": ttsMs, "asr_ms": asrMs,
+                  "model_ms": modelMs, "until_shown_ms": shownMs, "speaking_ms": ms(spokenStart),
+                  "calls": turn.calls.map { "\($0.name) \($0.arguments)" }, "sentence": turn.sentence ?? "",
+                  "answer": answer, "emergency_screen": emergency != nil, "voice": CoreVoice.lastVoice,
+                  "trace": core.lastTrace])
+            if emergency != nil {
+                emergency = nil
+                await pause(1.5)
+            }
+        }
+
+        func photo(_ image: UIImage?, name: String) async {
+            number += 1
+            let id = String(format: "%02d", number)
+            let start = Date()
+            // The photo is set before the camera screen opens, so the live camera (and its permission) is never used.
+            assess(photo: image)
+            cameraOpen = true
+            await pause(0.3)
+            while assessing && ms(start) < 120_000 { await pause(0.2) }
+            let assessedMs = ms(start)
+            while hazard == nil && ms(start) < assessedMs + 8_000 { await pause(0.2) }
+            await pause(1.5)
+            snapshot("\(id)-photo", into: folder)
+            note(["step": "\(id) photo", "photo": name, "photo_ms": assessedMs, "goal": core.goal ?? "none",
+                  "voice": CoreVoice.lastVoice, "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-",
+                  "hazard": hazard.map { "\($0.level) \($0.hazard ?? "-") rerouted to \($0.rerouted ?? "-"): \($0.title)" } ?? "none",
+                  "trace": core.lastTrace])
+            // "Show on map": the camera closes (the describer is unloaded), the map shows the marked hazard.
+            cameraOpen = false
+            photoReset()
+            await pause(5)
+            snapshot("\(id)-photo-map", into: folder)
+            note(["step": "\(id) photo map", "route": route?.title ?? "none"])
+        }
+
+        let photos = Self.autoPhotos()
+        let requests = Self.autoRequests
+        for text in requests.prefix(4) { await request(text) }
+        await photo(photos[0].image, name: photos[0].name)
+        for text in requests.dropFirst(4).prefix(3) { await request(text) }
+        await photo(photos[1].image, name: photos[1].name)
+        for text in requests.dropFirst(7) { await request(text) }
+        await photo(photos[2].image, name: photos[2].name)
+
+        note(["step": "done", "ms": ms(launched), "sampled_peak_mb": peak, "network": await Self.network(),
+              "page_mem": await bridge.pageJSON("window.summit._mem?.()") ?? "-"])
+        print("[summit] auto: finished")
+    }
+
+    /// The phone's network right now: "offline" in Airplane Mode with Wi-Fi off, else which interfaces are up.
+    static func network() async -> String {
+        let monitor = NWPathMonitor()
+        monitor.start(queue: DispatchQueue(label: "summit.auto.network"))
+        try? await Task.sleep(for: .milliseconds(500))
+        let path = monitor.currentPath
+        monitor.cancel()
+        guard path.status == .satisfied else { return "offline (\(path.status))" }
+        let kinds: [(NWInterface.InterfaceType, String)] = [(.wifi, "wifi"), (.cellular, "cellular"), (.wiredEthernet, "wired")]
+        return "online: " + kinds.filter { path.usesInterfaceType($0.0) }.map(\.1).joined(separator: ", ")
+    }
+
+    private func photoReset() {
+        photo = nil
+        hazard = nil
+    }
+
+    /// Three photos: Documents/SummitAppPhotos/*.jpg (sorted), then the bundled sample for the rest.
+    static func autoPhotos() -> [(name: String, image: UIImage?)] {
+        let folder = URL.documentsDirectory.appending(path: "SummitAppPhotos", directoryHint: .isDirectory)
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.pathExtension.lowercased() == "jpg" }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        var out = files.prefix(3).map { ($0.lastPathComponent, UIImage(contentsOfFile: $0.path)) }
+        while out.count < 3 { out.append(("sample-crevasse.jpg", CameraCheckView.sample)) }
+        return out
+    }
+
+    private func snapshot(_ name: String, into folder: URL) {
+        guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
+              let window = scene.windows.first(where: \.isKeyWindow) ?? scene.windows.first else { return }
+        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        try? image.jpegData(compressionQuality: 0.7)?.write(to: folder.appending(path: "\(name).jpg"))
+    }
+
+    static func footprintMB() -> Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        return result == KERN_SUCCESS ? Int(info.phys_footprint / 1_048_576) : -1
+    }
+}
+#endif

@@ -490,7 +490,7 @@
     "type": "function",
     "function": {
       "name": "trace_route",
-      "description": "Draw a new walking route on the 3D map to a named place. The app computes the path over the terrain: it keeps to slopes at or below max_slope_deg when given, and goes around the hazards marked on the map when avoid_marked_hazards is true. The four known routes are show_route, not this.",
+      "description": "Draw a new walking route on the 3D map to a named place. The app computes the path over the terrain: it passes through via when given, keeps away from avoid when given, keeps to slopes at or below max_slope_deg when given, and goes around the hazards marked on the map when avoid_marked_hazards is true. The four known routes are show_route, not this.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -543,6 +543,54 @@
             ],
             "default": "my_position",
             "description": "Where the route starts; leave it out when it starts where the user is."
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "Matterhorn",
+              "Hörnli hut",
+              "Zermatt",
+              "Gornergrat",
+              "Breithorn",
+              "Monte Rosa hut",
+              "Klein Matterhorn",
+              "Schwarzsee",
+              "Theodul pass",
+              "Riffelsee",
+              "Trockener Steg",
+              "Furi",
+              "Riffelberg",
+              "Rotenboden",
+              "Gandegg hut",
+              "Furggsattel",
+              "Kleiner Pollux",
+              "Rothorn"
+            ],
+            "description": "A place the route must pass through on the way. Only when the user names one (through, via, over); leave it out otherwise."
+          },
+          "avoid": {
+            "type": "string",
+            "enum": [
+              "Matterhorn",
+              "Hörnli hut",
+              "Zermatt",
+              "Gornergrat",
+              "Breithorn",
+              "Monte Rosa hut",
+              "Klein Matterhorn",
+              "Schwarzsee",
+              "Theodul pass",
+              "Riffelsee",
+              "Trockener Steg",
+              "Furi",
+              "Riffelberg",
+              "Rotenboden",
+              "Gandegg hut",
+              "Furggsattel",
+              "Kleiner Pollux",
+              "Rothorn"
+            ],
+            "description": "A place the route must keep away from. Only when the user names one (not through, avoid, keep away from); leave it out otherwise."
           },
           "avoid_marked_hazards": {
             "type": "boolean",

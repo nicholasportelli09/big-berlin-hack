@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { vertexShader, fragmentShader } from './terrain.js';
+import { setupKtx2, freeAfterUpload, P } from './lowmem.js';
 
 const BASE = 'data/detail/';
 const NEAR_M = 3000; // the map camera closer than this to the ground it looks at: detail on
@@ -77,7 +78,7 @@ function buildGrid(n) {
 // wasm), so nothing is fetched from a network.
 let ktx = null;
 export function ktxLoader(renderer) {
-  ktx ??= new KTX2Loader().setTranscoderPath('basis/').setWorkerLimit(2).detectSupport(renderer);
+  ktx ??= setupKtx2(new KTX2Loader().setTranscoderPath('basis/').setWorkerLimit(2).detectSupport(renderer)); // src/lowmem.js
   return ktx;
 }
 
@@ -193,7 +194,7 @@ export class Detail {
       const next = [...want].filter((t) => t.state === 'none')
         .sort((a, b) => Math.hypot(a.col - c.col, a.row - c.row) - Math.hypot(b.col - c.col, b.row - c.row))[0];
       if (next) this.load(next);
-      else if (c?.hi && c.state === 'shown' && !c.hiState) this.loadHi(c);
+      else if (c?.hi && c.state === 'shown' && !c.hiState && (standing || !P.hiOnlyStanding)) this.loadHi(c);
     }
     if (c?.hiState === 'loaded') { c.hiState = 'shown'; this.dress(c, true); changed = true; }
     if (changed) this.refreshMask();
@@ -292,6 +293,7 @@ export class Detail {
     t.rel.minFilter = THREE.LinearMipmapLinearFilter;
     t.rel.generateMipmaps = true;
     t.rel.needsUpdate = true;
+    freeAfterUpload(t.rel);
 
     const g = new THREE.BufferGeometry();
     g.setAttribute('aGrid', grid);
