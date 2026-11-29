@@ -94,7 +94,9 @@ final class AppState: ObservableObject {
         motion.onOrientation = { [weak self] heading, pitch, roll in
             Task { @MainActor in self?.bridge.ui("orient(o)", ["o": ["heading": heading, "pitch": pitch, "roll": roll]]) }
         }
+        #if canImport(SummitCore)
         autoRunIfRequested()
+        #endif
     }
 
     var firstPerson: Bool { view.mode == "first_person" }

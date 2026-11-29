@@ -9,7 +9,6 @@ struct EmergencyView: View {
     @EnvironmentObject var state: AppState
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @State private var speaker = Speaker()
 
     init(payload: EmergencyPayload) {
         self.payload = payload
@@ -25,7 +24,7 @@ struct EmergencyView: View {
                 HStack {
                     Cap("Emergency report · ready", color: .white)
                     Spacer()
-                    Button { speaker.stop(); dismiss() } label: {
+                    Button { state.speaker.stop(); dismiss() } label: {
                         Text("Close").font(Brand.sans(14, .medium)).foregroundStyle(.white)
                             .padding(.horizontal, 18).frame(height: Brand.tap)
                             .background(Capsule().fill(Color.black.opacity(0.28)))
@@ -90,7 +89,7 @@ struct EmergencyView: View {
                         .accessibilityLabel("Call \(numbers[i].0), \(numbers[i].1)")
                     }
                 }
-                Button { speaker.say(payload.readout) } label: {
+                Button { state.speaking = true; state.speaker.say(payload.readout) } label: {
                     Label("Read the report aloud", systemImage: "speaker.wave.2")
                         .font(Brand.sans(16, .medium)).foregroundStyle(Color(hex: 0x1A0605))
                         .frame(maxWidth: .infinity).frame(height: Brand.tap)
