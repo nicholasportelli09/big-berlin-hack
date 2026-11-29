@@ -109,9 +109,9 @@ export function aspectName(deg) {
   return ASPECTS[Math.round(deg / 45) % 8];
 }
 
-export async function loadTerrain(base = 'data/') {
-  const meta = await (await fetch(base + 'terrain.json')).json();
-  const buf = await (await fetch(base + 'heightmap_u16.bin')).arrayBuffer();
+export async function loadTerrain() {
+  const meta = await (await fetch('data/terrain.json')).json();
+  const buf = await (await fetch('data/heightmap_u16.bin')).arrayBuffer();
   const u16 = new Uint16Array(buf);
   const scale = (meta.max_m - meta.min_m) / 65535;
   const heights = new Float32Array(u16.length);
