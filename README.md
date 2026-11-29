@@ -16,9 +16,22 @@ Aristé.
 *The real app screens, in the iPhone simulator with scripted requests. The bulletin is the official SLF bulletin of 28
 November 2026, 17:00; the position is a labelled demo position.*
 
-**Contents:** [Results](#results-fine-tuned-against-the-same-model-untrained) · [What you can say](#what-you-can-say) ·
+**Contents:** [Partner technologies](#partner-technologies) · [Results](#results-fine-tuned-against-the-same-model-untrained) · [What you can say](#what-you-can-say) ·
 [How it works](#how-it-works) · [Setup](#setup-and-installation) · [APIs, frameworks and tools](#apis-frameworks-and-tools) ·
 [Data and licences](#data-and-licences) · [Limits](#limits-said-plainly) · [Where to read more](#where-to-read-more)
+
+## Partner technologies
+
+Five partners, each with one job. **[PARTNERS.md](PARTNERS.md) has a section for each:** what it does, where to see it in the app,
+the code, how we checked it, and its limits.
+
+| Partner | What it does in SUMMIT | See it in the app | Code and proof |
+|---|---|---|---|
+| **[distil labs](PARTNERS.md#1-distil-labs-the-five-models)** | trained five specialist models: **0.418 → 0.901** exact, end to end, on 292 held-out requests | every spoken request | [`model/specialists` on `lane/model`](https://github.com/nicholasportelli09/big-berlin-hack/tree/lane/model/model/specialists), [results](#results-fine-tuned-against-the-same-model-untrained) |
+| **[Gradium](PARTNERS.md#2-gradium-the-voice)** | **Phonon** speaks every answer with no signal; the **Gradium API** takes over with signal, with Phonon as the fallback within 1.5 s | every spoken answer, "Read the report aloud" | [`SummitPhonon`](ios/SummitCore/Sources/SummitPhonon), [`SummitGradium`](ios/SummitCore/Sources/SummitGradium), [`SummitVoice`](ios/SummitCore/Sources/SummitVoice) |
+| **[Tavily](PARTNERS.md#3-tavily-what-the-huts-lifts-and-trails-say)** | reads ten official pages and the weather, keeps dated word-for-word quotes on the phone for when there is no signal | bulletin panel, "Live conditions" | [`SummitPartners/Tavily`](ios/SummitCore/Sources/SummitPartners/Tavily), 71 tests |
+| **[Vonage](PARTNERS.md#4-vonage-the-message-that-leaves-the-mountain)** | sends the rescue report or a check-in by SMS; without signal it waits on the phone and goes out by itself | emergency screen, "Text my contacts"; bulletin panel, "Check in" | [`SummitPartners/Vonage`](ios/SummitCore/Sources/SummitPartners/Vonage), [`Outbox`](ios/SummitCore/Sources/SummitPartners/Outbox), 25 tests |
+| **[Aikido](PARTNERS.md#5-aikido-security-of-the-code)** | scanned this repository; every finding fixed or explained | – | [`SECURITY.md`](SECURITY.md), [screenshot](docs/partners/aikido-findings-before.png) |
 
 ## Results: fine-tuned against the same model untrained
 
@@ -43,7 +56,12 @@ Same base model (Qwen3.5-2B Q4_K_M), same prompts, same engine as the phone (lla
 | New walking routes | 4/10 | **9/10** |
 | Lookups: hazards, first aid, gear | 51/163 | **138/163** |
 | *Vision, descriptions written by the teacher* | 62/191 | **188/191** |
-| *Vision, real photos (25, in two situations each)* | 6/50 | **21/50** |
+| *Vision, real photos, described in words (25, in two situations each)* | 6/50 | **21/50** |
+
+**Photos, 29 November.** The app now asks the 0.8B model nine short yes/no questions about a photo instead of describing it, and the
+fine-tuned interpreter decides. On 114 held-out photos (two situations each, so 228 rows): exact answers **57 → 150**, missed
+hazards 2 → **0** of 156, false alarms 66 → **38** of 72. A distil-trained describer was more accurate (178 exact, 8 false alarms)
+but missed 16 real hazards, and the rule fixed before the results forbids shipping that.
 
 **The recipe.** Per model, 20 to 419 seed rows written by us; the teacher writes about 1,400 to 2,600 more; rows that break the
 schema are dropped; LoRA rank 64, 3 epochs, all on distil labs. The small students reach their teacher on emergency and
@@ -71,7 +89,7 @@ MacBook Pro (M5 Pro). (`model/results.jsonl` on this branch is an earlier plan w
 | "What is the avalanche danger here?" | the official bulletin, spoken and drawn on the map | Knowledge | stored SLF bulletin with its issue time |
 | "What do I do about a crevasse ahead?" | stored advice, spoken | Knowledge | [`data/content/`](data/content), sourced entry by entry |
 | "Emergency. My friend fell, his leg is broken, he is conscious. There are two of us." | a rescue report to check, then read to 144, 1414 (Rega) or 112 | Emergency | what the model understood from your words, plus the position |
-| a photo of the ground ahead | "possible hazard", marked on the map | Vision | a describer model and the vision interpreter |
+| a photo of the ground ahead | "possible hazard", marked on the map | Vision | yes/no questions to a small vision model, then the vision interpreter |
 | "North up", "option two", "close", "call rescue" | the button is pressed | no model: fixed phrases | [`terrain/src/phrases.js`](terrain/src/phrases.js) |
 
 ## How it works
@@ -87,7 +105,7 @@ flowchart TD
     R -- vision --> CAM["Camera opens"]
     R -- none --> N["Fixed sentence"]
     CAM --> P["Photo"]
-    P --> D["Describer: Qwen3.5-0.8B, as is"]
+    P --> D["Photo check: Qwen3.5-0.8B, nine yes/no questions"]
     D --> VI["Vision interpreter (trained)"]
     X["Place, goal, today's danger level"] --> VI
     C --> G["Grammar and schema check: shared/tools.json"]
@@ -130,7 +148,7 @@ gets "No hazard recognised in this photo. The camera can miss things; check it y
   look-around mode driven by the phone's motion sensors.
 - **The route search shown live:** the planner's own A* searches replayed on the map in the order the cells were examined.
 - **Fixed phrases in four languages** (EN, DE, FR, IT) that press the app's buttons without a language model.
-- **257 backend tests** in a run with the network blocked, 0 failures (tests without their model files or keys skip). Two inference engines, llama.cpp and MLX, behind one
+- **More than 250 backend tests**, run with the network blocked, 0 failures (tests without their model files or keys skip). Two inference engines, llama.cpp and MLX, behind one
   interface; our own JSON-schema to GBNF grammar generator; a per-role state cache for a recurrent model that cannot rewind.
 - **An SLF bulletin that knows its age:** expired, not yet valid, the Italian side and "no rating" are each said as what they
   are, and the phone refreshes the bulletin by itself when there is signal.
@@ -145,8 +163,9 @@ gets "No hazard recognised in this photo. The camera can miss things; check it y
 | Decode speed | about 12 tokens per second |
 | Seconds per request, prompts already read at launch | slope layer 3.8 · fly to + bulletin 6.7 · small talk 0.4 · emergency report 9.6 · photo 29.5 (first photo, loads the describer) |
 
-Measured on 28 November by the iOS team, on an earlier build. A run of the finished app in airplane mode, with the voice
-models, had not been recorded when this was written (29 November, 09:30).
+Measured on 28 November by the iOS team, on an earlier build. On 29 November the same
+sequence (10 spoken requests, 3 photos) ran through the app's backend on a Mac with the network blocked: 10 of 10 answered, peak
+1.5 GB. The iPhone run in airplane mode is recorded in [`context/handoffs/2026-11-29-0000-merge.md`](context/handoffs).
 
 ## Setup and installation
 
@@ -254,14 +273,7 @@ needs only the public base model. The fine-tuned column needs the adapters, whic
 
 ## APIs, frameworks and tools
 
-### Partner technology
-
-| Partner | What it does here | State on 29 November |
-|---|---|---|
-| **distil labs** | trained all five specialists: teacher evaluation, synthetic data, fine-tuning, scoring | used for every model |
-| **Gradium** | **Phonon** (31M parameters, Core ML) speaks every answer on the phone with no signal; the **Gradium API** speaks instead when there is signal, with Phonon as the fallback within 1.5 s | in the app; the online voice needs a key at build time |
-| **Tavily** | before the trip, `extract` reads ten official pages (huts, SAC route portal, railway, tourism office) and keeps word-for-word quotes with source and date, labelled "not checked by the team" | backend and tests done; the app refreshes the stored briefing when there is signal and a key; no screen shows it yet |
-| **Vonage** | SMS of a rescue report to trusted contacts when signal returns, from an outbox that survives a restart, only after the user confirms | backend and tests done, one SMS accepted by the API (arrival not confirmed); no button in the app yet |
+Partner technology (distil labs, Gradium, Tavily, Vonage, Aikido): see [PARTNERS.md](PARTNERS.md).
 
 ### On the phone
 
@@ -313,19 +325,20 @@ The code is under the [MIT licence](LICENSE). Third-party data, photos, fonts, m
 
 - **An aid, not a guide, and not for a real emergency in this state.** Avalanche information is the official SLF bulletin with
   its issue time. The app does not replace training, a guide or the bulletin.
-- **Demo position.** Without a GPS fix inside the Zermatt map the app uses a fixed position near the Schwarzsee. The emergency
-  screen labels it; the read-aloud text and the message draft do not yet.
+- **Demo position.** A switch in the phone's settings (Settings > Summit) puts you at a spot near the Schwarzsee, for showing the
+  app away from Zermatt. The screen, the read-out and the messages then say "demo position". Without the switch and without a
+  GPS fix the report says "Position unknown".
+- **With signal and a key, text leaves the phone:** spoken answers go to Gradium, which can include your position and the rescue
+  report; an SMS you send goes to Vonage. In airplane mode nothing leaves it.
 - **The rescue report can be wrong.** 4 of 23 test reports have an error: one misheard "isn't breathing" became breathing,
   one gained "conscious", one changed the kind of accident, and one (a seizure) never reached the emergency model. Check the
   report on screen before reading it out. The set is small: one row is 4 points.
-- **Open faults around the emergency screen:** it needs the map page to have loaded. If the app's asset folder or voice
-  models are missing, the app falls back to scripted answers without saying so. If the language model cannot load, a spoken
-  emergency opens no screen (the SOS button still does). A sentence with "call ... help" or "call ... rescue" opens the
-  dialler and makes no report, even inside a longer sentence.
+- **If the language model cannot load**, a spoken emergency is answered "Sorry, I did not get that"; the SOS button still works.
+  If the app was built without its models it says "Scripted demo" on screen.
 - **Speech is English in this build:** recognition is set to English and Phonon's voice is English. The German, French and
   Italian scores are for written sentences.
-- **Photos are the weak part:** exactly right on 21 of 50 real-photo rows (untrained: 6). The small describer names the right
-  shape in 9 of 25 photos; the interpreter gets 188 of 191 right on clear descriptions.
+- **Photos are the weak part:** exactly right on 150 of 228 held-out rows. It missed none of the 156 hazard rows there, but warns on
+  about half of the hazard-free ones, and it often names the wrong hazard. It never says that the ground is all right.
 - **One region:** 18 × 14 km around Zermatt and the Matterhorn. South of the border the Swiss bulletin does not apply, and the
   app says so.
 - **Scores are from a MacBook** with the phone's engine and files. Speed and memory are from the phone.
