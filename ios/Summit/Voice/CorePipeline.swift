@@ -86,8 +86,13 @@ final class CorePipeline: CommandPipeline {
     static func configureAudioSession() {
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .default,
-                                    options: [.defaultToSpeaker, .duckOthers, .allowBluetoothA2DP])
+            if unattended {
+                // No microphone in an unattended run: a recording session could ask for permission.
+                try session.setCategory(.playback, mode: .default, options: [.duckOthers])
+            } else {
+                try session.setCategory(.playAndRecord, mode: .default,
+                                        options: [.defaultToSpeaker, .duckOthers, .allowBluetoothA2DP])
+            }
             try session.setActive(true)
         } catch {
             print("[summit] audio session: \(error)")
