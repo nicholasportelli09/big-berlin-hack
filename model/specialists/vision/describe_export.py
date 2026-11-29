@@ -22,10 +22,15 @@ def photo_id(row: dict) -> str:
     return row["messages"][0]["content"].split(".")[0].replace("Photo ", "").strip()
 
 
+SYSTEM = "--system" in sys.argv   # also send the prompt as the system message (how distil trains a vision student)
+
+
 def describe(uri: str, port: int) -> tuple[str, float]:
-    body = {"messages": [{"role": "user", "content": [{"type": "text", "text": PROMPT},
-                                                      {"type": "image_url", "image_url": {"url": uri}}]}],
-            "temperature": 0, "max_tokens": 200}
+    msgs = [{"role": "user", "content": [{"type": "text", "text": PROMPT},
+                                         {"type": "image_url", "image_url": {"url": uri}}]}]
+    if SYSTEM:
+        msgs.insert(0, {"role": "system", "content": PROMPT})
+    body = {"messages": msgs, "temperature": 0, "max_tokens": 200}
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     t = time.time()

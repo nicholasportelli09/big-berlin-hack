@@ -39,14 +39,19 @@ def main() -> int:
     ap.add_argument("--port", default="8093")
     ap.add_argument("--lora", type=int, default=4, help="the vision adapter's id on the server")
     ap.add_argument("--label", required=True)
+    ap.add_argument("--save-preds", default="", help="write one JSON line per row (photo, class, want, got, ok)")
     a = ap.parse_args()
     descs = [json.loads(l) for l in Path(a.descriptions).open()]
     rows = V.real_rows(descs)
     res, timings, secs, hazard_ok, action_ok, missed, alarms = [], [], [], 0, 0, 0, 0
     hazard_rows = none_rows = 0
+    preds = []
     for i, row in enumerate(rows):
         got, t, s = E.run_model("vision", row["messages"][0]["content"], a.port, a.lora)
         want = E.expected("vision", row)
+        d = descs[i // 2]
+        preds.append({"photo": d.get("file") or d.get("id"), "class": d["class"], "user": row["messages"][0]["content"],
+                      "want": want, "got": got, "ok": got == want})
         res.append(("real_photo", got == want)); timings.append(t); secs.append(s)
         hazard_ok += hazard(got) == hazard(want)
         action_ok += action(got) == action(want)
@@ -66,6 +71,8 @@ def main() -> int:
     out["no_warning"] = f"{missed}/{hazard_rows}"       # rows of hazard photos with no warning
     out["false_alarm"] = f"{alarms}/{none_rows}"        # rows of hazard-free photos warned avoid / caution
     out["descriptions"] = Path(a.descriptions).name
+    if a.save_preds:
+        Path(a.save_preds).write_text("".join(json.dumps(p, ensure_ascii=False) + "\n" for p in preds))
     print(json.dumps(out, ensure_ascii=False))
     with (E.HERE / "results.jsonl").open("a") as f:
         f.write(json.dumps(out, ensure_ascii=False) + "\n")

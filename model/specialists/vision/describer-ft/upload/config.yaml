@@ -1,0 +1,15 @@
+# distil labs config for SUMMIT's photo describer (vision student); built by describer_train_rows.py.
+base:
+  task: question-answering
+  visual_task: true
+  student_model_name: Qwen3.5-0.8B
+  teacher_model_name: moonshotai.kimi-k3-low-thinking
+trace_processing:
+  observation_format: openai_messages_with_images
+  teacher_model_name: moonshotai.kimi-k3-low-thinking
+evaluation:
+  llm_as_a_judge_model_name: moonshotai.kimi-k3-low-thinking
+tuning:
+  num_train_epochs: 3
+  learning_rate: 0.0002
+  max_completion_length: 128

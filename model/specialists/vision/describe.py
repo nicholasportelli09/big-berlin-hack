@@ -56,6 +56,8 @@ def describe(path: Path, port: int, prompt: str, adapters: int = 0) -> tuple[str
     }
     if adapters:  # the describer is the base model as is: every adapter at scale 0 (the server's default is 1)
         body["lora"] = [{"id": i, "scale": 0.0} for i in range(adapters)]
+    if "--system" in sys.argv:  # also send the prompt as the system message (how distil trains a vision student)
+        body["messages"].insert(0, {"role": "system", "content": prompt})
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     t = time.time()

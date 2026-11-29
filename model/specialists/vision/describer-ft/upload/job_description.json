@@ -1,0 +1,4 @@
+{
+ "task_description": "Look only at what is clearly visible in this mountain photo and answer in three short lines.\nground: what the ground is made of\nshapes: the shapes in the snow, ice or rock (for example a crack or slot, a wall or tower of ice, an overhanging lip of snow on a ridge, a pile of broken snow below a slope, fallen rocks), or none\npeople: how many people, or none",
+ "llm_as_a_judge_instructions": "Pass when the answer has the three lines ground, shapes and people, and its shapes line names the same kind of hazard shape as the reference answer (or none when the reference says none). Small wording differences in the ground and people lines do not matter."
+}
