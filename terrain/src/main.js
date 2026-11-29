@@ -370,7 +370,7 @@ async function main() {
       // Look-around mode: on/off, and the phone's orientation in degrees ({ heading, pitch, roll }).
       look: (on) => lookAround(on !== false),
       // The app covers the map with a full-screen screen (true) or shows it again (false). See "out of sight" below.
-      away: (on) => setAway(document.hidden || (appAway = !!on)),
+      away: (on) => { appAway = !!on; setAway(document.hidden || appAway); },
       orient: (o) => director.orient(o),
     },
     get state() {

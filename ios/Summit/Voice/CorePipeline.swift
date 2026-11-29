@@ -25,11 +25,13 @@ final class CorePipeline: CommandPipeline {
     private(set) var lastHeard = ""
 
     private let recorder = Recorder()
+    let location: DemoAwareLocation
     private var keepAlive: [AnyObject] = []
 
     private init(summit: SummitCore.SummitApp, pipeline: SummitPipeline, models: ModelManager, ears: SpeechToText,
-                 tts: TextToSpeech) {
+                 tts: TextToSpeech, location: DemoAwareLocation) {
         self.summit = summit
+        self.location = location
         self.pipeline = pipeline
         self.models = models
         self.ears = ears
@@ -50,9 +52,12 @@ final class CorePipeline: CommandPipeline {
             let models = try summit.makeModels()
             let ears = try summit.makeSpeechToText()
             let tts = try summit.makeSpeech(connectivity: network)
+            DemoPosition.applyLaunchArgument()
             let gps: SummitTools.LocationProvider? = unattended ? nil : CoreLocationProvider(timeoutS: 3)
-            let pipeline = try summit.makePipeline(models: models, location: DemoAwareLocation(gps: gps))
-            let core = CorePipeline(summit: summit, pipeline: pipeline, models: models, ears: ears, tts: tts)
+            let location = DemoAwareLocation(gps: gps)
+            let pipeline = try summit.makePipeline(models: models, location: location)
+            let core = CorePipeline(summit: summit, pipeline: pipeline, models: models, ears: ears, tts: tts,
+                                    location: location)
             // The SLF bulletin and the Tavily trip briefing refresh themselves when there is signal.
             if let bulletins = summit.makeBulletinAutoRefresh() {
                 bulletins.start()
@@ -159,7 +164,12 @@ final class CorePipeline: CommandPipeline {
     func turn(for transcript: String) async -> Turn {
         let plan = await pipeline.handle(transcript: Self.normalized(transcript))
         lastTrace = plan.trace.map { "\($0.stage) \($0.milliseconds) ms: \($0.output)" }
-        return Self.turn(plan, transcript: transcript)
+        var turn = Self.turn(plan, transcript: transcript)
+        if DemoPosition.enabled, let sentence = turn.sentence,
+           plan.steps.contains(where: { ["get_my_position", "create_emergency_report"].contains($0.call.name) }) {
+            turn.sentence = "Demo position. " + sentence
+        }
+        return turn
     }
 
     func assess(photo: UIImage?) async -> Turn {
@@ -187,6 +197,23 @@ final class CorePipeline: CommandPipeline {
         return String(kept).split(separator: " ").joined(separator: " ")
     }
 
+    /// A report made here when the page could not make one (the map is not ready or its web process ended): the
+    /// position from GPS (or the demo spot, said as such), Swiss coordinates, nothing guessed (review F10).
+    func nativeReport(transcript: String) async -> EmergencyPayload {
+        let fix = try? await location.current()
+        let p = fix ?? DemoAwareLocation.demo
+        let demo = fix == nil || DemoAwareLocation.isDemo(p)
+        let (e, n) = Geo.lv95(lat: p.latitude, lon: p.longitude)
+        var readout = "Emergency. "
+        if demo { readout += "Demo position, not a GPS fix: " }
+        readout += "Swiss coordinates \(Int(e.rounded())), \(Int(n.rounded()))."
+        if let m = p.elevationM { readout += " \(Int(m.rounded())) metres." }
+        let rescue = RescueReport(lat: p.latitude, lon: p.longitude, elevation_m: p.elevationM, accuracy_m: p.accuracyM,
+                                  lv95: [e.rounded(), n.rounded()], incident_type: "other", transcript: transcript)
+        return EmergencyPayload(report: rescue, near: nil, incident: "Emergency", injury: nil,
+                                positionSource: demo ? "default" : "gps", readout: readout)
+    }
+
     /// The backend's rescue report as the emergency screen's payload, for when the page's own one does not arrive.
     static func payload(_ report: SummitContract.EmergencyReport) -> EmergencyPayload {
         let arguments = report.call.pageArguments
@@ -203,12 +230,26 @@ final class CorePipeline: CommandPipeline {
         return EmergencyPayload(report: rescue, near: report.nearestPlace,
                                 incident: type.prefix(1).uppercased() + type.dropFirst(),
                                 injury: injury.map { $0.prefix(1).uppercased() + $0.dropFirst() },
-                                positionSource: demo ? "default" : "gps", readout: report.readout)
+                                positionSource: demo ? "default" : "gps",
+                                readout: demo ? "Demo position, not a GPS fix. " + report.readout : report.readout)
     }
 }
 
-/// The backend's position: the phone's GPS when it is inside the map (the Zermatt region), else the map page's own
-/// demo spot by the Schwarzsee, so the voice, the map and the rescue report always name the same place.
+/// The demo-position switch (review F1): on only when set on purpose, with the launch argument
+/// `-demo-position on|off` (kept until changed), and in the unattended checks. Off: the phone's own GPS, or its error.
+enum DemoPosition {
+    static let key = "SummitDemoPosition"
+    static var enabled: Bool { unattendedRun || UserDefaults.standard.bool(forKey: key) }
+    static func applyLaunchArgument() {
+        let arguments = CommandLine.arguments
+        if let i = arguments.firstIndex(of: "-demo-position"), i + 1 < arguments.count {
+            UserDefaults.standard.set(arguments[i + 1] == "on", forKey: key)
+        }
+    }
+}
+
+/// The backend's position: with the demo switch on, the map page's own demo spot by the Schwarzsee (said as "demo
+/// position" in answers and rescue readouts); otherwise the phone's GPS as it is, errors included ("no GPS fix yet").
 struct DemoAwareLocation: SummitTools.LocationProvider {
     let gps: SummitTools.LocationProvider?
     /// Where the map page puts the user without a fix (terrain/src/summit.js: past the Schwarzsee shore towards the
@@ -219,10 +260,7 @@ struct DemoAwareLocation: SummitTools.LocationProvider {
     static func isDemo(_ p: Position) -> Bool { p.latitude == demo.latitude && p.longitude == demo.longitude }
 
     func current() async throws -> Position {
-        if let gps, let fix = try? await gps.current(),
-           (45.92...46.06).contains(fix.latitude), (7.60...7.84).contains(fix.longitude) {
-            return fix
-        }
+        if !DemoPosition.enabled, let gps { return try await gps.current() }
         let d = Self.demo
         return Position(latitude: d.latitude, longitude: d.longitude, elevationM: d.elevationM,
                         headingDeg: d.headingDeg, accuracyM: nil, timestamp: Date())
@@ -238,9 +276,12 @@ final class Recorder: @unchecked Sendable {
     private var running = false
 
     func start(level: @escaping (Double) -> Void) {
+        guard !running else { return }
         lock.withLock { samples = []; samples.reserveCapacity(48_000 * 10) }
+        let input = audio.inputNode
+        input.removeTap(onBus: 0)  // never two taps on one bus (review F4)
         do {
-            let input = audio.inputNode
+            try AVAudioSession.sharedInstance().setActive(true)
             let format = input.outputFormat(forBus: 0)
             rate = Int(format.sampleRate)
             input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
@@ -255,6 +296,7 @@ final class Recorder: @unchecked Sendable {
             try audio.start()
             running = true
         } catch {
+            input.removeTap(onBus: 0)
             print("[summit] microphone could not start: \(error)")
         }
     }
@@ -262,9 +304,9 @@ final class Recorder: @unchecked Sendable {
     func stop() -> AudioChunk {
         if running {
             audio.stop()
-            audio.inputNode.removeTap(onBus: 0)
             running = false
         }
+        audio.inputNode.removeTap(onBus: 0)
         return lock.withLock { AudioChunk(samples: samples, sampleRate: rate) }
     }
 }
@@ -303,7 +345,7 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
             }
             // Finished making the sentence: call back once the last queued audio has played.
             self.queue.async {
-                guard current == self.generation, self.connectedRate > 0,
+                guard current == self.generation, self.connectedRate > 0, self.engine.isRunning,
                       let format = AVAudioFormat(standardFormatWithSampleRate: Double(self.connectedRate), channels: 1),
                       let marker = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1) else {
                     DispatchQueue.main.async(execute: onFinish)
@@ -329,7 +371,13 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
                 engine.connect(player, to: engine.mainMixerNode, format: format)
                 connectedRate = chunk.sampleRate
             }
-            if !engine.isRunning { try? engine.start() }
+            if !engine.isRunning {
+                try? AVAudioSession.sharedInstance().setActive(true)
+                do { try engine.start() } catch {
+                    print("[summit] voice output could not start: \(error)")
+                    return
+                }
+            }
             buffer.frameLength = AVAudioFrameCount(chunk.samples.count)
             chunk.samples.withUnsafeBufferPointer { source in
                 buffer.floatChannelData?[0].update(from: source.baseAddress!, count: chunk.samples.count)

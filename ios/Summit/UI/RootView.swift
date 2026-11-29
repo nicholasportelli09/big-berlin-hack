@@ -25,6 +25,19 @@ struct RootView: View {
                         .transition(.opacity)
                 }
 
+                // The scripted stand-in says so on screen (review F2): no on-device models answer in this build.
+                if state.isScripted {
+                    VStack {
+                        Text("Scripted demo · no on-device models")
+                            .font(Brand.sans(12, .medium)).foregroundStyle(.white)
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(Capsule().fill(Color.black.opacity(0.65)))
+                        Spacer()
+                    }
+                    .padding(.top, 2)
+                    .allowsHitTesting(false)
+                }
+
                 VStack(spacing: 0) {
                     TopBar()
                     HStack(alignment: .top) {

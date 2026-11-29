@@ -138,16 +138,25 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         await run("try { return JSON.stringify(\(expression)) } catch (e) { return null }", [:]) as? String
     }
 
-    private func run(_ body: String, _ arguments: [String: Any]) async -> Any? {
+    private func run(_ body: String, _ arguments: [String: Any], waitAtMost: Double = 6) async -> Any? {
         await withCheckedContinuation { (done: CheckedContinuation<Any?, Never>) in
+            let call = PendingCall(done)
+            // The map may never come up (failed to load, its web process ended): drop the call instead of hanging (F3).
+            DispatchQueue.main.asyncAfter(deadline: .now() + waitAtMost) {
+                if !call.started {
+                    print("[summit] the map is not ready: page call dropped")
+                    call.finish(nil)
+                }
+            }
             whenReady { [weak self] in
-                guard let self else { return done.resume(returning: nil) }
+                guard let self, !call.finished else { return }
+                call.started = true
                 self.webView.callAsyncJavaScript(body, arguments: arguments, in: nil, in: .page) { result in
                     switch result {
-                    case .success(let value): done.resume(returning: value)
+                    case .success(let value): call.finish(value)
                     case .failure(let error):
                         print("[summit] page call failed: \(error)")
-                        done.resume(returning: nil)
+                        call.finish(nil)
                     }
                 }
             }
@@ -192,7 +201,9 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
             case "layers": if let l = PageJSON.decode(LayerState.self, from: data) { state.layers = l }
             case "route": state.showRoute(PageJSON.decode(RoutePayload.self, from: data))
             case "bulletin": state.showBulletin(PageJSON.decode(BulletinPayload.self, from: data))
-            case "emergency": state.emergency = PageJSON.decode(EmergencyPayload.self, from: data)
+            case "emergency":
+                // The backend's report may already be open (it opens before the page calls): keep it.
+                if state.emergency == nil { state.emergency = PageJSON.decode(EmergencyPayload.self, from: data) }
             case "hazard": state.hazard = PageJSON.decode(HazardPayload.self, from: data)
             case "camera": state.cameraOpen = true
             case "action":
@@ -204,6 +215,13 @@ final class MapBridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNav
         default:
             break
         }
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        print("[summit] the map's web process ended: reloading the page")
+        ready = false
+        state?.mapReady = false
+        webView.reload()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
@@ -219,4 +237,17 @@ struct MapWebView: UIViewRepresentable {
     let bridge: MapBridge
     func makeUIView(context: Context) -> WKWebView { bridge.webView }
     func updateUIView(_ view: WKWebView, context: Context) {}
+}
+
+/// One page call: finished once, by its answer or by the wait running out (main thread only).
+private final class PendingCall {
+    private var done: CheckedContinuation<Any?, Never>?
+    var started = false
+    var finished: Bool { done == nil }
+    init(_ done: CheckedContinuation<Any?, Never>) { self.done = done }
+    func finish(_ value: Any?) {
+        guard let done else { return }
+        self.done = nil
+        done.resume(returning: value)
+    }
 }
