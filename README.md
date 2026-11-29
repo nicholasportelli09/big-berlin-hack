@@ -45,17 +45,18 @@ Same base model (Qwen3.5-2B Q4_K_M), same prompts, same engine as the phone (lla
 | *Vision, descriptions written by the teacher* | 62/191 | **188/191** |
 | *Vision, real photos (25, in two situations each)* | 6/50 | **21/50** |
 
-**The recipe.** Per model, 30 to 400 seed rows written by us; the teacher writes 1,500 to 3,300 more; rows that break the
+**The recipe.** Per model, 20 to 419 seed rows written by us; the teacher writes about 1,400 to 2,600 more; rows that break the
 schema are dropped; LoRA rank 64, 3 epochs, all on distil labs. The small students reach their teacher on emergency and
 vision. The same recipe on Qwen3.5-**0.8B** lifts the router from 0.216 to 0.942 and the controller from 0.390 to 0.927
-(distil's own evaluation). On MLX at 6 bit the same adapters go from 0.432 to 0.911 end to end.
+(distil's own evaluation). With the previous controller, the same stack goes from 0.432 to 0.911 end
+to end on MLX at 6 bit, and from 0.449 to 0.904 on llama.cpp.
 
 **How held out is it?** No test sentence appears in any training file. We did look at test errors to aim extra training data
 and to choose between iterations, and there was no second held-out set, so read the third decimal with care.
 
 **Checked by two programs.** The model lane scores with its own script on llama-server (build b12359; there the router runs
-without a grammar). The app's Swift code on the shipped build (b12816) then ran the same 292 sentences through its whole turn
-with the adapters and got the same result, 263 of 292. Every run, price and decision is on branch
+without a grammar). The app's backend (SummitCore) on the shipped build (b12816) then ran the same 292 sentences through its whole
+turn with the adapters and got the same result, 263 of 292 (the app's fixed-phrase check, which comes first, is not part of it). Every run, price and decision is on branch
 [`lane/model`](https://github.com/nicholasportelli09/big-berlin-hack/tree/lane/model/model/specialists): start with
 [`RESULTS.md`](https://github.com/nicholasportelli09/big-berlin-hack/blob/lane/model/model/specialists/RESULTS.md). Measured on a
 MacBook Pro (M5 Pro). (`model/results.jsonl` on this branch is an earlier plan with one model and 50 rows.)
@@ -114,8 +115,8 @@ Five design decisions carry the project:
    model's state after it, per role, and restores it, so only your sentence is read. Measured on a MacBook Air M2 without
    adapters, for a 1,915-token prompt: 2.6 s the first time, 0.08 s after that.
 5. **A failed emergency model still opens the emergency screen.** The backend then builds a minimal report instead of an
-   error, and fills in nothing about the casualty. No model can send or call anything: a call starts from your tap or from
-   the fixed phrase "call rescue", a text from your tap on the draft. The SOS button needs no model.
+   error, and fills in nothing about the casualty. No model can send or call anything: a call starts
+   from your tap or from spoken words like "call rescue", which open the phone's dialler. The SOS button needs no model.
 
 The backend's answers pass a wording check in code (the word "safe" never appears), and a photo without a finding always
 gets "No hazard recognised in this photo. The camera can miss things; check it yourself." The full picture is in
@@ -128,8 +129,8 @@ gets "No hazard recognised in this photo. The camera can miss things; check it y
   photographed roofs in one draw call (about 236,000 triangles), a 100 × 100 km horizon with the earth's curvature, and a
   look-around mode driven by the phone's motion sensors.
 - **The route search shown live:** the planner's own A* searches replayed on the map in the order the cells were examined.
-- **Fixed spoken phrases in four languages** (EN, DE, FR, IT) that press every button without a model.
-- **257 backend tests**, run with the network blocked, 0 failures. Two inference engines, llama.cpp and MLX, behind one
+- **Fixed phrases in four languages** (EN, DE, FR, IT) that press the app's buttons without a language model.
+- **257 backend tests** in a run with the network blocked, 0 failures (tests without their model files or keys skip). Two inference engines, llama.cpp and MLX, behind one
   interface; our own JSON-schema to GBNF grammar generator; a per-role state cache for a recurrent model that cannot rewind.
 - **An SLF bulletin that knows its age:** expired, not yet valid, the Italian side and "no rating" are each said as what they
   are, and the phone refreshes the bulletin by itself when there is signal.
@@ -161,18 +162,19 @@ cd big-berlin-hack
 ### 1. The 3D map in a browser (Node 22.12 or newer, about a minute)
 
 ```sh
-(cd terrain && npm ci && npm run sim)      # an iPhone frame with the app's map: http://localhost:5173/simulator.html
+(cd terrain && npm ci && npm run sim)
 ```
 
-No models and no keys. Requests are scripted here; the map, routes, layers and bulletin are real.
+An iPhone frame with the app's map opens at `http://localhost:5173/simulator.html`. No models and no keys. Requests are scripted here; the map, routes, layers and bulletin are real.
 
 ### 2. The app's screens in the iPhone simulator
 
 ```sh
-(cd terrain && npm ci && npm run build)    # the map page the app bundles
-open ios/Summit.xcodeproj                  # scheme SummitPreview, any iPhone simulator, Run
+(cd terrain && npm ci && npm run build)
+open ios/Summit.xcodeproj
 ```
 
+The first line builds the map page the app bundles. In Xcode choose the scheme **SummitPreview**, any iPhone simulator, Run.
 `SummitPreview` runs the real SwiftUI screens with scripted requests. The full app cannot run in the simulator: the
 llama.cpp framework it links has no simulator build. The first open downloads the Swift packages.
 
@@ -191,6 +193,7 @@ The voice models:
 
 ```sh
 brew install uv && uv tool install "huggingface_hub[cli]"
+export PATH="$HOME/.local/bin:$PATH"
 mkdir -p ~/summit-assets/ios && (cd ~/summit-assets/ios \
   && curl -fLO https://github.com/gradium-ai/xn-ptts/releases/download/v0.7.1/phonon-31m-en-coreml.zip \
   && unzip -q phonon-31m-en-coreml.zip && mv phonon-31m-en Models \
@@ -200,17 +203,18 @@ mkdir -p ~/summit-assets/ios && (cd ~/summit-assets/ios \
      --local-dir whisperkit/tokenizers/models/openai/whisper-base)
 ```
 
-The language models, and everything packed into one folder for the phone:
+The language models, and everything packed into one folder for the phone (about 3 GB, `ios/SummitAssets`). With access to the
+private adapters, set `HF_TOKEN` to your Hugging Face token first. `status` must say "ready offline" for llama.cpp, and the
+last line stores today's SLF bulletin.
 
 ```sh
 cd ios/SummitCore
 swift run summit-models import whisper-base-coreml ~/summit-assets/ios/whisperkit
 swift run summit-models import phonon-31m-en ~/summit-assets/ios/Models
-# with access to the private adapters only:  export HF_TOKEN=<your Hugging Face token>
-swift run summit-models download llama.cpp              # base models and adapters, checked by SHA-256
-swift run summit-models status                          # must say "ready offline" for llama.cpp
-swift run summit-models bundle llama.cpp --out ..       # about 3 GB: ios/SummitAssets
-swift run summit-models bulletin --out ../SummitAssets  # today's SLF bulletin
+swift run summit-models download llama.cpp
+swift run summit-models status
+swift run summit-models bundle llama.cpp --out ..
+swift run summit-models bulletin --out ../SummitAssets
 cd ../..
 ```
 
@@ -233,10 +237,14 @@ Put what you have into `.env.local` in the repository root (git ignores it). Not
 
 ```sh
 cd ios/SummitCore
-swift run summit-models check-keys --env ../../.env.local                        # do they work? prints names, never values
-swift run summit-models secrets  --env ../../.env.local --out ../SummitAssets    # into the app, never into git
-swift run summit-models research --env ../../.env.local --out ../SummitAssets    # the Tavily briefing
+swift run summit-models check-keys --env ../../.env.local
+swift run summit-models secrets --env ../../.env.local --out ../SummitAssets
+swift run summit-models research --env ../../.env.local --out ../SummitAssets
+cd ../..
 ```
+
+`check-keys` says whether each key works and prints names, never values. `secrets` puts them into the app folder (never into
+git), `research` fetches the Tavily briefing. Then press Run in Xcode again.
 
 ### Reproduce the scores
 
@@ -309,8 +317,12 @@ Third-party data, photos, fonts and models keep their own licences, listed here.
 - **The rescue report can be wrong.** 4 of 23 test reports have an error: one misheard "isn't breathing" became breathing,
   one gained "conscious", one changed the kind of accident, and one (a seizure) never reached the emergency model. Check the
   report on screen before reading it out. The set is small: one row is 4 points.
-- **The emergency screen needs the map page to have loaded**, and if the models cannot load the app falls back to scripted
-  answers. Both are known and open.
+- **Open faults around the emergency screen:** it needs the map page to have loaded. If the app's asset folder or voice
+  models are missing, the app falls back to scripted answers without saying so. If the language model cannot load, a spoken
+  emergency opens no screen (the SOS button still does). A sentence with "call ... help" or "call ... rescue" opens the
+  dialler and makes no report, even inside a longer sentence.
+- **Speech is English in this build:** recognition is set to English and Phonon's voice is English. The German, French and
+  Italian scores are for written sentences.
 - **Photos are the weak part:** exactly right on 21 of 50 real-photo rows (untrained: 6). The small describer names the right
   shape in 9 of 25 photos; the interpreter gets 188 of 191 right on clear descriptions.
 - **One region:** 18 × 14 km around Zermatt and the Matterhorn. South of the border the Swiss bulletin does not apply, and the
