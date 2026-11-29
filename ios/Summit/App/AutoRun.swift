@@ -14,8 +14,33 @@ import UIKit
 
 extension AppState {
     func autoRunIfRequested() {
-        guard CommandLine.arguments.contains("-summit-auto") else { return }
+        let arguments = CommandLine.arguments
+        if let i = arguments.firstIndex(of: "-summit-view"), i + 1 < arguments.count {
+            let name = arguments[i + 1]
+            Task { await showView(name) }
+            return
+        }
+        guard arguments.contains("-summit-auto") else { return }
         Task { await autoRun() }
+    }
+
+    /// One map view for a memory measurement (the debug walk's go-look and first-person, in any build).
+    private func showView(_ name: String) async {
+        while !mapReady { try? await Task.sleep(for: .milliseconds(200)) }
+        try? await Task.sleep(for: .milliseconds(1500))
+        switch name {
+        case "go-look":
+            await run(ScriptedPipeline.route)
+            await run(ScriptedPipeline.through)
+            if let call = await bridge.match("Let’s go") { await run(Turn(transcript: "Let’s go", calls: [call])) }
+            try? await Task.sleep(for: .milliseconds(1000))
+            toggleLookAround()
+        case "first-person":
+            toggleFirstPerson()
+        default:
+            break
+        }
+        print("[summit] view \(name) shown")
     }
 
     static let autoRequests = [
