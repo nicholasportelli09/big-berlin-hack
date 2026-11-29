@@ -121,6 +121,9 @@ window.summit.ui.northUp()            // compass button
 window.summit.ui.home()               // locate button: fly to my position (also leaves first-person view)
 window.summit.ui.zoom(factor)         // 0.5 = closer, 2 = further
 window.summit.ui.pin(false)           // remove the tapped-point marker
+window.summit.ui.away(on)             // true while a full-screen native screen (camera, emergency) covers the map:
+                                      // the page stops drawing and frees its drawing buffer and close-up tiles; false
+                                      // brings them back in about a second (added 29 Nov, app-slim / merge)
 ```
 
 Extra events in this mode, and extra fields on two existing ones:
