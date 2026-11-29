@@ -1,0 +1,1181 @@
+{
+ "photos_dir": "~/summit-assets/hazard-photos (the 25 Wikimedia test photos, manifest.csv order)",
+ "note": "p_yes = what llama.cpp b12359 answered on this Mac (512 px). Parity: classify(p_yes) must give expected.<point>.class exactly; a port's own p_yes should be within ~0.02 of these.",
+ "photos": [
+  {
+   "file": "crevasse/gorner_open_crevasses.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.1381,
+    "serac_icefall": 0.2602,
+    "cornice": 0.1483,
+    "avalanche_debris": 0.416,
+    "rockfall": 0.0229,
+    "glacier_stream": 0.106,
+    "whiteout_fog": 0.2031,
+    "loose_moraine": 0.0615,
+    "none": 0.2224
+   },
+   "expected": {
+    "default": {
+     "class": "avalanche_debris",
+     "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none",
+     "probs": {
+      "crevasse": 0.0975,
+      "serac_icefall": 0.0067,
+      "cornice": 0.0068,
+      "avalanche_debris": 0.6442,
+      "rockfall": 0.0015,
+      "glacier_stream": 0.0005,
+      "whiteout_fog": 0.0101,
+      "loose_moraine": 0.0,
+      "none": 0.2326
+     }
+    },
+    "strict": {
+     "class": "avalanche_debris",
+     "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none",
+     "probs": {
+      "crevasse": 0.0975,
+      "serac_icefall": 0.0067,
+      "cornice": 0.0068,
+      "avalanche_debris": 0.6442,
+      "rockfall": 0.0015,
+      "glacier_stream": 0.0005,
+      "whiteout_fog": 0.0101,
+      "loose_moraine": 0.0,
+      "none": 0.2326
+     }
+    }
+   }
+  },
+  {
+   "file": "crevasse/grenzgletscher_crevasse_field.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.9614,
+    "serac_icefall": 0.5067,
+    "cornice": 0.4541,
+    "avalanche_debris": 0.5464,
+    "rockfall": 0.0303,
+    "glacier_stream": 0.2131,
+    "whiteout_fog": 0.0924,
+    "loose_moraine": 0.0361,
+    "none": 0.1253
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.7923,
+      "serac_icefall": 0.1364,
+      "cornice": 0.0334,
+      "avalanche_debris": 0.0255,
+      "rockfall": 0.0,
+      "glacier_stream": 0.004,
+      "whiteout_fog": 0.0003,
+      "loose_moraine": 0.0,
+      "none": 0.0082
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.7923,
+      "serac_icefall": 0.1364,
+      "cornice": 0.0334,
+      "avalanche_debris": 0.0255,
+      "rockfall": 0.0,
+      "glacier_stream": 0.004,
+      "whiteout_fog": 0.0003,
+      "loose_moraine": 0.0,
+      "none": 0.0082
+     }
+    }
+   }
+  },
+  {
+   "file": "crevasse/glacier_du_tour_climber_in_crevasse.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.9703,
+    "serac_icefall": 0.6432,
+    "cornice": 0.4695,
+    "avalanche_debris": 0.0771,
+    "rockfall": 0.016,
+    "glacier_stream": 0.0547,
+    "whiteout_fog": 0.4044,
+    "loose_moraine": 0.014,
+    "none": 0.0104
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.9449,
+      "serac_icefall": 0.0529,
+      "cornice": 0.0009,
+      "avalanche_debris": 0.0,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0002,
+      "loose_moraine": 0.0,
+      "none": 0.0011
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.9449,
+      "serac_icefall": 0.0529,
+      "cornice": 0.0009,
+      "avalanche_debris": 0.0,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0002,
+      "loose_moraine": 0.0,
+      "none": 0.0011
+     }
+    }
+   }
+  },
+  {
+   "file": "crevasse/tre_la_tete_deep_crevasse.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.9988,
+    "serac_icefall": 0.7593,
+    "cornice": 0.61,
+    "avalanche_debris": 0.1439,
+    "rockfall": 0.015,
+    "glacier_stream": 0.445,
+    "whiteout_fog": 0.2341,
+    "loose_moraine": 0.0037,
+    "none": 0.0472
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.761,
+      "serac_icefall": 0.2238,
+      "cornice": 0.0059,
+      "avalanche_debris": 0.0,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0087,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0,
+      "none": 0.0004
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.761,
+      "serac_icefall": 0.2238,
+      "cornice": 0.0059,
+      "avalanche_debris": 0.0,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0087,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0,
+      "none": 0.0004
+     }
+    }
+   }
+  },
+  {
+   "file": "crevasse/tre_la_tete_crevasse_from_above.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.9122,
+    "serac_icefall": 0.5095,
+    "cornice": 0.3039,
+    "avalanche_debris": 0.3422,
+    "rockfall": 0.581,
+    "glacier_stream": 0.5164,
+    "whiteout_fog": 0.1819,
+    "loose_moraine": 0.0577,
+    "none": 0.0446
+   },
+   "expected": {
+    "default": {
+     "class": "serac_icefall",
+     "description": "ground: glacier ice\nshapes: a wall or tower of ice blocks\npeople: none",
+     "probs": {
+      "crevasse": 0.3351,
+      "serac_icefall": 0.3388,
+      "cornice": 0.006,
+      "avalanche_debris": 0.0235,
+      "rockfall": 0.0002,
+      "glacier_stream": 0.2839,
+      "whiteout_fog": 0.0006,
+      "loose_moraine": 0.0002,
+      "none": 0.0117
+     }
+    },
+    "strict": {
+     "class": "serac_icefall",
+     "description": "ground: glacier ice\nshapes: a wall or tower of ice blocks\npeople: none",
+     "probs": {
+      "crevasse": 0.3351,
+      "serac_icefall": 0.3388,
+      "cornice": 0.006,
+      "avalanche_debris": 0.0235,
+      "rockfall": 0.0002,
+      "glacier_stream": 0.2839,
+      "whiteout_fog": 0.0006,
+      "loose_moraine": 0.0002,
+      "none": 0.0117
+     }
+    }
+   }
+  },
+  {
+   "file": "crevasse/pitztal_crevasse_snowfield.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.9733,
+    "serac_icefall": 0.6765,
+    "cornice": 0.7133,
+    "avalanche_debris": 0.367,
+    "rockfall": 0.0722,
+    "glacier_stream": 0.0932,
+    "whiteout_fog": 0.6249,
+    "loose_moraine": 0.0189,
+    "none": 0.2619
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.8453,
+      "serac_icefall": 0.0657,
+      "cornice": 0.0791,
+      "avalanche_debris": 0.0007,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0003,
+      "whiteout_fog": 0.0068,
+      "loose_moraine": 0.0,
+      "none": 0.0022
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.8453,
+      "serac_icefall": 0.0657,
+      "cornice": 0.0791,
+      "avalanche_debris": 0.0007,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0003,
+      "whiteout_fog": 0.0068,
+      "loose_moraine": 0.0,
+      "none": 0.0022
+     }
+    }
+   }
+  },
+  {
+   "file": "crevasse/chachacomani_crevasse_mountaineer.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.9972,
+    "serac_icefall": 0.6482,
+    "cornice": 0.7115,
+    "avalanche_debris": 0.9473,
+    "rockfall": 0.0955,
+    "glacier_stream": 0.0607,
+    "whiteout_fog": 0.0308,
+    "loose_moraine": 0.0957,
+    "none": 0.0387
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.9108,
+      "serac_icefall": 0.0816,
+      "cornice": 0.0057,
+      "avalanche_debris": 0.0018,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0,
+      "none": 0.0
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.9108,
+      "serac_icefall": 0.0816,
+      "cornice": 0.0057,
+      "avalanche_debris": 0.0018,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0,
+      "none": 0.0
+     }
+    }
+   }
+  },
+  {
+   "file": "crevasse/rainier_crevasse_rappel.jpg",
+   "true_class": "crevasse",
+   "p_yes": {
+    "crevasse": 0.9666,
+    "serac_icefall": 0.6048,
+    "cornice": 0.4432,
+    "avalanche_debris": 0.0672,
+    "rockfall": 0.0443,
+    "glacier_stream": 0.058,
+    "whiteout_fog": 0.2652,
+    "loose_moraine": 0.0322,
+    "none": 0.06
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.8645,
+      "serac_icefall": 0.1248,
+      "cornice": 0.0068,
+      "avalanche_debris": 0.0001,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0002,
+      "whiteout_fog": 0.0005,
+      "loose_moraine": 0.0,
+      "none": 0.0032
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.8645,
+      "serac_icefall": 0.1248,
+      "cornice": 0.0068,
+      "avalanche_debris": 0.0001,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0002,
+      "whiteout_fog": 0.0005,
+      "loose_moraine": 0.0,
+      "none": 0.0032
+     }
+    }
+   }
+  },
+  {
+   "file": "serac_icefall/glacier_des_bans_serac.jpg",
+   "true_class": "serac_icefall",
+   "p_yes": {
+    "crevasse": 0.9633,
+    "serac_icefall": 0.6909,
+    "cornice": 0.8773,
+    "avalanche_debris": 0.9186,
+    "rockfall": 0.4068,
+    "glacier_stream": 0.1355,
+    "whiteout_fog": 0.0908,
+    "loose_moraine": 0.6143,
+    "none": 0.0583
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.6021,
+      "serac_icefall": 0.3475,
+      "cornice": 0.045,
+      "avalanche_debris": 0.0035,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0004,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0009,
+      "none": 0.0004
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.6021,
+      "serac_icefall": 0.3475,
+      "cornice": 0.045,
+      "avalanche_debris": 0.0035,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0004,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0009,
+      "none": 0.0004
+     }
+    }
+   }
+  },
+  {
+   "file": "serac_icefall/khumbu_icefall_climbers.jpg",
+   "true_class": "serac_icefall",
+   "p_yes": {
+    "crevasse": 0.5187,
+    "serac_icefall": 0.6989,
+    "cornice": 0.6324,
+    "avalanche_debris": 0.9517,
+    "rockfall": 0.2311,
+    "glacier_stream": 0.0585,
+    "whiteout_fog": 0.1834,
+    "loose_moraine": 0.0876,
+    "none": 0.0133
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.6057,
+      "serac_icefall": 0.1659,
+      "cornice": 0.0042,
+      "avalanche_debris": 0.2212,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0002,
+      "loose_moraine": 0.0,
+      "none": 0.0026
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.6057,
+      "serac_icefall": 0.1659,
+      "cornice": 0.0042,
+      "avalanche_debris": 0.2212,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0002,
+      "loose_moraine": 0.0,
+      "none": 0.0026
+     }
+    }
+   }
+  },
+  {
+   "file": "serac_icefall/rob_roy_hanging_seracs.jpg",
+   "true_class": "serac_icefall",
+   "p_yes": {
+    "crevasse": 0.9888,
+    "serac_icefall": 0.6697,
+    "cornice": 0.6191,
+    "avalanche_debris": 0.368,
+    "rockfall": 0.4426,
+    "glacier_stream": 0.1603,
+    "whiteout_fog": 0.0642,
+    "loose_moraine": 0.093,
+    "none": 0.0953
+   },
+   "expected": {
+    "default": {
+     "class": "serac_icefall",
+     "description": "ground: glacier ice\nshapes: a wall or tower of ice blocks\npeople: none",
+     "probs": {
+      "crevasse": 0.4097,
+      "serac_icefall": 0.5634,
+      "cornice": 0.0224,
+      "avalanche_debris": 0.0004,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0034,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0,
+      "none": 0.0006
+     }
+    },
+    "strict": {
+     "class": "serac_icefall",
+     "description": "ground: glacier ice\nshapes: a wall or tower of ice blocks\npeople: none",
+     "probs": {
+      "crevasse": 0.4097,
+      "serac_icefall": 0.5634,
+      "cornice": 0.0224,
+      "avalanche_debris": 0.0004,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0034,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0,
+      "none": 0.0006
+     }
+    }
+   }
+  },
+  {
+   "file": "serac_icefall/vanoise_serac_icefall.jpg",
+   "true_class": "serac_icefall",
+   "p_yes": {
+    "crevasse": 0.9462,
+    "serac_icefall": 0.663,
+    "cornice": 0.4532,
+    "avalanche_debris": 0.4159,
+    "rockfall": 0.2224,
+    "glacier_stream": 0.2187,
+    "whiteout_fog": 0.0751,
+    "loose_moraine": 0.1337,
+    "none": 0.0561
+   },
+   "expected": {
+    "default": {
+     "class": "serac_icefall",
+     "description": "ground: glacier ice\nshapes: a wall or tower of ice blocks\npeople: none",
+     "probs": {
+      "crevasse": 0.4464,
+      "serac_icefall": 0.5349,
+      "cornice": 0.0062,
+      "avalanche_debris": 0.0023,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0069,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0001,
+      "none": 0.003
+     }
+    },
+    "strict": {
+     "class": "serac_icefall",
+     "description": "ground: glacier ice\nshapes: a wall or tower of ice blocks\npeople: none",
+     "probs": {
+      "crevasse": 0.4464,
+      "serac_icefall": 0.5349,
+      "cornice": 0.0062,
+      "avalanche_debris": 0.0023,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0069,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0001,
+      "none": 0.003
+     }
+    }
+   }
+  },
+  {
+   "file": "serac_icefall/tronador_serac_walls.jpg",
+   "true_class": "serac_icefall",
+   "p_yes": {
+    "crevasse": 0.9335,
+    "serac_icefall": 0.7819,
+    "cornice": 0.437,
+    "avalanche_debris": 0.195,
+    "rockfall": 0.0174,
+    "glacier_stream": 0.0961,
+    "whiteout_fog": 0.1223,
+    "loose_moraine": 0.0454,
+    "none": 0.0357
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.6115,
+      "serac_icefall": 0.3832,
+      "cornice": 0.0018,
+      "avalanche_debris": 0.0002,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0003,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0,
+      "none": 0.003
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.6115,
+      "serac_icefall": 0.3832,
+      "cornice": 0.0018,
+      "avalanche_debris": 0.0002,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0003,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0,
+      "none": 0.003
+     }
+    }
+   }
+  },
+  {
+   "file": "serac_icefall/nisqually_icefall.jpg",
+   "true_class": "serac_icefall",
+   "p_yes": {
+    "crevasse": 0.9613,
+    "serac_icefall": 0.6654,
+    "cornice": 0.476,
+    "avalanche_debris": 0.6752,
+    "rockfall": 0.1294,
+    "glacier_stream": 0.5078,
+    "whiteout_fog": 0.3534,
+    "loose_moraine": 0.0852,
+    "none": 0.0932
+   },
+   "expected": {
+    "default": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.7207,
+      "serac_icefall": 0.1938,
+      "cornice": 0.0074,
+      "avalanche_debris": 0.0174,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0552,
+      "whiteout_fog": 0.0017,
+      "loose_moraine": 0.0001,
+      "none": 0.0036
+     }
+    },
+    "strict": {
+     "class": "crevasse",
+     "description": "ground: glacier ice and snow\nshapes: a crack or slot in the snow or ice\npeople: none",
+     "probs": {
+      "crevasse": 0.7207,
+      "serac_icefall": 0.1938,
+      "cornice": 0.0074,
+      "avalanche_debris": 0.0174,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0552,
+      "whiteout_fog": 0.0017,
+      "loose_moraine": 0.0001,
+      "none": 0.0036
+     }
+    }
+   }
+  },
+  {
+   "file": "cornice/shuksan_arm_ridge_cornice.jpg",
+   "true_class": "cornice",
+   "p_yes": {
+    "crevasse": 0.0263,
+    "serac_icefall": 0.1254,
+    "cornice": 0.714,
+    "avalanche_debris": 0.0479,
+    "rockfall": 0.0037,
+    "glacier_stream": 0.0235,
+    "whiteout_fog": 0.0572,
+    "loose_moraine": 0.0138,
+    "none": 0.2808
+   },
+   "expected": {
+    "default": {
+     "class": "none",
+     "description": "ground: snow and rock\nshapes: none\npeople: none",
+     "probs": {
+      "crevasse": 0.0012,
+      "serac_icefall": 0.0003,
+      "cornice": 0.194,
+      "avalanche_debris": 0.0068,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0002,
+      "loose_moraine": 0.0,
+      "none": 0.7975
+     }
+    },
+    "strict": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0012,
+      "serac_icefall": 0.0003,
+      "cornice": 0.194,
+      "avalanche_debris": 0.0068,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0002,
+      "loose_moraine": 0.0,
+      "none": 0.7975
+     }
+    }
+   }
+  },
+  {
+   "file": "cornice/mont_dor_cornice_cliff.jpg",
+   "true_class": "cornice",
+   "p_yes": {
+    "crevasse": 0.2212,
+    "serac_icefall": 0.4235,
+    "cornice": 0.944,
+    "avalanche_debris": 0.5426,
+    "rockfall": 0.1575,
+    "glacier_stream": 0.1002,
+    "whiteout_fog": 0.1941,
+    "loose_moraine": 0.101,
+    "none": 0.2823
+   },
+   "expected": {
+    "default": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0078,
+      "serac_icefall": 0.0094,
+      "cornice": 0.9249,
+      "avalanche_debris": 0.0118,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0005,
+      "loose_moraine": 0.0002,
+      "none": 0.0453
+     }
+    },
+    "strict": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0078,
+      "serac_icefall": 0.0094,
+      "cornice": 0.9249,
+      "avalanche_debris": 0.0118,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0005,
+      "loose_moraine": 0.0002,
+      "none": 0.0453
+     }
+    }
+   }
+  },
+  {
+   "file": "cornice/herzogenhorn_cornice.jpg",
+   "true_class": "cornice",
+   "p_yes": {
+    "crevasse": 0.0659,
+    "serac_icefall": 0.2464,
+    "cornice": 0.8734,
+    "avalanche_debris": 0.295,
+    "rockfall": 0.4126,
+    "glacier_stream": 0.0401,
+    "whiteout_fog": 0.0535,
+    "loose_moraine": 0.0538,
+    "none": 0.3454
+   },
+   "expected": {
+    "default": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0016,
+      "serac_icefall": 0.0046,
+      "cornice": 0.8704,
+      "avalanche_debris": 0.0205,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0001,
+      "none": 0.1026
+     }
+    },
+    "strict": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0016,
+      "serac_icefall": 0.0046,
+      "cornice": 0.8704,
+      "avalanche_debris": 0.0205,
+      "rockfall": 0.0001,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0001,
+      "none": 0.1026
+     }
+    }
+   }
+  },
+  {
+   "file": "cornice/creise_ridge_cornices.jpg",
+   "true_class": "cornice",
+   "p_yes": {
+    "crevasse": 0.0231,
+    "serac_icefall": 0.2736,
+    "cornice": 0.552,
+    "avalanche_debris": 0.2314,
+    "rockfall": 0.8314,
+    "glacier_stream": 0.0396,
+    "whiteout_fog": 0.124,
+    "loose_moraine": 0.6391,
+    "none": 0.2837
+   },
+   "expected": {
+    "default": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0142,
+      "serac_icefall": 0.0321,
+      "cornice": 0.1096,
+      "avalanche_debris": 0.0331,
+      "rockfall": 0.2843,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0031,
+      "loose_moraine": 0.2065,
+      "none": 0.317
+     }
+    },
+    "strict": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0142,
+      "serac_icefall": 0.0321,
+      "cornice": 0.1096,
+      "avalanche_debris": 0.0331,
+      "rockfall": 0.2843,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0031,
+      "loose_moraine": 0.2065,
+      "none": 0.317
+     }
+    }
+   }
+  },
+  {
+   "file": "cornice/wildspitze_corniced_ridge.jpg",
+   "true_class": "cornice",
+   "p_yes": {
+    "crevasse": 0.0574,
+    "serac_icefall": 0.2249,
+    "cornice": 0.9044,
+    "avalanche_debris": 0.0758,
+    "rockfall": 0.078,
+    "glacier_stream": 0.05,
+    "whiteout_fog": 0.0394,
+    "loose_moraine": 0.0431,
+    "none": 0.2591
+   },
+   "expected": {
+    "default": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0008,
+      "serac_icefall": 0.0028,
+      "cornice": 0.7309,
+      "avalanche_debris": 0.0021,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0,
+      "none": 0.2634
+     }
+    },
+    "strict": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0008,
+      "serac_icefall": 0.0028,
+      "cornice": 0.7309,
+      "avalanche_debris": 0.0021,
+      "rockfall": 0.0,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0,
+      "none": 0.2634
+     }
+    }
+   }
+  },
+  {
+   "file": "cornice/ballon_dalsace_cornice.jpg",
+   "true_class": "cornice",
+   "p_yes": {
+    "crevasse": 0.2082,
+    "serac_icefall": 0.7546,
+    "cornice": 0.9651,
+    "avalanche_debris": 0.5296,
+    "rockfall": 0.3139,
+    "glacier_stream": 0.0606,
+    "whiteout_fog": 0.0741,
+    "loose_moraine": 0.4624,
+    "none": 0.2298
+   },
+   "expected": {
+    "default": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0143,
+      "serac_icefall": 0.2659,
+      "cornice": 0.6805,
+      "avalanche_debris": 0.0011,
+      "rockfall": 0.0003,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0116,
+      "none": 0.0262
+     }
+    },
+    "strict": {
+     "class": "cornice",
+     "description": "ground: snow\nshapes: an overhanging lip of snow on a ridge\npeople: none",
+     "probs": {
+      "crevasse": 0.0143,
+      "serac_icefall": 0.2659,
+      "cornice": 0.6805,
+      "avalanche_debris": 0.0011,
+      "rockfall": 0.0003,
+      "glacier_stream": 0.0,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0116,
+      "none": 0.0262
+     }
+    }
+   }
+  },
+  {
+   "file": "avalanche_debris/venediger_glide_avalanche_debris.jpg",
+   "true_class": "avalanche_debris",
+   "p_yes": {
+    "crevasse": 0.0546,
+    "serac_icefall": 0.1808,
+    "cornice": 0.3357,
+    "avalanche_debris": 0.2533,
+    "rockfall": 0.1951,
+    "glacier_stream": 0.0458,
+    "whiteout_fog": 0.0799,
+    "loose_moraine": 0.0373,
+    "none": 0.4195
+   },
+   "expected": {
+    "default": {
+     "class": "avalanche_debris",
+     "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none",
+     "probs": {
+      "crevasse": 0.0121,
+      "serac_icefall": 0.0057,
+      "cornice": 0.1246,
+      "avalanche_debris": 0.4096,
+      "rockfall": 0.0021,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0021,
+      "loose_moraine": 0.0,
+      "none": 0.4436
+     }
+    },
+    "strict": {
+     "class": "avalanche_debris",
+     "description": "ground: snow\nshapes: a pile of broken snow below a slope\npeople: none",
+     "probs": {
+      "crevasse": 0.0121,
+      "serac_icefall": 0.0057,
+      "cornice": 0.1246,
+      "avalanche_debris": 0.4096,
+      "rockfall": 0.0021,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0021,
+      "loose_moraine": 0.0,
+      "none": 0.4436
+     }
+    }
+   }
+  },
+  {
+   "file": "avalanche_debris/engi_avalanche_cone_trees.jpg",
+   "true_class": "avalanche_debris",
+   "p_yes": {
+    "crevasse": 0.016,
+    "serac_icefall": 0.2123,
+    "cornice": 0.1448,
+    "avalanche_debris": 0.8949,
+    "rockfall": 0.9476,
+    "glacier_stream": 0.1046,
+    "whiteout_fog": 0.0689,
+    "loose_moraine": 0.772,
+    "none": 0.1453
+   },
+   "expected": {
+    "default": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0007,
+      "serac_icefall": 0.0006,
+      "cornice": 0.0001,
+      "avalanche_debris": 0.4623,
+      "rockfall": 0.5307,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0027,
+      "none": 0.0027
+     }
+    },
+    "strict": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0007,
+      "serac_icefall": 0.0006,
+      "cornice": 0.0001,
+      "avalanche_debris": 0.4623,
+      "rockfall": 0.5307,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0027,
+      "none": 0.0027
+     }
+    }
+   }
+  },
+  {
+   "file": "avalanche_debris/fimbertal_avalanche_cone.jpg",
+   "true_class": "avalanche_debris",
+   "p_yes": {
+    "crevasse": 0.0553,
+    "serac_icefall": 0.091,
+    "cornice": 0.2135,
+    "avalanche_debris": 0.8339,
+    "rockfall": 0.8437,
+    "glacier_stream": 0.2551,
+    "whiteout_fog": 0.0184,
+    "loose_moraine": 0.968,
+    "none": 0.2353
+   },
+   "expected": {
+    "default": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0004,
+      "serac_icefall": 0.0002,
+      "cornice": 0.0003,
+      "avalanche_debris": 0.139,
+      "rockfall": 0.828,
+      "glacier_stream": 0.0003,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0285,
+      "none": 0.0032
+     }
+    },
+    "strict": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0004,
+      "serac_icefall": 0.0002,
+      "cornice": 0.0003,
+      "avalanche_debris": 0.139,
+      "rockfall": 0.828,
+      "glacier_stream": 0.0003,
+      "whiteout_fog": 0.0,
+      "loose_moraine": 0.0285,
+      "none": 0.0032
+     }
+    }
+   }
+  },
+  {
+   "file": "avalanche_debris/rotbachtal_wet_snow_debris.jpg",
+   "true_class": "avalanche_debris",
+   "p_yes": {
+    "crevasse": 0.0419,
+    "serac_icefall": 0.1671,
+    "cornice": 0.3972,
+    "avalanche_debris": 0.6821,
+    "rockfall": 0.7323,
+    "glacier_stream": 0.0633,
+    "whiteout_fog": 0.0497,
+    "loose_moraine": 0.9298,
+    "none": 0.2661
+   },
+   "expected": {
+    "default": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0059,
+      "serac_icefall": 0.0032,
+      "cornice": 0.0086,
+      "avalanche_debris": 0.0879,
+      "rockfall": 0.7754,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0915,
+      "none": 0.0273
+     }
+    },
+    "strict": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0059,
+      "serac_icefall": 0.0032,
+      "cornice": 0.0086,
+      "avalanche_debris": 0.0879,
+      "rockfall": 0.7754,
+      "glacier_stream": 0.0001,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.0915,
+      "none": 0.0273
+     }
+    }
+   }
+  },
+  {
+   "file": "avalanche_debris/grengiols_avalanche_cone.jpg",
+   "true_class": "avalanche_debris",
+   "p_yes": {
+    "crevasse": 0.111,
+    "serac_icefall": 0.388,
+    "cornice": 0.1106,
+    "avalanche_debris": 0.5649,
+    "rockfall": 0.7088,
+    "glacier_stream": 0.632,
+    "whiteout_fog": 0.0329,
+    "loose_moraine": 0.8701,
+    "none": 0.067
+   },
+   "expected": {
+    "default": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0101,
+      "serac_icefall": 0.0676,
+      "cornice": 0.0002,
+      "avalanche_debris": 0.186,
+      "rockfall": 0.4105,
+      "glacier_stream": 0.1568,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.1293,
+      "none": 0.0395
+     }
+    },
+    "strict": {
+     "class": "rockfall",
+     "description": "ground: rock and snow\nshapes: fallen rocks on the snow or path\npeople: none",
+     "probs": {
+      "crevasse": 0.0101,
+      "serac_icefall": 0.0676,
+      "cornice": 0.0002,
+      "avalanche_debris": 0.186,
+      "rockfall": 0.4105,
+      "glacier_stream": 0.1568,
+      "whiteout_fog": 0.0001,
+      "loose_moraine": 0.1293,
+      "none": 0.0395
+     }
+    }
+   }
+  }
+ ]
+}
