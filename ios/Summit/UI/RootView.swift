@@ -450,7 +450,7 @@ struct ScreenTalkButton: View {
             .buttonStyle(.plain)
             .accessibilityLabel(listening ? "Listening. Tap to send." : "Tap to talk")
 
-            let line = state.voice == .idle ? hint : (state.transcript.isEmpty ? "Listening…" : state.transcript)
+            let line = state.voice == .idle ? hint : (state.transcript.isEmpty ? (state.voice == .listening ? "Listening…" : state.phase + "…") : state.transcript)
             if !line.isEmpty {
                 Text(line).font(Brand.sans(13)).foregroundStyle(Color.white.opacity(0.85)).lineLimit(2)
             }

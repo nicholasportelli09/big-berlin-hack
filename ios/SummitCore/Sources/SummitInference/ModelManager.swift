@@ -145,6 +145,13 @@ public actor ModelManager: LanguageModel {
         return (engine, vision)
     }
 
+    /// Loads the describer (and its projector) now, so the first photo does not wait for it: the app calls this
+    /// when the camera screen opens, while the user frames the shot. Same memory as the first photo's own load,
+    /// only earlier; `unloadVision()` frees it as before. Failures are left to the photo itself to report.
+    public func loadVision() async {
+        _ = try? await serialised { _ = try await self.loadedVisionEngine() }
+    }
+
     // MARK: - Unloading and status
 
     public func unloadVision() async {

@@ -35,6 +35,8 @@ final class AppState: ObservableObject {
             #if canImport(SummitCore)
             // The describer is only needed while the camera is up.
             if oldValue && !cameraOpen { (pipeline as? CorePipeline)?.cameraClosed() }
+            // ... and loads while the user frames the shot, so the first photo does not wait for it.
+            if !oldValue && cameraOpen { (pipeline as? CorePipeline)?.cameraOpened() }
             #endif
         }
     }
@@ -54,7 +56,7 @@ final class AppState: ObservableObject {
 
     // the answer card
     @Published var said = ""
-    @Published var answer = "Hold the button and ask. Try: “What is the avalanche danger here?”"
+    @Published var answer = AppState.defaultHint
     @Published var isHint = true
     @Published var speaking = false
 
@@ -62,6 +64,14 @@ final class AppState: ObservableObject {
     @Published var voice: VoiceState = .idle
     @Published var transcript = ""
     @Published var level = 0.5
+    /// What the overlay says after the button is released: "Hearing you" (WhisperKit), "Thinking" (the models),
+    /// "Getting ready" while the launch warm-up is still loading what this step needs.
+    @Published var phase = "Thinking"
+    /// The launch warm-up (models, WhisperKit, Phonon) is still running: the first answer takes longer.
+    @Published var gettingReady = false
+    /// A spoken turn's page calls are still running (the overlay is already down so the map can be seen moving);
+    /// a new talk waits for it, as it did while the overlay was up.
+    private var turnRunning = false
 
     let bridge = MapBridge()
     let speaker = Speaker()
@@ -93,7 +103,15 @@ final class AppState: ObservableObject {
         // An unattended run (-summit-auto) asks for no permission: the map and the backend use the demo position.
         if !unattendedRun { location.start() }
         #if canImport(SummitCore)
-        if let core = pipeline as? CorePipeline { speaker.voice = CoreVoice(tts: core.tts) }
+        if let core = pipeline as? CorePipeline {
+            speaker.voice = CoreVoice(tts: core.tts)
+            // An honest "Getting ready…" until the models and the voice have loaded (launch warm-up, CorePipeline).
+            CorePipeline.onWarm = { [weak self] in self?.warmFinished() }
+            if CorePipeline.warmedAt == nil {
+                gettingReady = true
+                answer = Self.readyHint
+            }
+        }
         #endif
         online.attach(pipeline)
         motion.onOrientation = { [weak self] heading, pitch, roll in
@@ -104,13 +122,22 @@ final class AppState: ObservableObject {
         #endif
     }
 
+    static let defaultHint = "Hold the button and ask. Try: “What is the avalanche danger here?”"
+    static let readyHint = "Getting ready… loading the on-device models. You can already hold the button and ask."
+
+    func warmFinished() {
+        guard gettingReady else { return }
+        gettingReady = false
+        if isHint && answer == Self.readyHint { answer = Self.defaultHint }
+    }
+
     var firstPerson: Bool { view.mode == "first_person" }
     var lookingAround: Bool { view.mode == "look_around" }
 
     // MARK: talk
 
     func talkDown() {
-        guard voice == .idle else { return }
+        guard voice == .idle, !turnRunning else { return }
         speaker.stop()
         speaking = false
         transcript = ""
@@ -153,6 +180,11 @@ final class AppState: ObservableObject {
 
     func talkUp() {
         guard voice == .listening else { return }
+        #if canImport(SummitCore)
+        phase = CorePipeline.voiceWarmedAt == nil ? "Getting ready" : "Hearing you"
+        #else
+        phase = "Thinking"
+        #endif
         voice = .thinking
         Task {
             #if canImport(SummitCore)
@@ -162,11 +194,11 @@ final class AppState: ObservableObject {
                 let heard = await core.finishRecording()
                 transcript = heard
                 if let fixed = await fixedCommand(for: heard) {
-                    await run(Turn(transcript: heard, calls: [fixed]))
+                    await answer(Turn(transcript: heard, calls: [fixed]))
                 } else {
-                    await run(await core.turn(for: heard))
+                    phase = CorePipeline.modelsWarmedAt == nil ? "Getting ready" : "Thinking"
+                    await answer(await core.turn(for: heard))
                 }
-                voice = .idle
                 return
             }
             #endif
@@ -174,8 +206,7 @@ final class AppState: ObservableObject {
             if scriptedFallback {
                 // No sentence from the script, no fixed command matched on words nobody said (review F2).
                 transcript = ""
-                await run(Turn(transcript: "", calls: [], sentence: Self.noModels))
-                voice = .idle
+                await answer(Turn(transcript: "", calls: [], sentence: Self.noModels))
                 return
             }
             // A fixed spoken command (north up, option two, close, call rescue ...) needs no model.
@@ -185,9 +216,17 @@ final class AppState: ObservableObject {
                 turn.report = nil
             }
             transcript = turn.transcript
-            await run(turn)
-            voice = .idle
+            await answer(turn)
         }
+    }
+
+    /// The turn is known: the overlay goes now, so the map is seen flying, drawing the route or replaying its search
+    /// (it used to stay over the map, blurred, until every page call had finished); a new talk waits for the calls.
+    private func answer(_ turn: Turn) async {
+        turnRunning = true
+        voice = .idle
+        await run(turn)
+        turnRunning = false
     }
 
     /// Runs a turn's tool calls in order. Only the last answer is shown and spoken.
@@ -491,6 +530,17 @@ final class AppState: ObservableObject {
                 await run(script[1])
                 if let call = await bridge.match("Show more") { await run(Turn(transcript: "Show more", calls: [call])) }
             case "listening": talkDown()
+            case "spoken":
+                // `-walk spoken N`: the first N scripted turns through the talk button (down, speak, up), as a user
+                // would say them, so the overlay can be watched going down when the map starts moving.
+                let n = i + 2 < args.count ? Int(args[i + 2]) ?? 3 : 3
+                for _ in 0..<n {
+                    while voice != .idle || turnRunning { try? await Task.sleep(nanoseconds: 100_000_000) }
+                    try? await Task.sleep(nanoseconds: 1_200_000_000)
+                    talkDown()
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    talkUp()
+                }
             case "emergency": await run(ScriptedPipeline.emergency)
             case "camera": cameraOpen = true
             case "camera-result":

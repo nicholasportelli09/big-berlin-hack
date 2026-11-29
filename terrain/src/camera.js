@@ -128,9 +128,11 @@ export class CameraDirector {
     const t0 = performance.now();
     this.flying = true;
     return new Promise((resolve) => {
-      const frame = () => {
+      // The pose follows the frame's own timestamp (the vsync time every rAF callback of this frame shares), not
+      // the moment this callback happens to run: drawn at 30 a second, frames then advance by even steps.
+      const frame = (now) => {
         if (my !== this.token) return resolve(false);
-        const t = clamp((performance.now() - t0) / (dur * 1000), 0, 1);
+        const t = clamp(((now ?? performance.now()) - t0) / (dur * 1000), 0, 1);
         const e = easeInOutCubic(t);
         T.lerpVectors(T0, T1, easeInOutSine(t));
         P.lerpVectors(P0, P1, e);

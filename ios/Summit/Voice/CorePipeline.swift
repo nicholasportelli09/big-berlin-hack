@@ -104,10 +104,15 @@ final class CorePipeline: CommandPipeline {
         }
     }
 
-    /// One one-token request per role with its real prompt and tools (loads the model and saves each role's prompt
-    /// prefix, router first), then one silent transcription and one unplayed sentence (loads WhisperKit and Phonon).
+    /// Warms everything the first spoken turn needs, at launch and in the background, so the first command after
+    /// launch does not pay for the loads: WhisperKit and Phonon load (one silent transcription, one unplayed
+    /// sentence) at the same time as the models (one one-token request per role with its real prompt and tools,
+    /// router first, which loads the 2B and saves each role's prompt prefix). The voice models run on Core ML and
+    /// the 2B on llama.cpp's Metal, so the two loads overlap instead of adding up (WhisperKit's ~9 s first load used
+    /// to start only after every role's prompt had been read).
     static func warm(_ manager: ModelManager, resources: SummitResources, ears: SpeechToText, tts: TextToSpeech) async {
         let start = Date()
+        async let voice: Void = warmVoice(ears: ears, tts: tts, start: start)
         if let schema = try? resources.loadSchema(), let catalog = try? resources.loadCatalog() {
             if let router = try? resources.text(catalog.router.promptPath) {
                 _ = try? await manager.generate(GenerationRequest(
@@ -122,17 +127,30 @@ final class CorePipeline: CommandPipeline {
         }
         modelsWarmedAt = Date()
         print("[summit] models loaded, every role's prompt read in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+        await voice
+        warmedAt = Date()
+        print("[summit] models and voice ready after \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+        let ready = onWarm
+        await MainActor.run { ready?() }
+    }
+
+    private static func warmVoice(ears: SpeechToText, tts: TextToSpeech, start: Date) async {
         _ = try? await ears.transcribe(AudioChunk(samples: [Float](repeating: 0, count: 16_000), sampleRate: 16_000))
         if let both = tts as? FallbackSpeech {
             _ = try? await both.offline.synthesize("Ready.")
         } else {
             _ = try? await tts.synthesize("Ready.")
         }
-        warmedAt = Date()
+        voiceWarmedAt = Date()
         print("[summit] voice ready after \(Int(Date().timeIntervalSince(start) * 1000)) ms")
     }
 
-    /// When the models (then also the voice) finished warming up; nil while it runs.
+    /// Called on the main thread once the models and the voice are warm (AppState drops "Getting ready…").
+    nonisolated(unsafe) static var onWarm: (() -> Void)?
+    /// When WhisperKit and Phonon finished warming up; nil while it runs.
+    nonisolated(unsafe) static var voiceWarmedAt: Date?
+
+    /// When the models, and when everything (models and voice), finished warming up; nil while it runs.
     nonisolated(unsafe) static var modelsWarmedAt: Date?
     nonisolated(unsafe) static var warmedAt: Date?
     /// The engine running the models, for the log.
@@ -179,6 +197,12 @@ final class CorePipeline: CommandPipeline {
         let plan = await pipeline.assess(photo: data, said: "check this", goal: goal, cameFrom: cameFrom)
         lastTrace = plan.trace.map { "\($0.stage) \($0.milliseconds) ms: \($0.output)" }
         return Self.turn(plan, transcript: "")
+    }
+
+    /// The camera opened: load the describer while the user frames the shot (the first photo used to wait ~10 s
+    /// for this load on the phone).
+    func cameraOpened() {
+        Task.detached(priority: .userInitiated) { [models] in await models.loadVision() }
     }
 
     /// The camera closed: free the describer (the 0.8B and its projector) until the next photo.
