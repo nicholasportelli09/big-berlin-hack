@@ -16,7 +16,8 @@ import { MapFx, SLOPE_CLASSES } from './fx.js';
 import { Markers } from './markers.js';
 import { Summit } from './summit.js';
 import { icon } from './ui/icons.js';
-import { makeHud, esc } from './ui/hud.js';
+import { fill, html, raw } from './ui/dom.js';
+import { makeHud } from './ui/hud.js';
 import { makeSheet } from './ui/sheet.js';
 import { makeVoice } from './ui/voice.js';
 import { makeEmergency } from './ui/emergency.js';
@@ -318,8 +319,8 @@ async function main() {
   const emergency = makeEmergency({ post, speak, on: { closed: invalidate } });
   const hazcam = makeHazcam({ native, post, run, reduced, on: { closed: invalidate } });
 
-  $('dock-layers').innerHTML = icon.layers;
-  $('dock-camera').innerHTML = icon.camera;
+  fill($('dock-layers'), raw(icon.layers));
+  fill($('dock-camera'), raw(icon.camera));
   $('dock-layers').onclick = () => (sheet.state !== 'peek' && sheet.tab === 'layers' ? sheet.set('peek') : sheet.open('layers', 'half'));
   $('dock-camera').onclick = () => hazcam.open();
 
@@ -481,5 +482,5 @@ async function main() {
 
 main().catch((e) => {
   console.error(e);
-  $('loading').innerHTML = `<div><b>SUMMIT</b>Could not load the terrain.<br><small>${esc(e.message)}</small></div>`;
+  fill($('loading'), html`<div><b>SUMMIT</b>Could not load the terrain.<br><small>${e.message}</small></div>`);
 });
