@@ -45,6 +45,7 @@ ap.add_argument("--blocking", action="store_true", help="prefer 3D blocking play
 ap.add_argument("--frames", nargs=2, type=int, default=None, help="1-based inclusive range")
 ap.add_argument("--png", default=None, help="also write PNG frames into this folder")
 ap.add_argument("--crf", type=int, default=16)
+ap.add_argument("--grade", action="store_true", help="gauntlet r2: warm golden-hour split-tone on 10-14, mist on the far cloud sea in 13-14")
 args = ap.parse_args()
 
 
@@ -127,6 +128,65 @@ def fit(img):
     return out
 
 
+# ---------------------------------------------------------------- gauntlet r2 grade (comp only, opt-in --grade)
+
+def _smooth(e0, e1, x):
+    t = np.clip((x - e0) / (e1 - e0), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def warm_grade(img, k=1.0):
+    """Golden-hour split-tone: warmer highlights, a touch cooler shadows (sRGB values 0..1)."""
+    L = img @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    hi = _smooth(0.30, 0.95, L)[..., None]
+    lo = (1 - _smooth(0.05, 0.45, L))[..., None]
+    out = img * (1 + k * hi * np.array([0.075, 0.018, -0.075], np.float32))
+    out = out + k * lo * np.array([-0.006, 0.0, 0.012], np.float32)
+    return np.clip(out, 0, 1)
+
+
+_MIST = {}
+
+
+def mist_layer(h, w):
+    if "tex" not in _MIST:
+        rng = np.random.default_rng(29)
+        tex = np.zeros((h, 2 * w), np.float32)
+        for scale, amp in ((96, 0.55), (40, 0.3), (16, 0.15)):
+            g = rng.random((h // scale + 3, (2 * w) // scale + 3)).astype(np.float32)
+            ys = np.linspace(0, g.shape[0] - 2.001, h)
+            xs = np.linspace(0, g.shape[1] - 2.001, 2 * w)
+            y0, x0 = ys.astype(int), xs.astype(int)
+            fy, fx = (ys - y0)[:, None], (xs - x0)[None, :]
+            fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+            a, b = g[y0][:, x0], g[y0][:, x0 + 1]
+            c, d = g[y0 + 1][:, x0], g[y0 + 1][:, x0 + 1]
+            tex += amp * ((a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy)
+        _MIST["tex"] = tex
+    return _MIST["tex"]
+
+
+# per shot: (band centre at shot start, at shot end) as frame fraction, strength ramp (local frame range)
+MIST_BANDS = {"13": (0.47, 0.47, (40, 84)), "14": (0.47, 0.46, (0, 0))}
+
+
+def add_mist(img, sid, i, n):
+    if sid not in MIST_BANDS:
+        return img
+    c0, c1, (r0, r1) = MIST_BANDS[sid]
+    h, w = img.shape[:2]
+    yc = (c0 + (c1 - c0) * i / max(1, n - 1)) * h
+    ramp = 1.0 if r1 <= r0 else float(_smooth(r0, r1, i))
+    y = np.arange(h, dtype=np.float32)[:, None]
+    band = np.exp(-0.5 * ((y - yc) / (0.065 * h)) ** 2)
+    tex = mist_layer(h, w)
+    sh = int(i * 2.2) % w
+    m = tex[:, sh:sh + w]
+    m = np.clip((m - 0.35) * 1.6, 0, 1)
+    a = (0.22 * ramp * band * m)[..., None]
+    return img * (1 - a) + np.array([0.97, 0.95, 0.92], np.float32) * a
+
+
 def main():
     f_first, f_last = args.frames if args.frames else (1, 720)
     endcard = load_rgb(ENDCARD, rgba=True) if os.path.exists(ENDCARD) else None
@@ -164,6 +224,9 @@ def main():
                     img = moved_still(sid, still2x(src), i)
                 else:
                     img = fit(load_rgb(src[min(i, len(src) - 1)]))
+                if args.grade and sid in ("10", "11", "12", "13", "14"):
+                    img = add_mist(img, sid, i, n)
+                    img = warm_grade(img, 1.0)
                 if sid == "01" and i < 6:
                     img = img * (i / 6.0)
                 if endcard is not None and f >= start14:
