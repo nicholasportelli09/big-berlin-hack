@@ -8,6 +8,10 @@ import UIKit
 struct Turn {
     var transcript: String
     var calls: [ToolCall]
+    /// The backend's answer (SummitPipeline), said instead of the page's own sentence; nil: the page answers.
+    var sentence: String? = nil
+    /// The backend's rescue report: opens the emergency screen even when the page's own report does not arrive.
+    var report: EmergencyPayload? = nil
 }
 
 protocol CommandPipeline: AnyObject {

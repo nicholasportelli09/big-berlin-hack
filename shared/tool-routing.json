@@ -26,7 +26,6 @@
     "ui_action": "uiAction"
   },
   "known_gaps": {
-    "trace_route.via, trace_route.avoid": "The page and the app's scripted demo already send via / avoid (DECISIONS 17:16), but shared/tools.json and the trained controller do not have them yet (branch claude/project-thread-1ksvzn). Until the controller is retrained on them, a spoken 'through X' cannot reach the page, and the backend's schema check would reject the arguments.",
-    "app -> backend": "The SwiftUI app (ios/Summit) still runs ScriptedPipeline (Voice/Pipeline.swift), a fixed demo script; SummitCore's SummitPipeline is not linked into the Xcode app yet (section 5). Until then the page and backend links above are built and tested on each side but not live together on the phone."
+    "trace_route.via, trace_route.avoid": "The page and the app's scripted demo already send via / avoid (DECISIONS 17:16), but shared/tools.json and the trained controller do not have them yet (branch claude/project-thread-1ksvzn). Until the controller is retrained on them, a spoken 'through X' cannot reach the page, and the backend's schema check would reject the arguments."
   }
 }
