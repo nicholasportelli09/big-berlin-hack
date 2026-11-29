@@ -6,7 +6,7 @@ import Foundation
 import UIKit
 
 /// Launched for an unattended check (`-summit-auto`, `-summit-view`): ask for no permission (no GPS, no microphone).
-let unattendedRun = ["-summit-auto", "-summit-view", "-summit-photos", "-summit-online-check"]
+let unattendedRun = ["-summit-auto", "-summit-view", "-summit-photos", "-summit-online-check", "-summit-shots"]
     .contains { CommandLine.arguments.contains($0) }
 
 /// The demo-position switch (review F1): on only when set on purpose, with the launch argument

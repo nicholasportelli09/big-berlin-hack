@@ -22,6 +22,10 @@ extension AppState {
             Task { await showView(name) }
             return
         }
+        if arguments.contains("-summit-shots") {
+            Task { await shots() }
+            return
+        }
         if arguments.contains("-summit-mic-test") {
             Task { await micTest() }
             return
@@ -36,6 +40,25 @@ extension AppState {
         }
         guard arguments.contains("-summit-auto") else { return }
         Task { await autoRun() }
+    }
+
+    /// `-summit-shots`: screenshots of the home screen (after the opening animation) and of the camera screen (its
+    /// Photos and Files buttons), to Documents/SummitAppRun/ui-*.jpg, then shots.json.
+    private func shots() async {
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        while !mapReady { try? await Task.sleep(for: .milliseconds(200)) }
+        try? await Task.sleep(for: .seconds(8))
+        snapshot("ui-1-home", into: folder)
+        cameraOpen = true
+        try? await Task.sleep(for: .seconds(4))
+        snapshot("ui-2-camera", into: folder)
+        cameraOpen = false
+        try? await Task.sleep(for: .seconds(3))
+        snapshot("ui-3-home-again", into: folder)
+        let info = ["done": "yes", "build": Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "-"]
+        if let data = try? JSONSerialization.data(withJSONObject: info) { try? data.write(to: folder.appending(path: "shots.json")) }
     }
 
     /// `-summit-mic-test`: ten presses of the talk button as a person makes them, through the real microphone: the
