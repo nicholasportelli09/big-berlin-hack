@@ -12,7 +12,7 @@ checked it, and what it does not do.
 | **Aikido** | scanned the code; we fixed or explained every finding | no (development only) | [5](#5-aikido-security-of-the-code) |
 
 **The rule that shapes all five:** the core works in airplane mode. Nothing a person needs on the mountain waits for a partner's
-server. Every online feature has an offline behaviour, and says which one is running.
+server. Every online feature has an offline behaviour; the screen shows whether there is signal and how old stored web research is.
 
 ---
 
@@ -36,6 +36,9 @@ rows that break our tool schema, fine-tuning, then distil's own evaluation. We t
 0.216 → 0.942), and rejected trained models that did not beat the shipped one. The last word was always our own score on
 the phone's engine (llama.cpp), with the pass rule written down before the result.
 
+That rule cost us better-looking numbers. A distil-trained photo describer was more accurate (178 of 228 exact, against 150 for
+the check that ships) but missed 16 real hazards where the shipped check misses none, so it does not ship.
+
 **Where.** Data, configurations, job ids, prices and every decision:
 [`model/specialists/` on `lane/model`](https://github.com/nicholasportelli09/big-berlin-hack/tree/lane/model/model/specialists)
 (`RESULTS.md`, `LOG.md`). The prompts the models were trained with: [`shared/prompts/`](shared/prompts). On the phone:
@@ -57,6 +60,9 @@ right), so the app asks you to check it. No test sentence is in any training fil
 - **The hand-over is ours:** if the online voice sends no audio within 1.5 seconds, or fails, Phonon speaks the whole sentence.
   Once online audio has started it is never mixed with Phonon, so no half sentence is said twice. After a failure the offline
   voice is used for 45 seconds, so weak signal does not cost a pause at every sentence.
+- **Our own streaming client in Swift, no SDK:** the API's 48 kHz audio is resampled to Phonon's 24 kHz chunk by chunk, so both
+  voices play through one player. One lock decides whether the first online chunk or the 1.5 s deadline wins. If you stop a
+  sentence, the offline voice does not start it again. Phonon is warmed up at launch.
 
 There is no Apple voice in the app.
 
@@ -65,14 +71,16 @@ There is no Apple voice in the app.
 [`Voice.swift`](ios/SummitCore/Sources/SummitVoice/Voice.swift) (`FallbackSpeech`), the player in
 [`CorePipeline.swift`](ios/Summit/Voice/CorePipeline.swift) (`CoreVoice`).
 
-**In the app.** Every spoken answer, and "Read the report aloud" on the emergency screen. The log names the voice of each sentence.
+**In the app.** Every spoken answer, and "Read the report aloud" on the emergency screen. The app's console log names the voice of each sentence.
 
 **How we checked it** (29 November, MacBook Air M2, not the phone): first Phonon audio after 14 to 22 ms, about 20
 times faster than real time once loaded; Phonon's four demo sentences, heard back by WhisperKit, 3 of 4 word for word ("thirty" came back as
-"30"); Gradium API first audio after 0.6 s; with a wrong key the same sentence came from Phonon. Tests:
+"30"); Gradium API first audio after 0.4 to 1.9 s over Wi-Fi (slower than 1.5 s means Phonon speaks); with a wrong
+key the same sentence came from Phonon. Tests:
 [`VoiceTests.swift`](ios/SummitCore/Tests/SummitVoiceTests/VoiceTests.swift).
 
-**What it does not do.** The voice is English. With signal and a key, the text of a spoken answer goes to Gradium's server.
+**What it does not do.** The voice is English. With signal and a key, the text of a spoken answer goes to Gradium's server. If the connection drops in
+the middle of an online sentence, the rest is not spoken; the answer stays on screen.
 
 ---
 
@@ -83,16 +91,20 @@ Tavily's **extract** on ten official pages (Hörnli and Monte Rosa huts, SAC rou
 **search** for the weather, then stores the result on the phone, where it stays readable with no signal.
 
 **What makes it more than a search box:**
-- **Quotes, not summaries.** Only sentences that match a page's patterns are kept, word for word, with subject, date and source,
-  and always labelled "not checked by the team". No language model rewrites them.
+- **Quotes, not summaries.** From the ten pages only sentences that match that page's patterns are kept, word for word (a very
+  long one is cut), with subject, date and source. The weather is the one search topic, with looser rules: last day only, five named
+  sites, and an excerpt must mention the region and a weather word. Everything is labelled "not checked by the team", and no
+  language model of ours rewrites it.
 - **Closures come first.** A closure that cannot be quoted cleanly becomes "This page has a closure or warning notice. Read it
   before you go."
-- **Timetable rows show only on the days they apply.** A page that could not be read keeps its old quotes under the old date.
+- **Timetable rows show only on the days they apply.** A page that could not be read keeps its old quotes for up to 72 hours,
+  under the old date.
+- **It refreshes itself** when signal returns and the stored briefing is older than 12 hours; after 72 hours it is marked out of date.
 - **Never avalanche danger.** That stays with the official SLF bulletin; lines about it, all-clears and links to other sites
   are dropped.
 
-A real run on 28 November kept 37 quotes. One of them: *"02.11.2026 – 14.11.2026 Service suspended due to construction work. No
-trains are running"* (Gornergrat Railway).
+A real run on 28 November (nine pages then, before the weather search) kept 37 quotes. Two of them: *"Open from 25th June to 20th
+September 2027."* (Hörnli hut) and *"The Europaweg between Grächen and Zermatt is partly passable."* (zermatt.swiss).
 
 **Where.** [`SummitPartners/Tavily/`](ios/SummitCore/Sources/SummitPartners/Tavily) (client, extract, page patterns, briefing,
 refresh when signal returns), topics and pages in
@@ -106,20 +118,25 @@ refresh when signal returns), topics and pages in
 [`BriefingTests`](ios/SummitCore/Tests/SummitPartnersTests/BriefingTests.swift)), and live runs against the API.
 
 **What it does not do.** It refreshes only with signal and a key in the build; without, the stored briefing is shown with its date.
+Weather excerpts can be undated; they are orientation, not a forecast. Tavily `include_answer` is off on purpose.
 
 ---
 
 ## 4. Vonage: the message that leaves the mountain
 
 **What it does.** You have an accident where there is no signal. SUMMIT writes the rescue report offline; with one tap it is
-queued as an **SMS to your own contacts** and goes out **by itself when the first bar of signal comes back**. The same works for a
-check-in ("I'm on my way, at ...").
+queued as an **SMS to your own contacts** and goes out **by itself when signal comes back while SUMMIT is open**, or the next time
+you open it. The same works for a check-in ("I'm on my way, at ...").
 
 **What makes it reliable:**
-- **An outbox on disk.** The text survives closing the app, is retried every minute while the signal is weak, and goes to each number once.
+- **An outbox on disk.** Every change is written at once, number by number, so a lost signal or a closed app loses nothing. While the app
+  runs it is tried again every minute, because weak mountain signal can look connected while every request times out. A
+  number that Vonage accepted is never sent the same queued message again.
+- **A direct Vonage SMS client in Swift, no SDK:** one request per contact, unicode only when the text needs it, Vonage's status codes in
+  plain words, and the key and secret removed from every error text.
 - **Only on your tap.** No model can send a message, and nothing is queued without your tap.
-- **The text says what it knows:** position, altitude, Swiss grid, what happened. A position that is not a GPS fix is marked
-  "DEMO POSITION, not a GPS fix".
+- **The text says what it knows:** position, altitude, Swiss grid, what happened. With the demo switch on, the position is marked "DEMO
+  POSITION, not a GPS fix".
 - **Rescue numbers are refused** (144, 1414, 112 take no SMS): you call those from the same screen.
 
 **Where.** [`VonageSMSSender.swift`](ios/SummitCore/Sources/SummitPartners/Vonage/VonageSMSSender.swift),
@@ -134,7 +151,10 @@ check-in ("I'm on my way, at ...").
 [`OutboxTests`](ios/SummitCore/Tests/SummitPartnersTests/OutboxTests.swift)), and one real SMS accepted by the Vonage API
 (28 November).
 
-**What it does not do.** "Sent" means Vonage accepted the message; we have no delivery receipt yet. It needs a Vonage key in the build.
+**What it does not do.** "Sent" means Vonage accepted the message; we have no delivery receipt yet. It needs a Vonage key in
+the build, and iOS does not let it send while the app is suspended. A second tap queues a second message, and a timeout after Vonage
+accepted can send one twice. Known bug on 29 November: with no GPS fix at all the SMS carries 0, 0, marked "not a GPS fix", instead
+of "Position unknown" (the screen and the read-out say it right).
 
 ---
 
@@ -150,15 +170,15 @@ rest is not. Opengrep, OSV-Scanner and Gitleaks were used to reproduce the findi
 | Aikido finding | Real? | What we did |
 |---|---|---|
 | `sharp`, vulnerable dependency (High) | yes, a build tool, not in the app | updated 0.33.5 → 0.35.5; all 47 map images decode identically |
-| Document write methods, XSS (High) | one path: bulletin dates reached the map page unescaped | escaped, attack reproduced before and gone after; branch `lane/security-map` (a further commit there escapes every inserted value) |
+| Document write methods, XSS (High) | one path: bulletin dates reached the map page unescaped | escaped; the attack was run in Chrome before and is gone after. On branch `lane/security-map`, **not in the app yet**; it would take a tampered answer from SLF's server |
 | Dangerous use of `assert` (Low) | yes | explicit error in `data/build_horizon.py` |
-| SSRF in Python scripts (Medium) | no: developer tools run by hand, fixed official hosts | a host allow-list is written and tested, not merged before the deadline |
+| SSRF in Python scripts (Medium) | no: developer tools run by hand, fixed official hosts | explained; a host allow-list is prepared for after the deadline |
 | SSRF in `geo.js`, `buildings.js` (Medium) | no: the page loads its own files | explained |
 | File inclusion in Python scripts (Low) | no: build scripts read the repository or a folder the developer names | explained |
 | Exposed secret in `TASKS.md` (High) | no | it is a file name |
 | Exposed secret in `VonageTests.swift` (Low) | no | a made-up test value |
 
-We also searched all 397 commits for our real keys and for key patterns: none (one made-up test value).
+We also searched the whole git history for our real keys and for key patterns: none (only made-up test values).
 
 **Where.** [`SECURITY.md`](SECURITY.md) has the findings, the fixes with evidence, what is accepted and the known limits. Fixes on
 `main`: `002666b` (sharp), `a19c49d` (assert). On `lane/security-map`: `4b7a12b`, `ddbc576`.
@@ -171,5 +191,6 @@ We also searched all 397 commits for our real keys and for key patterns: none (o
 
 Gradium, Tavily and Vonage keys come from `.env.local` at build time (`summit-models secrets`), are packed into the app and are
 never in git. `summit-models check-keys` asks each service with a free request whether the key works and prints names, never
-values. Without a key that feature is off, says so, and everything offline still works. Keys inside an app can be extracted, so
+values. Without a key that feature is off and everything offline still works: the emergency screen says that SMS is off, "Send
+check-in" and "Update now" are not shown, and Phonon speaks. Keys inside an app can be extracted, so
 they are for the demo and get rotated after the event.

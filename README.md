@@ -16,6 +16,11 @@ Aristé.
 *The real app screens, in the iPhone simulator with scripted requests. The bulletin is the official SLF bulletin of 28
 November 2026, 17:00; the position is a labelled demo position.*
 
+**Partner technology:** [distil labs](PARTNERS.md#1-distil-labs-the-five-models) trained the five models,
+[Gradium](PARTNERS.md#2-gradium-the-voice) is the voice, [Tavily](PARTNERS.md#3-tavily-what-the-huts-lifts-and-trails-say) reads the official pages before
+the tour, [Vonage](PARTNERS.md#4-vonage-the-message-that-leaves-the-mountain) carries the rescue report by SMS,
+[Aikido](PARTNERS.md#5-aikido-security-of-the-code) scanned the code.
+
 **Contents:** [Partner technologies](#partner-technologies) · [Results](#results-fine-tuned-against-the-same-model-untrained) · [What you can say](#what-you-can-say) ·
 [How it works](#how-it-works) · [Setup](#setup-and-installation) · [APIs, frameworks and tools](#apis-frameworks-and-tools) ·
 [Data and licences](#data-and-licences) · [Limits](#limits-said-plainly) · [Where to read more](#where-to-read-more)
@@ -29,9 +34,9 @@ the code, how we checked it, and its limits.
 |---|---|---|---|
 | **[distil labs](PARTNERS.md#1-distil-labs-the-five-models)** | trained five specialist models: **0.418 → 0.901** exact, end to end, on 292 held-out requests | every spoken request | [`model/specialists` on `lane/model`](https://github.com/nicholasportelli09/big-berlin-hack/tree/lane/model/model/specialists), [results](#results-fine-tuned-against-the-same-model-untrained) |
 | **[Gradium](PARTNERS.md#2-gradium-the-voice)** | **Phonon** speaks every answer with no signal; the **Gradium API** takes over with signal, with Phonon as the fallback within 1.5 s | every spoken answer, "Read the report aloud" | [`SummitPhonon`](ios/SummitCore/Sources/SummitPhonon), [`SummitGradium`](ios/SummitCore/Sources/SummitGradium), [`SummitVoice`](ios/SummitCore/Sources/SummitVoice) |
-| **[Tavily](PARTNERS.md#3-tavily-what-the-huts-lifts-and-trails-say)** | reads ten official pages and the weather, keeps dated word-for-word quotes on the phone for when there is no signal | bulletin panel, "Live conditions" | [`SummitPartners/Tavily`](ios/SummitCore/Sources/SummitPartners/Tavily), 71 tests |
-| **[Vonage](PARTNERS.md#4-vonage-the-message-that-leaves-the-mountain)** | sends the rescue report or a check-in by SMS; without signal it waits on the phone and goes out by itself | emergency screen, "Text my contacts"; bulletin panel, "Check in" | [`SummitPartners/Vonage`](ios/SummitCore/Sources/SummitPartners/Vonage), [`Outbox`](ios/SummitCore/Sources/SummitPartners/Outbox), 25 tests |
-| **[Aikido](PARTNERS.md#5-aikido-security-of-the-code)** | scanned this repository; every finding fixed or explained | – | [`SECURITY.md`](SECURITY.md), [screenshot](docs/partners/aikido-findings-before.png) |
+| **[Tavily](PARTNERS.md#3-tavily-what-the-huts-lifts-and-trails-say)** | reads ten official pages (dated word-for-word quotes) and searches the weather, kept on the phone for when there is no signal | bulletin panel, "Live conditions" | [`SummitPartners/Tavily`](ios/SummitCore/Sources/SummitPartners/Tavily), 71 tests |
+| **[Vonage](PARTNERS.md#4-vonage-the-message-that-leaves-the-mountain)** | sends the rescue report or a check-in by SMS; without signal it waits on the phone and goes out by itself once there is signal and the app is open | emergency screen, "Text my contacts"; bulletin panel, "Check in" | [`SummitPartners/Vonage`](ios/SummitCore/Sources/SummitPartners/Vonage), [`Outbox`](ios/SummitCore/Sources/SummitPartners/Outbox), 25 tests |
+| **[Aikido](PARTNERS.md#5-aikido-security-of-the-code)** | scanned this repository: 8 open findings, 3 real. Two fixed on `main`, the third fixed on a branch (not in the app yet), the other five explained one by one | – | [`SECURITY.md`](SECURITY.md), [screenshot](docs/partners/aikido-findings-before.png) |
 
 ## Results: fine-tuned against the same model untrained
 
@@ -148,12 +153,12 @@ gets "No hazard recognised in this photo. The camera can miss things; check it y
   look-around mode driven by the phone's motion sensors.
 - **The route search shown live:** the planner's own A* searches replayed on the map in the order the cells were examined.
 - **Fixed phrases in four languages** (EN, DE, FR, IT) that press the app's buttons without a language model.
-- **More than 250 backend tests**, run with the network blocked, 0 failures (tests without their model files or keys skip). Two inference engines, llama.cpp and MLX, behind one
+- **More than 250 backend tests**, run with the network blocked, 0 failures on 29 November (tests without their model files or keys skip). Two inference engines, llama.cpp and MLX, behind one
   interface; our own JSON-schema to GBNF grammar generator; a per-role state cache for a recurrent model that cannot rewind.
 - **An SLF bulletin that knows its age:** expired, not yet valid, the Italian side and "no rating" are each said as what they
   are, and the phone refreshes the bulletin by itself when there is signal.
-- **321 openly licensed hazard photos**, each checked by eye, split by author and place so near-duplicates never cross. Built
-  for a photo model that we did not train this weekend.
+- **321 openly licensed hazard photos**, each checked by eye, split by author and place so near-duplicates never cross. The photo
+  model trained on distil labs was more accurate but missed more real hazards, so it does not ship (see Photos above).
 
 ### On the iPhone 16 Pro
 
@@ -161,11 +166,12 @@ gets "No hazard recognised in this photo. The camera can miss things; check it y
 |---|---|
 | Memory, peak of the app's process | 1.2 GB with all language and vision models in a bench app (no map, no voice models); 1.3 GB in the real app with the map, still without voice models (the map's own web process is not counted) |
 | Decode speed | about 12 tokens per second |
-| Seconds per request, prompts already read at launch | slope layer 3.8 · fly to + bulletin 6.7 · small talk 0.4 · emergency report 9.6 · photo 29.5 (first photo, loads the describer) |
+| Seconds per request, prompts already read at launch | slope layer 3.8 · fly to + bulletin 6.7 · small talk 0.4 · emergency report 9.6 · photo 29.5 (first photo, with the earlier describer; the yes/no check is not timed on the phone) |
 
 Measured on 28 November by the iOS team, on an earlier build. On 29 November the same
 sequence (10 spoken requests, 3 photos) ran through the app's backend on a Mac with the network blocked: 10 of 10 answered, peak
-1.5 GB. The iPhone run in airplane mode is recorded in [`context/handoffs/2026-11-29-0000-merge.md`](context/handoffs).
+1.5 GB. A run of this build on
+the iPhone in airplane mode was started; see [`context/handoffs/2026-11-29-0000-merge.md`](context/handoffs).
 
 ## Setup and installation
 
@@ -281,7 +287,7 @@ Partner technology (distil labs, Gradium, Tavily, Vonage, Aikido): see [PARTNERS
 |---|---|---|---|
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | b12816 | language models, LoRA adapters, grammar-constrained decoding, images (mtmd) | MIT |
 | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) Q4_K_M | | shared base of the five specialists | see model card |
-| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF) Q8_0 + projector | | describes photos, used as is | see model card |
+| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF) Q8_0 + projector | | answers nine yes/no questions about a photo, used as is | see model card |
 | [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift), `openai_whisper-base` | 1.1.1 | speech recognition | MIT |
 | [Phonon](https://github.com/gradium-ai/xn-ptts) | 0.7.1 | speech output | Apache 2.0 |
 | [MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm), [swift-transformers](https://github.com/huggingface/swift-transformers) | 3.33.0, 1.3 | a second inference engine behind the same interface, compared and not shipped | MIT, Apache 2.0 |
@@ -295,8 +301,8 @@ Partner technology (distil labs, Gradium, Tavily, Vonage, Aikido): see [PARTNERS
 |---|---|---|
 | [SLF avalanche bulletin](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/) (CAAML) | build step, and the phone when the stored bulletin has passed its next update | with signal only |
 | [Gradium](https://gradium.ai) text to speech, WebSocket | `SummitGradium` | with signal and a key |
-| [Tavily](https://tavily.com) extract | `SummitPartners/Tavily` | before the trip, or with signal |
-| [Vonage](https://www.vonage.com) SMS | `SummitPartners/Vonage` | backend only, see above |
+| [Tavily](https://tavily.com) extract (ten official pages) and search (weather) | `SummitPartners/Tavily`, shown by `ios/Summit/Online` | before the trip, and with signal |
+| [Vonage](https://www.vonage.com) SMS | `SummitPartners/Vonage` and `Outbox`, used by `ios/Summit/Online` | only after your tap, with signal |
 | [distil labs](https://www.distillabs.ai) | training, on a laptop | never from the app |
 | [Hugging Face](https://huggingface.co) | `summit-models download` | build only |
 
@@ -327,7 +333,7 @@ The code is under the [MIT licence](LICENSE). Third-party data, photos, fonts, m
   its issue time. The app does not replace training, a guide or the bulletin.
 - **Demo position.** A switch in the phone's settings (Settings > Summit) puts you at a spot near the Schwarzsee, for showing the
   app away from Zermatt. The screen, the read-out and the messages then say "demo position". Without the switch and without a
-  GPS fix the report says "Position unknown".
+  GPS fix the screen and the read-out say "Position unknown"; the SMS to contacts does not yet (it carries 0, 0, marked "not a GPS fix").
 - **With signal and a key, text leaves the phone:** spoken answers go to Gradium, which can include your position and the rescue
   report; an SMS you send goes to Vonage. In airplane mode nothing leaves it.
 - **The rescue report can be wrong.** 4 of 23 test reports have an error: one misheard "isn't breathing" became breathing,
