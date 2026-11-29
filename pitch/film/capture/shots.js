@@ -13,11 +13,14 @@
     { f: E.phoneIn - 16, run: () => { if (!WIDE) d.northUp(); } },
     { f: E.fly, run: () => { said('Fly to Zermatt'); A('fly_to', { place: 'Zermatt' }); } },
     { f: E.slope, run: () => { said('Where is it steeper than thirty degrees?'); layer('slope', true); } },
-    { f: E.aval, run: async () => { said('What is the avalanche danger here?'); await layer('slope', false); await layer('avalanche', true); A('get_avalanche_forecast', { place: 'my_position' }); } },
+    { f: E.aval, run: async () => { said('What is the avalanche danger here?'); await layer('slope', false); layer('avalanche', true); A('get_avalanche_forecast', { place: 'my_position' }); } },
     { f: E.topo, run: async () => { if (!WIDE) await A('ui_action', { action: 'close' }); said('Show the trails on the topo map'); await layer('avalanche', false); await layer('topo', true); } },
     { f: E.trailsOn, run: () => layer('routes', true) },
-    { f: E.ridge, run: async () => { said('Show the Hörnli ridge'); await layer('routes', false); await layer('satellite', true); A('show_route', { route: 'Hörnli ridge' }); } },
+    { f: E.ridge, run: async () => { said('Show the Hörnli ridge'); await layer('routes', false); S._layers.set('satellite', true); A('show_route', { route: 'Hörnli ridge' }); } },
     { f: E.trace, run: async () => { said('Find a route to the Hörnli hut'); film.trace = A('trace_route', { to: 'Hörnli hut' }).then((r) => { film.traceResult = r; film.setLine(0); }); } },
+    // the three lines are compared: line 2, then back to line 1
+    { f: E.lines + 24, run: () => A('select_route', { option: 2 }) },
+    { f: E.lines + 50, run: () => A('select_route', { option: 1 }) },
     { f: E.go, run: () => { S._core.search?.stop?.(); said('Let’s go'); A('ui_action', { action: 'start_route' }); } },
     { f: E.ground, run: () => { if (!WIDE) A('ui_action', { action: 'look_around' }); } },
     { f: E.photo, run: () => { if (!WIDE) { A('ui_action', { action: 'map_view' }); S.ui.show('camera'); } } },
@@ -29,38 +32,41 @@
     { f: E.end - 13, run: () => { if (!WIDE) S.ui.zoom(0.5); } },
     { f: E.end + 14, run: () => { if (!WIDE) S.ui.home(); } },
   ];
-  // How far the page's clock moves per film frame, in real-time frames: the page's own reveals run 2.6 to 8 s, the
-  // film gives each a bar or less. 1 = real time.
-  const SPEED = [[E.fly, 1.9], [E.slope, 3.2], [E.aval, 2.2], [E.topo, 1.6], [E.ridge, 2.4], [E.trace, 9.5], [E.lines, 2.6], [E.go, 1.4], [E.photo, 1.6], [E.hazard, 1.5], [E.sos, 1], [E.end - 15, 3], [E.end, 0.6]];
+  // How far the page's clock moves per film frame, in real-time frames. The 50 s film runs close to real time; only
+  // the slope scan, the stored route and the route search (8 s in the app) are quicker. 1 = real time.
+  const SPEED = [[E.fly, 1], [E.slope, 1.6], [E.aval, 1.1], [E.topo, 1], [E.ridge, 1.2], [E.trace, 5.1], [E.lines, 1.2], [E.go, 1], [E.end - 15, 3], [E.end, 0.6]];
   film.speed = (f) => { let v = 1; for (const [at, s] of SPEED) if (f >= at) v = s; return v; };
 
   // ---- the wide take's camera: one move from the title to the red cut ----
+  // Camera keys keep the beats of the 30 s cut (v6); each shot's keys are stretched to its new length.
+  const OLD = [[6, E.open - 90], [8, E.open], [12, E.phoneIn], [16, E.fly], [19, E.slope], [22, E.aval], [25, E.topo], [27.5, E.ridge], [30, E.trace], [33, E.go]];
+  const ob = (n) => { let i = 0; while (i < OLD.length - 2 && n > OLD[i + 1][0]) i++; const [a0, f0] = OLD[i], [a1, f1] = OLD[i + 1]; return f0 + (n - a0) / (a1 - a0) * (f1 - f0); };
   const mid = (a, c, u, up = 0) => new V(lerp(a.x, c.x, u), lerp(a.y, c.y, u) + up, lerp(a.z, c.z, u));
   const C = (f, c, az, pitch, dist, fov) => ({ f, p: polar(c, az, pitch, dist), t: c.clone(), fov });
   const at = (f, p, t, fov) => ({ f, p, t, fov });
   const off = (c, x, y, z) => c.clone().add(new V(x, y, z));
   const M1 = off(M, 150, 120, -80), zh = mid(Z, H, 0.5, -60);
   film.keys = [ // from the north and north-east: the faces the page's sun lights
-    C(b(6), M1, 186, 3, 8200, 36),
-    C(b(8), M1, 178, 4.5, 6900, 36),
-    C(b(12), M1, 165, 7, 4300, 38),
-    C(b(16), M1, 158, 9, 4000, 40),
-    at(b(17.2), off(M, 4300, 150, -2500), mid(M, ZM, 0.62, 0), 44),   // over Schwarzsee, turning down the valley
-    C(b(18.3), off(ZM, 0, 60, 0), 326, 38, 3000, 42),          // the village from the south: the page's photo ends just north of it
-    C(b(19.4), off(ZM, -200, 200, 300), 340, 38, 3300, 42),
-    C(b(22), mid(H, M, 0.5, -20), 140, 24, 4300, 40),            // back to the mountain for the bulletin
-    C(b(24.2), mid(H, M, 0.5, -20), 130, 26, 4700, 40),         // stays with the mountain, then goes
-    C(b(25), mid(Z, ZM, 0.3, 0), 6, 52, 5200, 40),          // the topo map from the south, north up: its names read the right way
-    C(b(26.8), mid(Z, ZM, 0.3, 0), 2, 54, 4700, 40),
-    C(b(27.5), mid(H, M, 0.5, 0), 140, 24, 2700, 42),
-    C(b(29.6), mid(H, M, 0.55, 40), 128, 22, 2500, 42),
-    C(b(30), zh, 122, 36, 4300, 42),
-    C(b(33), mid(Z, H, 0.55, -40), 100, 24, 2900, 44),
+    C(ob(6), M1, 186, 3, 8200, 36),
+    C(ob(8), M1, 178, 4.5, 6900, 36),
+    C(ob(12), M1, 165, 7, 4300, 38),
+    C(ob(16), M1, 158, 9, 4000, 40),
+    at(ob(17.2), off(M, 4300, 150, -2500), mid(M, ZM, 0.62, 0), 44),   // over Schwarzsee, turning down the valley
+    C(ob(18.3), off(ZM, 0, 60, 0), 326, 38, 3000, 42),          // the village from the south: the page's photo ends just north of it
+    C(ob(19.4), off(ZM, -200, 200, 300), 340, 38, 3300, 42),
+    C(ob(22), mid(H, M, 0.5, -20), 140, 24, 4300, 40),            // back to the mountain for the bulletin
+    C(ob(24.2), mid(H, M, 0.5, -20), 130, 26, 4700, 40),         // stays with the mountain, then goes
+    C(ob(25), mid(Z, ZM, 0.3, 0), 6, 52, 5200, 40),          // the topo map from the south, north up: its names read the right way
+    C(ob(26.8), mid(Z, ZM, 0.3, 0), 2, 54, 4700, 40),
+    C(ob(27.5), mid(H, M, 0.5, 0), 140, 24, 2700, 42),
+    C(ob(29.6), mid(H, M, 0.55, 40), 128, 22, 2500, 42),
+    C(ob(30), zh, 122, 36, 4300, 42),
+    C(ob(33), mid(Z, H, 0.55, -40), 100, 24, 2900, 44),
   ];
-  const rolls = [[b(16), 0], [b(17.0), -0.07], [b(18.0), 0.05], [b(19.0), 0], [b(30), 0], [b(31), -0.03], [b(32.5), 0]].map(([f, r]) => ({ f, p: new V(r, 0, 0), t: new V(), fov: 0 }));
+  const rolls = [[ob(16), 0], [ob(17.0), -0.07], [ob(18.0), 0.05], [ob(19.0), 0], [ob(30), 0], [ob(31), -0.03], [ob(32.5), 0]].map(([f, r]) => ({ f, p: new V(r, 0, 0), t: new V(), fov: 0 }));
   const take = track(film.keys), roll = track(rolls);
   // The subject sits left of centre while the phone stands on the right.
-  const side = (f) => 0.115 * sm((f - b(11.5)) / b(2));
+  const side = (f) => 0.115 * sm((f - (E.phoneIn - 24)) / 70);
 
   // Walking a traced line: arc-length points, smoothed the way the page smooths its line.
   film.line = null;
@@ -74,8 +80,8 @@
   const WALKV = 0.12; // metres per frame while standing
   const eyeAt = (f) => { const m = film.line.len * 0.42 + (f - E.ground) * WALKV; const a = along(Math.max(0, m)); let y = 0; for (let k = -4; k <= 4; k++) y += along(Math.max(0, m + k * 3)).y; a.y = Math.max(a.y, y / 9) + 4.2 + 5 * Math.exp(-Math.max(0, f - E.ground) / 22); return { m, a }; };
   film.camera = (f) => {
-    want.roll = roll(f).p.x; want.ox = side(f); want.oy = -0.085 * (1 - sm((f - b(11.5)) / b(3))); want.near = 20; want.focus = undefined;
-    const D0 = E.go + 6, D1 = E.ground + 4, U0 = E.hazard - 12, U1 = E.hazard + 46;
+    want.roll = roll(f).p.x; want.ox = side(f); want.oy = -0.085 * (1 - sm((f - (E.phoneIn - 24)) / 100)); want.near = 20; want.focus = undefined;
+    const D0 = E.go + 6, D1 = E.ground + 4, U0 = E.hazard - 12, U1 = E.hazard + 80;
     if (f <= D0 || !film.line) { const c = take(f); want.p.copy(c.p); want.t.copy(c.t); want.fov = c.fov; want.p.y = Math.max(want.p.y, geo.heightAt(want.p.x, want.p.z) + 500); return; } // never inside a slope: the page draws its ground from above only
     const start = take(D0), { m, a } = eyeAt(clamp(f, D1, U0));
     const look = along(m + 34), dl = Math.hypot(look.x - a.x, look.z - a.z), dm = Math.hypot(M.x - a.x, M.z - a.z);

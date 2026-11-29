@@ -7,7 +7,7 @@ D=${1:-3}; W=${2:-2}
 (cd ../../terrain && npx vite build --config ../pitch/film/capture/vite.config.mjs >/dev/null 2>&1)
 mkdir -p footage/page/data && cp ../../terrain/dist/data/slf_* footage/page/data/   # the newest bulletin fetched (data/fetch_slf.py)
 rm -rf footage/wide footage/phone
-node capture/take.mjs wide $W wide 212 1136
-node capture/take.mjs phone $D phone 320 1300
-node capture/take.mjs phone $D phone 1560 1800
+node capture/take.mjs wide $W wide 466 2184
+node capture/take.mjs phone $D phone 640 2412
+node capture/take.mjs phone $D phone 2685 3000
 node tools/track.mjs

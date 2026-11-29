@@ -10,7 +10,7 @@ def packet(p, n, cuts):
     for i, c in enumerate(cuts):
         for j, o in enumerate((-0.2, -0.034, 0.034, 0.2)): sh("-ss", f"{max(0, c + o):.3f}", "-i", p, "-frames:v", "1", "-vf", "scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:-1:-1", f"{t}/{i:02d}{j}.jpg")
     sh("-pattern_type", "glob", "-i", f"{t}/*.jpg", "-vf", f"tile=4x{len(cuts)}", "-frames:v", "1", "-q:v", "3", f"{out}/{n}-bounds.jpg"); subprocess.run(["rm", "-r", t])
-B = 60 / 128; ours = [B * x for x in (8, 12, 16, 19, 22, 25, 27.5, 30, 33, 35, 40, 46, 48, 56)]
+B = 60 / 120; ours = [B * x for x in (16, 22, 28, 34, 40, 46, 51, 56, 62, 66, 72, 78, 80, 90)]
 d = dur(bar); theirs = [d * (i + 1) / 15 for i in range(14)]
 flip = random.Random(seed).random() < 0.5
 packet(v, "A" if flip else "B", ours); packet(bar, "B" if flip else "A", theirs)

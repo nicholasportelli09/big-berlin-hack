@@ -4,9 +4,9 @@ import { Film } from "./Film";
 import { Arch } from "./Arch";
 import { C } from "./kit";
 /** The architecture shot alone on the stage, with stand-ins for the screens before and after (for stills while building). */
-const ArchOnly = () => { const f = useCurrentFrame() + beat(45); return <AbsoluteFill style={{ background: C.snow }}><Arch f={f} before={<AbsoluteFill style={{ background: C.sosBg }} />} after={<AbsoluteFill style={{ background: C.sky }} />} /></AbsoluteFill>; };
+const ArchOnly = () => { const f = useCurrentFrame() + beat(77); return <AbsoluteFill style={{ background: C.snow }}><Arch f={f} before={<AbsoluteFill style={{ background: C.sosBg }} />} after={<AbsoluteFill style={{ background: C.sky }} />} /></AbsoluteFill>; };
 /** Laid out at 1920 x 1080; rendered with --scale=2 for 3840 x 2160. */
 export const Root = () => (<>
   <Composition id="Summit" component={Film} durationInFrames={FRAMES} fps={FPS} width={1920} height={1080} />
-  <Composition id="Arch" component={ArchOnly} durationInFrames={FRAMES - beat(45)} fps={FPS} width={1920} height={1080} />
+  <Composition id="Arch" component={ArchOnly} durationInFrames={FRAMES - beat(77)} fps={FPS} width={1920} height={1080} />
 </>);

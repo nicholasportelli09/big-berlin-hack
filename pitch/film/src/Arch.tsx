@@ -116,10 +116,10 @@ const makeRun = (start: number, ids: string[]) => {
   return { start, nodes, wires, offs, total, head, hit };
 };
 const RUNS = [
-  makeRun(EV.archFlow, ["whisper", "router", "emergency", "reports", "phonon"]), // the phone arrives with the report on it
-  makeRun(beat(52.25), ["whisper", "router", "controller", "topo", "visual"]),
-  makeRun(beat(53.5), ["whisper", "router", "knowledge", "slf", "phonon"]),
-  makeRun(beat(54.75), ["camera", "router", "vision", "topo", "visual"]),
+  makeRun(EV.archRuns[0], ["whisper", "router", "emergency", "reports", "phonon"]), // the phone arrives with the report on it
+  makeRun(EV.archRuns[1], ["whisper", "router", "controller", "topo", "visual"]),
+  makeRun(EV.archRuns[2], ["whisper", "router", "knowledge", "slf", "phonon"]),
+  makeRun(EV.archRuns[3], ["camera", "router", "vision", "topo", "visual"]),
 ];
 const lit = (f: number, n: Node) => Math.max(0, ...RUNS.map((r) => {
   const j = r.nodes.indexOf(n), t = j < 0 ? -1 : f - r.hit[j];

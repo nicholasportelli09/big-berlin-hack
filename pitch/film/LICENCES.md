@@ -13,7 +13,7 @@
 | Bulletin | SLF | CC BY 4.0, credited on screen |
 | Type | Geist, Geist Mono | SIL OFL |
 
-Music edit (tools/music.sh): 105 BPM played at 128 (pitch kept, 22 % faster); track bars 18 to 29, then bars 36 to 39;
-one splice on a downbeat. Chosen by measurement: the break and build sit under the opening, the drop lands on the title
-(beat 8), the track's own dip and near-silence sit under the emergency (beats 40 to 48), and its loudest bars carry the
+Music edit (tools/music.sh), v7: 105 BPM played at 120 (pitch kept, 14 % faster); track bars 16 to 27, 30 to 35, 28 to 29,
+then 36 to 40; three splices, each on a downbeat. (v6: 128 BPM, bars 18 to 29 then 36 to 39.) Chosen by measurement: the break and build sit under the opening, the drop lands on the title
+(beat 16), the track's own dip and near-silence sit under the emergency (beats 72 to 80), and its loudest bars carry the
 architecture and the end card. Effects are 2 dB lower against the music than in v5. Nobody has listened to it.

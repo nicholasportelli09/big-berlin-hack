@@ -1,10 +1,11 @@
 """Cheap checks on a render: python3 -I tools/check.py out/x.mp4 . Frames, size, duplicates, black or flash frames, sound."""
-import re, subprocess, sys
+import os, re, subprocess, sys
+N = os.environ.get("FRAMES", "3000")
 p = sys.argv[1]; bad = []
 def ff(*a): return subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", p, *a, "-f", "null", "-"], capture_output=True, text=True).stderr
 pr = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip()
 print("stream", pr)
-if not pr.endswith(",1800"): bad.append("not 1800 frames")
+if not pr.endswith("," + N): bad.append("not " + N + " frames")
 st = ff("-vf", "scale=320:180,signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-an")
 y = [float(v) for v in re.findall(r"YAVG=([0-9.]+)", st)]
 mx = ff("-vf", "scale=320:180,signalstats,metadata=print:key=lavfi.signalstats.YMAX", "-an")

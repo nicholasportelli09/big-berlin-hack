@@ -1,4 +1,4 @@
-# What was captured, and what the film changes (v6)
+# What was captured, and what the film changes (v7, the 50 s cut)
 
 - **Commit captured:** `a1a637d` (origin/main, 29 Nov 2026, merged into this lane). `terrain/` and `ios/` are unchanged on disk.
 - **Everything on the map and in the phone is the real page** (`terrain/`, the same page the app embeds), drawn by
@@ -22,8 +22,8 @@
 Nothing else: no shader, light or colour is touched. Close-up photo tiles load by the page's own rule.
 
 ## Speed
-The page's reveals take 2.6 to 8 s; the film gives each a bar or less, so its clock runs faster than real time:
-flight 1.9x, slope scan 3.2x, avalanche ring 2.2x, topo 1.6x, stored route 2.4x, route search 9.5x. Interface transitions (sheets, fades) play at real speed. Every cell, count and line is the real search.
+The 50 s cut runs close to the app's own speed: flight, topo, ground view, photo check and emergency at real time,
+avalanche ring 1.1x, stored route 1.2x, slope scan 1.6x. Only the route search is much quicker: 5.1x (8 s in the app). Interface transitions (sheets, fades) play at real speed. Every cell, count and line is the real search.
 
 ## Choices made because of how the page draws
 - **The wide take is 2560 x 1440, scaled to 3840 in the master.** At 3840 the page's photo sharpening turns the
