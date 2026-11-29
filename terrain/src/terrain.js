@@ -338,7 +338,9 @@ export const fragmentShader = /* glsl */ `
     // The sweep's leading edge: a thin white ring, about two pixels wide at any zoom.
     float px = (uRingR - sd) / max(fwidth(sd), 1e-3); // pixels inside the ring
     float ring = 1.0 - smoothstep(0.7, 2.0, abs(px));
-    float trail = step(0.0, px) * exp(-px / 40.0); // a soft wake behind the edge, in the layer's colour
+    // A soft wake behind the edge, in the layer's colour. exp() only of px >= 0: far outside the ring px is hugely
+    // negative, exp(-px) overflows to infinity and 0 * infinity is NaN, which painted the close-up ground black.
+    float trail = step(0.0, px) * exp(-max(px, 0.0) / 40.0);
     col = mix(col, uRingCol, (ring + trail * 0.22 * uRingGlow) * uRingOp);
 
     // A tapped point sends two ripples across an overlay, in the colour of what is under the finger.
