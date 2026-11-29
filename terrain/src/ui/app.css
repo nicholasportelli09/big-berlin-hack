@@ -462,7 +462,9 @@ body[data-voice="listening"] #talk { background: var(--accent); color: #fff; }
 #hc-back { background: var(--glass); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); border: 1px solid var(--glass-edge); color: #fff; }
 
 /* map-only mode (?chrome=0): the SwiftUI app draws every control; the page is just the map */
-body.bare > :not(#map):not(#search):not(#scan):not(script) { display: none !important; }
+/* In the app the route-search readout (#search) is hidden too (Wiktor, 29 Nov 13:06): the search shows as the colored
+   ground alone, then the route line. */
+body.bare > :not(#map):not(#scan):not(script) { display: none !important; }
 
 /* The talk button stays on the emergency and camera screens, so they can be worked by voice alone. */
 body[data-mode="emergency"] #dock, body[data-mode="camera"] #dock { z-index: 80; top: calc(var(--sat) + 78px); bottom: auto; left: auto; right: 14px; width: var(--tap); height: var(--tap); padding: 0; display: block; }

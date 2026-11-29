@@ -67,6 +67,23 @@ extension AppState {
         cameraOpen = false
         try? await Task.sleep(for: .seconds(3))
         snapshot("ui-3-home-again", into: folder)
+        // -summit-shots-route: a route request (typed, as if heard) with screenshots while its search plays and once
+        // the line is drawn (29 Nov 13:06: the page's route-search readout is hidden in the app, the colors stay).
+        if CommandLine.arguments.contains("-summit-shots-route"), let core = pipeline as? CorePipeline {
+            let said = "find a walking route to the gandegg hut"
+            transcript = said
+            let turn = await core.turn(for: said)
+            Task { await run(turn) }
+            let asked = Date()
+            while !searching && Date().timeIntervalSince(asked) < 15 { try? await Task.sleep(for: .milliseconds(100)) }
+            try? await Task.sleep(for: .seconds(2))
+            snapshot("ui-4-route-search", into: folder)
+            try? await Task.sleep(for: .seconds(3))
+            snapshot("ui-5-route-search-later", into: folder)
+            while searching && Date().timeIntervalSince(asked) < 45 { try? await Task.sleep(for: .milliseconds(100)) }
+            try? await Task.sleep(for: .seconds(4))
+            snapshot("ui-6-route-drawn", into: folder)
+        }
         let info = ["done": "yes", "build": Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "-"]
         if let data = try? JSONSerialization.data(withJSONObject: info) { try? data.write(to: folder.appending(path: "shots.json")) }
     }
