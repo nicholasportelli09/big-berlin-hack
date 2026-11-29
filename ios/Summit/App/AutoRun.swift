@@ -21,12 +21,57 @@ extension AppState {
             Task { await showView(name) }
             return
         }
+        if arguments.contains("-summit-online-check") {
+            Task { await onlineCheck() }
+            return
+        }
         if let i = arguments.firstIndex(of: "-summit-photos"), i + 1 < arguments.count, let times = Int(arguments[i + 1]) {
             Task { await photoCheck(times: times) }
             return
         }
         guard arguments.contains("-summit-auto") else { return }
         Task { await autoRun() }
+    }
+
+    /// `-summit-online-check`: the online extras with this build's keys, without sending anything to anyone: Tavily
+    /// (refresh the live conditions as the screen's button does), the voice (one sentence: Gradium or Phonon, and
+    /// why), Vonage (is the SMS button on, and the text it would send for a report; nothing is queued or sent).
+    /// Writes Documents/SummitAppRun/online.json.
+    private func onlineCheck() async {
+        guard let core = pipeline as? CorePipeline else { return }
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var log: [String: String] = ["network": await Self.network(), "tavily_key": "\(online.canResearch)",
+                                     "vonage_button_on": "\(online.canText)"]
+        func save() {
+            if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+                try? data.write(to: folder.appending(path: "online.json"))
+            }
+        }
+        save()
+        let start = Date()
+        online.refreshConditions()
+        try? await Task.sleep(for: .milliseconds(300))
+        while online.refreshing && Date().timeIntervalSince(start) < 90 { try? await Task.sleep(for: .milliseconds(300)) }
+        log["tavily"] = "\(Int(Date().timeIntervalSince(start) * 1000)) ms; note: \(online.refreshNote ?? "none"); "
+            + "\(online.cards.count) cards; \(online.briefingLine)"
+        save()
+        do {
+            let spoken = try await core.tts.synthesize("Summit online voice check.")
+            let r = spoken.report
+            log["voice"] = "\(r.voice); first audio \(r.timeToFirstAudioMilliseconds) ms; total \(r.totalMilliseconds) ms; "
+                + "\(r.audioSeconds) s audio; fallback: \(r.fallbackReason ?? "none")"
+        } catch {
+            log["voice"] = "error: \(error)"
+        }
+        save()
+        let report = await core.nativeReport(transcript: "online check")
+        let text = OnlineExtras.emergencyText(report)
+        log["vonage_sms_text"] = "\(text.count) characters: \(text.prefix(140))"
+        log["done"] = "yes"
+        save()
+        print("[summit] online check: \(log)")
     }
 
     /// `-summit-photos N`: the demo photo and every photo in Documents/SummitAppPhotos, N times each, through the
