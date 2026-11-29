@@ -103,10 +103,11 @@ async function main() {
     horizon.init();
   }
 
-  // Zermatt, the hamlets and the huts as boxes (data/buildings.json, OpenStreetMap). They arrive after the first frame.
-  const buildings = new Buildings({ geo, scene, base: mesh, invalidate });
+  // Zermatt, the hamlets and the huts: swisstopo's 3D buildings with photographed roofs (data/houses/), or the
+  // OpenStreetMap outlines as simple houses (data/buildings.json, also with ?houses=osm). After the first frame.
+  const buildings = new Buildings({ geo, renderer, scene, base: mesh, invalidate });
   const scatter = new Scatter({ geo, scene, base: mesh, invalidate }); // grass and stones around the user, from the ground
-  if (params.get('buildings') !== '0') buildings.init();
+  if (params.get('buildings') !== '0') buildings.init({ baked: params.get('houses') !== 'osm' });
   // Every tree the lidar saw (data/trees/), at its real place and size. Arrives after the first frame.
   const trees = new Trees({ geo, scene, base: mesh, invalidate });
   if (params.get('trees') !== '0') trees.init();
@@ -340,7 +341,7 @@ async function main() {
 
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
-    _detail: detail, _horizon: horizon, _buildings: buildings, _scatter: scatter, _trees: trees, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
+    _detail: detail, _horizon: horizon, _buildings: buildings, _director: director, _scatter: scatter, _trees: trees, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call

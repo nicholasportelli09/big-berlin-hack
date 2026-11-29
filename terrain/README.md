@@ -149,11 +149,17 @@ Events from the page (same `postMessage` channel as `ready` / `result` / `picked
 - **Route lines** sit on the ground as drawn: a point every 6 m, 1 m above a detail tile or 2.5 m above the 10 m
   map's own 30 m triangles (`geo.meshAt`), instead of 9 m up. They draw from start to finish in 1.4 to 3.2 s.
 
-- **Buildings** (`src/buildings.js`, data in `public/data/buildings.json`, OpenStreetMap, ODbL): 2,715 outlines
-  pushed up into houses in one mesh (about 45,000 triangles). Most get a ridged roof along their long side; roofs
-  take the aerial photo's colour, walls are plaster and timber with windows. Only outlines of 30 m² or more that are not outbuildings are drawn
-  (2,384 of the 2,715); wall heights are fitted to the footprint because the data has none measured; outlines that
-  touch count as one building with one eave line. `?buildings=0` switches them off.
+- **Buildings** (`src/buildings.js`): swisstopo's real 3D buildings (swissBUILDINGS3D 3.0, open data, "© swisstopo"),
+  baked by `data/build_houses.py` into `public/data/houses/` (`houses.bin` one indexed mesh, `houses.json` layout,
+  `roofs.ktx2` roof photo atlas): 2,179 buildings of 20 m² or more with their true roof shapes (ridges, hips, dormers,
+  overhangs, the church tower), about 236,000 triangles in one draw call. Every roof is textured with its own cut-out
+  of the aerial photo (SWISSIMAGE, about 0.3 m a pixel in the atlas), shifted to undo the photo's lean, so roofs show
+  their real colour, snow, skylights and chimneys. Walls are drawn in the shader: stone plinth, plastered ground floor,
+  timber above (all plaster for big hotels and chapels, stone for huts above 2,400 m), framed windows with a cross and
+  shutters, one row per storey. The CPU copy of the mesh is freed once it is on the GPU. Fallback (file missing, or
+  `?houses=osm`): the OpenStreetMap outlines in `public/data/buildings.json` as estimated houses with a ridge and an
+  overhanging roof. `?buildings=0` switches them off. Raw inputs are downloaded on a Mac by `data/fetch_houses_raw.py`
+  (swisstopo hosts are blocked from cloud workspaces).
 - **Grass and stones** (`src/scatter.js`): in look-around and first person, up to 12,000 tufts of grass (within 34 m)
   and 600 stones (within 60 m) stand around the user as real shapes, two instanced meshes. Where they go follows the
   aerial photo's colour and the slope: green and gentle grows grass, grey and bare gets stones, snow, water and
