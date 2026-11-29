@@ -38,7 +38,10 @@ struct AnswerSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 9)
                 .padding(.bottom, 6)
-            if !state.said.isEmpty && state.detent == .peek {
+            AvalancheRow()
+                .padding(.bottom, 6)
+            // Folded: only the level and the answer. What was said comes with the unfolded sheet.
+            if !state.said.isEmpty && state.detent != .peek {
                 Text("You said: “\(state.said)”").font(Brand.mono(11)).foregroundStyle(Brand.ink3).lineLimit(1)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -46,7 +49,7 @@ struct AnswerSheet: View {
                 Text(state.answer)
                     .font(Brand.sans(17))
                     .foregroundStyle(state.isHint ? Brand.ink2 : Brand.ink)
-                    .lineLimit(state.detent == .peek ? 4 : 2)
+                    .lineLimit(state.detent == .peek ? 3 : 6)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
