@@ -15,16 +15,15 @@ and Gitleaks were used to reproduce and check its findings.
 |---|---|---|
 | `sharp` 0.33.5, 3 high advisories (build tool, not in the app) | 0.35.5 | 0 known vulnerabilities; all 47 map PNGs decode identically |
 | `assert` as a data check in `data/build_horizon.py` | explicit error | same stop on bad data, same result on good data |
-| Bulletin dates reached the map page unescaped (XSS if SLF's answer were tampered with) | branch `lane/security-map`, not on `main` yet | attack runs before, not after, in Chrome; real bulletin page byte-identical |
-| An unknown danger level could stop the map from starting | same branch | same test |
+| Bulletin dates reached the map page unescaped (XSS if SLF's answer were tampered with) | the map page escapes every inserted value | attack runs before, not after, in Chrome; 108 screen states identical. Not tested on an iPhone |
+| An unknown danger level could stop the map from starting | unknown levels are ignored | the map starts in Chrome |
+| Download scripts accepted any URL; `build_routes.py` any path | official hosts only, redirects included; only inside the repo | 229 real URLs give the same requests; `routes.geojson` unchanged |
 
 ## Reviewed and accepted
-- **Other `innerHTML` uses:** constants, numbers or escaped text; spoken text and model output are escaped. Not escaped
-  but not reachable from outside: emergency counts, the camera photo URL, stored-route numbers, the pitch preview.
-- **Requests in Python scripts and `geo.js` / `buildings.js`:** developer tools run by hand, or fixed file names.
+- **Other requests in Python scripts:** developer tools run by hand, with fixed addresses.
 - **File reads in build scripts:** fixed paths in this repo.
 - **"Secrets" in `TASKS.md`, `VonageTests.swift`, `TavilyTests.swift`:** a file name and two made-up test values.
 
 ## Known limits
 - No penetration test, and no independent audit of the Swift code.
-- Download scripts follow redirects from the official servers they call.
+- The submitted iPhone build may have been made before the map page change; the source here has it.
