@@ -154,7 +154,14 @@ final class AppState: ObservableObject {
     // MARK: talk
 
     func talkDown() {
-        guard voice == .idle, !turnRunning else { return }
+        // A press while the last request is still being heard or thought about says so instead of doing nothing.
+        guard voice == .idle else {
+            answer = "One moment, I'm still on your last request."
+            isHint = true
+            return
+        }
+        // A press while the last turn's map calls still run (route search replay, flights) listens right away: the new
+        // turn's calls wait for the old ones (answer(_:)), so nothing said is lost (29 Nov: presses were dropped here).
         speaker.stop()
         speaking = false
         transcript = ""
@@ -210,6 +217,13 @@ final class AppState: ObservableObject {
                 // without the models, anything else goes through the router and the specialists.
                 let heard = await core.finishRecording()
                 transcript = heard
+                if heard.isEmpty {
+                    let sentence = core.microphoneProblem == "no permission"
+                        ? "I can't hear you. Allow the microphone for Summit in Settings."
+                        : "I didn't catch that. Hold the button while you speak."
+                    await answer(Turn(transcript: "", calls: [], sentence: sentence))
+                    return
+                }
                 if let fixed = await fixedCommand(for: heard) {
                     await answer(Turn(transcript: heard, calls: [fixed]))
                 } else {
@@ -240,6 +254,7 @@ final class AppState: ObservableObject {
     /// The turn is known: the overlay goes now, so the map is seen flying, drawing the route or replaying its search
     /// (it used to stay over the map, blurred, until every page call had finished); a new talk waits for the calls.
     private func answer(_ turn: Turn) async {
+        while turnRunning { try? await Task.sleep(for: .milliseconds(100)) }  // the last turn's map calls first
         turnRunning = true
         voice = .idle
         await run(turn)

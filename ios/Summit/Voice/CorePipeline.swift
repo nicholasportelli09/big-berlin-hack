@@ -57,6 +57,9 @@ final class CorePipeline: CommandPipeline {
             let ears = try summit.makeSpeechToText()
             let tts = try summit.makeSpeech(connectivity: network)
             DemoPosition.applyLaunchArgument()
+            if !unattended && AVAudioApplication.shared.recordPermission == .undetermined {
+                AVAudioApplication.requestRecordPermission { _ in }  // at launch, so the first press is not spent on it
+            }
             let gps: SummitTools.LocationProvider? = unattended ? nil : CoreLocationProvider(timeoutS: 3)
             let location = DemoAwareLocation(gps: gps)
             let pipeline = try summit.makePipeline(models: models, location: location)
@@ -165,6 +168,9 @@ final class CorePipeline: CommandPipeline {
     func startListening(onPartial: @escaping (String, Double) -> Void) {
         recorder.start { level in onPartial("", level) }
     }
+
+    /// Why the last press recorded nothing ("no permission", "no session", "no input", "start failed"), else nil.
+    var microphoneProblem: String? { recorder.problem }
 
     /// The talk button was released: the words WhisperKit heard (the app checks the fixed commands first).
     func finishRecording() async -> String {
@@ -300,9 +306,20 @@ final class Recorder: @unchecked Sendable {
     private var samples: [Float] = []
     private var rate = 48_000
     private var running = false
+    private var level: ((Double) -> Void)?
+    private var observer: NSObjectProtocol?
+    /// Why the last start recorded nothing, else nil.
+    private(set) var problem: String?
 
     func start(level: @escaping (Double) -> Void) {
         guard !running else { return }
+        problem = nil
+        self.level = level
+        if observer == nil {
+            // iOS can reconfigure audio mid-press (a route or format change): the engine stops; start it again.
+            observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: audio,
+                                                              queue: .main) { [weak self] _ in self?.restart() }
+        }
         lock.withLock { samples = []; samples.reserveCapacity(48_000 * 10) }
         // AVAudioEngine raises an Objective-C exception (not catchable in Swift) when a tap goes on an input it cannot
         // record from: a playback-only session (the unattended runs), no microphone permission, no input. Check
@@ -310,15 +327,18 @@ final class Recorder: @unchecked Sendable {
         let session = AVAudioSession.sharedInstance()
         guard session.category == .playAndRecord || session.category == .record else {
             print("[summit] microphone: this session does not record (unattended run)")
+            problem = "no session"
             return
         }
         switch AVAudioApplication.shared.recordPermission {
         case .granted: break
         case .undetermined:
             AVAudioApplication.requestRecordPermission { _ in }
+            problem = "no permission"
             return
         default:
             print("[summit] microphone: no permission")
+            problem = "no permission"
             return
         }
         let input = audio.inputNode
@@ -328,6 +348,7 @@ final class Recorder: @unchecked Sendable {
             let format = input.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else {
                 print("[summit] microphone: no input")
+                problem = "no input"
                 return
             }
             rate = Int(format.sampleRate)
@@ -344,8 +365,20 @@ final class Recorder: @unchecked Sendable {
             running = true
         } catch {
             input.removeTap(onBus: 0)
+            problem = "start failed"
             print("[summit] microphone could not start: \(error)")
         }
+    }
+
+    /// After a configuration change: the same recording goes on with the new input format.
+    private func restart() {
+        guard running, let level else { return }
+        let kept = lock.withLock { samples }
+        running = false
+        audio.inputNode.removeTap(onBus: 0)
+        start(level: level)
+        lock.withLock { samples = kept + samples }
+        print("[summit] microphone restarted after an audio configuration change")
     }
 
     func stop() -> AudioChunk {
@@ -401,6 +434,8 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
                 }
                 marker.frameLength = 1
                 self.player.scheduleBuffer(marker, completionCallbackType: .dataPlayedBack) { _ in
+                    // Played out: the output engine stops, so only the microphone's engine runs when the user talks.
+                    self.queue.async { if current == self.generation { self.player.stop(); self.engine.stop() } }
                     DispatchQueue.main.async(execute: onFinish)
                 }
             }
@@ -441,6 +476,7 @@ final class CoreVoice: VoiceOut, @unchecked Sendable {
         queue.sync {
             generation += 1
             if player.isPlaying { player.stop() }
+            if engine.isRunning { engine.stop() }
         }
     }
 }
