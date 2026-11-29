@@ -8,6 +8,19 @@ import UIKit
 /// Launched for an unattended check (`-summit-auto`, `-summit-view`): ask for no permission (no GPS, no microphone).
 let unattendedRun = CommandLine.arguments.contains("-summit-auto") || CommandLine.arguments.contains("-summit-view")
 
+/// The demo-position switch (review F1): on only when set on purpose, with the launch argument
+/// `-demo-position on|off` (kept until changed) or Settings > Summit > Demo position, and in the unattended checks. Off: the phone's own GPS, or its error.
+enum DemoPosition {
+    static let key = "SummitDemoPosition"
+    static var enabled: Bool { unattendedRun || UserDefaults.standard.bool(forKey: key) }
+    static func applyLaunchArgument() {
+        let arguments = CommandLine.arguments
+        if let i = arguments.firstIndex(of: "-demo-position"), i + 1 < arguments.count {
+            UserDefaults.standard.set(arguments[i + 1] == "on", forKey: key)
+        }
+    }
+}
+
 struct Turn {
     var transcript: String
     var calls: [ToolCall]

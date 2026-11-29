@@ -235,19 +235,6 @@ final class CorePipeline: CommandPipeline {
     }
 }
 
-/// The demo-position switch (review F1): on only when set on purpose, with the launch argument
-/// `-demo-position on|off` (kept until changed), and in the unattended checks. Off: the phone's own GPS, or its error.
-enum DemoPosition {
-    static let key = "SummitDemoPosition"
-    static var enabled: Bool { unattendedRun || UserDefaults.standard.bool(forKey: key) }
-    static func applyLaunchArgument() {
-        let arguments = CommandLine.arguments
-        if let i = arguments.firstIndex(of: "-demo-position"), i + 1 < arguments.count {
-            UserDefaults.standard.set(arguments[i + 1] == "on", forKey: key)
-        }
-    }
-}
-
 /// The backend's position: with the demo switch on, the map page's own demo spot by the Schwarzsee (said as "demo
 /// position" in answers and rescue readouts); otherwise the phone's GPS as it is, errors included ("no GPS fix yet").
 struct DemoAwareLocation: SummitTools.LocationProvider {
