@@ -177,7 +177,7 @@ export class Markers {
 
   setMe(pos) {
     if (!this.me) {
-      // "You are here": a blue dot with a white rim and a soft heading beam lying on the ground.
+      // "You are here": a small hiker standing on the ground, and a soft heading beam lying on the ground.
       const g = new THREE.Group();
       const c = document.createElement('canvas');
       c.width = c.height = 256;
@@ -198,28 +198,65 @@ export class Markers {
         new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }),
       );
       head.rotation.x = -Math.PI / 2; // canvas top = north (-z)
+      head.position.y = 0.05;
       head.renderOrder = 10;
       const headGroup = new THREE.Group();
       headGroup.add(head);
 
-      const d = document.createElement('canvas');
-      d.width = d.height = 96;
-      const dc = d.getContext('2d');
-      dc.fillStyle = '#ffffff';
-      dc.beginPath(); dc.arc(48, 48, 34, 0, Math.PI * 2); dc.fill();
-      dc.fillStyle = '#1e88ff';
-      dc.beginPath(); dc.arc(48, 48, 25, 0, Math.PI * 2); dc.fill();
-      const dtex = new THREE.CanvasTexture(d);
-      dtex.colorSpace = THREE.SRGBColorSpace;
-      const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map: dtex, depthTest: false, transparent: true }));
-      dot.scale.set(1.6, 1.6, 1);
-      dot.renderOrder = 11;
-      g.add(headGroup, dot);
+      // The person: a hiker standing on the ground, facing the heading (blue jacket, dark trousers, a pack).
+      // 1 unit = 1 m at the closest zoom; main.js scales the whole marker with the distance, so it stays readable.
+      // Drawn twice: solid where it is in view, and faintly through the ground where a ridge hides it.
+      const person = new THREE.Group();
+      const parts = [
+        [new THREE.CapsuleGeometry(0.13, 0.72, 4, 10), 0x2b2f38, -0.13, 0.5, 0],   // legs
+        [new THREE.CapsuleGeometry(0.13, 0.72, 4, 10), 0x2b2f38, 0.13, 0.5, 0],
+        [new THREE.CapsuleGeometry(0.27, 0.5, 4, 12), 0x1e88ff, 0, 1.3, 0],         // jacket
+        [new THREE.CapsuleGeometry(0.085, 0.55, 4, 8), 0x1e88ff, -0.36, 1.28, 0],   // arms
+        [new THREE.CapsuleGeometry(0.085, 0.55, 4, 8), 0x1e88ff, 0.36, 1.28, 0],
+        [new THREE.SphereGeometry(0.17, 14, 10), 0xf0c8a8, 0, 1.86, 0],             // head
+        [new THREE.SphereGeometry(0.185, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xff6a1a, 0, 1.9, 0], // cap
+        [new THREE.BoxGeometry(0.44, 0.56, 0.24), 0xff6a1a, 0, 1.36, 0.27],         // pack, on the back
+      ];
+      const shade = (hex, xray) => new THREE.ShaderMaterial({
+        // The x-ray copy draws only where the ground is in front of it.
+        // Both copies are in the transparent pass so renderOrder holds: the x-ray copy first (against the ground
+        // only), then the solid one over it.
+        transparent: true, depthTest: true, depthWrite: !xray, depthFunc: xray ? THREE.GreaterDepth : THREE.LessEqualDepth,
+        uniforms: { uCol: { value: new THREE.Color(hex) }, uA: { value: xray ? 0.35 : 1 } },
+        vertexShader: 'varying vec3 vN; void main(){ vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: 'uniform vec3 uCol; uniform float uA; varying vec3 vN; void main(){ float l = max(dot(normalize(vN), normalize(vec3(-0.55,0.62,-0.45))), 0.0); vec3 c = uCol * (0.55 + 0.6 * l); gl_FragColor = vec4(pow(c, vec3(1.0/2.2)), uA); }',
+      });
+      for (const xray of [false, true]) {
+        for (const [geo, hex, x, y, z] of parts) {
+          const m = new THREE.Mesh(geo, shade(hex, xray));
+          m.position.set(x, y, z);
+          m.renderOrder = xray ? 12 : 13;
+          m.raycast = () => {};
+          person.add(m);
+        }
+      }
+      // A soft round shadow at the feet, so it reads as standing on the ground.
+      const sh = document.createElement('canvas');
+      sh.width = sh.height = 64;
+      const sc = sh.getContext('2d');
+      const sg = sc.createRadialGradient(32, 32, 4, 32, 32, 31);
+      sg.addColorStop(0, 'rgba(0,0,0,0.45)');
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      sc.fillStyle = sg;
+      sc.fillRect(0, 0, 64, 64);
+      const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.03;
+      person.add(shadow);
+      headGroup.add(person); // turns with the heading
+      // The model faces -z (north) when the heading is 0: its pack is on +z, its back.
+      g.add(headGroup);
       g.userData.head = headGroup;
       this.me = g;
       this.scene.add(g);
     }
-    this.me.position.set(pos.x, this.geo.heightAt(pos.x, pos.z) + 6, pos.z);
+    this.mePos = pos;
+    this.me.position.set(pos.x, this.geo.groundAt(pos.x, pos.z), pos.z); // feet on the ground as drawn
     this.me.userData.head.rotation.y = -((pos.heading ?? 0) * Math.PI) / 180;
   }
 
@@ -341,6 +378,7 @@ export class Markers {
 
   // The set of detail tiles on screen changed: seat every route line again.
   reseat() {
+    if (this.me && this.mePos) this.me.position.y = this.geo.groundAt(this.mePos.x, this.mePos.z); // the hiker too
     for (const g of this.routes.children) {
       const { geom, coarse } = g.userData;
       if (!geom || !coarse) continue;
