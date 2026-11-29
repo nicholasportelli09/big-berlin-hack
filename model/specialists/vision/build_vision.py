@@ -22,7 +22,10 @@ sys.path.insert(0, str(HERE.parent))
 import build  # noqa: E402
 
 TOOL = build.TOOLS["assess_hazards"]
-CLASS = {"crevasse": "crevasse", "serac_icefall": "icefall_serac", "cornice": "cornice", "avalanche_debris": "avalanche"}
+CLASS = {"crevasse": "crevasse", "serac_icefall": "icefall_serac", "cornice": "cornice", "avalanche_debris": "avalanche",
+         "rockfall": "rockfall", "glacier_stream": "glacier_stream", "whiteout_fog": "whiteout_fog",
+         "loose_moraine": "loose_moraine", "wet_snow_glide": "wet_snow_glide", "slip_hard_snow_ice": "slip_hard_snow_ice",
+         "none": "none"}   # photo class (data manifests) -> assess_hazards hazard; "none" = no hazard in view
 AVOID = {"crevasse", "cornice", "icefall_serac", "avalanche", "rockfall"}
 
 TASK = (

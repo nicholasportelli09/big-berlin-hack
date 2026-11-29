@@ -42,14 +42,20 @@ def main() -> int:
     a = ap.parse_args()
     descs = [json.loads(l) for l in Path(a.descriptions).open()]
     rows = V.real_rows(descs)
-    res, timings, secs, hazard_ok, action_ok, missed = [], [], [], 0, 0, 0
+    res, timings, secs, hazard_ok, action_ok, missed, alarms = [], [], [], 0, 0, 0, 0
+    hazard_rows = none_rows = 0
     for i, row in enumerate(rows):
         got, t, s = E.run_model("vision", row["messages"][0]["content"], a.port, a.lora)
         want = E.expected("vision", row)
         res.append(("real_photo", got == want)); timings.append(t); secs.append(s)
         hazard_ok += hazard(got) == hazard(want)
         action_ok += action(got) == action(want)
-        missed += hazard(got) == "none"   # every test photo shows a real hazard: "none" = no warning at all
+        if hazard(want) == "none":       # a hazard-free photo: any avoid / caution level is a false alarm
+            none_rows += 1
+            alarms += isinstance(got, list) and bool(got) and got[0]["arguments"].get("level") in ("avoid", "caution")
+        else:                            # a real hazard: hazard "none" (or no call) means no warning at all
+            hazard_rows += 1
+            missed += hazard(got) in ("none", None)
         if i % 2 == 1:  # one line per photo: its two rows
             d = descs[i // 2]
             print(f"{d['class']:16} first shape {d.get('first_shape_class', '?'):16} -> hazard {hazard(got)!s:14} "
@@ -57,7 +63,8 @@ def main() -> int:
     out = E.summary(a.label, "vision-camera-path", res, timings, secs)
     out["hazard_match"] = f"{hazard_ok}/{len(rows)}"
     out["action_match"] = f"{action_ok}/{len(rows)}"   # right level + action + reroute_to, hazard name aside
-    out["no_warning"] = f"{missed}/{len(rows)}"
+    out["no_warning"] = f"{missed}/{hazard_rows}"       # rows of hazard photos with no warning
+    out["false_alarm"] = f"{alarms}/{none_rows}"        # rows of hazard-free photos warned avoid / caution
     out["descriptions"] = Path(a.descriptions).name
     print(json.dumps(out, ensure_ascii=False))
     with (E.HERE / "results.jsonl").open("a") as f:
