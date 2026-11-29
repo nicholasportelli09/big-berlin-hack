@@ -335,7 +335,7 @@ export class Summit {
     this.ui?.onRoute?.({ kind: 'known', title: p.name, color, difficulty: p.difficulty, time: p.time, length_km: p.length_km, ascent_m: p.ascent_m, descent_m: p.descent_m, requires: p.requires || [], dangers: p.dangers || [] });
     // From a low angle, looking from the start along to the end, so the relief the route climbs is seen in 3D.
     const [s0, s1] = [pts[0], pts[pts.length - 1]];
-    this.director.fitBox(box, { pitch: 33, towards: (Math.atan2(s1.x - s0.x, s0.z - s1.z) * 180) / Math.PI, ahead: 0.2 });
+    this.director.fitBox(box, { pitch: 33, towards: (Math.atan2(s1.x - s0.x, s0.z - s1.z) * 180) / Math.PI, ahead: 0.2, strict: true });
     return { ok: true, say: p.spoken_summary || `Showing the ${p.name}.`, show: `${p.name}, ${p.length_km} km. Check conditions yourself.`, acts: ['Route shown'] };
   }
 
@@ -375,7 +375,8 @@ export class Summit {
       // The view for it: close on that ground, from an angle, looking from the start towards the goal, so the search
       // rolls away across the screen. Nothing else is on the screen meanwhile, so the whole screen is used.
       const towards = (Math.atan2(b.x - a.x, a.z - b.z) * 180) / Math.PI;
-      if (!this.director.looking && !this.director.fp) this.director.fitBox(box, { pitch: 30, towards, full: true, max: 14000, ahead: 0.3 });
+      // Turned that way first (also out of look-around or first person), then the search starts.
+      await this.director.fitBox(box, { pitch: 30, towards, full: true, max: 14000, ahead: 0.3, strict: true });
       const args = { to, ...(from !== 'my_position' && { from }), ...(list(via).length && { via }), ...(list(avoid).length && { avoid }), ...(avoid_marked_hazards && { avoid_marked_hazards }), ...(max_slope_deg && { max_slope_deg }) };
       await this.search.play(searches, this.planner, { call: `trace_route ${JSON.stringify(args)}`, found: opts.length });
     }
@@ -515,7 +516,7 @@ export class Summit {
       t.opts.forEach((o) => box.union(o.box));
       // The lines from a low angle, start to goal, so the ground they cross stands up in 3D.
       const towards = (Math.atan2(t.b.x - t.a.x, t.a.z - t.b.z) * 180) / Math.PI;
-      this.director.fitBox(box, { pitch: 33, towards, ahead: 0.2 });
+      this.director.fitBox(box, { pitch: 33, towards, ahead: 0.2, strict: true });
     }
   }
 
