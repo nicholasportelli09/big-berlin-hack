@@ -39,6 +39,23 @@ public struct ModelConfig: Codable, Sendable, Equatable {
     public struct VisionModel: Codable, Sendable, Equatable {
         public var model: String
         public var projector: String?
+        /// The camera's photo step (`PhotoCheck` raw value). Absent or unknown = `describer`.
+        public var photoCheck: String?
+
+        enum CodingKeys: String, CodingKey { case model, projector, photoCheck = "photo_check" }
+
+        public init(model: String, projector: String? = nil, photoCheck: String? = nil) {
+            self.model = model; self.projector = projector; self.photoCheck = photoCheck
+        }
+    }
+
+    /// The camera's photo step: `SUMMIT_PHOTO_CHECK` when set to a known value, else the engine's
+    /// `vision.photo_check`, else the describer. A typo never stops the app: it means the describer.
+    public func photoCheck(for engine: EngineKind,
+                           environment: [String: String] = ProcessInfo.processInfo.environment) -> PhotoCheck {
+        environment["SUMMIT_PHOTO_CHECK"].flatMap(PhotoCheck.init(rawValue:))
+            ?? (try? models(for: engine))?.vision?.photoCheck.flatMap(PhotoCheck.init(rawValue:))
+            ?? .describer
     }
 
     public struct Artifact: Codable, Sendable, Equatable {
@@ -142,6 +159,25 @@ public struct ModelConfig: Codable, Sendable, Equatable {
                 if let a = r.adapter { try check(a, .adapter) }
                 if let m = r.model { try check(m, .model) }
             }
+        }
+    }
+}
+
+/// How the camera turns a photo into the vision interpreter's photo line.
+public enum PhotoCheck: String, Sendable, Equatable, CaseIterable {
+    /// The describer writes three free lines (the path since 28 Nov; the default).
+    case describer
+    /// `YesNoPhotoCheck` at its strict operating point: "no hazard" only at P >= 0.94.
+    case yesNoStrict = "yesno_strict"
+    /// `YesNoPhotoCheck` at its default operating point: "no hazard" at P >= 0.5.
+    case yesNoDefault = "yesno_default"
+
+    /// The operating point in `calibration.json`; nil for the describer.
+    public var operatingPoint: String? {
+        switch self {
+        case .describer: return nil
+        case .yesNoStrict: return "strict"
+        case .yesNoDefault: return "default"
         }
     }
 }
