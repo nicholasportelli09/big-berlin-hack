@@ -79,12 +79,19 @@ extension AppState {
         }
         while !mapReady || CorePipeline.warmedAt == nil { await pause(0.5) }
         await pause(1)
-        let sentences = ["show me the slope layer", "zoom out the map", "where am i", "fly to the hornli hut",
-                         "how high is the matterhorn", "find a walking route to the gandegg hut", "tell me a joke",
-                         "whats the avalanche danger here", "north up", "my friend twisted his ankle what should i do"]
+        // -summit-mic-said "a|b" -summit-mic-repeat N: other sentences, each N times, every press after a quiet app.
+        let arguments = CommandLine.arguments
+        let custom = arguments.firstIndex(of: "-summit-mic-said").flatMap { i in
+            i + 1 < arguments.count ? arguments[i + 1].split(separator: "|").map(String.init) : nil }
+        let times = arguments.firstIndex(of: "-summit-mic-repeat").flatMap { i in
+            i + 1 < arguments.count ? Int(arguments[i + 1]) : nil } ?? 1
+        let sentences = custom.map { list in list.flatMap { Array(repeating: $0, count: times) } }
+            ?? ["show me the slope layer", "zoom out the map", "where am i", "fly to the hornli hut",
+                "how high is the matterhorn", "find a walking route to the gandegg hut", "tell me a joke",
+                "whats the avalanche danger here", "north up", "my friend twisted his ankle what should i do"]
         var log: [[String: String]] = [["permission": "\(AVAudioApplication.shared.recordPermission.rawValue)"]]
         for (i, said) in sentences.enumerated() {
-            if i < 5 {
+            if i < 5 || custom != nil {
                 while voice != .idle || speaking { await pause(0.2) }
                 await pause(1.5)
             }
