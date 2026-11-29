@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { wgs84ToLv95, aspectName } from './geo.js';
 
 export const LEVELS = {
+  __proto__: null, // only these names: a bulletin saying 'constructor' is an unknown level, not a lookup hit
   low: { n: 1, word: 'low', color: '#ccff66' },
   moderate: { n: 2, word: 'moderate', color: '#ffff00' },
   considerable: { n: 3, word: 'considerable', color: '#ff9900' },

@@ -211,7 +211,7 @@ export function makeSheet({ summit, layers, on }) {
       <div class="bul-top">
         <div class="bul-lvl" style="background:${b.level.color}"><b>${b.level.n}</b></div>
         <div><strong>${cap(b.level.word)}</strong>
-          <div class="meta">SLF bulletin · ${esc(b.region)}<br>Issued <span class="num">${formatZurich(b.issued)}</span><br>Valid to <span class="num">${formatZurich(b.validUntil)}</span></div>
+          <div class="meta">SLF bulletin · ${esc(b.region)}<br>Issued <span class="num">${esc(formatZurich(b.issued))}</span><br>Valid to <span class="num">${esc(formatZurich(b.validUntil))}</span></div>
         </div>
       </div>
       ${b.stale ? `<div class="warnline" style="margin-bottom:12px">${icon.warn}<span>This bulletin is out of date. Conditions may have changed.</span></div>` : ''}
