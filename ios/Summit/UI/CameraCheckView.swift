@@ -1,5 +1,6 @@
 // Camera hazard check: take a photo of the ground ahead; the vision models on the phone answer with one
-// assess_hazards call. The answer always says "possible" and tells the user to check it themselves.
+// assess_hazards call. A picture from Photos or Files goes the same way (PhotoUpload.swift). The answer always says
+// "possible" and tells the user to check it themselves.
 
 import SwiftUI
 import UIKit
@@ -25,6 +26,17 @@ struct CameraCheckView: View {
             } else if let sample = Self.sample {
                 // No camera (the Simulator): the bundled sample photo stands in.
                 fill(sample)
+            }
+
+            // A picture from Photos or Files instead of the camera: the same check, on this phone. On the right edge
+            // at mid height, where neither the system camera nor this screen has a control.
+            if state.photo == nil && !state.assessing {
+                PhotoUploadRail { image in
+                    state.shutter = nil
+                    state.assess(photo: image)
+                }
+                .padding(.trailing, Brand.margin)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
 
             LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
