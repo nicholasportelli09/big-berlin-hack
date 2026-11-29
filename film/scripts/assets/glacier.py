@@ -26,7 +26,9 @@ OUT = os.path.join(W.BLEND, "glacier.blend")
 # ---------------------------------------------------------------- layout (see LAYOUT.md)
 VANTAGE = (13833.0, 10740.0, 3030.0)   # terrain coords of the set origin (Rothorn shoulder, 3030 m)
 AZ = 222.0                            # real azimuth of local +Y (Matterhorn ~23 deg right of +Y)
-SUN_ELEV, SUN_ROT = 13.0, 71.0        # sun toward (+X, +0.35Y)
+SUN_ELEV, SUN_ROT = 10.0, 71.0        # sun toward (+X, +0.35Y); late warm light (golden hour on the crest)
+SUN_COLOR, SUN_STRENGTH = "#FFD0A0", 44.0
+DECK_ALT_G = 3000.0                   # valley clouds 30 m below the set: they show past the snowfield's edge
 BC = (1.35, 0.3)                      # bridge centre (stone on its left lip)
 BA, BB = 1.30, 0.50                   # bridge half extents: a long narrow slot opening, 2.6 x 1.0 m
 SUPER_P = 2.6
@@ -44,7 +46,7 @@ SLOT_X0, SLOT_X1 = -4.5, 6.5
 SLOT_DEPTH = -25.0                    # never visible: the walls converge and go black
 FRAMES = 60
 REL0 = 7                              # first frame of the collapse
-DECK_Z = W.DECK_ALT - VANTAGE[2]
+DECK_Z = DECK_ALT_G - VANTAGE[2]
 APPROACH = ((1.2, -6.0), (1.2, -1.3))
 HOLE_TOP = None
 DETOUR = ((1.75, -1.52), (2.5, -1.35), (3.15, -1.15), (3.6, -0.95), (3.85, -0.25), (3.98, 0.6), (4.0, 1.6))
@@ -1058,11 +1060,17 @@ def build_bg(colls):
     bg = colls['GlacierBG']
     W.append_terrain(bg, VANTAGE, AZ, hide_radius=1300.0, sun=(SUN_ELEV, SUN_ROT))
     haze = bpy.data.node_groups.get("WK_Haze")
-    deck = W.cloud_deck("CloudDeck", bg, DECK_Z, r0=90.0, r1=60000.0, n_ang=1440, n_rings=230, seed=40)
+    deck = W.cloud_deck("CloudDeck", bg, DECK_Z, r0=90.0, r1=60000.0, n_ang=1440, n_rings=230, seed=40,
+                        amp=1.2, amp_large=0.25)
     deck.data.materials.append(W.cloud_material(haze))
     W.set_alt_offset(VANTAGE[2])
-    w = C.world_sky(sun_elev_deg=SUN_ELEV, sun_rot_deg=SUN_ROT, name="WK_GlacierSky")
-    sun = C.sun_lamp(SUN_ELEV, SUN_ROT, name="Sun_Glacier")
+    w = W.world_look(SUN_ELEV, SUN_ROT, "WK_GlacierSky")
+    sun = C.sun_lamp(SUN_ELEV, SUN_ROT, strength=SUN_STRENGTH, color=SUN_COLOR, name="Sun_Glacier")
+    for mat in bpy.data.materials:                         # crisper mountains: less haze than the crest
+        if mat.node_tree:
+            for nd in mat.node_tree.nodes:
+                if nd.bl_idname == 'ShaderNodeGroup' and nd.node_tree and nd.node_tree.name.startswith("WK_Haze"):
+                    nd.inputs['Density'].default_value = 0.75 if mat.name.startswith("WK_Terrain") else 1.4
     for c in sun.users_collection:
         c.objects.unlink(sun)
     bg.objects.link(sun)
@@ -1072,7 +1080,7 @@ def build_bg(colls):
 # ---------------------------------------------------------------- cameras (recommendations)
 CAMS = {
     # name: (lens, loc, target)
-    "CAM_s10": (40.0, (-0.3, -3.7, 1.22), (1.79, 0.78, 0.36)),
+    "CAM_s10": (40.0, (0.05, -2.75, 1.0), (1.95, 0.95, 0.12)),
     "CAM_s01": (50.0, (2.25, -2.05, 0.13), (0.75, -0.2, 0.02)),
     "CAM_s02": (28.0, (2.45, -2.95, 0.78), (0.2, 1.4, 0.05)),
     "CAM_s09": (50.0, (-1.35, -3.6, 0.48), (0.95, -0.55, 0.28)),

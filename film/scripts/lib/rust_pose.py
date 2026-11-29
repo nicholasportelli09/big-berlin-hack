@@ -103,15 +103,15 @@ POSES = {
     'reach_phone': dict(RELAX, **{'spine': (4, 6, 0), 'chest': (3, 8, 0), 'neck': (10, 6, 0), 'head': (16, 10, 0),
                                   '_ik': {'R': {'pos': (0.20, -0.58, 2.75), 'pole': (-0.9, 0.6, 2.2)}}}),
     # shots 03-04/06: phone in the left hoof, screen toward the face, right pad ready to tap
-    'phone_hold': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (6, 0, 0), 'head': (8, 0, 0),
-                   '_phone': {'center': (0.02, -1.05, 3.00)},
+    'phone_hold': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (7, 0, 0), 'head': (11, 0, 0),
+                   '_phone': {'center': (0.02, -0.98, 3.20)},
                    'upper_arm.R': (30, 0, -6), 'forearm.R': (62, 0, 0), 'hand.R': (10, 0, 0),
                    'pad_out.L': (20, 0, 0), 'pad_in.L': (34, 0, 0), 'pad_out_tip.L': (22, 0, 0),
                    'pad_in_tip.L': (30, 0, 0), 'pad_out.R': (-6, 0, 0), 'pad_out_tip.R': (-4, 0, 0),
                    'pad_in.R': (48, 0, 0), 'pad_in_tip.R': (40, 0, 0)},
     # shot 06/07: right outer pad taps the lower third of the screen (use after hold_phone)
-    'phone_tap': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (6, 0, 0), 'head': (9, -2, 0),
-                  '_phone': {'center': (0.02, -1.05, 3.00)},
+    'phone_tap': {'spine': (2, 0, 0), 'chest': (2, 0, 0), 'neck': (7, 0, 0), 'head': (12, -2, 0),
+                  '_phone': {'center': (0.02, -0.98, 3.20)},
                   '_tap': {'on_phone': (0.010, -0.042), 'from': (-0.30, -0.45, -0.85)},
                   'pad_out.L': (20, 0, 0), 'pad_in.L': (34, 0, 0), 'pad_out_tip.L': (22, 0, 0),
                   'pad_in_tip.L': (30, 0, 0), 'pad_out.R': (-14, 0, 6), 'pad_out_tip.R': (-8, 0, 0),
@@ -239,8 +239,9 @@ def pose(rig, name, weight=1.0, reset_body=True):
     if '_phone' in spec:
         ph = spec['_phone']
         Mp = phone_to(rig, ph['center'], ph.get('face'), tilt=ph.get('tilt', 0.0))
-        # eyes on the phone (head stays up so the face reads; the eyes do the looking)
-        look_at(rig, rig.matrix_world @ Mp.translation)
+        # eyes on the upper third of the screen (head stays up so the face reads; a small down-gaze keeps the
+        # whole iris visible instead of a sleepy look)
+        look_at(rig, rig.matrix_world @ (Mp @ Vector((0.0, 0.045, 0.0))))
     if '_tap' in spec:
         tp = spec['_tap']
         if 'on_phone' in tp and Mp is not None:

@@ -149,12 +149,12 @@ def head_design():
     P.add(S.custom(beard, 'jaw', 'beard'), k(0.04))
     # cheek tufts: 2 chunky clumps per side flowing back and slightly down, + a small one behind
     for s in (1, -1):
-        P.add(S.custom(blade(u(s * 0.250, -0.070, 3.585), u(s * 0.355, 0.030, 3.550), u(s * 0.420, 0.130, 3.495),
-                             0.105 * U, 0.074 * U, 0.042 * U, 1.35), 'head', 'tuft1'), k(0.075))
-        P.add(S.custom(blade(u(s * 0.220, -0.105, 3.450), u(s * 0.325, -0.015, 3.390), u(s * 0.385, 0.080, 3.315),
-                             0.100 * U, 0.068 * U, 0.040 * U, 1.35), 'head', 'tuft2'), k(0.075))
+        P.add(S.custom(blade(u(s * 0.250, -0.070, 3.585), u(s * 0.355, 0.030, 3.550), u(s * 0.440, 0.150, 3.485),
+                             0.105 * U, 0.070 * U, 0.024 * U, 1.35), 'head', 'tuft1'), k(0.075))
+        P.add(S.custom(blade(u(s * 0.220, -0.105, 3.450), u(s * 0.325, -0.015, 3.390), u(s * 0.405, 0.100, 3.300),
+                             0.100 * U, 0.064 * U, 0.022 * U, 1.35), 'head', 'tuft2'), k(0.075))
         P.add(S.custom(blade(u(s * 0.270, 0.090, 3.675), u(s * 0.335, 0.180, 3.640), u(s * 0.365, 0.255, 3.590),
-                             0.078 * U, 0.054 * U, 0.032 * U, 1.3), 'head', 'tuft3'), k(0.06))
+                             0.078 * U, 0.050 * U, 0.020 * U, 1.3), 'head', 'tuft3'), k(0.06))
     # soft fur crest between the horns
     P.add(S.ellipsoid(u(0, 0.030, 3.940), u(0.150, 0.170, 0.070), tag='head'), k(0.06))
     # small soft nose at the tip

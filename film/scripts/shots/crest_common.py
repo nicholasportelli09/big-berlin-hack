@@ -978,6 +978,7 @@ def package(shot, cam, final_spp=256, est_s_per_frame=None, notes=""):
     path = os.path.join(pkg, f"shot-{shot}.blend")
     for lib in list(bpy.data.libraries):
         bpy.data.libraries.remove(lib)
+    bpy.context.preferences.filepaths.save_version = 0      # no .blend1 next to the package (upload size)
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=path, compress=True, relative_remap=True)
     bpy.ops.file.make_paths_relative()
@@ -988,6 +989,9 @@ def package(shot, cam, final_spp=256, est_s_per_frame=None, notes=""):
                 size_mb=round(os.path.getsize(path) / 1e6, 1), notes=notes,
                 built=time.strftime("%Y-%m-%d %H:%M"))
     json.dump(info, open(os.path.join(pkg, "shot.json"), "w"), indent=2)
+    for fn in os.listdir(pkg):
+        if fn.endswith(".blend1"):
+            os.remove(os.path.join(pkg, fn))
     log(f"package {path} ({info['size_mb']} MB)")
     return path
 

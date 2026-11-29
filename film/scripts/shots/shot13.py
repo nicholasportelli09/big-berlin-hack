@@ -114,13 +114,13 @@ def animate(rig, ground):
         for side, sgn in (('L', 1.0), ('R', -1.0)):
             ep = rig.pose.bones['elbow_pole.' + side]
             em = ep.bone.matrix_local.copy()
-            em.translation = Vector((sgn * 0.44, 0.10, 0.47))          # armature space: out, a bit back
+            em.translation = Vector((sgn * 0.55, 0.06, 0.52))          # armature space: well out, a bit back
             ep.matrix = em
             bpy.context.view_layer.update()
             pb = rig.pose.bones['hand_ik.' + side]
             rest = pb.bone.matrix_local.to_3x3()
             Rarm = Matrix.Rotation(math.radians(sgn * -18.0), 3, 'Y') @ Matrix.Rotation(math.radians(-25.0), 3, 'X') @ rest
-            wrist = hp + LEFT * (sgn * 0.128) - FWD * 0.005 + Vector((0, 0, 0.095))
+            wrist = hp + LEFT * (sgn * 0.120) - FWD * 0.004 + Vector((0, 0, 0.118))   # on the belt line
             RP.hand_target(rig, side, wrist, (rig.matrix_world.to_3x3() @ Rarm).to_4x4())
             rig['ik_arm.' + side] = hands
         RP.look_at(rig, eye_point(look))
@@ -246,7 +246,10 @@ def main():
     if o["save_wip"]:
         C.save(os.path.join(C.BLEND, f"shot{SHOT}_crest_wip.blend"))
     if o["package"]:
-        K.package(SHOT, cam, notes=f"crest shot 13 ({info.get('source')}); ends on shot 14's first camera")
+        K.package(SHOT, cam, final_spp=256, est_s_per_frame=60,
+                  notes=f"crest shot 13 on {info.get('source')}: Rust (fur final), pennant flying (baked shape-key "
+                        "wind), crampon footprint trail up the ridge (decals), sea of clouds SSS + wisps, terrain. "
+                        "Camera ends exactly on shot 14's first camera. Persistent data OFF (shape keys).")
     K.log(f"done in {time.time() - t0:.1f}s")
 
 

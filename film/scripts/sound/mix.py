@@ -4,6 +4,7 @@ One command (Blender's bundled Python: numpy, no scipy; ffmpeg on PATH):
   BP=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
   $BP -I film/scripts/sound/mix.py            # mix + stems + loudness check + PNG + review mux
   $BP -I film/scripts/sound/mix.py --quick    # mix + stems + loudness only
+  $BP -I film/scripts/sound/mix.py --v1       # rebuild mix v1 instead (synth breaths, the edit's own ring-out)
 
 Picture timings are fixed (30.000 s, 24 fps, 720 frames). Every cue below is placed by a sync point inside its
 source (a measured transient or onset) so that point lands on the picture event. Sources are decoded and resampled
@@ -32,10 +33,20 @@ from dsp import SR, db, undb, stereo, pad, fade, filt, biquad, butter, conv, mon
 ASSETS = os.path.expanduser("~/summit-assets/film")
 SRC = os.path.join(ASSETS, "sound", "epidemic")
 OUT = os.path.join(ASSETS, "sound", "mix")
-NAME = "summit-mix-v1"
+VERSION = 2          # 2 (default): recorded breaths + the edit with the track's real ending. --v1 rebuilds v1.
+NAME = "summit-mix-v2"
 VIDEO = os.path.join(ASSETS, "animatic", "summit-animatic-v2.mp4")
-MUXED = os.path.join(ASSETS, "animatic", "summit-animatic-v2-sound.mp4")
+MUXED = os.path.join(ASSETS, "animatic", "summit-animatic-v2-sound-mixv2.mp4")
 PNG = os.path.join(ASSETS, "previews", "sound", f"{NAME}.png")
+
+
+def set_version(v):
+    global VERSION, NAME, MUXED, PNG
+    VERSION = v
+    NAME = f"summit-mix-v{v}"
+    MUXED = os.path.join(ASSETS, "animatic", "summit-animatic-v2-sound.mp4" if v == 1 else
+                         f"summit-animatic-v2-sound-mixv{v}.mp4")
+    PNG = os.path.join(ASSETS, "previews", "sound", f"{NAME}.png")
 
 FPS, DUR = 24, 30.0
 N = int(DUR * SR)                      # 1,440,000 samples
@@ -51,6 +62,14 @@ SHOTS = [("01", 0.0), ("02", 1.5), ("03", 2.5), ("04", 4.0), ("05", 6.0), ("06",
 # Music: "The Abode of Snow" 30 s edit, laid from 0.000. Measured grid: 65.0 bpm, beats at 1.81 + k*0.9228 s,
 # bar downbeats 9.19, 12.89, 16.58, 20.27, 23.96, 27.66. Key C# (open fifths C#-G#, D# and E as colours).
 MUSIC = "music_abode_of_snow_30s.wav"
+# v2: Epidemic edit with the track's REAL ending (original 135.4-145.4 s at 20-30 s of the edit). Laid from 0.000 it
+# does not fit (it opens on the track's final climax chord and only decays until 13.5 s; its opening-chord hit lands
+# at 15.72 inside the collapse), so v2 keeps MUSIC for 0-16.4 s and lays this edit 1.8 s late for the second half:
+# its drone carries 11-13 and its lone last C#4 note (edit 25.3-26.5 s) blooms under the end card at 27.1-28.3 s.
+MUSIC_END = "music_abode_of_snow_30s_real_ending.wav"
+END_SHIFT = 1.8                        # film time = edit time + 1.8 s
+END_GAIN = 15.0                        # dB on the real ending before automation (it is a quiet ending)
+BREATH_SPEED = 2 ** (1.5 / 12)         # v2 recorded breaths, 1.5 semitones up: lighter, a touch more cartoon goat
 H1_ATTACK = 1.786          # the edit's opening chord (C#4 + G#3/G#4 + C#5, D#5 colour): attack measured at 1.786 s
 BEAT0, BEAT = 1.81, 0.9228
 
@@ -145,6 +164,7 @@ def curve(points, n=N):
     i_last = int(round(points[-1][0] * SR))
     if i_last < n:
         out[i_last:] = undb(points[-1][1])
+    out[out <= undb(-119.9)] = 0.0                      # -120 dB means silence
     return out
 
 
@@ -242,6 +262,13 @@ def synth_breath(dur, kind="exhale", seed=0):
         env = np.where(t < 0.035, 0.5 - 0.5 * np.cos(np.pi * t / 0.035), 1.0) * (0.75 + 0.25 * t / dur)
         env *= np.clip((dur - t) / 0.03, 0, 1)          # the breath stops (held)
     return stereo(sig * env)
+
+
+def breath_cut(name, t0, t1, fin, fout):
+    """A recorded breath (v2): trimmed tight, 1.5 st up by varispeed from the 96 kHz source, rumble and air cut,
+    no reverb (small and dry)."""
+    c = cut(name, t0, t1, speed=BREATH_SPEED, fin=fin, fout=fout)
+    return dsp.eq(c, [("hp", 110, 0.7, 0), ("lp", 9000, 0.7, 0)])
 
 
 def synth_fabric(dur=0.48, seed=3):
@@ -398,8 +425,13 @@ def build(mx):
     creak, s = make_creak(1.0)
     mx.add("sfx", tame(creak, 3), 0.55, sync=0.02, target=-18.5,
            event="01 hollow creak (stress crackle + slowed singing-ice groan, cavity)", src="ice_creak_crack.wav", src_t=s)
-    mx.add("sfx", synth_breath(0.17, "inhale", seed=3), 0.86, target=-30.0, event="01/02 startled intake, then held",
-           src="synth breath")
+    if VERSION >= 2:   # quick onset of an inhale, cut short: the breath is held through 02
+        mx.add("sfx", breath_cut("breath_male02_inhale_exhale_varied.wav", 4.84, 5.04, 0.008, 0.04), 0.86,
+               target=-30.0, event="01/02 startled intake, then held (recorded, +1.5 st)",
+               src="breath_male02_inhale_exhale_varied.wav", src_t=4.84)
+    else:
+        mx.add("sfx", synth_breath(0.17, "inhale", seed=3), 0.86, target=-30.0,
+               event="01/02 startled intake, then held", src="synth breath")
 
     # ---- 03 ask the cloud (typing, send, spinner)
     for t, semi, tg, ev in [(2.70, 1.0, -27.0, "03 typing tap"), (2.85, 0.5, -28.0, "03 typing tap"),
@@ -419,8 +451,12 @@ def build(mx):
 
     # ---- 05 one bar?
     mx.add("sfx", synth_fabric(0.48), 6.03, target=-31.0, event="05 jacket stretch (phone raised)", src="synth rustle")
-    mx.add("sfx", synth_breath(0.50, "sigh", seed=11), 6.86, target=-24.5, event="05 exasperated dry sigh",
-           src="synth breath")
+    if VERSION >= 2:   # short, chesty, unvoiced exhale (no breathy tail)
+        mx.add("sfx", breath_cut("breath_male02_sigh_exhale.wav", 0.0, 0.62, 0.005, 0.18), 6.86, target=-24.5,
+               event="05 exasperated dry sigh (recorded, +1.5 st)", src="breath_male02_sigh_exhale.wav", src_t=0.0)
+    else:
+        mx.add("sfx", synth_breath(0.50, "sigh", seed=11), 6.86, target=-24.5, event="05 exasperated dry sigh",
+               src="synth breath")
 
     # ---- 06 SUMMIT, offline
     mx.add("ui", synth_swipe(0.34), 7.52, target=-31.0, event="06 app-switch swipe (7.50-7.85)", src="synth friction")
@@ -445,8 +481,13 @@ def build(mx):
            src="synth tone")
 
     # ---- 09 the step back
-    mx.add("sfx", synth_breath(0.38, "exhale", seed=19), 14.60, target=-25.5, event="09 short exhale",
-           src="synth breath")
+    if VERSION >= 2:   # soft swell and fall: relief
+        mx.add("sfx", breath_cut("breath_male02_inhale_exhale_varied.wav", 5.89, 6.47, 0.02, 0.12), 14.60,
+               target=-25.5, event="09 short exhale (recorded, +1.5 st)", src="breath_male02_inhale_exhale_varied.wav",
+               src_t=5.89)
+    else:
+        mx.add("sfx", synth_breath(0.38, "exhale", seed=19), 14.60, target=-25.5, event="09 short exhale",
+               src="synth breath")
     s = transient("footsteps_snow_crunch.wav", 3.88, 4.20, frac=0.3)
     mx.add("sfx", tame(dsp.hp(cut("footsteps_snow_crunch.wav", s - 0.03, s + 0.42, fout=0.08), 110, 2), 3), 15.0,
            sync=0.03, target=-21.5, event="09 back-step crunch 1", src="footsteps_snow_crunch.wav", src_t=s)
@@ -528,8 +569,13 @@ def build(mx):
            src="flag_light_wind.wav", src_t=s)
 
     # ---- 13 a small sound in a big valley
-    mx.add("sfx", synth_breath(0.24, "inhale", seed=29), 24.33, target=-26.0, event="13 draws a breath",
-           src="synth breath")
+    if VERSION >= 2:   # a different inhale take, its rise and start of the plateau, ending as the bleat starts
+        inh = breath_cut("breath_male02_inhale_exhale_varied.wav", 2.40, 2.70, 0.03, 0.03)
+        mx.add("sfx", inh, 24.60, sync=len(inh) / SR, target=-26.0, event="13 draws a breath (recorded, +1.5 st)",
+               src="breath_male02_inhale_exhale_varied.wav", src_t=2.40)
+    else:
+        mx.add("sfx", synth_breath(0.24, "inhale", seed=29), 24.33, target=-26.0, event="13 draws a breath",
+               src="synth breath")
     bs = transient("goat_bleat_01.wav", 4.26, 4.40, frac=0.2)
     bleat = cut("goat_bleat_01.wav", bs - 0.03, 4.985, fin=0.01, fout=0.06)
     bleat = tame(dsp.hp(bleat, 150, 2), 4, rel=0.080)
@@ -546,22 +592,39 @@ def build(mx):
     mus = S(MUSIC)[:N].copy()
     mus = dsp.hp(mus, 36, 2)                 # keep C#2 (69 Hz) warm, thin the C#1 (35 Hz) sub
     mus_gain = MUSIC_GAIN
-    auto = curve([(0.0, -120), (7.40, -120), (7.45, -60), (8.30, -32), (8.55, -19), (8.75, -6), (9.00, -1.5),
+    first_half = [(0.0, -120), (7.40, -120), (7.45, -60), (8.30, -32), (8.55, -19), (8.75, -6), (9.00, -1.5),
                   (9.15, -5.5), (9.90, -3.0), (10.40, -0.5), (12.70, 0.0), (12.88, -9.0), (13.60, -7.0), (14.50, -6.5),
-                  (15.30, -32), (16.55, -36), (16.80, -44), (18.78, -44), (19.02, -15), (19.30, -1.0), (20.10, -0.5),
-                  (20.50, 1.0), (22.00, 2.0), (24.28, 3.0), (24.42, -5.0), (25.80, -5.0), (26.40, 8.5), (28.0, 9.0),
-                  (29.0, 9.0), (30.0, -120)])
+                  (15.30, -32)]
+    if VERSION >= 2:
+        auto = curve(first_half + [(16.40, -120), (30.0, -120)])
+    else:
+        auto = curve(first_half + [(16.55, -36), (16.80, -44), (18.78, -44), (19.02, -15), (19.30, -1.0),
+                                   (20.10, -0.5), (20.50, 1.0), (22.00, 2.0), (24.28, 3.0), (24.42, -5.0), (25.80, -5.0),
+                                   (26.40, 8.5), (28.0, 9.0), (29.0, 9.0), (30.0, -120)])
     mx.st["music"] += mus * (undb(mus_gain) * auto)[:, None]
     mx.cues.append(dict(t=0.0, stem="music", event="music bed (30 s edit from 0.000, automated)", src=MUSIC,
                         src_t=0.0, gain=mus_gain, lk=None))
+    if VERSION >= 2:   # the track's real ending, 1.8 s late: back by 19.0, carries 11-13, last note under the end card
+        k = int(round(END_SHIFT * SR))
+        end = np.zeros((N, 2))
+        end[k:] = S(MUSIC_END)[:N - k]
+        end = dsp.hp(end, 36, 2)
+        auto_end = curve([(0.0, -120), (18.78, -120), (19.02, -16), (19.30, -2.5), (20.10, -2.0), (20.50, -0.5),
+                          (22.00, 1.5), (24.28, 2.5), (24.42, -5.5), (25.80, -5.5), (26.40, 1.5), (27.20, 3.0),
+                          (29.00, 3.0), (30.0, -120)])
+        mx.st["music"] += end * (undb(END_GAIN) * auto_end)[:, None]
+        mx.cues.append(dict(t=19.0, stem="music", event=f"real ending (edit +{END_SHIFT:.1f} s): back by 19.0, "
+                            "last C#4 note ~27.1-28.3", src=MUSIC_END, src_t=19.0 - END_SHIFT, gain=END_GAIN, lk=None))
     h1 = cut(MUSIC, H1_ATTACK - 0.012, 4.95, fin=0.006, fout=0.5)
     open_chord = dsp.hp(h1, 140, 4)
     mx.add("music", reverb(open_chord, IR_MUSIC, -14.0), 23.04, sync=0.012, target=-16.5,
            event="12 one open chord (the edit's opening C# chord, beat 23.04)", src=MUSIC, src_t=H1_ATTACK)
-    soft = cut(MUSIC, H1_ATTACK - 0.012, 4.95, fin=0.035, fout=0.5)
-    end_chord = dsp.lp(dsp.hp(soft, 120, 4), 4500, 2)
-    mx.add("music", reverb(end_chord, IR_MUSIC, -9.0), 27.66, sync=0.012, target=-18.5,
-           event="14 warm resolved chord (same chord, softer, darker; downbeat 27.66)", src=MUSIC, src_t=H1_ATTACK)
+    if VERSION < 2:
+        soft = cut(MUSIC, H1_ATTACK - 0.012, 4.95, fin=0.035, fout=0.5)
+        end_chord = dsp.lp(dsp.hp(soft, 120, 4), 4500, 2)
+        mx.add("music", reverb(end_chord, IR_MUSIC, -9.0), 27.66, sync=0.012, target=-18.5,
+               event="14 warm resolved chord (same chord, softer, darker; downbeat 27.66)", src=MUSIC,
+               src_t=H1_ATTACK)
     r1 = synth_tone(D4S, (20.27 - 19.35) + 0.35, attack=0.035, tau=1.5, partials=(1.0, 0.45, 0.18, 0.08),
                     release=0.35, lp_hz=3000)
     r2 = synth_tone(C4S, 4.2, attack=0.035, tau=1.7, partials=(1.0, 0.45, 0.18, 0.08), release=0.8, lp_hz=3000)
@@ -734,7 +797,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="skip the PNG and the review mux")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--v1", action="store_true", help="rebuild mix v1 (synth breaths, the 30 s edit's own ring-out)")
     args = ap.parse_args()
+    set_version(1 if args.v1 else 2)
 
     mx = Mix()
     build(mx)

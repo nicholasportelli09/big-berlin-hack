@@ -27,9 +27,9 @@ BLOCK_DIR = os.path.join(C.ASSETS, "renders", "blocking", "shot-10")
 GLACIER = os.path.join(C.BLEND, "glacier.blend")
 
 # camera: low (1.2 m), across the patch; slow push-in + drift right, rumble when the lip drops
-CAM_KEYS = [  # frame, location, target
-    (1, (-0.36, -3.78, 1.24), (1.80, 0.78, 0.36)),
-    (60, (-0.12, -3.22, 1.18), (1.86, 0.82, 0.28)),
+CAM_KEYS = [  # frame, location, target: low (1 m) and close across the slot, slow push + drift right
+    (1, (-0.52, -2.98, 1.02), (1.70, 1.05, 0.28)),
+    (60, (-0.36, -2.62, 0.98), (1.76, 1.08, 0.22)),
 ]
 RUST_PATH = [(1, (3.92, 0.92)), (36, (3.99, 1.78))]       # walks uphill, stops ~2.5 m clear of the hole
 

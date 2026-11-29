@@ -473,6 +473,17 @@ class FootTrack:
         return h[2], h[3], 0.0, h[4], 0.0, 0.0, 0.0
 
 
+def foot_on_body(root, frame, side, ahead=0.0, out=0.075, toe_out=4.0):
+    """(x, y, heading) of a foot planted relative to the body at `frame`: `ahead` m along his facing, `out` m to
+    his side (L = his left). Rust's legs are 0.21 m: keep |ahead| <= ~0.09 or the body has to crouch."""
+    x, y, _, hd = root.eval(np.array([float(frame)]))[0]
+    fwd = heading_vec(hd)
+    left = Vector((-fwd.y, fwd.x, 0.0))          # his left = facing rotated +90 deg (CCW from above)
+    sg = 1.0 if side == 'L' else -1.0
+    p = Vector((x, y, 0.0)) + fwd * ahead + left * (out * sg)
+    return p.x, p.y, hd + sg * toe_out
+
+
 FOOT_SINK = 0.012                      # crampon teeth bite into the snow (m)
 
 
@@ -582,10 +593,42 @@ def focus_empty(rig, bone='head', offset=(0.0, 0.0, 0.0), name="Focus_Rust"):
     return e
 
 
-def add_phone(rig, in_hand=True):
+def add_phone(rig, in_hand=True, screen="#1A222B", glow=0.35):
+    """Phone in the left hoof. Any material whose image file can't be found (the UI plate paths in phone.blend are
+    relative to that file and break on append -> magenta) is replaced by a plain lit screen: in 05 and 09 the
+    screen faces Rust, away from the camera."""
     root = RP.append_phone()
     if in_hand:
         RP.hold_phone(rig, root)
+    phone_dir = os.path.dirname(RP.PHONE)
+    for im in bpy.data.images:
+        if im.source in ('FILE', 'SEQUENCE') and not im.packed_file:
+            fp = bpy.path.abspath(im.filepath)
+            if not os.path.exists(fp):
+                alt = os.path.normpath(os.path.join(phone_dir, im.filepath.lstrip('/').replace('//', '', 1)))
+                if os.path.exists(alt):
+                    im.filepath = alt
+    bad = set()
+    for o in [root] + list(root.children_recursive):
+        if o.type != 'MESH':
+            continue
+        for slot in o.material_slots:
+            m = slot.material
+            if m and m.node_tree and any(n.bl_idname == 'ShaderNodeTexImage' and (
+                    n.image is None or (not n.image.packed_file and n.image.source == 'FILE' and
+                                        not os.path.exists(bpy.path.abspath(n.image.filepath))))
+                    for n in m.node_tree.nodes):
+                bad.add(m.name)
+    if bad:
+        scr = bpy.data.materials.get("GL_PhoneScreen") or C.new_material("GL_PhoneScreen", screen, rough=0.08)
+        p = scr.node_tree.nodes.get('Principled BSDF')
+        p.inputs['Emission Color'].default_value = (0.55, 0.62, 0.70, 1.0)
+        p.inputs['Emission Strength'].default_value = glow
+        for o in [root] + list(root.children_recursive):
+            if o.type == 'MESH':
+                for slot in o.material_slots:
+                    if slot.material and slot.material.name in bad:
+                        slot.material = scr
     return root
 
 
@@ -706,7 +749,7 @@ def preview_settings(sc, a, spp=12):
             cy.denoising_use_gpu = True
         except Exception:
             pass
-        sc.render.use_persistent_data = True
+        sc.render.use_persistent_data = False   # True renders shape-keyed meshes black (gear-builder, 23:5x)
         if a.get("device", "GPU") == "CPU":
             cy.device = 'CPU'
             sc.render.threads_mode = 'AUTO'
@@ -736,7 +779,7 @@ def final_settings(sc, frames, spp=FINAL_SPP):
     cy.blur_glossy = 1.0
     sc.render.use_motion_blur = True
     sc.render.motion_blur_shutter = 0.5
-    sc.render.use_persistent_data = True
+    sc.render.use_persistent_data = False   # True renders shape-keyed meshes black (gear-builder, 23:5x)
     sc.frame_start, sc.frame_end = 1, frames
     sc.render.filepath = "//frames/####.png"
     sc.render.image_settings.file_format = 'PNG'

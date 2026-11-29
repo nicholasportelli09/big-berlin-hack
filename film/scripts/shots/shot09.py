@@ -114,20 +114,25 @@ def animate(rig, phone, ground):
     G.key_visible(G.phone_objects(phone), 1, True)
     G.key_visible(G.phone_objects(phone), PHONE_HIDE, False)
 
-    # ---- root + feet
+    # ---- root + feet: two short back-steps (contacts f12, f24), exhale, pivot right and walk off (+X)
     root = G.RootTrack([
-        (1, 1.20, -1.10, 0.0, HD), (6, 1.185, -1.13, 0.0, HD + 1), (12, 1.23, -1.30, -0.004, HD + 1),
-        (18, 1.25, -1.37, 0.0, HD), (24, 1.22, -1.50, -0.008, HD - 1), (30, 1.24, -1.50, 0.0, HD - 3),
-        (37, 1.36, -1.50, 0.0, 146.0), (45, 1.53, -1.48, 0.0, 112.0), (48, 1.62, -1.465, 0.0, 104.0)])
+        (1, 1.20, -1.10, 0.0, HD), (5, 1.19, -1.115, 0.0, HD + 1), (12, 1.205, -1.21, -0.004, HD),
+        (17, 1.215, -1.235, 0.0, HD), (24, 1.20, -1.32, -0.006, HD - 1), (30, 1.205, -1.32, 0.0, HD - 3),
+        (35, 1.25, -1.345, -0.003, 152.0), (41, 1.37, -1.37, 0.0, 118.0), (47, 1.52, -1.37, -0.003, 104.0),
+        (48, 1.545, -1.368, 0.0, 103.0), (53, 1.67, -1.36, 0.0, 102.0)])
+    fb = lambda f, side, ahead: G.foot_on_body(root, f, side, ahead)          # noqa: E731
+    r1, r2, r3, r4 = fb(12, 'R', -0.04), fb(35, 'R', 0.07), fb(47, 'R', 0.07), None
+    l1, l2, l3 = fb(24, 'L', -0.08), fb(41, 'L', 0.07), fb(53, 'L', 0.07)
     rf = (G.FootTrack('R')
           .hold(1, 2, 1.272, -0.985, HD - 3, peel=(2, 12.0))
-          .hold(12, 30, 1.30, -1.38, HD + 2, lift=0.05, apex=0.4, land_toe=(3, 12.0), peel=(4, 14.0))
-          .hold(37, 45, 1.44, -1.50, 132.0, lift=0.04, apex=0.45, land_heel=(3, 8.0), peel=(4, 16.0))
-          .hold(53, 60, 1.86, -1.42, 100.0, lift=0.045, apex=0.45, land_heel=(3, 8.0)))
+          .hold(12, 30, *r1, lift=0.05, apex=0.4, land_toe=(3, 12.0), peel=(4, 14.0))
+          .hold(35, 41, *r2, lift=0.04, apex=0.45, land_heel=(3, 8.0), peel=(3, 14.0))
+          .hold(47, 60, *r3, lift=0.04, apex=0.45, land_heel=(3, 8.0)))
     lf = (G.FootTrack('L')
           .hold(1, 13, 1.125, -1.215, HD + 4, peel=(3, 12.0))
-          .hold(24, 38, 1.16, -1.61, HD - 4, lift=0.05, apex=0.4, land_toe=(3, 12.0), peel=(4, 16.0))
-          .hold(45, 60, 1.64, -1.46, 104.0, lift=0.045, apex=0.45, land_heel=(3, 8.0)))
+          .hold(24, 35, *l1, lift=0.05, apex=0.4, land_toe=(3, 12.0), peel=(3, 14.0))
+          .hold(41, 47, *l2, lift=0.04, apex=0.45, land_heel=(3, 8.0), peel=(3, 14.0))
+          .hold(53, 60, *l3, lift=0.04, apex=0.45, land_heel=(3, 8.0)))
     G.bake_root_and_feet(rig, sc, ground, root, {'L': lf, 'R': rf}, 1, FRAMES)
 
 

@@ -179,7 +179,7 @@ def camera(base, ground):
     cam.data.dof.use_dof = True
     cam.data.dof.aperture_fstop = 4.0
     gz = base.z
-    tgt0 = Vector((0.45, 0.21, gz + 0.50))
+    tgt0 = Vector((0.45, 0.21, gz + 0.58))         # opens a little higher: the raised pole top stays in frame
     tgt1 = Vector((0.47, 0.19, gz + 0.53))
 
     def cam_at(tgt, az, dist, pitch_up):
@@ -235,7 +235,10 @@ def main():
     if o["save_wip"]:
         C.save(os.path.join(C.BLEND, f"shot{SHOT}_crest_wip.blend"))
     if o["package"]:
-        K.package(SHOT, cam, notes=f"crest shot 12 ({info.get('source')})")
+        K.package(SHOT, cam, final_spp=256, est_s_per_frame=70,
+                  notes=f"crest shot 12 on {info.get('source')}: 45 mm close on Rust (fur final) + pennant (baked "
+                        "shape-key wind, opens from f18), pole impact f13 with keyed snow spray (hide_render), "
+                        "backlit by the low sun. Persistent data OFF (shape keys).")
     K.log(f"done in {time.time() - t0:.1f}s")
 
 
