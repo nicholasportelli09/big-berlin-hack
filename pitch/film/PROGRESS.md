@@ -37,7 +37,13 @@ A/B rounds. Stills cannot judge motion or sound. Three rounds on v6, as the loop
 | 7b | Framer | ours | narrow | phone text small, diagram reads as a slide | |
 | 7c | Apple SOS | Apple | clear | "eight feature beats with no stakes after the opening stat" | not changed: it is a feature film by brief |
 | 7 brief | | | | brand kit and render: MET. Use cases: MET. Faster, architecture, flow, remake: PARTLY | columns land within one beat, signal order starts with the emergency, hazard framed clear of captions |
-| 8a-d | Linear Insights, Framer, Apple SOS, Linear Releases | see below | | | final render, no changes after it |
+| 8a (final render) | Linear Insights | ours | narrow | garish overlays, small text, "wins on content, not craft" | none: last round |
+| 8b (final render) | Framer | ours | narrow | overlays, small text, rougher seams than theirs | none |
+| 8c (final render) | Apple SOS | Apple | narrow | "nothing is big enough to read"; theirs has one large subject per frame | none |
+| 8d (final render) | Linear Releases | ours | clear | small type, nine commands too fast to read an answer | none |
+
+Final render: 3 of 4 blind rounds won (v6 drafts: 4 of 6). In every round the critic rated the other film's finish
+and consistency higher; ours won on story and on showing the product in use. The critics judged 640 px stills.
 
 Not fixed, and why: the map's overlay colours and dark read-out panels are the product's own; the architecture stays one
 shot of about 4 s (a longer one would cost a use case); Apple's film has people and a rescue, ours has neither by brief.
