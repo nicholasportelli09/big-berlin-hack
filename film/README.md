@@ -1,5 +1,10 @@
 # SUMMIT launch film (Blender)
 
+**Final film:** `~/summit-assets/film/final/summit-film.mp4` (30 s, 1920×1080, 24 fps, H.264 + AAC). All 14 shots are
+real 3D (Blender 5.2, Cycles) rendered on Verda cloud GPUs; soundtrack v2 (Epidemic Sound music + SFX, recorded
+breaths). Small preview in git: `film/previews/summit-film-final-360p.mp4`. Production notes: `film/HANDOFF.md`,
+rules: `film/PRODUCTION.md`, gauntlet review: `film/review/` + `~/summit-assets/film/review/round-1/REVIEW.md`.
+
 30 s, 16:9, 1920×1080, 24 fps. Storyboard: `docs/launch-animation/storyboard-3d-v5.md` (14 shots).
 Heavy files live outside git in `~/summit-assets/film/` (blend files, caches, renders, the full-size cut).
 This folder holds only scripts, small previews and notes.
