@@ -9,6 +9,7 @@
 // Off unless the launch argument is given.
 
 #if canImport(SummitCore)
+import AVFoundation
 import Network
 import SummitCore
 import UIKit
@@ -21,6 +22,10 @@ extension AppState {
             Task { await showView(name) }
             return
         }
+        if arguments.contains("-summit-mic-test") {
+            Task { await micTest() }
+            return
+        }
         if arguments.contains("-summit-online-check") {
             Task { await onlineCheck() }
             return
@@ -31,6 +36,80 @@ extension AppState {
         }
         guard arguments.contains("-summit-auto") else { return }
         Task { await autoRun() }
+    }
+
+    /// `-summit-mic-test`: ten presses of the talk button as a person makes them, through the real microphone: the
+    /// button goes down, the sentence is played out of the phone's speaker (made by the app's voice), the button comes
+    /// up, the app answers. Presses 1-5 wait until the app is quiet; presses 6-10 come right after the answer shows
+    /// (while it still speaks or the map still moves). Writes Documents/SummitAppRun/mic.json.
+    private func micTest() async {
+        guard let core = pipeline as? CorePipeline else { return }
+        let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        func pause(_ s: Double) async { try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
+        // The microphone permission first (a person taps Allow once), so no press is spent on the prompt.
+        if AVAudioApplication.shared.recordPermission == .undetermined {
+            _ = await withCheckedContinuation { (done: CheckedContinuation<Bool, Never>) in
+                AVAudioApplication.requestRecordPermission { done.resume(returning: $0) }
+            }
+        }
+        while !mapReady || CorePipeline.warmedAt == nil { await pause(0.5) }
+        await pause(1)
+        let sentences = ["show me the slope layer", "zoom out the map", "where am i", "fly to the hornli hut",
+                         "how high is the matterhorn", "find a walking route to the gandegg hut", "tell me a joke",
+                         "whats the avalanche danger here", "north up", "my friend twisted his ankle what should i do"]
+        var log: [[String: String]] = [["permission": "\(AVAudioApplication.shared.recordPermission.rawValue)"]]
+        for (i, said) in sentences.enumerated() {
+            if i < 5 {
+                while voice != .idle || speaking { await pause(0.2) }
+                await pause(1.5)
+            }
+            // The sentence as audio, made before the press so the press-to-speech gap is a person's.
+            let file = folder.appending(path: "said-\(i).wav")
+            if let audio = try? await core.tts.synthesize(said).audio { Self.writeWav(audio, to: file) }
+            let player = try? AVAudioPlayer(contentsOf: file)
+            let start = Date()
+            talkDown()
+            let listening = voice == .listening
+            await pause(0.3)
+            player?.play()
+            await pause((player?.duration ?? 2) + 0.4)
+            talkUp()
+            let released = Date()
+            while (voice != .idle) && Date().timeIntervalSince(released) < 30 { await pause(0.2) }
+            let heard = transcript
+            let wanted = Set(CorePipeline.normalized(said).split(separator: " "))
+            let got = Set(CorePipeline.normalized(heard).split(separator: " "))
+            let overlap = wanted.isEmpty ? 0 : Double(wanted.intersection(got).count) / Double(wanted.count)
+            let entry = ["press": "\(i + 1)", "said": said, "listening_on_press": "\(listening)", "heard": heard,
+                         "overlap": String(format: "%.2f", overlap), "answer": answer,
+                         "through": "\(listening && overlap >= 0.6)", "ms": "\(Int(Date().timeIntervalSince(start) * 1000))",
+                         "after_speech": "\(i >= 5)"]
+            log.append(entry)
+            print("[summit] mic test: \(entry)")
+            if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+                try? data.write(to: folder.appending(path: "mic.json"))
+            }
+        }
+        log.append(["press": "done", "through": "\(log.filter { $0["through"] == "true" }.count)/\(sentences.count)"])
+        if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {
+            try? data.write(to: folder.appending(path: "mic.json"))
+        }
+    }
+
+    /// 16-bit mono WAV of an AudioChunk (for AVAudioPlayer).
+    static func writeWav(_ audio: AudioChunk, to url: URL) {
+        guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: Double(audio.sampleRate), channels: 1,
+                                         interleaved: false),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(audio.samples.count)),
+              let out = try? AVAudioFile(forWriting: url, settings: [AVFormatIDKey: kAudioFormatLinearPCM,
+                                                                     AVSampleRateKey: Double(audio.sampleRate),
+                                                                     AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16])
+        else { return }
+        buffer.frameLength = AVAudioFrameCount(audio.samples.count)
+        audio.samples.withUnsafeBufferPointer { buffer.floatChannelData?[0].update(from: $0.baseAddress!, count: audio.samples.count) }
+        try? out.write(from: buffer)
     }
 
     /// `-summit-online-check`: the online extras with this build's keys, without sending anything to anyone: Tavily

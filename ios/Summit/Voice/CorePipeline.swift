@@ -95,7 +95,7 @@ final class CorePipeline: CommandPipeline {
     static func configureAudioSession() {
         let session = AVAudioSession.sharedInstance()
         do {
-            if unattended {
+            if unattended && !CommandLine.arguments.contains("-summit-mic-test") {
                 // No microphone in an unattended run: a recording session could ask for permission.
                 try session.setCategory(.playback, mode: .default, options: [.duckOthers])
             } else {
