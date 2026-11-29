@@ -35,7 +35,7 @@ const phoneShadow = (r: number) => {
 const SW = 1378, SH = 634;
 const COL_X = [45, 257, 485, 813, 1101], COL_W = [168, 184, 284, 244, 232];
 const TOP = 120, BLOCK = 432, GAP = 12;
-const CAPS = ["", "", "SPECIALISED MODELS", "LOCAL TOOLS AND DATA", ""];
+const CAPS = ["", "TRAINED ON DISTIL LABS · FIVE MODELS", "", "LOCAL TOOLS AND DATA", ""];
 const RISE = 20, ARRIVE = 14;
 
 type Kind = "tall" | "model" | "chip";
@@ -44,13 +44,15 @@ const stack = (col: number, kind: Kind, each: number, rows: [string, IconName, s
   const h = (BLOCK - GAP * (rows.length - 1)) / rows.length;
   return rows.map(([id, icon, title, sub], i) => ({ id, col, x: COL_X[col], y: TOP + i * (h + GAP), w: COL_W[col], h, kind, icon, title, sub, at: EV.archCols[col] + 2 + i * each, pillar: col === 1 }));
 };
-const NODES: Node[] = [
+// The router takes what is said to three specialists; a photo goes straight to Vision, under the router.
+const ROUTER_H = 3 * 99 + 2 * GAP;
+const NODES: Node[] = ([
   ...stack(0, "tall", 3, [["whisper", "mic", "WhisperKit", "Voice input"], ["camera", "camera", "Camera", "Image input"]]),
   ...stack(1, "tall", 3, [["router", "route", "Task router", "Picks the\nspecialised model"]]),
-  ...stack(2, "model", 3, [["controller", "nav", "Controller", "Navigation & commands"], ["emergency", "warn", "Emergency", "Rescue reports"], ["vision", "eye", "Vision", "Crevasse check"], ["knowledge", "layers", "Knowledge", "Alpine knowledge"]]),
+  ...stack(2, "model", 3, [["controller", "nav", "Controller", "Navigation & commands"], ["emergency", "warn", "Emergency", "Rescue reports"], ["knowledge", "layers", "Knowledge", "Alpine knowledge"], ["vision", "eye", "Vision", "Photo hazard check"]]),
   ...stack(3, "chip", 2, [["gps", "locate", "GPS & compass"], ["slf", "snow", "SLF bulletins"], ["topo", "contour", "Swisstopo maps"], ["packs", "layers", "Knowledge packs"], ["cached", "check", "Cached Tavily research"], ["reports", "sms", "Emergency reports"]]),
   ...stack(4, "tall", 3, [["phonon", "speaker", "Gradium Phonon", "Offline speech"], ["visual", "look", "Visual interface", "Maps, reports\n& guidance"]]),
-];
+] as Node[]).map((n) => (n.id === "router" ? { ...n, h: ROUTER_H } : n));
 const node = (id: string) => NODES.find((n) => n.id === id) as Node;
 const inCol = (c: number) => NODES.filter((n) => n.col === c);
 
@@ -88,13 +90,13 @@ const Links: React.FC<{ gap: number; f: number }> = ({ gap, f }) => {
   const lines: Pt[][] = [];
   if (left[0].pillar || right[0].pillar) {
     const t = ease(prog(f, s, s + 12));
-    for (const n of left[0].pillar ? right : left) { const [p, q] = left[0].pillar ? wire(left[0], n) : wire(n, right[0]); lines.push([p, [lerp(p[0], q[0], t), p[1]]]); }
+    for (const n of (left[0].pillar ? right : left).filter((m) => m.id !== "camera" && m.id !== "vision")) { const [p, q] = left[0].pillar ? wire(left[0], n) : wire(n, right[0]); lines.push([p, [lerp(p[0], q[0], t), p[1]]]); }
   } else {
     const x = trunk(gap), ys = [...left, ...right].map(mid), c = snap(TOP + BLOCK / 2);
     const t1 = ease(prog(f, s, s + 6)), t2 = inOut(prog(f, s + 3, s + 11)), t3 = ease(prog(f, s + 8, s + 14));
     for (const n of left) lines.push([[n.x + n.w, mid(n)], [lerp(n.x + n.w, x, t1), mid(n)]]);
     if (t2 > 0) lines.push([[x, lerp(c, Math.min(...ys), t2)], [x, lerp(c, Math.max(...ys), t2)]]);
-    if (t3 > 0) for (const n of right) lines.push([[x, mid(n)], [lerp(x, n.x, t3), mid(n)]]);
+    if (t3 > 0) for (const n of right) if (n.id !== "cached") lines.push([[x, mid(n)], [lerp(x, n.x, t3), mid(n)]]); // no model reads the stored Tavily quotes
   }
   return <>{lines.map((p, i) => <path key={i} d={d(p)} stroke={C.line2} strokeWidth={1} fill="none" />)}</>;
 };
@@ -119,7 +121,7 @@ const RUNS = [
   makeRun(EV.archRuns[0], ["whisper", "router", "emergency", "reports", "phonon"]), // the phone arrives with the report on it
   makeRun(EV.archRuns[1], ["whisper", "router", "controller", "topo", "visual"]),
   makeRun(EV.archRuns[2], ["whisper", "router", "knowledge", "slf", "phonon"]),
-  makeRun(EV.archRuns[3], ["camera", "router", "vision", "topo", "visual"]),
+  makeRun(EV.archRuns[3], ["camera", "vision", "topo", "visual"]),
 ];
 const lit = (f: number, n: Node) => Math.max(0, ...RUNS.map((r) => {
   const j = r.nodes.indexOf(n), t = j < 0 ? -1 : f - r.hit[j];
@@ -141,6 +143,11 @@ const Signals: React.FC<{ f: number }> = ({ f }) => (
   </>
 );
 
+// Measured scores, untrained -> fine-tuned (exact match on the team's test requests; table from the model lane, 29 Nov).
+const SCORES: Record<string, [string, string]> = { router: ["65.4%", "97.6%"], controller: ["67.0%", "96.8%"], emergency: ["34.8%", "82.6%"], knowledge: ["58.9%", "90.6%"] }; // no score on Vision: its figure is for the interpreter, mostly on written descriptions
+const SCORE_ORDER = ["router", "controller", "emergency", "vision", "knowledge"];
+const E2E: [string, string] = ["41.8%", "90.1%"];
+
 // ── Tiles ──
 const INK: [number, number, number] = [10, 10, 11], ORANGE: [number, number, number] = [255, 90, 31];
 const mix = (t: number) => `rgb(${INK.map((v, i) => Math.round(lerp(v, ORANGE[i], t))).join(",")})`;
@@ -155,7 +162,13 @@ const Tile: React.FC<{ n: Node; f: number; shadow?: boolean }> = ({ n, f, shadow
   if (shadow) return <div style={{ ...box, boxShadow: SHADOW }} />;
   const on = lit(f, n), ink = mix(on);
   const title = (size: number, lh: number) => <div style={{ ...TEXT, fontSize: size, lineHeight: `${lh}px`, fontWeight: 500 }}>{n.title}</div>;
-  const sub = n.sub && <div style={{ ...TEXT, fontSize: 18, lineHeight: "22px", fontWeight: 400, color: C.ink2, marginTop: 2 }}>{n.sub}</div>;
+  const sc = SCORES[n.id], st = sc ? ease(prog(f, EV.scores + SCORE_ORDER.indexOf(n.id) * 3, EV.scores + SCORE_ORDER.indexOf(n.id) * 3 + 12)) : 0;
+  const sub = n.sub && (
+    <div style={{ position: "relative", marginTop: 2 }}>
+      <div style={{ ...TEXT, fontSize: 18, lineHeight: "22px", fontWeight: 400, color: C.ink2, opacity: 1 - st }}>{n.sub}</div>
+      {sc && st > 0 && <div style={{ position: "absolute", left: 0, top: 0, fontFamily: MONO, fontSize: n.kind === "model" ? 20 : 17, lineHeight: "22px", whiteSpace: "pre", opacity: st, transform: `translateY(${((1 - st) * 8).toFixed(2)}px)` }}><span style={{ color: C.ink3 }}>{sc[0]} → </span><span style={{ color: ink, fontWeight: 500 }}>{sc[1]}</span></div>}
+    </div>
+  );
   return (
     <div style={{ ...box, background: C.white, border: `1px solid ${C.glassEdge}`, boxShadow: SHINE, display: "flex", ...(n.kind === "tall" ? { flexDirection: "column", justifyContent: "center", padding: "0 19px" } : { alignItems: "center", padding: n.kind === "model" ? "0 20px" : "0 16px", gap: n.kind === "model" ? 14 : 10 }) }}>
       {on > 0 && <div style={{ position: "absolute", inset: -1, borderRadius: radius, background: n.pillar ? undefined : C.orangeSoft, boxShadow: `inset 0 0 0 2px ${C.orange}`, opacity: on }} />}
@@ -168,14 +181,22 @@ const Tile: React.FC<{ n: Node; f: number; shadow?: boolean }> = ({ n, f, shadow
 const Diagram: React.FC<{ f: number }> = ({ f }) => (
   <>
     <Caps size={27} color={C.ink} style={{ position: "absolute", left: COL_X[0], top: 34, lineHeight: "32px", ...arrive(f, EV.archCols[0] - 2, 12) }}>FULLY OFFLINE CORE</Caps>
-    {CAPS.map((c, i) => c && f >= EV.archCols[i] && <Caps key={c} size={16} color={C.ink2} style={{ position: "absolute", left: COL_X[i], top: 90, lineHeight: "18px", ...arrive(f, EV.archCols[i], 12) }}>{c}</Caps>)}
+    {f >= EV.scores && (
+      <div style={{ position: "absolute", right: SW - (COL_X[4] + COL_W[4]), top: 34, height: 32, display: "flex", alignItems: "center", gap: 18, ...arrive(f, EV.scores, 12) }}>
+        <Caps size={15} color={C.ink2}>End to end · untrained → fine-tuned</Caps>
+        <span style={{ fontFamily: MONO, fontSize: 30, lineHeight: "32px", whiteSpace: "pre" }}><span style={{ color: C.ink3 }}>{E2E[0]} → </span><span style={{ color: C.ink, fontWeight: 500 }}>{E2E[1]}</span></span>
+      </div>
+    )}
+    {CAPS.map((c, i) => c && f >= EV.archCols[i] && <Caps key={c} size={16} color={C.ink2} style={{ position: "absolute", left: COL_X[i], top: 95, lineHeight: "18px", ...arrive(f, EV.archCols[i], 12) }}>{c}</Caps>)}
     {NODES.map((n) => <Tile key={"s" + n.id} n={n} f={f} shadow />)}
     <svg width={SW} height={SH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      {f >= EV.archCols[1] && <rect x={COL_X[1] - 14.5} y={80.5} width={COL_X[2] + COL_W[2] + 10 - (COL_X[1] - 14)} height={TOP + BLOCK + 40 - 80} rx={24} fill="rgba(10,10,11,.025)" stroke={C.line2} strokeWidth={1.5} opacity={prog(f, EV.archCols[1], EV.archCols[1] + 10)} />}
       {[0, 1, 2, 3].map((g) => <Links key={g} gap={g} f={f} />)}
+      {f >= EV.archCols[2] && (() => { const w = wire(node("camera"), node("vision")), p = cut(w, 0, length(w) * ease(prog(f, EV.archCols[2], EV.archCols[2] + 14))); return p && <path d={d(p)} stroke={C.line2} strokeWidth={1} fill="none" />; })()}
       <Signals f={f} />
     </svg>
     {NODES.map((n) => <Tile key={n.id} n={n} f={f} />)}
-    {f >= EV.archCols[2] + 12 && <div style={{ position: "absolute", left: COL_X[2], top: TOP + BLOCK + 12, fontFamily: SANS, fontSize: 19, lineHeight: "22px", color: C.ink2, whiteSpace: "pre", ...arrive(f, EV.archCols[2] + 12, 10) }}>distil labs · local inference via llama.cpp</div>}
+    {f >= EV.archCols[2] + 12 && <div style={{ position: "absolute", left: COL_X[2], top: TOP + BLOCK + 12, fontFamily: SANS, fontSize: 19, lineHeight: "22px", color: C.ink2, whiteSpace: "pre", ...arrive(f, EV.archCols[2] + 12, 10) }}>Local inference via llama.cpp</div>}
   </>
 );
 

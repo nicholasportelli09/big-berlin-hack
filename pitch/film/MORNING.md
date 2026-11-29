@@ -1,4 +1,20 @@
-# SUMMIT opening film v7, two cuts: hand-over note (29 Nov, 12:10)
+# SUMMIT opening film, two cuts: hand-over note (29 Nov, 12:45)
+
+**Newest: v8, the 50 s cut with the measured scores and the 12:42 corrections:** `summit-v8-50s-4k.mp4`,
+`summit-v8-50s-1080.mp4`. Against v7's 50 s cut:
+- Architecture shot, redrawn after `docs/architecture/architecture.png` on main: the task router sits inside the group
+  "Trained on distil labs · five models"; the camera's line goes straight to Vision, not through the router; no line
+  from the models to "Cached Tavily research"; Vision reads "Photo hazard check" and carries **no score**.
+- Scores from 41.2 s, untrained → fine-tuned: Router 65.4 → 97.6 %, Controller 67.0 → 96.8 %, Emergency 34.8 → 82.6 %,
+  Knowledge 58.9 → 90.6 %, end to end 41.8 → 90.1 % in the header. They are the table sent at 12:28 and the figures on
+  main's architecture diagram. PITCH-PLAN.md at the commit captured still had older ones: make the spoken numbers match.
+- "Let's go" has no model pill (a fixed phrase, no model).
+- The listening screen no longer shows "on device · EN DE FR IT" (hidden in the capture: speech in is English only).
+- End text: "Real map, recorded in a browser." New line on the end card: "All models and the app run locally on your
+  iPhone." **The word "scripted" is no longer in the film** (asked for at 12:43): the answers on screen are still the
+  page's scripted results and nothing was recorded on an iPhone, so say so if asked. PITCH-PLAN.md asks for that
+  sentence to be spoken.
+- The 30 s cut (v7) does not have these changes unless a `summit-v8-30s` file is listed below.
 
 **Sound not auditioned.** Nobody has listened to either cut; everything about the sound was measured. Listen once.
 

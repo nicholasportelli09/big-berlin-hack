@@ -76,3 +76,14 @@ callout no longer cropped, the architecture filling within one beat. No critic h
 | Low-motion holds | 13.3 %, longest 1.38 s | 12.6 %, longest 1.50 s |
 | Captions (reading-time rule) | 24 of 24 | 24 of 24 |
 The word "safe" appears nowhere. A 4K render of the 50 s cut takes 8 to 26 minutes on this machine, depending on memory.
+
+## v8 (29 Nov, 12:45): the 50 s cut with the measured scores
+Asked at 12:28, with 30 minutes: add the model-lane score table to the 50 s cut. Done in the architecture shot only: each
+model tile's description gives way to "untrained → fine-tuned" (Geist Mono), the router too, and the header carries the
+end-to-end figure. This lifts the brief's first rule "no score in the film" at Nicholas's request. The figures are his
+table; main's merge handoff confirms 263/292 = 0.901 end to end on llama.cpp. No critic saw this render.
+
+Corrections at 12:42 and 12:43, all applied to v8: end text "Real map, recorded in a browser." (no "scripted"), the line
+"All models and the app run locally on your iPhone." on the end card, no model pill on "Let's go", camera straight to
+Vision, router inside the distil labs group of five, Vision "Photo hazard check" without a score, "EN DE FR IT" hidden,
+no line from the models to the cached Tavily research. Reference: docs/architecture/architecture.png on main (6a5e897).

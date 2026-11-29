@@ -1,6 +1,7 @@
 // Draws one take, frame by frame. node capture/take.mjs <wide|phone> <dsf> <outdir> <from> <to> [every]
 //  wide : the map alone at 16:9, the film places the camera (index.html?chrome=0).
-//  phone: the page as the app shows it, 402 x 874 pt, its own interface and its own camera.
+//  phone: the page as the app shows it, 402 x 874 pt, its own interface and its own camera. One line of the listening
+//         screen is hidden ("on device · EN DE FR IT"): speech in is English only.
 import fs from 'node:fs';
 import path from 'node:path';
 import { open, FILM } from './rig.mjs';
@@ -10,7 +11,7 @@ const wide = kind === 'wide';
 const out = path.join(FILM, 'footage', dir); fs.mkdirSync(out, { recursive: true });
 const r = await open(wide
   ? { page: path.join(FILM, 'footage/page'), dsf, css: '#scan,#search{display:none !important}' }
-  : { page: path.join(FILM, 'footage/page'), dsf, query: 'shot&inset=62,34', w: 402, h: 874, still: false });
+  : { page: path.join(FILM, 'footage/page'), dsf, query: 'shot&inset=62,34', w: 402, h: 874, still: false, css: '#listen .foot .num{visibility:hidden}' });
 await r.page.evaluate(({ t, wide }) => { window.__TL = t; window.__wide = wide; }, { t: { BEAT: TL.BEAT, EV: TL.EV, CUT: TL.CUT, FRAMES: TL.FRAMES }, wide });
 await r.page.evaluate(() => window.__clk.freeze());
 for (const f of ['page.js', 'shots.js']) await r.page.addScriptTag({ path: path.join(FILM, 'capture', f) });

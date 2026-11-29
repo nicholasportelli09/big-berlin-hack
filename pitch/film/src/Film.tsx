@@ -75,10 +75,10 @@ const Pills: React.FC<{ f: number }> = ({ f }) => (
           <span style={{ fontSize: 40, fontWeight: 400, color: old > 0.5 ? C.ink2 : C.ink, whiteSpace: "pre" }}>
             {s.camera ? s.text : <>“{fly ? s.text.split(" ").map((w, j, all) => <span key={j} style={{ opacity: f >= EV.words[j] ? 1 : 0.22 }}>{w}{j < all.length - 1 ? " " : ""}</span>) : s.text}”</>}
           </span>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, overflow: "hidden", maxWidth: r * 380, opacity: r }}>
+          <div style={{ display: s.model ? "flex" : "none", alignItems: "center", gap: 12, overflow: "hidden", maxWidth: r * 380, opacity: r }}>
             <svg width="34" height="14" viewBox="0 0 34 14"><path d="M1 7h30M25 2l6 5-6 5" fill="none" stroke={C.ink3} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             <div style={{ display: "flex", alignItems: "center", gap: 10, height: 52, padding: "0 18px 0 14px", borderRadius: 26, background: "rgba(10,10,11,.05)", border: `1.5px solid ${fresh < 1 ? C.orange : C.line2}`, color: fresh < 1 ? C.orangeInk : old > 0.5 ? C.ink2 : C.ink }}>
-              <Icon name={MODEL[s.model]} size={24} />
+              <Icon name={MODEL[s.model] ?? "mic"} size={24} />
               <span style={{ fontSize: 24, fontWeight: 500, whiteSpace: "pre" }}>{s.model}</span>
             </div>
           </div>
@@ -205,12 +205,13 @@ const End: React.FC<{ f: number }> = ({ f }) => {
     <div style={{ position: "absolute", left: 150, top: 388, fontFamily: SANS, transform: `scale(${1 + 0.02 * prog(f, EV.end, FRAMES)})`, transformOrigin: "0 50%" }}>
       <Wordmark size={132}><Rise f={t - 10} text="SUMMIT" by="letter" each={2.4} dur={26} /></Wordmark>
       <div style={{ marginTop: 26, fontSize: 54, fontWeight: 300, color: C.ink }}><Rise f={f - EV.tag} text="No signal needed." each={4} /></div>
+      {CUT === 50 && <div style={{ marginTop: 22, fontSize: 30, fontWeight: 400, color: C.ink2 }}><Rise f={f - EV.end - 8} text="All models and the app run locally on your iPhone." each={2} /></div>}
     </div>
   );
 };
 const Small: React.FC<{ f: number }> = ({ f }) => (
   <div style={{ position: "absolute", left: 150, right: 120, bottom: 34, display: "flex", justifyContent: "space-between", fontFamily: SANS, fontSize: 20, fontWeight: 400, color: C.ink2 }}>
-    <span style={{ opacity: prog(f, EV.small, EV.small + 12) }}>Real app and map. Scripted voice and answers.</span>
+    <span style={{ opacity: prog(f, EV.small, EV.small + 12) }}>Real map, recorded in a browser.</span>
     <span style={{ opacity: prog(f, EV.credit, EV.credit + 12) }}>Map © swisstopo, OpenStreetMap · SLF</span>
   </div>
 );

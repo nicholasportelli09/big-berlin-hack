@@ -49,8 +49,11 @@ The flight also shows the new 3D houses.
 **Captions** all pass the reading-time rule (`tools/check-captions.mjs`): each said line stays through the next one,
 smaller, above it.
 
-**Never in the film:** a death, a score, the word "safe", a claim that this ran on an iPhone or that answers were live.
-Small print from 45 s: "Real app and map. Scripted voice and answers."
+**Scores (v8, 50 s cut only):** from beat 82.3 the model tiles and the header show the measured untrained → fine-tuned
+figures.
+
+**Never in the film:** a death, the word "safe", a claim that this ran on an iPhone or that answers were live.
+Small print from 45 s (v8): "Real map, recorded in a browser."
 
 **References:** as logged in PROGRESS.md (both Reddit posts, the Vimeo film and the FATMAP portfolio page could not be
 fetched; Linear Releases, Linear Insights, That's Framer and Apple's film, a re-upload, are the bars on disk).

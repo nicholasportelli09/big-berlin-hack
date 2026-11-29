@@ -19,7 +19,10 @@
 ## Film-only changes (capture/vite.config.mjs patches the build, never the repo)
 1. The page's objects are put on `window.summit` so the film can place the wide take's camera.
 2. The page draws at full resolution while moving and on every step of the film's clock (the phone saves pixels there).
-Nothing else: no shader, light or colour is touched. Close-up photo tiles load by the page's own rule.
+No shader, light or colour is touched. Close-up photo tiles load by the page's own rule.
+
+3. (v8) One line of the listening screen is hidden in the phone take: "on device · EN DE FR IT" (speech in is English
+   only). Frames 640 to 904 of the 50 s phone take were captured again for it.
 
 ## Speed
 Two cuts are captured separately (`footage/wide-50`, `phone-50`, `wide-30`, `phone-30`), each on its own timeline.
