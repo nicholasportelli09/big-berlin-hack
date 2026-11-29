@@ -182,6 +182,15 @@ search a wave of 1.5 to 2.6 s that rolls outward at an even pace. The map shows 
 and from an angle (30° above the horizon, looking from the start towards the goal). The tool result arrives
 after it. Reduced motion or `?search=0` skips it. It shows in map-only mode too (the page draws it).
 
+## Opening animation (`src/ui/intro.js`, 29 Nov)
+
+The name in black on white, the orange dot of its i glides to where the Matterhorn's summit will be, a scan drops from it
+and draws the mountain in orange lines; then the white fades, the lines lie on the real mountain of the first view, and
+they fade too. Every load, a tap skips it, `?intro=0` turns it off; it does not run inside the iOS app (which plays the
+same picture in SwiftUI, `ios/Summit/UI/IntroView.swift`) nor with `?shot` or `?screen`. The lines are projected through
+the first camera (`homePose` in `src/main.js`), so they only match while that pose stays as it is: after changing it,
+make them again with `docs/intro-lines.cjs` and paste them into both files.
+
 ## Honesty
 
 Nothing the page shows or says contains "safe". The avalanche level and its SLF issue time are on screen at all

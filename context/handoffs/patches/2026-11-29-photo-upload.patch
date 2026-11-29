@@ -1,0 +1,113 @@
+diff --git a/ios/Summit/UI/CameraCheckView.swift b/ios/Summit/UI/CameraCheckView.swift
+index 90e0386..418df67 100644
+--- a/ios/Summit/UI/CameraCheckView.swift
++++ b/ios/Summit/UI/CameraCheckView.swift
+@@ -1,5 +1,6 @@
+ // Camera hazard check: take a photo of the ground ahead; the vision models on the phone answer with one
+-// assess_hazards call. The answer always says "possible" and tells the user to check it themselves.
++// assess_hazards call. A picture from Photos or Files goes the same way (PhotoUpload.swift). The answer always says
++// "possible" and tells the user to check it themselves.
+ 
+ import SwiftUI
+ import UIKit
+@@ -78,6 +79,16 @@ struct CameraCheckView: View {
+                 .padding(.top, 8)
+             }
+         }
++        // A picture from Photos or Files instead of the camera: the same check, on this phone.
++        .overlay(alignment: .trailing) {
++            if state.photo == nil && !state.assessing {
++                PhotoUploadRail { image in
++                    state.shutter = nil
++                    state.assess(photo: image)
++                }
++                .padding(.trailing, Brand.margin)
++            }
++        }
+     }
+ 
+     /// A photo that fills the screen without widening the layout around it.
+diff --git a/ios/Summit/UI/PhotoUpload.swift b/ios/Summit/UI/PhotoUpload.swift
+new file mode 100644
+index 0000000..82ce816
+--- /dev/null
++++ b/ios/Summit/UI/PhotoUpload.swift
+@@ -0,0 +1,78 @@
++// A picture from Photos or from Files instead of the camera. It goes to the same hazard check as a photo taken
++// here. Both pickers are the system's own: they need no permission and no signal, and nothing leaves the phone.
++
++import ImageIO
++import PhotosUI
++import SwiftUI
++import UniformTypeIdentifiers
++
++/// Two round glass buttons on the right edge of the camera screen: Photos above, Files below.
++struct PhotoUploadRail: View {
++    /// Called with the chosen picture.
++    let picked: (UIImage) -> Void
++
++    @State private var item: PhotosPickerItem?
++    @State private var filesOpen = false
++    @State private var failed = false
++
++    var body: some View {
++        VStack(spacing: 10) {
++            PhotosPicker(selection: $item, matching: .images) { symbol("photo.on.rectangle") }
++                .buttonStyle(.plain)
++                .glass(.button, in: Circle())
++                .accessibilityLabel("Choose a picture from Photos")
++
++            Button { filesOpen = true } label: { symbol("folder") }
++                .buttonStyle(.plain)
++                .glass(.button, in: Circle())
++                .accessibilityLabel("Choose a picture from Files")
++        }
++        .onChange(of: item) { _, chosen in
++            guard let chosen else { return }
++            item = nil
++            Task {
++                let data = try? await chosen.loadTransferable(type: Data.self)
++                await MainActor.run { use(data) }
++            }
++        }
++        .fileImporter(isPresented: $filesOpen, allowedContentTypes: [.image]) { result in
++            guard case .success(let url) = result else {
++                failed = true
++                return
++            }
++            let scoped = url.startAccessingSecurityScopedResource()
++            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
++            use(try? Data(contentsOf: url))
++        }
++        .alert("Summit could not read that picture", isPresented: $failed) {
++            Button("OK", role: .cancel) {}
++        } message: {
++            Text("It may not be stored on this phone. Choose another one or take a photo.")
++        }
++    }
++
++    private func symbol(_ name: String) -> some View {
++        Image(systemName: name)
++            .font(.system(size: 20, weight: .light))
++            .foregroundStyle(Color.white)
++            .frame(width: Brand.tap, height: Brand.tap)
++            .contentShape(Circle())
++    }
++
++    private func use(_ data: Data?) {
++        if let data, let image = Self.image(from: data) { picked(image) } else { failed = true }
++    }
++
++    /// Decodes the picture upright and no larger than a camera photo needs to be, so a 48 megapixel original does
++    /// not fill the memory the models need.
++    static func image(from data: Data, maxSide: Int = 2560) -> UIImage? {
++        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
++        let options: [CFString: Any] = [
++            kCGImageSourceCreateThumbnailFromImageAlways: true,
++            kCGImageSourceCreateThumbnailWithTransform: true,
++            kCGImageSourceThumbnailMaxPixelSize: maxSide,
++        ]
++        guard let scaled = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
++        return UIImage(cgImage: scaled)
++    }
++}
