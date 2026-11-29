@@ -1,8 +1,10 @@
 """Download the rows in extra.jsonl into raw/<class>/<id>.jpg (1024 px), then make sheets for them."""
-import json, sys, time, urllib.request
+import json, sys, time, urllib.error
 from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageDraw
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data"))
+from safe_fetch import open_url  # noqa: E402
 UA = "SummitHazardDataset/0.3 (https://github.com/nicholasportelli09/big-berlin-hack)"
 here = Path(__file__).resolve().parent
 rows = [json.loads(l) for l in open(here / "extra.jsonl")]
@@ -13,8 +15,7 @@ for i, r in enumerate(rows):
     if not out.exists():
         for t in range(4):
             try:
-                req = urllib.request.Request(r["thumb_url"], headers={"User-Agent": UA})
-                im = Image.open(BytesIO(urllib.request.urlopen(req, timeout=60).read())).convert("RGB")
+                im = Image.open(BytesIO(open_url(r["thumb_url"], 60, {"User-Agent": UA}).read())).convert("RGB")
                 if im.width > 1024:
                     im = im.resize((1024, round(im.height * 1024 / im.width)), Image.LANCZOS)
                 im.save(out, "JPEG", quality=85)

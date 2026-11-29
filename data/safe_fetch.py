@@ -1,4 +1,4 @@
-"""Downloads for the data scripts: HTTPS only, and only from the official hosts listed here, redirects included."""
+"""Downloads for the data and photo scripts: HTTPS only, only from these official hosts, redirects included."""
 import urllib.parse
 import urllib.request
 
@@ -7,6 +7,9 @@ HOSTS = frozenset({
     "wms.geo.admin.ch",  # swisstopo: aerial photo
     "overpass-api.de",  # OpenStreetMap outlines
     "copernicus-dem-30m.s3.amazonaws.com",  # Copernicus heights outside Switzerland
+    "commons.wikimedia.org",  # photo search
+    "upload.wikimedia.org",  # photos
+    "thumb.wikimedia.org",  # photos, small
 })
 
 
@@ -25,5 +28,5 @@ class CheckedRedirects(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(CheckedRedirects)
 
 
-def open_url(url, timeout):
-    return OPENER.open(check_url(url), timeout=timeout)
+def open_url(url, timeout, headers=None):
+    return OPENER.open(urllib.request.Request(check_url(url), headers=headers or {}), timeout=timeout)

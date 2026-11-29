@@ -11,12 +11,15 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
-import urllib.request
 from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data"))
+from safe_fetch import open_url  # noqa: E402
 
 UA = "SummitHazardDataset/0.3 (https://github.com/nicholasportelli09/big-berlin-hack)"
 API = "https://commons.wikimedia.org/w/api.php"
@@ -68,8 +71,7 @@ def get(params, tries=5):
     url = API + "?" + urllib.parse.urlencode(params)
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with open_url(url, 60, {"User-Agent": UA}) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             wait = int(e.headers.get("Retry-After") or 10 * (i + 1))
@@ -157,8 +159,7 @@ def download():
         out.parent.mkdir(parents=True, exist_ok=True)
         for i in range(4):
             try:
-                req = urllib.request.Request(r["thumb_url"], headers={"User-Agent": UA})
-                with urllib.request.urlopen(req, timeout=60) as resp:
+                with open_url(r["thumb_url"], 60, {"User-Agent": UA}) as resp:
                     im = Image.open(BytesIO(resp.read())).convert("RGB")
                 if im.width > 1024:
                     im = im.resize((1024, round(im.height * 1024 / im.width)), Image.LANCZOS)
