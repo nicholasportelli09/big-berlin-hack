@@ -24,7 +24,7 @@ system's, icons are inline SVG, data is in `public/data/`.
 
 URL flags for `index.html`: `?inset=top,bottom` safe-area insets in px (the phone uses `env()` itself) ·
 `?screen=home|listening|answer|bulletin|routes|first-person|emergency|camera|camera-result` opens a screen ·
-`?reduced=1` forces reduced motion · `?tts=1` reads answers with the browser's voice (desktop only).
+`?reduced=1` forces reduced motion · `?mem=low|full` the low-memory profile (on by default in the app) · `?tts=1` reads answers with the browser's voice (desktop only).
 
 In a desktop browser the voice and the camera answer are scripted (`src/ui/voice.js`, `src/ui/hazcam.js`):
 holding the talk button steps through sample commands in the exact tool-call format. In the app the on-device
@@ -60,6 +60,10 @@ Calls into the page:
   screen (live transcript, microphone level 0 to 1 for the waveform).
 - `summit.ui.show(screen)`, `summit.ui.sheet(state, tab?)`, `summit.ui.photo(url)` (the camera frame),
   `summit.ui.reducedMotion(bool)`.
+- `summit.ui.away(true | false)` (page-side, 29 Nov, not yet in CONTRACT): the app covers the map with a full-screen
+  screen (camera, emergency) or shows it again. A SwiftUI `fullScreenCover` does not hide the page, so without this
+  the map keeps drawing under the camera screen. While away the map draws nothing; the low-memory profile also frees
+  its drawing buffer and close-up tiles. `summit._mem()` reports what the map holds (see the low-memory profile).
 
 Events from the page (same `postMessage` channel as `ready` / `result` / `picked`):
 
@@ -182,6 +186,35 @@ search a wave of 1.5 to 2.6 s that rolls outward at an even pace. The map shows 
 and from an angle (30° above the horizon, looking from the start towards the goal). The tool result arrives
 after it. Reduced motion or `?search=0` skips it. It shows in map-only mode too (the page draws it).
 
+## Low-memory profile (`src/lowmem.js`, on by default inside the iOS app)
+
+The map shares the iPhone with the on-device models, and the whole app has to stay well under ~3 GB. Inside the app
+(the page sees its message handler) the page runs a lighter profile; a desktop browser gets the full one. Nothing to
+change in Swift. `?mem=low` turns it on anywhere, `?mem=full` turns it off in the app.
+
+- Pixel ratio 2 for a still picture instead of 3 (a third fewer pixels, and smaller 4x MSAA buffers: about 59 MB
+  instead of 133 MB for the drawing buffer). Moving map 1.5 and look-around 2 as before. `?aa=0` drops MSAA too.
+- The aerial photo is `data/texture.ktx2` (UASTC, ASTC 4x4 on the phone): about 17 MB on the GPU instead of 66 MB for
+  `texture.jpg` as RGBA with mips, and no 50 MB decoded copy in the web process. Without the file the page loads
+  `texture.jpg` as before. Rebuild: `cd data/ktx2 && npm ci && node encode_base.mjs` (also writes `texture_px.jpg`,
+  the 1024 px copy the grass and stones read their colours from).
+- Textures uploaded once (photo, relief, horizon normals, ground materials, detail tiles) drop their JS-side copy as
+  soon as the GPU has them (`freeAfterUpload`).
+- Topo, slope and routes textures (66 MB each for topo, trails and ski touring) are released once their layer has
+  faded out, and loaded again when asked for. Avalanche stays (small, slow to rebuild).
+- Photographed ground materials at 512 px (256 px normals) instead of 1024 / 512; half the grass tufts and stones.
+- The 0.24 m photo quarters only in look-around and first person, not on the map within 3 km.
+- Look-around draws 30 frames a second instead of every frame, so the models keep the GPU.
+- The Basis transcoder runs in one worker, stopped when idle (its wasm heap held ~40 MB after the 4000 px photo).
+- While the app says the map is covered (`summit.ui.away(true)`, or the page is hidden) nothing is drawn, and the drawing
+  buffer and the detail tiles are freed (look-around: about 140 MB); they come back with `away(false)`.
+- `window.summit._mem()` lists what the map holds: drawing buffer, every texture with its GPU and JS size, geometry.
+
+**iOS simulator:** WebKit's GPU process crashes uploading ETC2 textures there (ANGLE emulates ETC2), and each crash takes
+the whole simulator down a few seconds later (SimLaunchHost). The page detects the simulator (an iPhone with 8+ cores)
+and transcodes the KTX2 photos to ASTC instead, in both profiles. On a real iPhone ETC2 is native and nothing changes.
+`?sim=1` / `?sim=0` overrides the detection.
+
 ## Honesty
 
 Nothing the page shows or says contains "safe". The avalanche level and its SLF issue time are on screen at all
@@ -191,7 +224,7 @@ it themselves. The map marks the slopes the bulletin names; it is not our own as
 ## Files
 
 `index.html` the app page · `public/simulator.html` the iPhone frame · `src/main.js` wiring, render loop, public API ·
-`src/summit.js` tool calls · `src/terrain.js` mesh + layer shader (overlays, contours, sweep) · `src/camera.js`
+`src/summit.js` tool calls · `src/lowmem.js` the low-memory profile · `src/terrain.js` mesh + layer shader (overlays, contours, sweep) · `src/camera.js`
 flights, cover-aware framing, crosshair probe · `src/markers.js` labels, position, hazards, route lines ·
 `src/planner.js` route planner · `src/avalanche.js` bulletin textures · `src/geo.js` coordinates ·
 `src/ui/app.css` tokens + components · `src/ui/hud.js` top bar, legend, compass, readout, scale ·
