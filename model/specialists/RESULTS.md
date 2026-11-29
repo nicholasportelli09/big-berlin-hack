@@ -103,10 +103,22 @@ llama.cpp adds); 6-bit recovers it. The 0.8B describer names the right hazard sh
 
 ## On the iPhone 16 Pro
 
-First on-device run (17:12, ios-engine worker): the whole 2B stack loads (base + adapters + image part), peak
-1.2 GB with about 2.2 GB headroom, 12 tokens/s decode, all test sentences valid. Latency per request was 5-25 s
-because the long system prompt was re-read each time; a per-role prompt cache is being added. Final on-device
-numbers come from the ios-engine worker.
+**One run, 29 Nov (merge gate G6): the app, build 8853b1d, on an iPhone 16 Pro in Airplane Mode** (no network
+from the first request on), llama.cpp with the shipped adapters and the yes/no photo check. Log:
+`~/summit-bench/app-runs/merge-g6-phone-2/` (merge handoff on lane/merge 2ae32a6).
+
+| What | Result |
+|---|---|
+| Spoken requests answered (map, bulletin, routes, position, first aid, terrain, emergency, small talk) | **10/10**; one misheard by speech recognition ("zoom out" heard as "zermatt", so the map flew to Zermatt) |
+| Photos | **3/3** got an avoid warning with a reroute; the hazard was named right on 1 of 3 (the cornice). The crevasse photo was named avalanche and the avalanche-debris photo rockfall, the same as the yes/no check gives on the Mac |
+| Emergency report | opened the emergency screen |
+| Peak memory | **1,416 MB** |
+| Speech recognition (WhisperKit) | 0.37-0.54 s |
+| Model turn | 0.3 s (small talk: the router alone) to 7.6 s (emergency report); most 2.9-4.6 s |
+| Photo check (nine yes/no questions, then the interpreter) | about 18 s per photo |
+| First start | 73 s until the models are ready, 96 s with the voice |
+
+An earlier first run (28 Nov, 17:12) loaded the whole 2B stack at a 1.2 GB peak with 12 tokens/s decode.
 
 ## A bigger photo describer? (2026-11-28 22:15)
 
