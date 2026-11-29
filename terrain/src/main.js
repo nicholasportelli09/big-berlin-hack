@@ -11,6 +11,7 @@ import { Horizon } from './horizon.js';
 import { loadGround } from './ground.js';
 import { Buildings } from './buildings.js';
 import { Scatter } from './scatter.js';
+import { Trees } from './trees.js';
 import { SearchView } from './search.js';
 import { MapFx, SLOPE_CLASSES } from './fx.js';
 import { Markers } from './markers.js';
@@ -123,15 +124,18 @@ async function main() {
   const scatter = new Scatter({ geo, scene, base: mesh, invalidate }); // grass and stones around the user, from the ground
   if (LOW) scatterPhoto(invalidate); // low-memory profile: the scatter's small colour photo (the KTX2 one cannot be read back)
   if (params.get('buildings') !== '0') buildings.init({ baked: params.get('houses') !== 'osm' });
+  // Every tree the lidar saw (data/trees/), at its real place and size. Arrives after the first frame.
+  const trees = new Trees({ geo, scene, base: mesh, invalidate });
+  if (params.get('trees') !== '0') trees.init();
 
   const director = new CameraDirector(camera, canvas, geo);
   director.wake = () => wake();
   const markers = new Markers(scene, geo);
   markers.arrows = params.get('arrows') !== '0'; // the band with arrowheads on the line being followed, from the ground
   markers.guide.setStyle(+params.get('arrowstyle') || 1); // which arrows, while the look is being chosen
-  detail.onChange = () => { markers.reseat(); scatter.stale = true; }; // route lines, grass and stones sit on the fine ground
+  detail.onChange = () => { markers.reseat(); scatter.stale = true; trees.reseat(); }; // route lines, grass and stones sit on the fine ground
   markers.addPlaces(places);
-  layers.sweepFrom = () => director.probe() || summit.meScene();
+  layers.sweepFrom = () => summit.focus || director.probe() || summit.meScene(); // a framed scan area (Summit.scanArea) first
   const applyMotion = () => {
     director.reduced = markers.reduced = layers.reduced = reduced();
     if (layers.fx) layers.fx.reduced = reduced();
@@ -256,6 +260,7 @@ async function main() {
     },
   });
   director.onMode = (mode) => {
+    if (mode !== 'map') summit.clearFocus(); // back on the ground: the whole map again
     document.body.dataset.view = mode;
     $('look').setAttribute('aria-pressed', String(mode === 'look'));
     hud.tick(); // tells the app the new mode
@@ -352,9 +357,9 @@ async function main() {
 
   // ---- public API (CONTRACT section 2, plus the page-side extras listed in terrain/README.md) ----
   window.summit = {
-    _detail: detail, _horizon: horizon, _buildings: buildings, _director: director, _scatter: scatter, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
+    _detail: detail, _horizon: horizon, _buildings: buildings, _director: director, _scatter: scatter, _trees: trees, _gl: renderer, _core: summit, // for tests: which detail tiles are in, what a frame costs, the line being followed
     // What the map holds in memory, in MB (textures, geometry, drawing buffer): src/lowmem.js.
-    _mem: () => memReport({ renderer, scene, extra: { detail: { ...detail.stats }, scatter: { ...scatter.count }, frames, view: document.body.dataset.view || 'map' } }),
+    _mem: () => memReport({ renderer, scene, extra: { detail: { ...detail.stats }, scatter: { ...scatter.count }, trees: { count: trees.count, drawn: trees.drawn }, frames, view: document.body.dataset.view || 'map' } }),
     apply,
     applyAll: (cmds) => run(cmds),
     // A transcript that is one of the fixed spoken commands (ui/phrases.js) runs at once and returns its call
@@ -497,6 +502,7 @@ async function main() {
       markers.declutter(camera, director.size.w, director.size.h, director.lookLive || director.fp ? (p) => director.blocked(camera.position, p) : null);
     } else if (hudDue) dirty = true; // come back for the HUD once the throttle allows
     frames++;
+    trees.update(camera);
     renderer.render(scene, camera);
   };
   wake = () => {

@@ -105,6 +105,9 @@ export const fragmentShader = /* glsl */ `
   uniform float uRingGlow, uSlopeWave, uSlopeGlow, uAvalPulse, uFxT;
   uniform vec2 uTapC;
   uniform float uTapR, uTapOp;
+  // The area a scan is shown on from above (x0, z0, x1, z1, scene metres): outside it the map fades into haze.
+  uniform vec4 uFocus;
+  uniform float uFocusOp;
   uniform vec3 uSun;
   uniform vec3 uFog;
   uniform float uFogNear, uFogFar;
@@ -351,6 +354,12 @@ export const fragmentShader = /* glsl */ `
       col = mix(col, uTapCol, clamp(rip + inside, 0.0, 1.0) * uTapOp);
     }
 
+    if (uFocusOp > 0.0) {
+      vec2 o = max(uFocus.xy - vXZ, vXZ - uFocus.zw);
+      float outside = smoothstep(0.0, 140.0, max(o.x, o.y));
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(col, mix(vec3(l), uFog, 0.75), outside * uFocusOp * 0.9);
+    }
     float f = smoothstep(uFogNear, uFogFar, vDist);
     col = mix(col, uFog, f * 0.8);
     gl_FragColor = vec4(col, 1.0);
@@ -405,6 +414,7 @@ export function buildTerrainMesh(geo, stride = 2) {
     uRingCol: { value: new THREE.Color(1, 1, 1) }, uRingGlow: { value: 1 }, uSlopeWave: { value: 1e6 }, uSlopeGlow: { value: 0 },
     uAvalPulse: { value: 0 }, uFxT: { value: 0 }, uTapC: { value: new THREE.Vector2() }, uTapR: { value: 0 }, uTapOp: { value: 0 },
     uTapCol: { value: new THREE.Color(1, 1, 1) },
+    uFocus: { value: new THREE.Vector4(0, 0, 0, 0) }, uFocusOp: { value: 0 },
     uSun: { value: new THREE.Vector3(-0.55, 0.62, -0.45) },
     uFog: { value: new THREE.Color(0xccdef0) },
     uFogNear: { value: 12000 }, uFogFar: { value: 46000 },
