@@ -1,0 +1,3 @@
+legacy: exact 21/50 hazard 21/50 action 48/50 no_warning 2/50 false_alarm 0/0
+test: exact 57/228 hazard 57/228 action 152/228 no_warning 2/156 false_alarm 66/72
+test_eye: exact 54/186 hazard 54/186 action 140/186 no_warning 2/146 false_alarm 36/40
