@@ -543,10 +543,16 @@ final class AppState: ObservableObject {
                 }
             case "emergency": await run(ScriptedPipeline.emergency)
             case "camera": cameraOpen = true
-            case "camera-result":
+            case "camera-result", "camera-result-map":
                 cameraOpen = true
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 assess(photo: CameraCheckView.sample)
+                if screen == "camera-result-map" {
+                    // Back to the map once the card is up: the rerouted lines must be on it.
+                    while assessing { try? await Task.sleep(nanoseconds: 100_000_000) }
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    cameraOpen = false
+                }
             default: print("[summit] unknown -walk screen: \(screen)")
             }
         }
