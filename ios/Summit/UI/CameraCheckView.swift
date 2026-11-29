@@ -96,7 +96,7 @@ struct CameraCheckView: View {
                             dismiss()
                         }
                     } else if state.assessing {
-                        Text("Checking on this phone…").font(Brand.sans(15)).foregroundStyle(.white)
+                        AssessProgress()
                             .padding(.bottom, 40)
                     } else {
                         Text("Point at the ground ahead, then take the photo.\nChecked on this phone, no signal needed.")
@@ -234,5 +234,27 @@ struct CameraPicker: UIViewControllerRepresentable {
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
             done(nil)
         }
+    }
+}
+
+/// While the photo is checked: which of the two steps runs, and the seconds so far, so a ~10 s check never looks
+/// frozen. Step 2 starts when the backend says so (SummitPipeline.assess onStep), not on a timer.
+struct AssessProgress: View {
+    @EnvironmentObject var state: AppState
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                ProgressView().tint(.white)
+                Text(state.assessStep == 1 ? "Looking at the photo…" : "Deciding what to do…")
+                    .font(Brand.sans(15)).foregroundStyle(.white)
+            }
+            TimelineView(.periodic(from: state.assessStarted, by: 1)) { context in
+                let seconds = max(0, Int(context.date.timeIntervalSince(state.assessStarted)))
+                Text("Step \(state.assessStep) of 2 · \(seconds) s · on this phone")
+                    .font(Brand.mono(11)).foregroundStyle(.white.opacity(0.7))
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
