@@ -43,6 +43,10 @@ the code, how we checked it, and its limits.
 | **[Vonage](PARTNERS.md#4-vonage-the-message-that-leaves-the-mountain)** | sends the rescue report or a check-in by SMS; without signal it waits on the phone and goes out by itself once there is signal and the app is open | emergency screen, "Text my contacts"; bulletin panel, "Check in" | [`SummitPartners/Vonage`](ios/SummitCore/Sources/SummitPartners/Vonage), [`Outbox`](ios/SummitCore/Sources/SummitPartners/Outbox), 25 tests, [the SMS that arrived](docs/partners/vonage-sms-arrived.jpg) |
 | **[Aikido](PARTNERS.md#5-aikido-security-of-the-code)** | scanned this repository. Real findings from the code scan are fixed on `main`; what is still open is listed, not hidden | – | [`SECURITY.md`](SECURITY.md), [screenshot](docs/partners/aikido-findings-before.png) |
 
+**Aikido, 29 November, 13:25: 26 issues solved that day, 0 critical and 0 high open.** Every open one is listed in [`SECURITY.md`](SECURITY.md).
+
+<img src="docs/partners/aikido-1325-top.png" width="720" alt="Aikido's list for this repository on 29 November at 13:25: 26 issues solved today, only medium and low findings left">
+
 ## Results: fine-tuned against the same model untrained
 
 Same base model (Qwen3.5-2B Q4_K_M), same prompts, same engine as the phone (llama.cpp), temperature 0. A row counts only if
