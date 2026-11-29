@@ -6,12 +6,13 @@ Tiles: data/detail_tiles.py. Writes  alti3d/*.tif   swissALTI3D 2 m GeoTIFFs, on
         buildings.osm.json OSM building footprints (Overpass)
 data/build_detail.py turns these into terrain/public/data/detail/. Licence: swisstopo open data, "© swisstopo".
 """
-import json, sys, time, urllib.parse, urllib.request
+import json, sys, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from detail_tiles import TILES, bbox  # noqa: E402
+from safe_fetch import check_url, open_url  # noqa: E402
 
 KEYS = {tuple(int(v) for v in t.split("_")) for t in TILES}
 PX = 0.25  # m per pixel of the photo download
@@ -22,9 +23,10 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent
 
 
 def fetch(url, attempts=6):
+    check_url(url)
     for i in range(attempts):
         try:
-            with urllib.request.urlopen(url, timeout=180) as r:
+            with open_url(url, timeout=180) as r:
                 return r.read()
         except Exception as err:  # swisstopo returns 502/504 under load
             if i == attempts - 1:

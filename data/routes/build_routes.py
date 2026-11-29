@@ -23,8 +23,10 @@ HYSTERESIS_M = 3.0  # ignore height wiggles smaller than this when adding up asc
 
 
 def load(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    path = path.resolve()
+    if not path.is_relative_to(ROOT):
+        raise ValueError(f"{path} is outside this repo")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def route_enum():
