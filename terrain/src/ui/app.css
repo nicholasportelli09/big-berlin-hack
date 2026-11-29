@@ -557,3 +557,23 @@ body.searching > :not(#map):not(#search):not(#scan):not(script) { opacity: 0 !im
 body.searched > :not(#map):not(#search):not(script) { animation: search-back 0.35s ease-out; }
 @keyframes search-back { from { opacity: 0; } }
 body.reduced.searched > * { animation: none; }
+
+/* One sheet (Wiktor, 29 Nov): the avalanche level moved from the top bar into the sheet's head. Folded, the sheet
+   shows only what matters right now: the level with its issue time (or that it is out of date) and the answer.
+   What was said and the follow-up chips come with the unfolded sheet. */
+#top { justify-content: flex-end; }
+#sheet #avy { width: 100%; height: auto; display: flex; align-items: center; gap: 10px; padding: 2px 0 10px; margin: 0 0 10px;
+  background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; text-align: left; cursor: pointer; }
+#sheet #avy .lvl { width: 30px; height: 30px; border-radius: 8px; }
+#sheet #avy .lvl b { font: 600 17px/1 var(--sans); }
+#sheet #avy .txt { flex-direction: row; align-items: center; gap: 8px; min-width: 0; }
+#sheet #avy .txt strong { font: 500 15px/1.2 var(--sans); flex: none; }
+#sheet #avy .txt span { font: 400 11px/1.2 var(--mono); color: var(--fg-2); min-width: 0; }
+#sheet #avy.stale .txt span { flex: none; font: 600 11px/1 var(--sans); color: #7a4a00; background: #ffd24d; padding: 4px 7px; border-radius: 6px; letter-spacing: 0.01em; }
+#sheet #avy:focus-visible { outline: 2px solid var(--accent, #1e88ff); outline-offset: 2px; border-radius: 6px; }
+body[data-sheet="peek"] #said, body[data-sheet="peek"] #acts { display: none; }
+body:not([data-sheet="peek"]) #said { display: block; }
+body:not([data-sheet="peek"]) #acts:not(:empty) { display: flex; }
+body[data-sheet="peek"] #answer { -webkit-line-clamp: 3; }
+body:not([data-sheet="peek"]) #answer { -webkit-line-clamp: 6; font-size: 16px; }
+#top { pointer-events: none; } #top > * { pointer-events: auto; }

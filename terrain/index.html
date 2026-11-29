@@ -9,12 +9,8 @@
     <canvas id="map"></canvas>
     <div id="loading"><div><b>SUMMIT</b>Loading terrain…</div></div>
 
-    <!-- always visible: avalanche level with its issue time, and SOS -->
+    <!-- always visible: SOS (the avalanche level lives at the top of the sheet) -->
     <header id="top">
-      <button id="avy" class="panel" aria-label="Avalanche bulletin">
-        <span class="lvl"><b id="avy-n">–</b></span>
-        <span class="txt"><strong id="avy-title">Avalanche bulletin</strong><span id="avy-sub">loading…</span></span>
-      </button>
       <button id="sos" aria-label="Emergency">SOS</button>
     </header>
 
@@ -39,6 +35,11 @@
     <section id="sheet" aria-label="Details">
       <div id="sheet-head">
         <div class="grab"><i></i></div>
+        <!-- always visible, also folded: the avalanche level with its issue time; a tap opens the bulletin -->
+        <button id="avy" aria-label="Avalanche bulletin">
+          <span class="lvl"><b id="avy-n">–</b></span>
+          <span class="txt"><strong id="avy-title">Avalanche bulletin</strong><span id="avy-sub">loading…</span></span>
+        </button>
         <div id="said"></div>
         <div id="answer" class="hint"></div>
         <div id="acts"></div>

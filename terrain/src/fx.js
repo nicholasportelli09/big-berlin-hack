@@ -108,7 +108,8 @@ export class MapFx {
   // how much of it lies below each height, so the readout can count as the front climbs.
   slopeStats(c) {
     const g = this.geo;
-    const R = Math.min(Math.max((c.dist || 4000) * 1.25, 1500), 14000);
+    // A scan framed on an area (Summit.scanArea, c.box = [x0, z0, x1, z1]) counts that area only.
+    const R = c.box ? Math.hypot(c.box[2] - c.box[0], c.box[3] - c.box[1]) / 2 : Math.min(Math.max((c.dist || 4000) * 1.25, 1500), 14000);
     const halfX = g.sizeX / 2;
     const halfZ = g.sizeZ / 2;
     const c0 = Math.max(1, Math.floor((c.x - R + halfX) / g.cell));
@@ -125,7 +126,7 @@ export class MapFx {
       const z = -halfZ + (r + 0.5) * g.cell;
       for (let col = c0; col <= c1; col += s) {
         const x = -halfX + (col + 0.5) * g.cell;
-        if ((x - c.x) ** 2 + (z - c.z) ** 2 > R * R) continue;
+        if (c.box ? x < c.box[0] || z < c.box[1] || x > c.box[2] || z > c.box[3] : (x - c.x) ** 2 + (z - c.z) ** 2 > R * R) continue;
         const i = r * g.w + col;
         const e = h[i];
         if (e < lo) lo = e;

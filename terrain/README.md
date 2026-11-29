@@ -19,6 +19,9 @@ Two pages, kept apart on purpose:
   indicator) around `index.html?inset=59,34` in an iframe, plus buttons that jump to each screen, preset tool
   calls, a JSON box and a log of the page's results and events.
 
+Trees: every tree swisstopo's lidar saw on the map, at its real place, height and crown width, coloured from the
+aerial photo (`src/trees.js`, data and format in `public/data/trees/README.md`); `?trees=0` turns them off.
+
 Fully offline: no CDN, no web fonts, no icon fonts, nothing fetched from the network at runtime. Fonts are the
 system's, icons are inline SVG, data is in `public/data/`.
 

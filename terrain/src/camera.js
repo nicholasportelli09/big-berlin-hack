@@ -345,6 +345,13 @@ export class CameraDirector {
   // above the horizon, looking along the compass direction `towards` (deg, as near to it as the ground allows a
   // clear view), using the whole screen, and never further away than max metres.
   fitBox(box, opts = {}) {
+    // strict: keep the direction exactly (e.g. start to goal) and the angle asked for, even where a ridge hides
+    // part of the box: the turn and the 3D view matter more there than seeing every metre.
+    if (opts.strict && opts.towards != null && opts.pitch != null) {
+      const v = this.fitPose(box, opts);
+      v.P.y = Math.max(v.P.y, this.groundAt(v.P) + 150);
+      return this.flyArc(v.P, v.T, opts);
+    }
     const c = new THREE.Vector3();
     const s = new THREE.Vector3();
     box.getCenter(c);
@@ -371,6 +378,29 @@ export class CameraDirector {
     c.z -= Math.cos(t) * deep * (opts.ahead ?? 0);
     // The camera stands on the side the view comes from: opposite the direction it looks along.
     return this.flyToPoint(c, dist, { pitch, azimuth: this.clearAzimuth(c, dist, pitch, -opts.towards) });
+  }
+
+  // The pose fitBox would fly to for { pitch, towards, full, max, ahead }, with the azimuth exactly opposite towards.
+  fitPose(box, opts) {
+    const c = new THREE.Vector3();
+    const s = new THREE.Vector3();
+    box.getCenter(c);
+    box.getSize(s);
+    const { w, h } = this.size;
+    const free = opts.full ? 1 : clamp((h - this.cover.top - this.cover.bottom) / h, 0.2, 1);
+    const tanV = Math.tan((this.camera.fov * Math.PI) / 360);
+    const tanH = tanV * (w / h);
+    const rad = (opts.pitch * Math.PI) / 180;
+    const t = (opts.towards * Math.PI) / 180;
+    const wide = Math.abs(s.x * Math.cos(t)) + Math.abs(s.z * Math.sin(t));
+    const deep = Math.abs(s.x * Math.sin(t)) + Math.abs(s.z * Math.cos(t));
+    const near = (deep / 2) * Math.cos(rad);
+    const byWidth = Math.max(wide, 600) / 2 / tanH + near;
+    const byHeight = (Math.max(deep, 600) * Math.sin(rad) + s.y * 0.6) / 2 / (tanV * free);
+    const dist = Math.min(Math.max(byWidth, byHeight) * 1.12 + 250, opts.max ?? 28000);
+    c.x += Math.sin(t) * deep * (opts.ahead ?? 0);
+    c.z -= Math.cos(t) * deep * (opts.ahead ?? 0);
+    return { P: this.poseFor(c, dist, opts.pitch, -opts.towards), T: c };
   }
 
   // Compass bearing the camera looks along (deg, 0 = north, clockwise).
@@ -421,7 +451,7 @@ export class CameraDirector {
     return this.pose().t;
   }
   detailOn() {
-    if (this.looking || this.fp) return true;
+    if (this.looking || this.fp || this.hold) return true; // hold: a scan area framed from afar keeps its 2 m tiles
     const { p, t } = this.pose();
     return p.distanceTo(t) < 3000;
   }
