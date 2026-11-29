@@ -153,8 +153,7 @@ you open it. The same works for a check-in ("I'm on my way, at ...").
 
 **What it does not do.** "Sent" means Vonage accepted the message; we have no delivery receipt yet. It needs a Vonage key in
 the build, and iOS does not let it send while the app is suspended. A second tap queues a second message, and a timeout after Vonage
-accepted can send one twice. Known bug on 29 November: with no GPS fix at all the SMS carries 0, 0, marked "not a GPS fix", instead
-of "Position unknown" (the screen and the read-out say it right).
+accepted can send one twice.
 
 ---
 

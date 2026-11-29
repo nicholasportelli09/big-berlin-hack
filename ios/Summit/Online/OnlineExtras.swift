@@ -143,11 +143,17 @@ final class OnlineExtras: ObservableObject {
     static func emergencyText(_ payload: EmergencyPayload) -> String {
         let r = payload.report
         var parts = ["SUMMIT EMERGENCY: \(payload.incident)" + (payload.injury.map { ", \($0.lowercased())" } ?? "") + "."]
-        var where_ = String(format: "Position %.5f N, %.5f E", r.lat, r.lon)
-        if let m = r.elevation_m { where_ += ", \(Int(m.rounded())) m" }
-        if r.lv95.count == 2 { where_ += " (LV95 \(Int(r.lv95[0].rounded())) / \(Int(r.lv95[1].rounded())))" }
-        if payload.positionSource != "gps" { where_ += ", DEMO POSITION, not a GPS fix" }
-        parts.append(where_ + ".")
+        // No fix: no coordinates and no map link, never 0,0 (review F16).
+        let known = payload.positionSource != "none"
+        if known {
+            var where_ = String(format: "Position %.5f N, %.5f E", r.lat, r.lon)
+            if let m = r.elevation_m { where_ += ", \(Int(m.rounded())) m" }
+            if r.lv95.count == 2 { where_ += " (LV95 \(Int(r.lv95[0].rounded())) / \(Int(r.lv95[1].rounded())))" }
+            if payload.positionSource != "gps" { where_ += ", DEMO POSITION, not a GPS fix" }
+            parts.append(where_ + ".")
+        } else {
+            parts.append("Position unknown: the phone has no GPS fix.")
+        }
         if let near = payload.near { parts.append("Near \(near).") }
         var facts: [String] = []
         if let n = r.casualties { facts.append("\(n) hurt") }
@@ -155,7 +161,7 @@ final class OnlineExtras: ObservableObject {
         if let c = r.conscious { facts.append(c ? "conscious" : "NOT conscious") }
         if let b = r.breathing { facts.append(b ? "breathing" : "NOT breathing") }
         if !facts.isEmpty { parts.append(facts.joined(separator: ", ").capitalizedFirst + ".") }
-        parts.append("Map: https://maps.google.com/?q=\(String(format: "%.5f,%.5f", r.lat, r.lon))")
+        if known { parts.append("Map: https://maps.google.com/?q=\(String(format: "%.5f,%.5f", r.lat, r.lon))") }
         parts.append("Sent from Summit. Rescue: 144 / 1414 / 112.")
         return parts.joined(separator: " ")
     }

@@ -362,7 +362,8 @@ struct BriefingTests {
             .deletingLastPathComponent().appending(path: "Config/trip-research.json")
         let config = try TripResearchConfig.load(from: url)
         #expect(config.regionTerms?.contains("zermatt") == true)
-        #expect(!config.topics.contains { $0.id == "weather" })  // undated forecasts are not briefing material
+        // The team added live weather conditions on 29 Nov (lane/merge PR #26), so the shipped config has the topic.
+        #expect(config.topics.contains { $0.id == "weather" })
         #expect(config.topics.allSatisfy { $0.requireTerms?.isEmpty == false })
     }
 }
