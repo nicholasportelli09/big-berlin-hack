@@ -60,6 +60,10 @@ Calls into the page:
   screen (live transcript, microphone level 0 to 1 for the waveform).
 - `summit.ui.show(screen)`, `summit.ui.sheet(state, tab?)`, `summit.ui.photo(url)` (the camera frame),
   `summit.ui.reducedMotion(bool)`.
+- `summit.ui.away(true | false)` (page-side, 29 Nov, not yet in CONTRACT): the app covers the map with a full-screen
+  screen (camera, emergency) or shows it again. A SwiftUI `fullScreenCover` does not hide the page, so without this
+  the map keeps drawing under the camera screen. While away the map draws nothing; the low-memory profile also frees
+  its drawing buffer and close-up tiles. `summit._mem()` reports what the map holds (see the low-memory profile).
 
 Events from the page (same `postMessage` channel as `ready` / `result` / `picked`):
 
@@ -202,6 +206,8 @@ change in Swift. `?mem=low` turns it on anywhere, `?mem=full` turns it off in th
 - The 0.24 m photo quarters only in look-around and first person, not on the map within 3 km.
 - Look-around draws 30 frames a second instead of every frame, so the models keep the GPU.
 - The Basis transcoder runs in one worker, stopped when idle (its wasm heap held ~40 MB after the 4000 px photo).
+- While the app says the map is covered (`summit.ui.away(true)`, or the page is hidden) nothing is drawn, and the drawing
+  buffer and the detail tiles are freed (look-around: about 140 MB); they come back with `away(false)`.
 - `window.summit._mem()` lists what the map holds: drawing buffer, every texture with its GPU and JS size, geometry.
 
 **iOS simulator:** WebKit's GPU process crashes uploading ETC2 textures there (ANGLE emulates ETC2), and each crash takes
