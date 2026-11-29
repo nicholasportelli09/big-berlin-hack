@@ -1,5 +1,10 @@
 # Architecture: a task router and small specialist models, all on the iPhone
 
+**As built (29 Nov):** five trained models (the router is one of them); photos go straight to the photo check (nine yes/no questions) and the
+trained interpreter, not through the router. The text below is the plan of 28 Nov.
+
+![How SUMMIT works, as built](../docs/architecture/architecture.png)
+
 > **Update 28 Nov, 16:00 (Nicholas):** the team's overview diagram is `context/img/system-overview.png`. It adds a
 > trained **Vision SLM for crevasse recognition** (the describer + interpreter below is the stand-in until it is
 > trained), and two online-only extras: **Tavily** (pre-trip research, cached for offline) and **Vonage** (share

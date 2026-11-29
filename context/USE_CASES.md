@@ -6,7 +6,7 @@ values are the 13-tool plan in `context/MODEL-TRAINING.md` (branch `lane/model-u
 
 ## Architecture
 
-![Summit pipeline](img/architecture.png)
+![How SUMMIT works, as built](../docs/architecture/architecture.png)
 
 The diagram is the simplified view (Nicholas, 28 Nov). The decided design is in `context/ARCHITECTURE.md` (Wiktor,
 28 Nov 13:30): WhisperKit -> a trained **task router** (label: `controller`, `emergency`, `knowledge`, `vision`,
