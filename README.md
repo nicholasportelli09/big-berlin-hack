@@ -11,6 +11,11 @@ read from stored and sourced text, or a structured rescue report.
 Built at Big Berlin Hack (28 and 29 November 2026) for the distil labs track **Going Offline**, by Wiktor, Nicholas and
 Aristé.
 
+[![The SUMMIT film: click to watch, 50 seconds](docs/video/film-preview.gif)](docs/video/summit-film-1080p.mp4)
+
+**[Watch the film (50 seconds, with sound)](docs/video/summit-film-1080p.mp4)** · [4K original](https://github.com/nicholasportelli09/big-berlin-hack/releases/tag/film)
+· *the real app and map; voice and answers are scripted* · [credits](docs/video/README.md)
+
 ![Four screens: the 3D map, the slope layer, the avalanche bulletin, the emergency report](context/img/app-screens.jpg)
 
 *The real app screens, in the iPhone simulator with scripted requests. The bulletin is the official SLF bulletin of 28
