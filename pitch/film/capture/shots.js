@@ -9,10 +9,12 @@
 
   // Tool calls, in film order: the same list for both takes.
   film.calls = [
+    // the phone's map is turned north up first (what a tap on the compass does): from the north the page draws Zermatt cleanly
+    { f: E.phoneIn - 16, run: () => { if (!WIDE) d.northUp(); } },
     { f: E.fly, run: () => { said('Fly to Zermatt'); A('fly_to', { place: 'Zermatt' }); } },
     { f: E.slope, run: () => { said('Where is it steeper than thirty degrees?'); layer('slope', true); } },
     { f: E.aval, run: async () => { said('What is the avalanche danger here?'); await layer('slope', false); await layer('avalanche', true); A('get_avalanche_forecast', { place: 'my_position' }); } },
-    { f: E.topo, run: async () => { said('Show the trails on the topo map'); await layer('avalanche', false); await layer('topo', true); } },
+    { f: E.topo, run: async () => { if (!WIDE) await A('ui_action', { action: 'close' }); said('Show the trails on the topo map'); await layer('avalanche', false); await layer('topo', true); } },
     { f: E.trailsOn, run: () => layer('routes', true) },
     { f: E.ridge, run: async () => { said('Show the Hörnli ridge'); await layer('routes', false); await layer('satellite', true); A('show_route', { route: 'Hörnli ridge' }); } },
     { f: E.trace, run: async () => { said('Find a route to the Hörnli hut'); film.trace = A('trace_route', { to: 'Hörnli hut' }).then((r) => { film.traceResult = r; film.setLine(0); }); } },
@@ -20,14 +22,16 @@
     { f: E.ground, run: () => { if (!WIDE) A('ui_action', { action: 'look_around' }); } },
     { f: E.photo, run: () => { if (!WIDE) { A('ui_action', { action: 'map_view' }); S.ui.show('camera'); } } },
     { f: E.shutter, run: () => { if (!WIDE) A('ui_action', { action: 'take_photo' }); } },
-    { f: E.hazard, run: () => { film.hazard = A('assess_hazards', { hazard: 'crevasse', level: 'avoid', action: 'go_around', reroute_to: 'Hörnli hut' }); } },
+    // the line around the hazard is worked out the same way, but its search is not replayed a second time: the page's own reduced-motion path
+    { f: E.hazard, run: () => { S._core.reduced = () => true; film.hazard = A('assess_hazards', { hazard: 'crevasse', level: 'avoid', action: 'go_around', reroute_to: 'Hörnli hut' }); } },
     { f: E.sos, run: () => { said('Emergency. My friend fell, his leg is broken, he is conscious. There are two of us.'); if (!WIDE) A('create_emergency_report', { incident_type: 'fall', casualties: 1, group_size: 2, injury: 'leg', conscious: true }); } },
-    { f: E.end + 40, run: () => { if (!WIDE) A('ui_action', { action: 'turn_right' }); } },
-    { f: E.end + 128, run: () => { if (!WIDE) A('ui_action', { action: 'turn_right' }); } },
+    // the end card: the page's opening view, a little closer, then its own flight home
+    { f: E.end - 13, run: () => { if (!WIDE) S.ui.zoom(0.5); } },
+    { f: E.end + 14, run: () => { if (!WIDE) S.ui.home(); } },
   ];
   // How far the page's clock moves per film frame, in real-time frames: the page's own reveals run 2.6 to 8 s, the
   // film gives each a bar or less. 1 = real time.
-  const SPEED = [[E.fly, 1.9], [E.slope, 3.2], [E.aval, 2.2], [E.topo, 1.6], [E.ridge, 2.4], [E.trace, 9.5], [E.lines, 2.6], [E.go, 1.4], [E.photo, 1.6], [E.hazard, 10], [E.around, 1.5], [E.sos, 1], [E.end, 0.7]];
+  const SPEED = [[E.fly, 1.9], [E.slope, 3.2], [E.aval, 2.2], [E.topo, 1.6], [E.ridge, 2.4], [E.trace, 9.5], [E.lines, 2.6], [E.go, 1.4], [E.photo, 1.6], [E.hazard, 1.5], [E.sos, 1], [E.end - 15, 3], [E.end, 0.6]];
   film.speed = (f) => { let v = 1; for (const [at, s] of SPEED) if (f >= at) v = s; return v; };
 
   // ---- the wide take's camera: one move from the title to the red cut ----
@@ -41,11 +45,13 @@
     C(b(8), M1, 178, 4.5, 6900, 36),
     C(b(12), M1, 165, 7, 4300, 38),
     C(b(16), M1, 158, 9, 4000, 40),
-    C(b(17.1), mid(M, ZM, 0.55, 1400), 160, 22, 4200, 44),  // down the valley, high: near ground the page draws dark
-    C(b(18.3), off(ZM, 0, 60, 0), 198, 42, 3000, 40),       // the village from over the valley
-    C(b(19.4), off(ZM, 0, 200, 150), 190, 43, 3500, 40),
-    C(b(22), mid(ZM, M, 0.42, 500), 152, 30, 6000, 42),      // the slopes over the valley
-    C(b(25), mid(H, M, 0.45, -160), 158, 34, 5400, 40),
+    at(b(17.2), off(M, 4300, 150, -2500), mid(M, ZM, 0.62, 0), 44),   // over Schwarzsee, turning down the valley
+    C(b(18.3), off(ZM, 0, 60, 0), 326, 38, 3000, 42),          // the village from the south: the page's photo ends just north of it
+    C(b(19.4), off(ZM, -200, 200, 300), 340, 38, 3300, 42),
+    C(b(22), mid(H, M, 0.5, -20), 140, 24, 4300, 40),            // back to the mountain for the bulletin
+    C(b(24.2), mid(H, M, 0.5, -20), 130, 26, 4700, 40),         // stays with the mountain, then goes
+    C(b(25), mid(Z, ZM, 0.3, 0), 6, 52, 5200, 40),          // the topo map from the south, north up: its names read the right way
+    C(b(26.8), mid(Z, ZM, 0.3, 0), 2, 54, 4700, 40),
     C(b(27.5), mid(H, M, 0.5, 0), 140, 24, 2700, 42),
     C(b(29.6), mid(H, M, 0.55, 40), 128, 22, 2500, 42),
     C(b(30), zh, 122, 36, 4300, 42),
@@ -69,7 +75,7 @@
   const eyeAt = (f) => { const m = film.line.len * 0.42 + (f - E.ground) * WALKV; const a = along(Math.max(0, m)); let y = 0; for (let k = -4; k <= 4; k++) y += along(Math.max(0, m + k * 3)).y; a.y = Math.max(a.y, y / 9) + 4.2 + 5 * Math.exp(-Math.max(0, f - E.ground) / 22); return { m, a }; };
   film.camera = (f) => {
     want.roll = roll(f).p.x; want.ox = side(f); want.oy = -0.085 * (1 - sm((f - b(11.5)) / b(3))); want.near = 20; want.focus = undefined;
-    const D0 = E.go + 6, D1 = E.ground + 4, U0 = E.hazard - 12, U1 = E.around + 10;
+    const D0 = E.go + 6, D1 = E.ground + 4, U0 = E.hazard - 12, U1 = E.hazard + 46;
     if (f <= D0 || !film.line) { const c = take(f); want.p.copy(c.p); want.t.copy(c.t); want.fov = c.fov; want.p.y = Math.max(want.p.y, geo.heightAt(want.p.x, want.p.z) + 500); return; } // never inside a slope: the page draws its ground from above only
     const start = take(D0), { m, a } = eyeAt(clamp(f, D1, U0));
     const look = along(m + 34), dl = Math.hypot(look.x - a.x, look.z - a.z), dm = Math.hypot(M.x - a.x, M.z - a.z);
@@ -89,7 +95,7 @@
     const dr = Math.max(0, f - U0), et = mid(hc, H, 0.08, 0), end = { p: polar(et, 118 - dr * 0.035, 40, 1900 - dr * 1.4), t: et }; // never quite still
     const u = clamp((f - U0) / (U1 - U0), 0, 1), e = 1 - Math.pow(1 - u, 2.6);
     want.p.set(lerp(a.x, end.p.x, e), lerp(a.y, end.p.y, 1 - Math.pow(1 - e, 3)), lerp(a.z, end.p.z, e)); want.p.y = Math.max(want.p.y, geo.heightAt(want.p.x, want.p.z) + lerp(4, 60, clamp(u * 4, 0, 1)));
-    want.t.lerpVectors(aim, end.t, sm(u * 1.6)); want.fov = lerp(60, 44, e); want.near = lerp(0.6, 20, clamp(u * 3, 0, 1)); want.focus = u < 0.3 ? new V(a.x, a.y, a.z) : undefined;
+    want.ox = lerp(side(f), 0.2, e); want.oy = 0.1 * e; want.t.lerpVectors(aim, end.t, sm(u * 1.6)); want.fov = lerp(60, 44, e); // the marked hazard sits clear of the captions want.near = lerp(0.6, 20, clamp(u * 3, 0, 1)); want.focus = u < 0.3 ? new V(a.x, a.y, a.z) : undefined;
   };
   film.done = new Set();
   film.frame = async (f) => {

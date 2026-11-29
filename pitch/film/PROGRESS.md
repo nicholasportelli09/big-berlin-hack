@@ -19,3 +19,31 @@ the other films' brands, which makes their wins weaker evidence than they look. 
 no freezes, longest near-still stretch 1.12 s (hold 20.5 %). -14.1 LUFS, true peak -2.7 dBTP. Sound within 1.66 frames of
 picture at worst. All 14 captions pass the reading-time rule. Brightness jumps: the red cut, the cut out of it, and frame 1036
 (the bulletin phone leaving). The word "safe" appears nowhere. The container reads 30.016 s: AAC padding after frame 1800.
+
+## v6 (29 Nov): remake after feedback
+Asked: the real brand kit and the real frontend render, 15 % faster, three more use cases, the architecture shown, cleaner
+flow, more of the music. What was built: STORYBOARD.md. What was captured: CAPTURE.md.
+
+Critics: fresh agents each time, stills only (a contact sheet and frames around every cut), blind and shuffled for the
+A/B rounds. Stills cannot judge motion or sound. Three rounds on v6, as the loop allows.
+
+| Round | Against | Winner | Margin | Biggest faults named in ours | Done about it |
+|---|---|---|---|---|---|
+| 6a | Linear Insights | ours | narrow | empty phone outline before the diagram, black tile holes, tiny phone text | report stays on the phone through the turn; flight re-routed; answer cards enlarged |
+| 6b | Framer | ours | narrow | same; three looks (snow, map, red) | the page's own colours stay: they are the product |
+| 6c | Apple SOS | Apple | clear | nine beats with no person and no outcome; phone unreadable | answer cards from the real screen, enlarged beside the phone |
+| 6 brief, seams, brand, architecture | | | | 3 of 14 seams clean; orange used as fill; diagram labels small; "Show trails" showed no trails | captions clear of the action, orange only as a line, larger labels, topo shot turned north up with trails on |
+| 7a | Linear Insights | ours | clear | garish overlays (product), small text | |
+| 7b | Framer | ours | narrow | phone text small, diagram reads as a slide | |
+| 7c | Apple SOS | Apple | clear | "eight feature beats with no stakes after the opening stat" | not changed: it is a feature film by brief |
+| 7 brief | | | | brand kit and render: MET. Use cases: MET. Faster, architecture, flow, remake: PARTLY | columns land within one beat, signal order starts with the emergency, hazard framed clear of captions |
+| 8a-d | Linear Insights, Framer, Apple SOS, Linear Releases | see below | | | final render, no changes after it |
+
+Not fixed, and why: the map's overlay colours and dark read-out panels are the product's own; the architecture stays one
+shot of about 4 s (a longer one would cost a use case); Apple's film has people and a rescue, ours has neither by brief.
+
+## Checks on v6 (final render)
+3840 x 2160 and 1920 x 1080, 60 fps, exactly 1800 frames, every frame differs from the one before, no black frames, no white
+flash (bright run under 6 frames), one-frame brightness steps over 12: frames 1016 (-12.8) and 1306 (+12.2). Low-motion
+holds 15.9 % of the film, longest 1.0 s (v5: 20.5 %, 1.12 s). -14.1 LUFS, true peak -2.7 dBTP. Sound within 1.62 frames
+of picture at worst, no cut without a sound. All 19 captions pass the reading-time rule. The word "safe" appears nowhere.

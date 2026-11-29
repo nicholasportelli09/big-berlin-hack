@@ -12,6 +12,9 @@ for the emergency. Icons are the product's own (`terrain/src/ui/icons.js`). No d
 **What carries through:** the talk button. It is what still answers when the bars are gone, it opens the film onto the
 mountain, it sits in front of every line that is said, and it is on the phone at the end.
 
+**Each answer is readable:** the part of the real screen that answers ("Zermatt, 1,620 metres.", the bulletin with
+its issue time, the ridge's 1.9 km and 1 240 m, "Possible crevasse ahead") comes out of the phone, enlarged.
+
 **The architecture runs through the film, then gets its own shot.** Every spoken line gets a pill: what was said, an
 arrow, and the model that takes it (Controller, Knowledge, Vision, Emergency). The same four names are the centre of
 the architecture shot, where a signal runs through each of them.
@@ -30,7 +33,7 @@ the architecture shot, where a signal runs through each of them.
 | 33-35 | 15.5-16.4 | 7 Go, look | "Let's go": down onto the line, arrows on the ground | |
 | 35-40 | 16.4-18.75 | 8 Photo check (new) | The camera screen, shutter, "Possible crevasse ahead", marked on the map, lines around it. Pill: Vision | riser |
 | 40-46 | 18.75-21.6 | 9 Emergency | Red spreads from the phone's own SOS button. The report: position on the Swiss grid, 144 / 1414 / 112. Pill: Emergency | hit on 40, then the track falls away |
-| 46-48 | 21.6-22.5 | Breath | The phone turns on its side; the red closes to white | near silence |
+| 46-48 | 21.6-22.5 | Breath | The phone turns on its side with the report still on it; the red closes to white | near silence |
 | 48-56 | 22.5-26.25 | Architecture | Inside the phone: input, task router, four specialised models on llama.cpp, local tools and data, output. A signal runs through each model. Outside the phone: Tavily before departure; Vonage and Gradium API when there is a connection | the track's biggest hit, loudest bars |
 | 56-64 | 26.25-30 | End | The phone turns back, the map on it. SUMMIT. "No signal needed." Small print and credits | hit on 56 |
 

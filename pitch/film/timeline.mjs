@@ -29,7 +29,7 @@ export const EV = {
   slope: beat(19),
   aval: beat(22),
   topo: beat(25),
-  trailsOn: beat(26),
+  trailsOn: beat(25.6),
   ridge: beat(27.5),
   trace: beat(30),
   lines: beat(32),
@@ -46,9 +46,9 @@ export const EV = {
   call: beat(44),
   breath: beat(46),
   arch: beat(48),
-  archCols: [48, 48.5, 49, 49.5, 50].map(beat), // in / router / models / data / out
-  archFlow: beat(51),                    // the signal runs: on 51, 52.5 and 54
-  archOnline: beat(53),
+  archCols: [47.6, 47.85, 48.1, 48.35, 48.6].map(beat), // in / router / models / data / out
+  archFlow: beat(51),                    // the signal runs: on 51, 52.25, 53.5 and 54.75
+  archOnline: beat(50.5),
   end: beat(56),
   tag: beat(57),
 };
@@ -63,7 +63,7 @@ export const SAID = [
   { id: 'route', text: 'Find a route', model: 'Controller', from: beat(30), to: beat(35) },
   { id: 'look', text: 'Let’s go', model: 'Controller', from: beat(33), to: beat(40) },
   { id: 'photo', text: 'Photo check', model: 'Vision', from: beat(35), to: beat(40), camera: true },
-  { id: 'sos', text: 'Emergency.', model: 'Emergency', from: beat(40), to: beat(46) },
+  { id: 'sos', text: 'Emergency', model: 'Emergency', from: beat(40), to: beat(46) },
 ];
 
 // Every caption: text, first and last film frame on screen. tools/check-captions.mjs applies the reading-time rule.

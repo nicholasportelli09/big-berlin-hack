@@ -7,7 +7,8 @@
   (`fly_to`, `set_layer`, `get_avalanche_forecast`, `show_route`, `trace_route`, `ui_action`, `assess_hazards`,
   `create_emergency_report`) and `summit.voice()` for the listening screen:
   - **wide**: the map alone (`?chrome=0`), 2560 x 1440, the film places the camera;
-  - **phone**: the page as the app shows it, 402 x 874 pt at 2x (804 x 1748), **its own interface and its own camera**.
+  - **phone**: the page as the app shows it, 402 x 874 pt at 3x (1206 x 2622), **its own interface and its own camera**.
+- **Answer cards beside the phone** are crops of that same phone take, enlarged 1.3 to 1.5 times: nothing is retyped.
 - **Not an iPhone.** The phone body, time, airplane symbol, battery and island are drawn by the film (they are iOS, not
   Summit). The page ran in headless Chromium on a Mac. No model ran: answers are the page's scripted results.
 - **Bulletin:** SLF, issued Sat 28 Nov 2026 17:00, valid to Sun 29 Nov 17:00 (level 2, moderate), the newest one fetched
@@ -22,8 +23,7 @@ Nothing else: no shader, light or colour is touched. Close-up photo tiles load b
 
 ## Speed
 The page's reveals take 2.6 to 8 s; the film gives each a bar or less, so its clock runs faster than real time:
-flight 1.9x, slope scan 3.2x, avalanche ring 2.2x, topo 1.6x, stored route 2.4x, route search 9.5x, the search after
-the photo check 10x. Interface transitions (sheets, fades) play at real speed. Every cell, count and line is the real search.
+flight 1.9x, slope scan 3.2x, avalanche ring 2.2x, topo 1.6x, stored route 2.4x, route search 9.5x. Interface transitions (sheets, fades) play at real speed. Every cell, count and line is the real search.
 
 ## Choices made because of how the page draws
 - **The wide take is 2560 x 1440, scaled to 3840 in the master.** At 3840 the page's photo sharpening turns the
@@ -34,4 +34,9 @@ the photo check 10x. Interface transitions (sheets, fades) play at real speed. E
 - **The wide camera stays 500 m or more above ground** outside the ground shot, and views the Matterhorn from the
   north: close to the ground and on faces turned from the page's sun, dark rock goes to black.
 - The ground shot floats about 4 m over line 1 (the app stands at 1.7 m).
+- **The phone's map is turned north up** (the page's own `northUp`, what a tap on the compass does) before the first
+  command: from its default heading the page draws black wedges at the edge of its photo around Zermatt.
+- **After the photo check the page works out the line around the hazard without replaying its search a second time**
+  (the page's own reduced-motion path): the lines and the marked hazard are the same.
+- In the end card the phone shows the page's opening view, a little closer (`ui.zoom`), flying home (`ui.home`).
 - The search and scan read-outs are hidden in the wide take; they are in the phone.

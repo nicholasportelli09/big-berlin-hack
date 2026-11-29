@@ -6,9 +6,9 @@ import type { IconName } from "./kit";
 /** The architecture shot: the phone turns to landscape, its screen becomes the diagram, the online extras stay outside. */
 
 // ── Poses (stage px). A: handed over at EV.breath. L: landscape, screen 1378 x 634. B: handed to the end card. ──
-const A = { x: 960, y: 540, w: 400 };
+const A = { x: 1010, y: 540, w: 400 };
 const L = { x: 960, y: 540, w: 634 };
-const B = { x: 1440, y: 540, w: 372 };
+const B = { x: 1450, y: 528, w: 420 };
 const T_IN = EV.breath, T_ON = EV.arch, T_OUT = EV.end;
 const MOVE_OUT = 40;   // frames of the move to pose B
 const LEAVE = 8;       // frames the diagram and the outside chips take to go
@@ -18,11 +18,11 @@ const SHRINK = 2.6;    // on the way out it leads the turn: the body stays above
 const pose = (f: number) => {
   if (f <= T_ON) {
     const t = inOut(prog(f, T_IN, T_ON));
-    return { x: A.x, y: A.y, w: lerp(A.w, L.w, t ** GROW), r: -90 * t };
+    return { x: lerp(A.x, L.x, t), y: A.y, w: lerp(A.w, L.w, t ** GROW), r: -90 * t };
   }
   if (f <= T_OUT) return { ...L, r: -90 };
   const u = inOut(prog(f, T_OUT, T_OUT + MOVE_OUT)), d = Math.max(0, f - T_OUT - MOVE_OUT);
-  return { x: lerp(L.x, B.x, u) + 1.5 * Math.sin(d / 61), y: lerp(L.y, B.y, u) + 3 * Math.sin(d / 38), w: lerp(L.w, B.w, 1 - (1 - u) ** SHRINK), r: -90 * (1 - u) };
+  return { x: lerp(L.x, B.x, u) + 4 * Math.sin(d / 61), y: lerp(L.y, B.y, u) + 7 * Math.sin(d / 38), w: lerp(L.w, B.w, 1 - (1 - u) ** SHRINK), r: -90 * (1 - u) };
 };
 /** The kit's phone shadow, kept falling straight down while the body turns, and lighter when the phone lies flat. */
 const phoneShadow = (r: number) => {
@@ -33,9 +33,9 @@ const phoneShadow = (r: number) => {
 
 // ── The diagram, in px of the landscape screen (1378 x 634) ──
 const SW = 1378, SH = 634;
-const COL_X = [45, 257, 485, 825, 1101], COL_W = [168, 184, 296, 232, 232];
+const COL_X = [45, 257, 485, 813, 1101], COL_W = [168, 184, 284, 244, 232];
 const TOP = 120, BLOCK = 432, GAP = 12;
-const CAPS = ["INPUT", "ROUTING", "SPECIALISED MODELS · DISTIL LABS", "LOCAL TOOLS AND DATA", "OUTPUT"];
+const CAPS = ["", "", "SPECIALISED MODELS", "LOCAL TOOLS AND DATA", ""];
 const RISE = 20, ARRIVE = 14;
 
 type Kind = "tall" | "model" | "chip";
@@ -46,9 +46,9 @@ const stack = (col: number, kind: Kind, each: number, rows: [string, IconName, s
 };
 const NODES: Node[] = [
   ...stack(0, "tall", 3, [["whisper", "mic", "WhisperKit", "Voice input"], ["camera", "camera", "Camera", "Image input"]]),
-  ...stack(1, "tall", 3, [["router", "nav", "Task router", "Picks the\nspecialised model"]]),
-  ...stack(2, "model", 3, [["controller", "mountain", "Controller", "Navigation & commands"], ["emergency", "warn", "Emergency", "Rescue reports"], ["vision", "eye", "Vision", "Photo hazards"], ["knowledge", "layers", "Knowledge", "Alpine knowledge"]]),
-  ...stack(3, "chip", 2, [["gps", "locate", "GPS & compass"], ["slf", "snow", "SLF bulletins"], ["topo", "contour", "Swisstopo maps"], ["packs", "layers", "Knowledge packs"], ["cached", "check", "Cached research"], ["reports", "sms", "Emergency reports"]]),
+  ...stack(1, "tall", 3, [["router", "route", "Task router", "Picks the\nspecialised model"]]),
+  ...stack(2, "model", 3, [["controller", "nav", "Controller", "Navigation & commands"], ["emergency", "warn", "Emergency", "Rescue reports"], ["vision", "eye", "Vision", "Crevasse check"], ["knowledge", "layers", "Knowledge", "Alpine knowledge"]]),
+  ...stack(3, "chip", 2, [["gps", "locate", "GPS & compass"], ["slf", "snow", "SLF bulletins"], ["topo", "contour", "Swisstopo maps"], ["packs", "layers", "Knowledge packs"], ["cached", "check", "Cached Tavily research"], ["reports", "sms", "Emergency reports"]]),
   ...stack(4, "tall", 3, [["phonon", "speaker", "Gradium Phonon", "Offline speech"], ["visual", "look", "Visual interface", "Maps, reports\n& guidance"]]),
 ];
 const node = (id: string) => NODES.find((n) => n.id === id) as Node;
@@ -100,7 +100,7 @@ const Links: React.FC<{ gap: number; f: number }> = ({ gap, f }) => {
 };
 
 // ── The signal: a short orange segment that runs the hairlines; each tile it reaches takes the active state. ──
-const RUN = 22, PULSE = 36, HOLD = 16, RELAX = 14;
+const RUN = 22, PULSE = 36, HOLD = 12, RELAX = 8;
 const sigEase = (t: number) => 0.6 * t + 0.4 * inOut(t);
 const makeRun = (start: number, ids: string[]) => {
   const nodes = ids.map(node), wires = nodes.slice(1).map((n, i) => wire(nodes[i], n));
@@ -116,10 +116,10 @@ const makeRun = (start: number, ids: string[]) => {
   return { start, nodes, wires, offs, total, head, hit };
 };
 const RUNS = [
-  makeRun(EV.archFlow, ["whisper", "router", "controller", "topo", "visual"]),
-  makeRun(beat(52.5), ["whisper", "router", "knowledge", "slf", "phonon"]),
-  makeRun(beat(54), ["camera", "router", "vision", "topo", "visual"]),
-  makeRun(beat(55), ["whisper", "router", "emergency", "reports", "phonon"]),
+  makeRun(EV.archFlow, ["whisper", "router", "emergency", "reports", "phonon"]), // the phone arrives with the report on it
+  makeRun(beat(52.25), ["whisper", "router", "controller", "topo", "visual"]),
+  makeRun(beat(53.5), ["whisper", "router", "knowledge", "slf", "phonon"]),
+  makeRun(beat(54.75), ["camera", "router", "vision", "topo", "visual"]),
 ];
 const lit = (f: number, n: Node) => Math.max(0, ...RUNS.map((r) => {
   const j = r.nodes.indexOf(n), t = j < 0 ? -1 : f - r.hit[j];
@@ -133,8 +133,8 @@ const Signals: React.FC<{ f: number }> = ({ f }) => (
       const h = r.head(f), trail = 0.6 * (1 - inOut(prog(f, end + 2, end + 20)));
       return (
         <g key={k} stroke={C.orange} fill="none" strokeLinecap="round">
-          {r.wires.map((w, i) => { const p = cut(w, 0, Math.min(h, r.total) - r.offs[i]); return p && <path key={"t" + i} d={d(p)} strokeWidth={1.5} opacity={trail} />; })}
-          {f < end && r.wires.map((w, i) => { const p = cut(w, h - PULSE - r.offs[i], h - r.offs[i]); return p && <path key={"p" + i} d={d(p)} strokeWidth={3} />; })}
+          {r.wires.map((w, i) => { const p = cut(w, 0, Math.min(h, r.total) - r.offs[i]); return p && <path key={"t" + i} d={d(p)} strokeWidth={2} opacity={trail} />; })}
+          {f < end && r.wires.map((w, i) => { const p = cut(w, h - PULSE - r.offs[i], h - r.offs[i]); return p && <path key={"p" + i} d={d(p)} strokeWidth={4} />; })}
         </g>
       );
     })}
@@ -150,59 +150,61 @@ const TEXT: React.CSSProperties = { fontFamily: SANS, color: C.ink, letterSpacin
 const Tile: React.FC<{ n: Node; f: number; shadow?: boolean }> = ({ n, f, shadow }) => {
   if (f < n.at) return null;
   const radius = n.kind === "chip" ? 12 : 20;
-  const box: React.CSSProperties = { position: "absolute", left: n.x, top: n.y, width: n.w, height: n.h, borderRadius: radius, boxSizing: "border-box", ...arrive(f, n.at) };
+  const pop = n.pillar ? 0 : 0.035 * lit(f, n), base = arrive(f, n.at);
+  const box: React.CSSProperties = { position: "absolute", left: n.x, top: n.y, width: n.w, height: n.h, borderRadius: radius, boxSizing: "border-box", ...base, transform: `${base.transform} scale(${(1 + pop).toFixed(4)})` };
   if (shadow) return <div style={{ ...box, boxShadow: SHADOW }} />;
   const on = lit(f, n), ink = mix(on);
   const title = (size: number, lh: number) => <div style={{ ...TEXT, fontSize: size, lineHeight: `${lh}px`, fontWeight: 500 }}>{n.title}</div>;
-  const sub = n.sub && <div style={{ ...TEXT, fontSize: 17, lineHeight: "22px", fontWeight: 400, color: C.ink2, marginTop: 2 }}>{n.sub}</div>;
+  const sub = n.sub && <div style={{ ...TEXT, fontSize: 18, lineHeight: "22px", fontWeight: 400, color: C.ink2, marginTop: 2 }}>{n.sub}</div>;
   return (
-    <div style={{ ...box, background: C.white, border: `1px solid ${C.glassEdge}`, boxShadow: SHINE, display: "flex", ...(n.kind === "tall" ? { flexDirection: "column", justifyContent: "center", padding: "0 19px" } : { alignItems: "center", padding: n.kind === "model" ? "0 21px" : "0 13px", gap: n.kind === "model" ? 16 : 10 }) }}>
-      {on > 0 && <div style={{ position: "absolute", inset: -1, borderRadius: radius, background: C.orangeSoft, boxShadow: `inset 0 0 0 1.5px ${C.orange}`, opacity: on }} />}
-      <Icon name={n.icon} size={n.kind === "model" ? 32 : n.kind === "tall" ? 28 : 20} color={ink} style={n.kind === "tall" ? { marginBottom: 16 } : undefined} />
-      {n.kind === "tall" ? <>{title(24, 28)}{sub}</> : n.kind === "model" ? <div>{title(32, 36)}{sub}</div> : title(19, 24)}
+    <div style={{ ...box, background: C.white, border: `1px solid ${C.glassEdge}`, boxShadow: SHINE, display: "flex", ...(n.kind === "tall" ? { flexDirection: "column", justifyContent: "center", padding: "0 19px" } : { alignItems: "center", padding: n.kind === "model" ? "0 20px" : "0 16px", gap: n.kind === "model" ? 14 : 10 }) }}>
+      {on > 0 && <div style={{ position: "absolute", inset: -1, borderRadius: radius, background: n.pillar ? undefined : C.orangeSoft, boxShadow: `inset 0 0 0 2px ${C.orange}`, opacity: on }} />}
+      {n.kind !== "chip" && <Icon name={n.icon} size={n.kind === "model" ? 32 : 28} color={ink} style={n.kind === "tall" ? { marginBottom: 16 } : undefined} />}
+      {n.kind === "tall" ? <>{title(24, 28)}{sub}</> : n.kind === "model" ? <div>{title(32, 36)}{sub}</div> : title(20, 24)}
     </div>
   );
 };
 
 const Diagram: React.FC<{ f: number }> = ({ f }) => (
   <>
-    <Caps size={18} color={C.ink} style={{ position: "absolute", left: COL_X[0], top: 43, lineHeight: "22px", ...arrive(f, T_ON, 12) }}>FULLY OFFLINE CORE</Caps>
-    {CAPS.map((c, i) => f >= EV.archCols[i] && <Caps key={c} size={13} style={{ position: "absolute", left: COL_X[i], top: 90, lineHeight: "16px", ...arrive(f, EV.archCols[i], 12) }}>{c}</Caps>)}
+    <Caps size={27} color={C.ink} style={{ position: "absolute", left: COL_X[0], top: 34, lineHeight: "32px", ...arrive(f, EV.archCols[0] - 2, 12) }}>FULLY OFFLINE CORE</Caps>
+    {CAPS.map((c, i) => c && f >= EV.archCols[i] && <Caps key={c} size={16} color={C.ink2} style={{ position: "absolute", left: COL_X[i], top: 90, lineHeight: "18px", ...arrive(f, EV.archCols[i], 12) }}>{c}</Caps>)}
     {NODES.map((n) => <Tile key={"s" + n.id} n={n} f={f} shadow />)}
     <svg width={SW} height={SH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
       {[0, 1, 2, 3].map((g) => <Links key={g} gap={g} f={f} />)}
       <Signals f={f} />
     </svg>
     {NODES.map((n) => <Tile key={n.id} n={n} f={f} />)}
-    {f >= EV.archCols[2] + 12 && <div style={{ position: "absolute", left: COL_X[2], top: TOP + BLOCK + 12, fontFamily: MONO, fontSize: 15, lineHeight: "18px", color: C.ink3, whiteSpace: "pre", ...arrive(f, EV.archCols[2] + 12, 10) }}>local inference · llama.cpp</div>}
+    {f >= EV.archCols[2] + 12 && <div style={{ position: "absolute", left: COL_X[2], top: TOP + BLOCK + 12, fontFamily: SANS, fontSize: 19, lineHeight: "22px", color: C.ink2, whiteSpace: "pre", ...arrive(f, EV.archCols[2] + 12, 10) }}>distil labs · local inference via llama.cpp</div>}
   </>
 );
 
 // ── Outside the phone: what needs a connection. Stage px. ──
 const EDGE = PHONE_EDGE(L.w), BODY_TOP = L.y - L.w / 2 - EDGE, BODY_BOTTOM = L.y + L.w / 2 + EDGE;
-const LEAD = 36, CHIP_H = 64;
+const LEAD = 34, CHIP_H = 78;
 type Extra = { x: number; w: number; above: boolean; title: string; sub: string; at: number };
 const ON = EV.archOnline;
+const C4 = Math.round(L.x - SW / 2) + COL_X[3] + COL_W[3] / 2, C5 = Math.round(L.x - SW / 2) + COL_X[4] + COL_W[4] / 2; // over the data, under the data and the output
 const EXTRAS: Extra[] = [
-  { x: 496, w: 224, above: true, title: "Tavily", sub: "Online research, cached", at: ON + 2 },
-  { x: 1176, w: 208, above: false, title: "Vonage", sub: "Share incident reports", at: ON + 7 },
-  { x: 1396, w: 208, above: false, title: "Gradium API", sub: "Online real-time voice", at: ON + 10 },
+  { x: C4 - 136, w: 272, above: true, title: "Tavily", sub: "Online research, cached", at: ON + 2 },
+  { x: C4 - 132, w: 264, above: false, title: "Vonage", sub: "Share incident reports", at: ON + 7 },
+  { x: C5 - 132, w: 264, above: false, title: "Gradium API", sub: "Online real-time voice", at: ON + 10 },
 ];
 const EXTRA_CAPS = [
-  { right: 480, above: true, text: "BEFORE DEPARTURE", at: ON },
-  { right: 1160, above: false, text: "WHEN CONNECTIVITY IS AVAILABLE", at: ON + 5 },
+  { right: C4 - 136 - 20, above: true, text: "BEFORE DEPARTURE", at: ON },
+  { right: C4 - 132 - 20, above: false, text: "WHEN CONNECTIVITY IS AVAILABLE", at: ON + 5 },
 ];
 const chipTop = (above: boolean) => (above ? Math.round(BODY_TOP) - LEAD - CHIP_H : Math.round(BODY_BOTTOM) + LEAD);
 
 const Outside: React.FC<{ f: number }> = ({ f }) => {
   if (f < ON) return null;
-  const go = prog(f, T_OUT, T_OUT + LEAVE), away = go * go;
+  const go = prog(f, T_OUT - 8, T_OUT), away = go * go; // gone before the phone turns
   const leave = (above: boolean): React.CSSProperties => ({ position: "absolute", opacity: 1 - go, transform: `translateY(${((above ? 1 : -1) * 22 * away).toFixed(2)}px)` });
   return (
     <>
       {EXTRA_CAPS.map((c) => f >= c.at && (
         <div key={c.text} style={{ ...leave(c.above), right: 1920 - c.right, top: chipTop(c.above), height: CHIP_H, display: "flex", alignItems: "center" }}>
-          <Caps size={13} style={arrive(f, c.at, 16)}>{c.text}</Caps>
+          <Caps size={17} color={C.ink2} style={arrive(f, c.at, 16)}>{c.text}</Caps>
         </div>
       ))}
       {EXTRAS.map((e) => {
@@ -211,11 +213,11 @@ const Outside: React.FC<{ f: number }> = ({ f }) => {
         return (
           <div key={e.title} style={{ ...leave(e.above), left: e.x, top, width: e.w, height: CHIP_H }}>
             <svg width={1} height={LEAD} style={{ position: "absolute", left: e.w / 2, top: e.above ? CHIP_H : -LEAD, overflow: "visible" }}>
-              <line x1={0.5} x2={0.5} y1={e.above ? 0 : LEAD} y2={e.above ? lead : LEAD - lead} stroke={C.line2} strokeWidth={1} strokeDasharray="4 4" />
+              <line x1={0.5} x2={0.5} y1={e.above ? 0 : LEAD} y2={e.above ? lead : LEAD - lead} stroke={C.ink3} strokeWidth={1.5} strokeDasharray="5 5" />
             </svg>
-            <div style={{ ...glass("strong", false), position: "absolute", inset: 0, boxSizing: "border-box", borderRadius: 12, padding: "0 15px", display: "flex", flexDirection: "column", justifyContent: "center", ...arrive(f, e.at, 16) }}>
-              <div style={{ ...TEXT, fontSize: 20, lineHeight: "24px", fontWeight: 500 }}>{e.title}</div>
-              <div style={{ ...TEXT, fontSize: 17, lineHeight: "20px", fontWeight: 400, color: C.ink2 }}>{e.sub}</div>
+            <div style={{ ...glass("strong", false), border: `1.5px dashed ${C.ink3}`, boxShadow: "none", position: "absolute", inset: 0, boxSizing: "border-box", borderRadius: 16, padding: "0 18px", display: "flex", flexDirection: "column", justifyContent: "center", ...arrive(f, e.at, 16) }}>
+              <div style={{ ...TEXT, fontSize: 25, lineHeight: "30px", fontWeight: 500 }}>{e.title}</div>
+              <div style={{ ...TEXT, fontSize: 19, lineHeight: "24px", fontWeight: 400, color: C.ink2 }}>{e.sub}</div>
             </div>
           </div>
         );
@@ -232,7 +234,7 @@ const Screen: React.FC<{ k: number; opacity?: number; children: React.ReactNode 
 export const Arch: React.FC<{ f: number; before?: React.ReactNode; after?: React.ReactNode }> = ({ f, before, after }) => {
   if (f < T_IN) return null;
   const p = pose(f), k = p.w / 402, edge = PHONE_EDGE(p.w), bw = p.w + 2 * edge, bh = 874 * k + 2 * edge;
-  const snow = inOut(prog(f, beat(46.35), beat(47.4))), next = inOut(prog(f, T_OUT + 8, T_OUT + 30));
+  const snow = prog(f, EV.archCols[0] - 8, EV.archCols[0] + 1), next = prog(f, T_OUT + 1, T_OUT + 12); // the screen is never empty: the report stays through the turn, the map is back as the diagram goes
   const go = prog(f, T_OUT, T_OUT + LEAVE), still = p.r === -90 && go === 0;
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, overflow: "hidden", fontFamily: SANS }}>
@@ -244,7 +246,7 @@ export const Arch: React.FC<{ f: number; before?: React.ReactNode; after?: React
         </Phone>
       </div>
       <Outside f={f} />
-      {f >= T_ON && go < 1 && (
+      {f >= EV.archCols[0] - 2 && go < 1 && (
         <div style={{ position: "absolute", left: Math.round(p.x - SW / 2), top: Math.round(p.y - SH / 2), width: SW, height: SH, opacity: 1 - go, transform: still ? undefined : `rotate(${p.r + 90}deg) scale(${(p.w / L.w) * (1 - 0.05 * go * go)})` }}>
           <Diagram f={f} />
         </div>
