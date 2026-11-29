@@ -6,8 +6,9 @@ poorly (argmax 53-68%) but verify well: P(yes) for "does it show <the photo's cl
 from the others with AUC 0.81-0.98 and from no-hazard photos with 0.95-1.00. So each photo gets:
   - 2B and 0.8B: the yes/no question for the class it was collected as (source label);
   - 'none' candidates, 2B: the yes/no question for every hazard class (is anything hazardous in view?);
-  - 0.8B: real photo? mountain terrain? a person as the main subject?; multiple choice for weather, visibility,
-    season and viewpoint (letter probabilities from the logprobs).
+  - 0.8B: real photo? mountain terrain? a person as the main subject?
+  - second pass (--phase conditions), only for the photos finalize.py kept: multiple choice for weather and
+    visibility (2B) and season and viewpoint (0.8B), letter probabilities from the logprobs.
 The team's eye-checked photos (vision/hazard-photos, known classes) get the full battery once, as the calibration
 set finalize.py uses to set per-class thresholds. Answers go to <VISION_DATA>/vlm.jsonl (one row per photo).
 Servers (ports 8097 and 8098):
@@ -36,6 +37,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
+import finalize as F  # noqa: E402
 import taxonomy as T  # noqa: E402
 
 PORTS = {"0.8B": 8097, "2B": 8098}
@@ -58,6 +60,8 @@ FILTER_Q = {
     "mountain": "Does this photo show mountains, glaciers, snow slopes, rock faces or other alpine terrain?",
     "person": "Is a person or a group of people the main subject of this photo, as in a portrait or a posed photo?",
 }
+MAIN5 = ("crevasse", "serac_icefall", "cornice", "avalanche_debris", "rockfall")
+NONE_MODEL = {k: ("2B" if k in MAIN5 else "0.8B") for k in HAZ_Q}
 MCQ = {
     "weather": ["clear or sunny", "cloudy or overcast", "snow falling", "rain", "fog or mist", "wind blowing snow",
                 "a storm"],
@@ -143,19 +147,27 @@ def battery(item: dict) -> dict:
             out["0.8B"][k] = p_yes("0.8B", img, q)
     else:
         # Split the questions so both servers stay busy (the 2B is about twice as slow per question).
-        if cls == "none":
+        if cls == "none":   # no-hazard check: the 2B for the five main hazards (its best case), the 0.8B for the rest
             for k, q in HAZ_Q.items():
-                out["2B"][k] = p_yes("2B", img, q)
+                m = NONE_MODEL[k]
+                out[m][k] = p_yes(m, img, q)
         else:
             out["2B"][cls] = p_yes("2B", img, HAZ_Q[cls])
             out["0.8B"][cls] = p_yes("0.8B", img, HAZ_Q[cls])
         for k, q in FILTER_Q.items():
             out["0.8B"][k] = p_yes("0.8B", img, q)
-        for k in ("weather", "visibility"):
-            out["2B"][k] = mcq("2B", img, k)
-        for k in ("season", "viewpoint"):
-            out["0.8B"][k] = mcq("0.8B", img, k)
     return {"id": item["id"], "class_asked": cls, "calibration": item["calibration"], "side": SIDE,
+            "answers": out, "seconds": round(time.time() - t, 2), "at": C.now_iso()}
+
+
+def condition_battery(item: dict) -> dict:
+    """Second pass, only for photos finalize.py kept: weather and visibility (2B), season and viewpoint (0.8B)."""
+    img = b64(item["path"])
+    out = {"2B": {}, "0.8B": {}}
+    t = time.time()
+    for k in ("weather", "visibility", "season", "viewpoint"):   # the 0.8B only: the GPU is shared with other lanes
+        out["0.8B"][k] = mcq("0.8B", img, k)
+    return {"id": item["id"], "class_asked": item["class"], "calibration": False, "side": SIDE, "phase": "conditions",
             "answers": out, "seconds": round(time.time() - t, 2), "at": C.now_iso()}
 
 
@@ -176,14 +188,21 @@ def main() -> int:
     ap.add_argument("--follow", action="store_true")
     ap.add_argument("--calibrate", type=int, default=30, help="eye-checked photos per class to calibrate on (0 = none)")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--phase", choices=["verify", "conditions"], default="verify",
+                    help="verify: class + filters for every photo (best sources first); conditions: weather, "
+                         "visibility, season, viewpoint for the photos finalize.py kept (all_photos.jsonl)")
     a = ap.parse_args()
-    done = {r["id"] for r in C.read_jsonl(C.VLM)}
+    rows_now = C.read_jsonl(C.VLM)
+    if a.phase == "conditions":
+        done = {r["id"] for r in rows_now if "weather" in r["answers"]["2B"] or "weather" in r["answers"]["0.8B"]}
+    else:
+        done = {r["id"] for r in rows_now if r.get("phase") != "conditions"}
     lock = threading.Lock()
     stats = {"n": 0, "t0": time.time()}
 
     def run(item):
         try:
-            row = battery(item)
+            row = condition_battery(item) if a.phase == "conditions" else battery(item)
         except Exception as e:  # noqa: BLE001
             log(f"  failed on {item['id']}: {type(e).__name__}: {e}")
             return
@@ -200,10 +219,30 @@ def main() -> int:
     with ThreadPoolExecutor(a.workers) as ex:
         while True:
             todo = []
+            keep = {r["id"] for r in C.read_jsonl(C.ROOT / "all_photos.jsonl") if r.get("status") == "keep"} \
+                if a.phase == "conditions" else None
             for r in C.read_jsonl(C.DOWNLOADS):
-                if r["id"] not in done:
-                    todo.append({"id": r["id"], "path": C.ROOT / r["file"], "class": T.cls_name(r["query_class"]),
-                                 "calibration": False})
+                if r["id"] in done or (keep is not None and r["id"] not in keep):
+                    continue
+                if keep is None and F.text_verdict(r):   # the text alone drops it: no GPU time
+                    continue
+                todo.append({"id": r["id"], "path": C.ROOT / r["file"], "class": T.cls_name(r["query_class"]),
+                             "calibration": False, "prior": r.get("prior", 0.4) + (0.5 if F.named(r) else 0.0)})
+            # inside a class: photos whose title names their class first, then the most precise sources; across
+            # classes a weighted round-robin (no-hazard photos pass ~2.5x as often, so they get fewer turns)
+            by_class = defaultdict(list)
+            for x in sorted(todo, key=lambda x: -x["prior"]):
+                by_class[x["class"]].append(x)
+            todo, weight = [], {"none": 3}
+            while by_class:
+                for k in list(by_class):
+                    for _ in range(weight.get(k, 2)):
+                        if by_class[k]:
+                            todo.append(by_class[k].pop(0))
+                    if not by_class[k]:
+                        del by_class[k]
+            if a.phase == "conditions":
+                cal = []
             if cal:   # interleave calibration photos with the first real ones
                 mixed = []
                 for i in range(max(len(todo), len(cal))):
@@ -220,7 +259,7 @@ def main() -> int:
                 continue
             idle = 0
             log(f"{len(todo)} photos to label")
-            list(ex.map(run, todo[:600]))
+            list(ex.map(run, todo[:400]))
     log(f"done: {stats['n']} photos labelled this run")
     return 0
 

@@ -110,6 +110,34 @@ SOURCES = {
     },
 }
 
+# Second round of Openverse queries (29 Nov): weather / visibility combinations, scarce classes, more scenery.
+MORE_OPENVERSE = {
+    "crevasse": ["crevasse snow", "crevasses ice", "glacier crack", "crevasse mountaineering", "crevasse alps",
+                 "hidden crevasse", "crevasse bridge", "crevasse fog", "glacier crevasses winter"],
+    "serac_icefall": ["serac glacier", "icefall alps", "ice tower glacier", "seracs mountain", "glacier ice cliff",
+                      "icefall mountaineering", "serac fog"],
+    "cornice": ["cornice mountain", "cornice winter", "snow overhang", "corniche", "cornice summit",
+                "cornice scotland", "cornice ski", "cornice fog"],
+    "avalanche_debris": ["avalanche snow", "avalanche runout", "avalanche slope", "avalanche aftermath",
+                         "avalanche fracture", "avalanche alps", "avalanche zone", "snow slide", "avalanche fog"],
+    "rockfall": ["rockfall mountain", "rock slide mountain", "fallen boulder", "rocks fell", "rockfall alps",
+                 "loose rock trail", "Bergsturz", "rockfall snow"],
+    "glacier_stream": ["meltwater stream", "glacier melt", "glacial stream", "moulin", "ice river", "glacier water"],
+    "whiteout_fog": ["mountain mist", "foggy ridge", "fog hut", "cloud summit", "fog snow", "misty glacier",
+                     "fog hiking", "blizzard", "snowstorm alps", "whiteout ski"],
+    "loose_moraine": ["moraine trail", "scree", "talus", "rubble slope", "boulder field mountain", "glacial moraine"],
+    "wet_snow_glide": ["glide snow", "snow crack slope", "Gleitschneerisse", "snow gliding"],
+    "slip_hard_snow_ice": ["icy ridge", "frozen slope", "blue ice slope", "crampons glacier", "steep snow",
+                           "snow slope mountaineering", "icy path mountain"],
+    "none": ["alpine hut", "mountain lake", "alpine valley", "mountain village snow", "mountain road",
+             "alpine pasture", "mountain forest", "ski resort", "snowy peak", "mountain clouds", "alps summer",
+             "alps autumn", "dolomites", "pyrenees", "scottish highlands", "lake district fells", "mountain rain",
+             "mountain dusk", "mountain stars", "snowy trail", "winter hiking", "ski tour", "glacier tour",
+             "trail cairn"],
+}
+for _c, _qs in MORE_OPENVERSE.items():
+    SOURCES[_c]["openverse"] = SOURCES[_c]["openverse"] + [q for q in _qs if q not in SOURCES[_c]["openverse"]]
+
 # Prior confidence of the first label, by how the candidate was found.
 PRIOR = {"deepcat": 0.75, "search_title": 0.6, "search": 0.4, "openverse_title": 0.55, "openverse": 0.35}
 

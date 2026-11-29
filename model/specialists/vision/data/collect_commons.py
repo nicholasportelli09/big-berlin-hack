@@ -26,7 +26,7 @@ OUT = C.CANDIDATES / "commons.jsonl"
 DONE = C.CANDIDATES / "commons_done.json"
 FIELDS = ("ObjectName|ImageDescription|Artist|Credit|LicenseShortName|License|LicenseUrl|UsageTerms|Restrictions|"
           "DateTimeOriginal|DateTime|Categories|GPSLatitude|GPSLongitude|Copyrighted|AttributionRequired")
-LIMIT = C.Limiter(6.5)   # ~9 requests a minute
+LIMIT = C.Limiter(12.0)  # ~5 a minute: with the downloads, ~10 a minute to Wikimedia in all
 FLICKR_ID = re.compile(r"\((\d{8,12})\)\.\w+$")
 FLICKR_URL = re.compile(r"flickr\.com/photos/[^/\s\"]+/(\d{6,12})")
 

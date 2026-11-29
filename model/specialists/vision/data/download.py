@@ -31,8 +31,8 @@ import taxonomy as T  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = 120_000_000
 WEIGHT = defaultdict(lambda: 1, {"none": 4, "avalanche_debris": 2, "rockfall": 2})
-MEDIA = {"wikimedia": C.Limiter(2.0), "other": C.Limiter(0.3)}
-THREADS = {"wikimedia": 2, "other": 3}
+MEDIA = {"wikimedia": C.Limiter(12.0), "other": C.Limiter(0.3)}
+THREADS = {"wikimedia": 1, "other": 4}
 PHASH_DUP = 6
 _DCT = None
 
@@ -165,8 +165,17 @@ def prefilter(c: dict, store: Store) -> str | None:
     return None
 
 
+NAMED = None   # finalize.named, imported lazily (finalize imports numpy only)
+
+
 def pending(store: Store) -> list[dict]:
-    seen, by_class = set(), defaultdict(list)
+    """Candidates not done yet, in download order: per host group (Wikimedia is throttled, the others are not),
+    a weighted round-robin over classes, and inside a class the photos whose text names the class first."""
+    global NAMED
+    if NAMED is None:
+        import finalize
+        NAMED = finalize.named
+    seen, by_group = set(), {"wikimedia": defaultdict(list), "other": defaultdict(list)}
     for f in sorted(C.CANDIDATES.glob("*.jsonl")):
         for c in C.read_jsonl(f):
             if c["cand_id"] in store.done or c["cand_id"] in seen:
@@ -174,20 +183,20 @@ def pending(store: Store) -> list[dict]:
             seen.add(c["cand_id"])
             c["query_class"] = T.cls_name(c["query_class"])
             if c["query_class"] in T.CLASSES:   # 'other' was dropped (not in the model lane's list)
-                by_class[c["query_class"]].append(c)
+                by_group[group_of(c)][c["query_class"]].append(c)
     kind_rank = {"deepcat": 0, "search": 1, "openverse": 2}
-    for v in by_class.values():
-        v.sort(key=lambda c: (-c["prior"], kind_rank.get(c["query_kind"], 3)))
-    out, i = [], 0
-    queues = {k: v for k, v in by_class.items() if v}
-    while queues:   # weighted round-robin over classes
-        for k in list(queues):
-            for _ in range(WEIGHT[k]):
-                if queues[k]:
-                    out.append(queues[k].pop(0))
-            if not queues[k]:
-                del queues[k]
-        i += 1
+    out = []
+    for by_class in by_group.values():
+        for v in by_class.values():
+            v.sort(key=lambda c: (-(c["prior"] + (0.5 if NAMED(c) else 0.0)), kind_rank.get(c["query_kind"], 3)))
+        queues = {k: v for k, v in by_class.items() if v}
+        while queues:   # weighted round-robin over classes
+            for k in list(queues):
+                for _ in range(WEIGHT[k]):
+                    if queues[k]:
+                        out.append(queues[k].pop(0))
+                if not queues[k]:
+                    del queues[k]
     return out
 
 
