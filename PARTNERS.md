@@ -172,18 +172,18 @@ rest is not. Opengrep, OSV-Scanner and Gitleaks were used to reproduce the findi
 | Aikido finding | Real? | What we did |
 |---|---|---|
 | `sharp`, vulnerable dependency (High) | yes, a build tool, not in the app | updated 0.33.5 → 0.35.5; all 47 map images decode identically |
-| Document write methods, XSS (High) | one path: bulletin dates reached the map page unescaped | escaped; the attack was run in Chrome before and is gone after. On branch `lane/security-map`, **not in the app yet**; it would take a tampered answer from SLF's server |
+| Document write methods, XSS (High) | one path: bulletin dates reached the map page unescaped | fixed on `main`: the attack was run in Chrome before and is gone after; every other inserted value is escaped too, and the interface files no longer use `innerHTML` |
 | Dangerous use of `assert` (Low) | yes | explicit error in `data/build_horizon.py` |
-| SSRF in Python scripts (Medium) | no: developer tools run by hand, fixed official hosts | explained; a host allow-list is prepared for after the deadline |
-| SSRF in `geo.js`, `buildings.js` (Medium) | no: the page loads its own files | explained |
+| SSRF in Python scripts (Medium) | no: developer tools run by hand, fixed official hosts | fixed anyway on `main`: they only reach a list of official hosts, redirects included |
+| SSRF in `geo.js`, `buildings.js` (Medium) | no: the page loads its own files | the addresses are fixed names on `main` now |
 | File inclusion in Python scripts (Low) | no: build scripts read the repository or a folder the developer names | explained |
-| Exposed secret in `TASKS.md` (High) | no | it is a file name |
-| Exposed secret in `VonageTests.swift` (Low) | no | a made-up test value |
+| Exposed secret in `TASKS.md` (High) | no: it was a file name | reworded on `main` |
+| Exposed secret in `VonageTests.swift` (Low) | no: a made-up test value | the value says so on `main` |
 
 We also searched the whole git history for our real keys and for key patterns: none (only made-up test values).
 
 **Where.** [`SECURITY.md`](SECURITY.md) has the findings, the fixes with evidence, what is accepted and the known limits. Fixes on
-`main`: `002666b` (sharp), `a19c49d` (assert). On `lane/security-map`: `4b7a12b`, `ddbc576`.
+`main`: `002666b` (sharp), `a19c49d` (assert), `4b7a12b`, `ddbc576`, `0956b7a` (map page), `616c40d`, `b1df31c` (scripts).
 
 **What it does not do.** No penetration test, and no independent audit of the Swift code.
 
