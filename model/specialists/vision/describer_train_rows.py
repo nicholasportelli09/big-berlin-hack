@@ -9,7 +9,9 @@ The sign phrases are the interpreter's own (build_vision.TASK rule 1), so vision
 Train: every train photo plus 2 augmented copies (mirrored; cropped to 85-95 % with a light brightness / contrast
 change), JPEG at most 1024 px. Test (distil's own evaluation only): the test photos whose answer is not also a train
 answer (distil rejects identical prompt + answer pairs across splits); the real scores come from camera_path.py.
-Run: ~/summit-assets/tools/venv/bin/python model/specialists/vision/describer_train_rows.py <out-dir>
+Run: ~/summit-assets/tools/venv/bin/python model/specialists/vision/describer_train_rows.py <out-dir> [--train <export>]
+  --train: the train export to use (default distil/train.jsonl). Use distil/train_no_test25.jsonl: the team set's
+  train split holds 18 of the 25 Wikimedia test photos (found 29 Nov 09:58), and that file has them removed.
 """
 from __future__ import annotations
 
@@ -92,7 +94,8 @@ def main() -> int:
             d = json.loads(l)
             desc[d["id"]] = d["description"]
     train_rows, train_answers, counts = [], set(), {}
-    for l in (EXPORT / "train.jsonl").open():
+    train_export = Path(sys.argv[sys.argv.index("--train") + 1]) if "--train" in sys.argv else EXPORT / "train.jsonl"
+    for l in train_export.open():
         r = json.loads(l)
         pid, cls = photo_id(r), r["messages"][-1]["content"].strip()
         answer = target(cls, desc.get(pid))

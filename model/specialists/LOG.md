@@ -412,3 +412,23 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
 - 2026-11-29 08:45: Wiktor: the photo-model retrain is stopped for today; the current camera model (0.8B describer +
   vision-it1) ships. The vision gauntlet stays off (it left no candidates to clean up). The data worker finalizes its
   dataset around 10:00 for after the hackathon. RESULTS.md headline: llama.cpp, controller it3 stack, 0.418 -> 0.901.
+- 2026-11-29 09:17: Wiktor: photo hazard accuracy must go way up today (camera path 21/50 exact, describer 9/25);
+  photo work restarts with me as lead. Two tracks, scored the same way (camera_path.py through vision-it1 on
+  llama.cpp): the data worker's yes/no classifier (no training) and my fine-tuned describer. Ship rule fixed before
+  results: >= 35/50 exact on the 25, misses no higher than now (2/50, and 2/156 on the new split), false alarms no
+  higher than now on the hazard-free photos, one independent recheck.
+- 2026-11-29 09:42: current path on the new held-out split (114 photos, 228 rows, 72 of hazard-free photos):
+  exact 57/228, action 152/228, misses 2/156, FALSE ALARMS 66/72; eye-confirmed rows within that run 55/186,
+  misses 2/146, false alarms 36/40. The current path warns on almost everything.
+- 2026-11-29 09:33: describer it1 (Qwen3.5-0.8B vision student, account 2, $1.15, job 3b72316d) on the data
+  worker's export (489 train photos x3 augmentations = 1,467 rows; the app's prompt, no system prompt; answer = 3
+  lines with the true class's sign phrase, ground/people from the shipped describer's own output).
+- 2026-11-29 09:34: merge path: Qwen/Qwen3.5-0.8B HF weights (1.6 GB, coordinator OK) -> peft merge -> llama.cpp
+  convert Q8_0 + F16 projector, 811.8 MB + 205.0 MB like the shipped files. My first check of it ("25/25 identical")
+  was INVALID: my server could not bind port 8097 (the data worker's server held it), so I tested the shipped
+  describer against itself, and my cleanup then killed the data worker's server. Redone on my own port 8197: 24/25
+  identical descriptions, shapes 8/25 vs 9/25 (our Q8_0 rounds slightly differently from unsloth's).
+- 2026-11-29 09:58: LEAK (found by the data worker): the team set's train split holds 18 of the 25 Wikimedia test
+  photos, so describer it1 trained on them: its 25-photo score is void. Clean retrain it1c on distil ACCOUNT 1
+  ($1.07, job 9a396c1e; in parallel to save time) on train_no_test25.jsonl: 471 photos x3 = 1,413 rows, no id shared
+  with the 114 test photos.
