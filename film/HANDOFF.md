@@ -2,7 +2,9 @@
 
 ## FINAL STATUS (Sun 29 Nov, ~09:10)
 
-- **Final film v2:** `~/summit-assets/film/final/summit-film-v2.mp4` (1920×1080, 24 fps, 30.0 s, H.264 CRF 16 + AAC
+- **FINAL = v3:** `~/summit-assets/film/final/summit-film.mp4` (= summit-film-v3.mp4; web copy `summit-film-web.mp4`,
+  12.98 MB). Gauntlet r2 fixes in v3: shot 11 3-frame pop patched (frames 17-19 crossfaded from 16 to 20; originals in
+  `renders/final/_shot11_orig_17-19/`), grade eased across 09->10. Earlier: **v2:** `~/summit-assets/film/final/summit-film-v2.mp4` (1920×1080, 24 fps, 30.0 s, H.264 CRF 16 + AAC
   320k) and web copy `summit-film-v2-web.mp4` (12.98 MB, faststart). Fallback `summit-film-v1b.mp4` (+ `-web`).
   Stills: `~/summit-assets/film/final/stills/`. Repo preview: `film/previews/summit-film-final-360p.mp4`.
 - All 14 shots are real 3D Cycles renders from Verda (`renders/final/shot-XX`); soundtrack v2
@@ -11,7 +13,8 @@
 - Gauntlet: round 1 (`~/summit-assets/film/review/round-1/REVIEW.md`) → fixed the end card (legible, in clear sky)
   and shot 05's eyes (re-rendered); accepted: real-app status bar, no SUMMIT title in the real UI. Round 2 on v2:
   `~/summit-assets/film/review/round-2/REVIEW.md`. Comp grade (`--grade`): golden-hour split-tone 10–14, mist 13–14.
-- Verda: every instance deleted; ledger `~/summit-assets/film/remote/spend.json` (~$17 of the $50 cap counted).
+- Verda: every instance deleted (checked 09:15); ledger `~/summit-assets/film/remote/spend.json`: $15.94 counted
+  (full 10-min blocks) of the $50 cap, $11.53 by elapsed time; balance EUR 102.07.
 
 ## 1. Where the film is
 
