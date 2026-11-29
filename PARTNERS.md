@@ -157,14 +157,20 @@ you open it. The same works for a check-in ("I'm on my way, at ...").
 
 <p><img src="docs/partners/vonage-emergency-iphone.jpg" width="280" alt="Emergency screen on the iPhone: text my contacts, powered by Vonage"> <img src="docs/partners/vonage-contacts-iphone.jpg" width="280" alt="Contacts with Verify number, powered by Vonage"></p>
 
+<p><img src="docs/partners/vonage-sms-arrived.jpg" width="420" alt="The SMS on the contact's phone: verification code and the emergency report with position, marked as a demo position"></p>
+
+***It arrived.*** *The contact's phone, 29 November 2026, 13:34: the number check and the rescue report, sent from the app through Vonage. The
+position is the demo position and says so. (The code is painted over.)*
+
 *On the iPhone, 29 November 2026, 13:34: the rescue report with "Text my contacts", and the contacts with the number check (contact hidden).*
 
 **How we checked it.** 25 tests for the sender and the outbox
 ([`VonageTests`](ios/SummitCore/Tests/SummitPartnersTests/VonageTests.swift),
-[`OutboxTests`](ios/SummitCore/Tests/SummitPartnersTests/OutboxTests.swift)), one real SMS accepted by the Vonage API (28
-November), and a live number check on the iPhone (29 November): the code was sent from the app, received, typed in and accepted.
+[`OutboxTests`](ios/SummitCore/Tests/SummitPartnersTests/OutboxTests.swift)), and live on the iPhone on 29
+November: the number check (code sent from the app, received, typed in, accepted) and then the rescue report, which arrived on the contact's phone
+the same minute. A first test text on 28 November arrived too.
 
-**What it does not do.** "Sent" means Vonage accepted the message; we have no delivery receipt yet. It needs a Vonage key in
+**What it does not do.** "Sent" in the app means Vonage accepted the message; the app shows no delivery receipt yet. It needs a Vonage key in
 the build, and iOS does not let it send while the app is suspended. A second tap queues a second message, and a timeout after Vonage
 accepted can send one twice.
 
