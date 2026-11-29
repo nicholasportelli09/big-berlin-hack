@@ -325,10 +325,17 @@ final class Recorder: @unchecked Sendable {
         // record from: a playback-only session (the unattended runs), no microphone permission, no input. Check
         // first; without a microphone the press records nothing (G6 crash, 29 Nov 11:43).
         let session = AVAudioSession.sharedInstance()
-        guard session.category == .playAndRecord || session.category == .record else {
-            print("[summit] microphone: this session does not record (unattended run)")
-            problem = "no session"
-            return
+        // A session set up for an unattended check plays only: a real press switches it to record (12:43: presses
+        // in an app left open by a test launch heard nothing).
+        if session.category != .playAndRecord && session.category != .record {
+            do {
+                try session.setCategory(.playAndRecord, mode: .default,
+                                        options: [.defaultToSpeaker, .duckOthers, .allowBluetoothA2DP])
+            } catch {
+                print("[summit] microphone: the session cannot record: \(error)")
+                problem = "no session"
+                return
+            }
         }
         switch AVAudioApplication.shared.recordPermission {
         case .granted: break

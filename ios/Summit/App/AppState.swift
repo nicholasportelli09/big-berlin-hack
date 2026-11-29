@@ -72,6 +72,10 @@ final class AppState: ObservableObject {
     @Published var phase = "Thinking"
     /// The launch warm-up (models, WhisperKit, Phonon) is still running: the first answer takes longer.
     @Published var gettingReady = false
+    /// The small toast at the top (Wiktor, 29 Nov 12:48): the seconds while the on-device models load, then
+    /// "Models ready" for about two seconds. Nil: no toast. The answer sheet keeps its usual hint meanwhile.
+    @Published var modelsToast: ModelsToast?
+    enum ModelsToast: Equatable { case loading(since: Date), ready }
     /// A spoken turn's page calls are still running (the overlay is already down so the map can be seen moving);
     /// a new talk waits for it, as it did while the overlay was up.
     private var turnRunning = false
@@ -108,7 +112,7 @@ final class AppState: ObservableObject {
         #if canImport(SummitCore)
         if let core = pipeline as? CorePipeline {
             speaker.voice = CoreVoice(tts: core.tts)
-            // An honest "Getting ready…" until the models and the voice have loaded (launch warm-up, CorePipeline).
+            // A loading toast until the models and the voice have loaded (launch warm-up, CorePipeline).
             CorePipeline.onWarm = { [weak self] in self?.warmFinished() }
             core.onAssessStep = { [weak self] step in if step == "interpret" { self?.assessStep = 2 } }
             core.onRouted = { [weak self] labels in
@@ -117,7 +121,7 @@ final class AppState: ObservableObject {
             }
             if CorePipeline.warmedAt == nil {
                 gettingReady = true
-                answer = Self.readyHint
+                modelsToast = .loading(since: Date())
             }
         }
         #endif
@@ -131,7 +135,6 @@ final class AppState: ObservableObject {
     }
 
     static let defaultHint = "Hold the button and ask. Try: “What is the avalanche danger here?”"
-    static let readyHint = "Getting ready… loading the on-device models. You can already hold the button and ask."
 
     /// The overlay's line once the router has decided: what the slow part of this turn is.
     static func phase(for labels: [String], ready: Bool) -> String {
@@ -145,7 +148,11 @@ final class AppState: ObservableObject {
     func warmFinished() {
         guard gettingReady else { return }
         gettingReady = false
-        if isHint && answer == Self.readyHint { answer = Self.defaultHint }
+        modelsToast = .ready
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            if self?.modelsToast == .ready { self?.modelsToast = nil }
+        }
     }
 
     var firstPerson: Bool { view.mode == "first_person" }

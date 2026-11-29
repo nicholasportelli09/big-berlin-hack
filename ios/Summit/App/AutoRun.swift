@@ -42,13 +42,23 @@ extension AppState {
         Task { await autoRun() }
     }
 
-    /// `-summit-shots`: screenshots of the home screen (after the opening animation) and of the camera screen (its
-    /// Photos and Files buttons), to Documents/SummitAppRun/ui-*.jpg, then shots.json.
+    /// `-summit-shots`: screenshots of the models' loading and ready toasts, the home screen (after the opening
+    /// animation) and the camera screen (its Photos and Files buttons), to Documents/SummitAppRun/ui-*.jpg, then
+    /// shots.json.
     private func shots() async {
         let folder = URL.documentsDirectory.appending(path: "SummitAppRun", directoryHint: .isDirectory)
         try? FileManager.default.removeItem(at: folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         while !mapReady { try? await Task.sleep(for: .milliseconds(200)) }
+        // The models' toasts (29 Nov 12:48): loading while the launch warm-up runs, then "Models ready" (~2 s).
+        try? await Task.sleep(for: .seconds(1))
+        if case .loading = modelsToast { snapshot("ui-0-toast-loading", into: folder) }
+        let waited = Date()
+        while CorePipeline.warmedAt == nil && Date().timeIntervalSince(waited) < 120 {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        try? await Task.sleep(for: .milliseconds(450))
+        if modelsToast == .ready { snapshot("ui-0-toast-ready", into: folder) }
         try? await Task.sleep(for: .seconds(8))
         snapshot("ui-1-home", into: folder)
         cameraOpen = true
@@ -85,6 +95,11 @@ extension AppState {
             i + 1 < arguments.count ? arguments[i + 1].split(separator: "|").map(String.init) : nil }
         let times = arguments.firstIndex(of: "-summit-mic-repeat").flatMap { i in
             i + 1 < arguments.count ? Int(arguments[i + 1]) : nil } ?? 1
+        // -summit-mic-from-playback: the first press starts from a playback-only session, as an app left open by a test
+        // launch had it (29 Nov 12:43), so the presses check that a real press switches the session to record.
+        if arguments.contains("-summit-mic-from-playback") {
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.duckOthers])
+        }
         let sentences = custom.map { list in list.flatMap { Array(repeating: $0, count: times) } }
             ?? ["show me the slope layer", "zoom out the map", "where am i", "fly to the hornli hut",
                 "how high is the matterhorn", "find a walking route to the gandegg hut", "tell me a joke",
@@ -99,6 +114,8 @@ extension AppState {
             let file = folder.appending(path: "said-\(i).wav")
             if let audio = try? await core.tts.synthesize(said).audio { Self.writeWav(audio, to: file) }
             let player = try? AVAudioPlayer(contentsOf: file)
+            let sessionOnPress = AVAudioSession.sharedInstance().category.rawValue
+            let voiceBefore = CoreVoice.lastVoice
             let start = Date()
             talkDown()
             let listening = voice == .listening
@@ -115,7 +132,7 @@ extension AppState {
             let entry = ["press": "\(i + 1)", "said": said, "listening_on_press": "\(listening)", "heard": heard,
                          "overlap": String(format: "%.2f", overlap), "answer": answer,
                          "through": "\(listening && overlap >= 0.6)", "ms": "\(Int(Date().timeIntervalSince(start) * 1000))",
-                         "after_speech": "\(i >= 5)"]
+                         "after_speech": "\(i >= 5)", "session_on_press": sessionOnPress, "voice_before": voiceBefore]
             log.append(entry)
             print("[summit] mic test: \(entry)")
             if let data = try? JSONSerialization.data(withJSONObject: log, options: [.prettyPrinted, .sortedKeys]) {

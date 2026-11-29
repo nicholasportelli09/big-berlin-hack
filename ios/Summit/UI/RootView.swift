@@ -81,6 +81,17 @@ struct RootView: View {
                 .opacity(state.searching ? 0 : 1)
                 .allowsHitTesting(!state.searching)
 
+                // The models' toast in the top row, left of SOS: loading, then "Models ready". It never takes a tap.
+                if let toast = state.modelsToast, state.voice == .idle {
+                    ModelsToastView(toast: toast)
+                        .frame(maxWidth: max(0, geo.size.width - 2 * Brand.margin - Brand.tap - 10), alignment: .leading)
+                        .padding(.leading, Brand.margin)
+                        .padding(.top, 8 + (Brand.tap - ModelsToastView.height) / 2)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .allowsHitTesting(false)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+
                 // The numbered line buttons have one place on the left edge and stay there, whichever card is up.
                 if state.detent == .peek && state.voice == .idle && !state.searching {
                     LineButtons()
@@ -91,6 +102,7 @@ struct RootView: View {
                 }
             }
             .animation(.easeOut(duration: 0.25), value: state.searching)
+            .animation(.easeOut(duration: 0.25), value: state.modelsToast)
             .animation(.easeOut(duration: 0.2), value: state.voice)
             .animation(.spring(response: 0.34, dampingFraction: 0.86), value: state.detent)
             .animation(.spring(response: 0.34, dampingFraction: 0.86), value: state.lineCard)
