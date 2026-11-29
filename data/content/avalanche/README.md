@@ -84,7 +84,8 @@ one list for different places: the last slopes would be heard for all of them); 
 be triggered. Low is not no danger." Level 2: "Avalanches can be triggered. Choose your route carefully." With
 `persistent_weak_layers`: "Avalanches can be triggered, also from a distance." **From level 3 up the level's whole
 `spoken_summary` is read**, and at any level when `no_distinct_problem` is listed, because its own text asks for it. A
-problem without slopes says that the bulletin names none. Nothing is shortened in step 1 (Italy, no bulletin, expired)
+problem without slopes or heights says so in its own sentence, and "no distinct problem" is never tied to slopes: they are
+the ones the level is given for. Nothing is shortened in step 1 (Italy, no bulletin, expired)
 or when no rating has a level. The app does not show the card with the long form yet: its bulletin panel shows the level,
 aspects, problems and the SLF's own comment.
 

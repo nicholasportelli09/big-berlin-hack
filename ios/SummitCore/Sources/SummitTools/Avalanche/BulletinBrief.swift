@@ -19,16 +19,18 @@ extension BulletinStore {
         }
         parts += BulletinBrief.ratings(f.ratings)
         parts += try BulletinBrief.problems(f.problems, packs: data.packs)
-        parts += try advice(level: level, problems: f.problems)
+        parts += try advice(level: level, forecast: f)
         return Wording.check(parts.joined(separator: " "))
     }
 
-    private func advice(level: Int, problems: [BulletinProblem]) throws -> [String] {
+    private func advice(level: Int, forecast f: AvalancheForecast) throws -> [String] {
+        let problems = f.problems
         let noDistinct = problems.contains { $0.packID == BulletinBrief.noDistinctID }
         let entry = try data.packs.pack(.dangerLevels)["entries"]?.arrayValue?.first { $0["level"]?.intValue == level }
         // The no-distinct-problem text says "follow the danger level's advice in full", so that is read at any level.
         if level >= BulletinBrief.fullAdviceFromLevel || noDistinct, let summary = entry?["spoken_summary"]?.stringValue {
-            return [BulletinBrief.withoutLevelName(summary)]
+            // With several ratings the level stays in front of its advice: it must not be heard for another time or height.
+            return [f.ratings.count == 1 ? BulletinBrief.withoutLevelName(summary) : summary]
         }
         let remote = problems.contains { $0.packID == "persistent_weak_layers" }
         let triggered = remote ? "Avalanches can be triggered, also from a distance." : "Avalanches can be triggered."
@@ -82,43 +84,46 @@ enum BulletinBrief {
         guard !all.isEmpty else { return ["The bulletin names no slopes or avalanche problems."] }
         var groups: [(key: String, names: [String])] = []
         var noDistinct: [String] = []
+        var unplaced: [String] = []
         for p in BulletinWords.byDanger(all) {
             let name = try problemName(p, packs: packs)
             let tail = tail(p)
             if p.packID == noDistinctID, let summary = try BulletinWords.problemEntry(p, packs: packs)?["spoken_summary"]?.stringValue {
-                noDistinct += ["\(capitalised(name)) \(tail).", summary]
+                // Never "no distinct problem on <slopes>": these are the slopes the level is given for.
+                noDistinct += [place(p).map { "The bulletin names \($0)\(when(p))." }, summary].compactMap { $0 }
+            } else if place(p) == nil {
+                unplaced.append("\(capitalised(name))\(when(p)): the bulletin gives no slopes or heights for it.")
             } else if let i = groups.firstIndex(where: { $0.key == tail }) {
                 groups[i].names.append(name)
             } else {
                 groups.append((tail, [name]))
             }
         }
-        return groups.map { "\(capitalised(BulletinWords.list($0.names))) \($0.key)." } + noDistinct
+        return groups.map { "\(capitalised(BulletinWords.list($0.names))) on \($0.key)." } + unplaced + noDistinct
     }
 
-    /// "on slopes facing south, below 2400 metres, later in the day". A problem without slopes says so, so the slopes
-    /// of the sentence before are not heard for it.
-    static func tail(_ p: BulletinProblem) -> String {
-        [place(p), BulletinWords.period(p.timePeriod)].compactMap { $0 }.joined(separator: ", ")
-    }
+    /// "slopes facing south, below 2400 metres, later in the day".
+    static func tail(_ p: BulletinProblem) -> String { (place(p) ?? "") + when(p) }
 
-    static func place(_ p: BulletinProblem) -> String {
+    static func when(_ p: BulletinProblem) -> String { BulletinWords.period(p.timePeriod).map { ", \($0)" } ?? "" }
+
+    /// nil when the bulletin gives neither slopes nor heights (said as that: "the slopes it does not name" would be
+    /// heard as every other slope).
+    static func place(_ p: BulletinProblem) -> String? {
         let bounds = [p.lowerBoundM.map { "above \($0) metres" }, p.upperBoundM.map { "below \($0) metres" }].compactMap { $0 }
         let named = p.aspects.compactMap(BulletinWords.aspect)
-        if named.isEmpty {
-            return bounds.isEmpty ? "on slopes the bulletin does not name" : "on slopes \(bounds.joined(separator: ", "))"
-        }
-        return ([arc(p.aspects) ?? "on slopes facing \(BulletinWords.list(named))"] + bounds).joined(separator: ", ")
+        if named.isEmpty { return bounds.isEmpty ? nil : "slopes \(bounds.joined(separator: ", "))" }
+        return ([arc(p.aspects) ?? "slopes facing \(BulletinWords.list(named))"] + bounds).joined(separator: ", ")
     }
 
     private static let ring = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
 
-    /// Three to seven neighbouring aspects as "on slopes from <first> through <middle> to <last>" (clockwise), all eight
-    /// as "on slopes of every aspect"; nil for anything else.
+    /// Three to seven neighbouring aspects as "slopes from <first> through <middle> to <last>" (clockwise), all eight
+    /// as "slopes of every aspect"; nil for anything else.
     static func arc(_ aspects: [String]) -> String? {
         let named = Set(aspects.map { $0.uppercased() })
         guard named.isSubset(of: Set(ring)) else { return nil }
-        if named.count == ring.count { return "on slopes of every aspect" }
+        if named.count == ring.count { return "slopes of every aspect" }
         guard named.count >= 3,
               let start = ring.indices.first(where: { named.contains(ring[$0]) && !named.contains(ring[($0 + 7) % 8]) })
         else { return nil }
@@ -126,7 +131,7 @@ enum BulletinBrief {
         guard Set(run) == named, let first = BulletinWords.aspect(run[0]),
               let middle = BulletinWords.aspect(run[run.count / 2]), let last = BulletinWords.aspect(run[run.count - 1])
         else { return nil }
-        return "on slopes from \(first) through \(middle) to \(last)"
+        return "slopes from \(first) through \(middle) to \(last)"
     }
 
     /// The pack title in running text, without the bracket: "persistent weak layers".

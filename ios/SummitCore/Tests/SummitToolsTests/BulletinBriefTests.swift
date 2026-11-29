@@ -90,7 +90,7 @@ import Testing
         #expect(text.contains("Wind slab and persistent weak layers \(Self.northWords). "
             + "Gliding snow on slopes from east through south to west, below 2400 metres. "
             + "Wet snow \(Self.northWords), later in the day. "
-            + "New snow on slopes the bulletin does not name."), "\(text)")
+            + "New snow: the bulletin gives no slopes or heights for it."), "\(text)")
     }
 
     @Test func everyRatingIsSaidWithItsOwnScope() throws {
@@ -124,8 +124,14 @@ import Testing
         [{"problemType": "gliding_snow", "dangerRatingValue": "low", "aspects": ["S"]},
          {"problemType": "no_distinct_avalanche_problem", "dangerRatingValue": "low", \(Self.north)}]
         """)
-        #expect(text.contains("Gliding snow on slopes facing south. No distinct avalanche problem \(Self.northWords). "
+        #expect(text.contains("Gliding snow on slopes facing south. The bulletin names \(Self.northWords.dropFirst(3)). "
             + (try problemText("no_distinct_problem"))), "\(text)")
+        #expect(!text.contains("No distinct"))
+        // Without slopes only the explanation; with several ratings the level stays in front of its advice.
+        let bare = try brief(#"[{"mainValue": "no_rating", "validTimePeriod": "earlier"}, {"mainValue": "low", "validTimePeriod": "later"}]"#,
+                             #"[{"problemType": "no_distinct_avalanche_problem", "dangerRatingValue": "low", "aspects": ["n/a"]}]"#)
+        #expect(bare.contains("Danger level 1, low, later in the day. " + (try problemText("no_distinct_problem"))), "\(bare)")
+        #expect(bare.hasSuffix(try levelAdvice(1)))
         #expect(text.hasSuffix("Low is not no danger: cross slopes over about 40 degrees one at a time and mind the risk of falling."))
         #expect(!text.contains("n/a"))
     }
@@ -146,7 +152,6 @@ import Testing
         (#"["N", "S"]"#, "on slopes facing north and south"),
         (#"["N", "NE", "S"]"#, "on slopes facing north, north-east and south"),
         (#"["NW", "N"]"#, "on slopes facing north-west and north"),
-        (#"["n/a"]"#, "on slopes the bulletin does not name"),
         (#"["n/a"], "elevation": {"upperBound": "2400"}"#, "on slopes below 2400 metres"),
     ]) func slopesInWords(aspects: String, words: String) throws {
         let text = try brief(rating("moderate"), #"[{"problemType": "wind_slab", "dangerRatingValue": "moderate", "aspects": \#(aspects)}]"#)
@@ -162,7 +167,7 @@ import Testing
         for id in ids {
             let text = try store.spokenBrief(store.lookup(regionID: id, now: Self.inside), now: Self.inside)
             #expect(Wording.violations(in: text).isEmpty && text != "Check the card on screen.")
-            for broken in ["n/a", "  ", " .", "on above", "on below", "_", "coreZone", "(", ".."] {
+            for broken in ["n/a", "  ", " .", "on above", "on below", "does not name", "No distinct", "_", "coreZone", "(", ".."] {
                 #expect(!text.contains(broken), "\(id): \(text)")
             }
         }

@@ -50,7 +50,8 @@ struct FakeDescriber: ImageDescriber {
                               K(.knowledge, said): ScriptedModel.toolCall("get_avalanche_forecast", [("place", "Zermatt")])])
         let plan = await p.handle(transcript: said)
         #expect(plan.pageCalls.map(\.name) == ["fly_to", "get_avalanche_forecast"])
-        #expect(plan.sentence?.contains("As of") == true)  // the bulletin summary, spoken by the backend
+        // "issued" while the stored bulletin is current, "As of" in the long form after that.
+        #expect(plan.sentence.map { $0.contains("issued") || $0.contains("As of") } == true)  // the bulletin summary, spoken by the backend
     }
 
     @Test func offTopicGetsTheFixedSentence() async throws {
