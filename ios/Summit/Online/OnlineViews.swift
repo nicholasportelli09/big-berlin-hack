@@ -64,7 +64,7 @@ struct EmergencySMSPanel: View {
                     .font(Brand.sans(15)).foregroundStyle(.white).lineLimit(2)
                 let unchecked = online.contacts.count - online.verifiedContacts.count
                 if unchecked > 0 {
-                    Text("\(unchecked == 1 ? "1 contact is" : "\(unchecked) contacts are") not verified and get no SMS.")
+                    Text(unchecked == 1 ? "1 contact is not verified and gets no SMS." : "\(unchecked) contacts are not verified and get no SMS.")
                         .font(Brand.sans(12)).foregroundStyle(soft.opacity(0.8))
                 }
             }
