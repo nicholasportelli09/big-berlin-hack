@@ -99,25 +99,26 @@ rules left out were checked too: 0 of 48 avalanche/rockfall ones were right afte
    before training, and keep the 25 photos in `~/summit-assets/hazard-photos` as an untouched final test.
 4. Credit author and licence (with links, "resized") wherever a photo is shown; CC BY-SA adaptations stay CC BY-SA.
 
-## Fast track (29 Nov, 09:20-09:50): the shipped 0.8B as a calibrated yes/no classifier
+## Fast track (29 Nov): the shipped 0.8B as a calibrated yes/no classifier -> `ship/`
 
 `yesno_classify.py`: the shipped 0.8B describer (llama.cpp Q8 + projector, 512 px) answers one yes/no question
 per class that has train photos (crevasse, serac_icefall, cornice, avalanche_debris, rockfall, glacier_stream,
-whiteout_fog, loose_moraine) plus "no hazard". The nine logits are calibrated jointly on TRAIN photos only
-(manifest_train.csv + the team set's train split, 466 photos; multinomial logistic regression, chosen over
-per-class Platt by 5-fold CV on train: 0.735 vs 0.628), "none" only when P(none) >= 0.5 (also chosen on train),
-and the best class becomes a describer-style answer with the interpreter's sign words. It goes to the tuned
-interpreter (2B Q4_K_M + vision-it1) through main's `camera_path.py` (lane/model 7fcd2fa).
+whiteout_fog, loose_moraine) plus "no hazard". The nine logits are calibrated jointly on TRAIN photos only (448:
+manifest_train.csv + the team set's train split minus the 18 test photos it contains; multinomial logistic
+regression, chosen over per-class Platt by 5-fold CV on train), and "none" needs P(none) >= none_min. The best
+class becomes a describer-style line with the interpreter's sign words and goes to the tuned interpreter
+(2B Q4_K_M + vision-it1) through main's `camera_path.py` (lane/model 7fcd2fa). `ship/` has the prompts, the
+weights, the rule, a Python reference and the expected class per test photo (see `ship/README.md`).
 
-| held-out set | right class | camera path exact | action | hazard rows with no warning | hazard-free rows warned |
-|---|---|---|---|---|---|
-| 25 test photos (today's describer: 9/25, 21/50, 48/50, 2/50) | 15/25 | 30/50 | 48/50 | 2/50 | - |
-| 114 test rows of distil/test.jsonl (team val + my test) | 87/114 | 174/228 | 206/228 | 6/156 | 10/72 |
-| eye-confirmed subset of those 114 | 70/93 | 140/186 | 170/186 | 6/146 | 4/40 |
+| | 25 test photos: exact · right hazard · action · no warning | 114 test rows: exact · no warning · false alarm |
+|---|---|---|
+| today's describer path | 21/50 · 9/25 · 48/50 · 2/50 | 57/228 · 2/156 · 66/72 |
+| default, none at P >= 0.5 | 26/50 · 13/25 · 48/50 · 2/50 | 174/228 · 6/156 · 10/72 |
+| strict, none at P >= 0.94 (CV on train: misses <= today's) | 28/50 · 14/25 · 50/50 · 0/50 | 150/228 · 0/156 · 38/72 |
 
-Hazard-free photos (22, eye-confirmed): 3 false alarms; team val alone 49/67. Main confusions: crevasse vs
-serac_icefall (both ways), avalanche_debris vs none. Time: 9 questions take ~0.8 s per photo on an idle M5 Pro
-(0.07-0.15 s per question) and 3.2 s median with the GPU shared; the interpreter adds ~0.6 s. Per-class Platt
-alone was much worse (7/25, 14/50, 20/50 with no warning): `yesno_results_*.json` has all three runs.
-Run (0.8B on port 8097, interpreter on 8093 with --lora 0):
-`python3 -I model/specialists/vision/data/yesno_classify.py --camera-path <lane/model>/model/specialists/vision/camera_path.py`
+Leak found and fixed (29 Nov 10:00): the team set (`vision/hazard-photos`) contains all 25 legacy test photos,
+18 of them in its train split. Calibration now drops them (title + pHash), `export_distil.py --with-team` skips
+them, and `distil/train_no_test25.jsonl` is the clean copy of the earlier export. A first run that calibrated
+on them had reported 30/50 on the 25. `yesno_results_softmax_none{0.5,0.94}.json` hold the clean runs, including
+a creator-clean view of the 114 rows (team-val photos whose creator also trains removed:
+`distil/test_creator_overlap_ids.json`).

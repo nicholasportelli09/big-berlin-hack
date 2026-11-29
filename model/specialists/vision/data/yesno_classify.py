@@ -64,6 +64,15 @@ def log(msg: str) -> None:
 
 # ---------------------------------------------------------------- photo sets
 
+def _norm(title: str) -> str:
+    return title.replace("_", " ").strip().lower()
+
+
+def _phash(path: Path) -> int:
+    import download
+    with Image.open(path) as im:
+        return download.phash(im.convert("RGB"))
+
 def sets() -> dict[str, list[dict]]:
     out = defaultdict(list)
     with (C.ROOT / "manifest_train.csv").open() as f:
@@ -102,6 +111,12 @@ def sets() -> dict[str, list[dict]]:
         out["test114"].append(item)
     held = {x["key"] for x in out["test114"]}
     out["train"] = [x for x in out["train"] if x["key"] not in held]   # never calibrate on a test photo
+    # The team set reuses the 25 test photos (18 in its train split, 29 Nov): drop them by title and pHash.
+    t25 = {_norm(r["title"]) for r in csv.DictReader((TEST25 / "manifest.csv").open())}
+    leak_titles = {"team/" + r["file"] for r in C.read_jsonl(TEAM / "manifest.jsonl") if _norm(r["title"]) in t25}
+    ph25 = [_phash(TEST25 / r["file"]) for r in csv.DictReader((TEST25 / "manifest.csv").open())]
+    out["train"] = [x for x in out["train"] if x["key"] not in leak_titles and
+                    not (x["key"].startswith("team/") and min(bin(_phash(x["path"]) ^ h).count("1") for h in ph25) <= 8)]
     with (TEST25 / "manifest.csv").open() as f:   # order = vision/descriptions_D_structured.jsonl (real_rows)
         for r in csv.DictReader(f):
             out["test25"].append({"key": "test25/" + r["file"], "path": TEST25 / r["file"], "class": r["class"],
@@ -244,6 +259,7 @@ def main() -> int:
     ap.add_argument("--camera-path", default="", help="camera_path.py to use (main's lane/model 7fcd2fa)")
     ap.add_argument("--method", choices=["softmax", "platt"], default="softmax")
     ap.add_argument("--none-min", type=float, default=0.5)
+    ap.add_argument("--sets", default="", help="comma-separated set names (default: all)")
     a = ap.parse_args()
     global NONE_MIN
     NONE_MIN = a.none_min
@@ -256,9 +272,23 @@ def main() -> int:
                                else np.round(cal, 3).tolist()),
                "train_photos": len(S["train"]), "train_classes": dict(Counter(t["class"] for t in S["train"]))}
     S["test114_eye"] = [x for x in S["test114"] if x["eye"]]
-    for name in ("test25", "test114", "test114_eye", "mytest_eye", "hazard_free", "team_val"):
+    overlap_file = C.ROOT / "distil" / "test_creator_overlap_ids.json"   # team-val photos whose creator also trains
+    overlap = set(json.loads(overlap_file.read_text())) if overlap_file.exists() else set()
+    S["test114_creator_clean"] = [x for x in S["test114"] if x.get("id") not in overlap]
+    names = a.sets.split(",") if a.sets else ["test25", "test114", "test114_eye", "test114_creator_clean",
+                                              "mytest_eye", "hazard_free", "team_val"]
+    results_path = HERE / f"yesno_results_{a.method}_none{a.none_min}.json"
+    if a.sets and results_path.exists():   # add to an earlier run of the same operating point
+        old = json.loads(results_path.read_text())
+        results = {**old, **{k: v for k, v in results.items() if k not in old}}
+    for name in names:
         items = S[name]
         preds = {x["key"]: predict(ans[x["key"]]["p"], cal)[0] for x in items}
+        with (OUT / f"predictions_{a.method}_n{a.none_min}_{name}.jsonl").open("w") as f:   # per photo, for review
+            for x in items:
+                best, sc = predict(ans[x["key"]]["p"], cal)
+                f.write(json.dumps({"key": x["key"], "true": x["class"], "pred": best,
+                                    "p_none": round(sc["none"], 4), "p_yes": ans[x["key"]]["p"]}) + "\n")
         ok = sum(preds[x["key"]] == x["class"] for x in items)
         conf = Counter((x["class"], preds[x["key"]]) for x in items)
         per = {c: f"{sum(1 for x in items if x['class'] == c and preds[x['key']] == c)}/"
@@ -269,7 +299,7 @@ def main() -> int:
              "describer_seconds_per_photo": round(float(np.median([ans[x["key"]]["seconds"] for x in items])), 2)}
         if free:
             r["false_alarms"] = f"{sum(preds[x['key']] != 'none' for x in free)}/{len(free)}"
-        if name in ("test25", "test114", "test114_eye"):   # camera_path.py as is, rows in the agreed order
+        if name in ("test25", "test114", "test114_eye", "test114_creator_clean"):   # camera_path.py as is
             desc = OUT / f"descriptions_yesno_{a.method}_n{a.none_min}_{name}_{a.side}.jsonl"
             with desc.open("w") as f:
                 for x in items:
@@ -283,7 +313,7 @@ def main() -> int:
             subprocess.run(["git", "-C", str(script.parents[3]), "checkout", "--", "model/specialists/results.jsonl"])
         results[name] = r
         log(f"{name}: {json.dumps(r)[:400]}")
-    (HERE / f"yesno_results_{a.method}_none{a.none_min}.json").write_text(json.dumps(results, indent=1) + "\n")
+    results_path.write_text(json.dumps(results, indent=1) + "\n")
     return 0
 
 

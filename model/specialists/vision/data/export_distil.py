@@ -63,8 +63,12 @@ def main() -> int:
             for r in csv.DictReader(f):
                 if conf.get(r["file"], 1.0) >= a.min_conf:
                     items.append((split, Path(r["file"]).stem, C.ROOT / r["file"], r["class"], r["author"]))
-    if a.with_team:
+    if a.with_team:   # the team set reuses the 25 test photos (18 in its train split): never export those
+        t25 = {r["title"].replace("_", " ").strip().lower()
+               for r in csv.DictReader((Path.home() / "summit-assets" / "hazard-photos" / "manifest.csv").open())}
         for r in C.read_jsonl(TEAM / "manifest.jsonl"):
+            if r["title"].replace("_", " ").strip().lower() in t25:
+                continue
             items.append(("test" if r["split"] == "val" else "train", "team-" + r["id"], TEAM / r["file"],
                           TEAM_CLASS.get(r["class"], r["class"]), r["author"]))
     sides, team_sides = {}, {}

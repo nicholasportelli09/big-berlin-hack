@@ -1,0 +1,395 @@
+{
+ "at": "2026-11-29T09:07:56Z",
+ "side": 512,
+ "classes": [
+  "crevasse",
+  "serac_icefall",
+  "cornice",
+  "avalanche_debris",
+  "rockfall",
+  "glacier_stream",
+  "whiteout_fog",
+  "loose_moraine",
+  "none"
+ ],
+ "method": "softmax",
+ "none_min": 0.94,
+ "calibration": [
+  [
+   0.735,
+   0.334,
+   0.243,
+   -0.433,
+   -0.479,
+   0.548,
+   -0.156,
+   -0.279,
+   -0.514
+  ],
+  [
+   0.214,
+   1.494,
+   -0.707,
+   -0.918,
+   -0.272,
+   0.195,
+   0.098,
+   0.255,
+   -0.36
+  ],
+  [
+   -0.262,
+   0.081,
+   1.465,
+   -0.405,
+   -0.623,
+   -0.887,
+   -0.242,
+   0.603,
+   0.27
+  ],
+  [
+   0.12,
+   -0.279,
+   -0.129,
+   1.256,
+   0.392,
+   -0.092,
+   -0.162,
+   -0.653,
+   -0.454
+  ],
+  [
+   -0.305,
+   0.067,
+   -0.056,
+   -0.143,
+   0.375,
+   0.268,
+   -0.257,
+   0.4,
+   -0.348
+  ],
+  [
+   -0.801,
+   -0.282,
+   -0.468,
+   0.192,
+   -0.056,
+   1.312,
+   -0.235,
+   0.278,
+   0.059
+  ],
+  [
+   0.203,
+   -0.6,
+   -0.348,
+   -0.356,
+   0.096,
+   -0.146,
+   1.273,
+   0.128,
+   -0.25
+  ],
+  [
+   -0.034,
+   -0.134,
+   -0.458,
+   -0.714,
+   0.749,
+   -0.167,
+   -0.193,
+   1.266,
+   -0.315
+  ],
+  [
+   -0.528,
+   -0.394,
+   0.485,
+   -0.019,
+   0.489,
+   -0.217,
+   0.347,
+   -0.111,
+   -0.053
+  ],
+  [
+   0.388,
+   0.079,
+   -0.197,
+   -0.17,
+   0.348,
+   -0.267,
+   -0.183,
+   0.017,
+   -0.015
+  ]
+ ],
+ "train_photos": 448,
+ "train_classes": {
+  "cornice": 45,
+  "avalanche_debris": 41,
+  "glacier_stream": 11,
+  "none": 151,
+  "rockfall": 62,
+  "serac_icefall": 69,
+  "loose_moraine": 7,
+  "whiteout_fog": 4,
+  "crevasse": 58
+ },
+ "test25": {
+  "photos": 25,
+  "right_class": "14/25",
+  "per_class": {
+   "avalanche_debris": "1/5",
+   "cornice": "5/6",
+   "crevasse": "6/8",
+   "serac_icefall": "2/6"
+  },
+  "confusions": {
+   "serac_icefall->crevasse": 4,
+   "avalanche_debris->rockfall": 4,
+   "crevasse->avalanche_debris": 1,
+   "crevasse->serac_icefall": 1,
+   "cornice->rockfall": 1
+  },
+  "describer_seconds_per_photo": 2.92,
+  "camera_path": {
+   "model": "vision-camera-path",
+   "label": "camera-yesno-0.8B-softmax-512-test25",
+   "at": "2026-11-29T09:08:26+00:00",
+   "n": 50,
+   "exact_match": 0.56,
+   "per_group": {
+    "real_photo": "28/50"
+   },
+   "median_latency_s": 0.61,
+   "median_gen_tok_s": 130.8,
+   "median_prompt_tok_s": 1466.5,
+   "hazard_match": "28/50",
+   "action_match": "50/50",
+   "no_warning": "0/50",
+   "false_alarm": "0/0",
+   "descriptions": "descriptions_yesno_softmax_n0.94_test25_512.jsonl"
+  }
+ },
+ "test114": {
+  "photos": 114,
+  "right_class": "75/114",
+  "per_class": {
+   "avalanche_debris": "9/11",
+   "cornice": "13/14",
+   "crevasse": "9/16",
+   "glacier_stream": "1/2",
+   "loose_moraine": "0/2",
+   "none": "17/36",
+   "rockfall": "12/14",
+   "serac_icefall": "13/18",
+   "whiteout_fog": "1/1"
+  },
+  "confusions": {
+   "none->cornice": 13,
+   "crevasse->serac_icefall": 5,
+   "serac_icefall->crevasse": 5,
+   "none->rockfall": 3,
+   "none->avalanche_debris": 2,
+   "crevasse->avalanche_debris": 2,
+   "loose_moraine->rockfall": 1,
+   "glacier_stream->serac_icefall": 1,
+   "loose_moraine->glacier_stream": 1,
+   "none->serac_icefall": 1,
+   "rockfall->avalanche_debris": 1,
+   "avalanche_debris->cornice": 1,
+   "avalanche_debris->serac_icefall": 1,
+   "cornice->serac_icefall": 1,
+   "rockfall->loose_moraine": 1
+  },
+  "describer_seconds_per_photo": 2.81,
+  "false_alarms": "19/36",
+  "camera_path": {
+   "model": "vision-camera-path",
+   "label": "camera-yesno-0.8B-softmax-512-test114",
+   "at": "2026-11-29T09:10:42+00:00",
+   "n": 228,
+   "exact_match": 0.658,
+   "per_group": {
+    "real_photo": "150/228"
+   },
+   "median_latency_s": 0.61,
+   "median_gen_tok_s": 130.1,
+   "median_prompt_tok_s": 1427.3,
+   "hazard_match": "150/228",
+   "action_match": "184/228",
+   "no_warning": "0/156",
+   "false_alarm": "38/72",
+   "descriptions": "descriptions_yesno_softmax_n0.94_test114_512.jsonl"
+  }
+ },
+ "test114_eye": {
+  "photos": 93,
+  "right_class": "65/93",
+  "per_class": {
+   "avalanche_debris": "9/11",
+   "cornice": "13/14",
+   "crevasse": "9/16",
+   "glacier_stream": "1/2",
+   "loose_moraine": "0/2",
+   "none": "11/20",
+   "rockfall": "11/12",
+   "serac_icefall": "10/15",
+   "whiteout_fog": "1/1"
+  },
+  "confusions": {
+   "crevasse->serac_icefall": 5,
+   "serac_icefall->crevasse": 5,
+   "none->cornice": 5,
+   "none->avalanche_debris": 2,
+   "crevasse->avalanche_debris": 2,
+   "none->rockfall": 2,
+   "loose_moraine->rockfall": 1,
+   "glacier_stream->serac_icefall": 1,
+   "loose_moraine->glacier_stream": 1,
+   "avalanche_debris->cornice": 1,
+   "avalanche_debris->serac_icefall": 1,
+   "cornice->serac_icefall": 1,
+   "rockfall->loose_moraine": 1
+  },
+  "describer_seconds_per_photo": 2.83,
+  "false_alarms": "9/20",
+  "camera_path": {
+   "model": "vision-camera-path",
+   "label": "camera-yesno-0.8B-softmax-512-test114_eye",
+   "at": "2026-11-29T09:12:33+00:00",
+   "n": 186,
+   "exact_match": 0.699,
+   "per_group": {
+    "real_photo": "130/186"
+   },
+   "median_latency_s": 0.613,
+   "median_gen_tok_s": 129.8,
+   "median_prompt_tok_s": 1433.5,
+   "hazard_match": "130/186",
+   "action_match": "162/186",
+   "no_warning": "0/146",
+   "false_alarm": "18/40",
+   "descriptions": "descriptions_yesno_softmax_n0.94_test114_eye_512.jsonl"
+  }
+ },
+ "mytest_eye": {
+  "photos": 28,
+  "right_class": "21/28",
+  "per_class": {
+   "avalanche_debris": "3/3",
+   "cornice": "3/3",
+   "crevasse": "1/2",
+   "glacier_stream": "1/2",
+   "loose_moraine": "0/2",
+   "none": "6/8",
+   "rockfall": "2/2",
+   "serac_icefall": "4/5",
+   "whiteout_fog": "1/1"
+  },
+  "confusions": {
+   "none->avalanche_debris": 1,
+   "none->crevasse": 1,
+   "loose_moraine->rockfall": 1,
+   "glacier_stream->serac_icefall": 1,
+   "loose_moraine->glacier_stream": 1,
+   "crevasse->serac_icefall": 1,
+   "serac_icefall->crevasse": 1
+  },
+  "describer_seconds_per_photo": 2.83,
+  "false_alarms": "2/8"
+ },
+ "hazard_free": {
+  "photos": 22,
+  "right_class": "12/22",
+  "per_class": {
+   "none": "12/22"
+  },
+  "confusions": {
+   "none->cornice": 5,
+   "none->avalanche_debris": 2,
+   "none->rockfall": 2,
+   "none->crevasse": 1
+  },
+  "describer_seconds_per_photo": 2.8,
+  "false_alarms": "10/22"
+ },
+ "team_val": {
+  "photos": 67,
+  "right_class": "45/67",
+  "per_class": {
+   "avalanche_debris": "6/8",
+   "cornice": "10/11",
+   "crevasse": "8/14",
+   "none": "6/14",
+   "rockfall": "9/10",
+   "serac_icefall": "6/10"
+  },
+  "confusions": {
+   "none->cornice": 5,
+   "crevasse->serac_icefall": 4,
+   "serac_icefall->crevasse": 4,
+   "crevasse->avalanche_debris": 2,
+   "none->rockfall": 2,
+   "avalanche_debris->cornice": 1,
+   "avalanche_debris->serac_icefall": 1,
+   "cornice->serac_icefall": 1,
+   "none->avalanche_debris": 1,
+   "rockfall->loose_moraine": 1
+  },
+  "describer_seconds_per_photo": 2.86,
+  "false_alarms": "8/14"
+ },
+ "test114_creator_clean": {
+  "photos": 79,
+  "right_class": "57/79",
+  "per_class": {
+   "avalanche_debris": "6/6",
+   "cornice": "10/11",
+   "crevasse": "5/9",
+   "glacier_stream": "1/2",
+   "loose_moraine": "0/2",
+   "none": "12/24",
+   "rockfall": "10/11",
+   "serac_icefall": "12/13",
+   "whiteout_fog": "1/1"
+  },
+  "confusions": {
+   "none->cornice": 8,
+   "none->rockfall": 2,
+   "crevasse->serac_icefall": 2,
+   "crevasse->avalanche_debris": 2,
+   "none->avalanche_debris": 1,
+   "loose_moraine->rockfall": 1,
+   "glacier_stream->serac_icefall": 1,
+   "loose_moraine->glacier_stream": 1,
+   "none->serac_icefall": 1,
+   "serac_icefall->crevasse": 1,
+   "rockfall->avalanche_debris": 1,
+   "cornice->serac_icefall": 1
+  },
+  "describer_seconds_per_photo": 2.81,
+  "false_alarms": "12/24",
+  "camera_path": {
+   "model": "vision-camera-path",
+   "label": "camera-yesno-0.8B-softmax-512-test114_creator_clean",
+   "at": "2026-11-29T09:16:14+00:00",
+   "n": 158,
+   "exact_match": 0.722,
+   "per_group": {
+    "real_photo": "114/158"
+   },
+   "median_latency_s": 0.638,
+   "median_gen_tok_s": 123.0,
+   "median_prompt_tok_s": 1369.6,
+   "hazard_match": "114/158",
+   "action_match": "130/158",
+   "no_warning": "0/110",
+   "false_alarm": "24/48",
+   "descriptions": "descriptions_yesno_softmax_n0.94_test114_creator_clean_512.jsonl"
+  }
+ }
+}

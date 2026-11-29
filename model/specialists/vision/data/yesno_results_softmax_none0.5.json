@@ -1,5 +1,5 @@
 {
- "at": "2026-11-29T08:42:39Z",
+ "at": "2026-11-29T09:03:17Z",
  "side": 512,
  "classes": [
   "crevasse",
@@ -16,141 +16,142 @@
  "none_min": 0.5,
  "calibration": [
   [
-   0.751,
-   0.319,
-   0.208,
-   -0.488,
-   -0.408,
-   0.553,
-   -0.163,
-   -0.235,
-   -0.536
+   0.735,
+   0.334,
+   0.243,
+   -0.433,
+   -0.479,
+   0.548,
+   -0.156,
+   -0.279,
+   -0.514
   ],
   [
-   0.161,
-   1.491,
-   -0.717,
-   -0.979,
-   -0.222,
-   0.231,
-   0.092,
-   0.294,
-   -0.352
+   0.214,
+   1.494,
+   -0.707,
+   -0.918,
+   -0.272,
+   0.195,
+   0.098,
+   0.255,
+   -0.36
   ],
   [
-   -0.243,
-   0.087,
-   1.488,
-   -0.357,
-   -0.704,
-   -0.901,
-   -0.232,
-   0.58,
-   0.282
+   -0.262,
+   0.081,
+   1.465,
+   -0.405,
+   -0.623,
+   -0.887,
+   -0.242,
+   0.603,
+   0.27
   ],
   [
-   0.092,
-   -0.249,
-   -0.152,
-   1.289,
-   0.395,
-   -0.103,
-   -0.17,
-   -0.652,
-   -0.45
-  ],
-  [
-   -0.274,
-   0.065,
-   -0.011,
-   -0.167,
-   0.396,
-   0.233,
-   -0.257,
-   0.366,
-   -0.351
-  ],
-  [
-   -0.784,
-   -0.301,
-   -0.522,
-   0.259,
-   -0.111,
-   1.306,
-   -0.217,
-   0.278,
-   0.09
-  ],
-  [
-   0.189,
-   -0.564,
-   -0.359,
-   -0.416,
-   0.141,
-   -0.117,
-   1.246,
-   0.152,
-   -0.272
-  ],
-  [
-   -0.051,
-   -0.152,
-   -0.383,
-   -0.646,
-   0.646,
+   0.12,
+   -0.279,
    -0.129,
-   -0.186,
-   1.231,
-   -0.331
+   1.256,
+   0.392,
+   -0.092,
+   -0.162,
+   -0.653,
+   -0.454
   ],
   [
-   -0.498,
-   -0.451,
-   0.459,
-   0.021,
-   0.436,
-   -0.19,
-   0.358,
-   -0.119,
-   -0.016
+   -0.305,
+   0.067,
+   -0.056,
+   -0.143,
+   0.375,
+   0.268,
+   -0.257,
+   0.4,
+   -0.348
   ],
   [
-   0.435,
-   0.022,
-   -0.15,
-   -0.072,
-   0.263,
-   -0.283,
-   -0.187,
-   0.007,
-   -0.035
+   -0.801,
+   -0.282,
+   -0.468,
+   0.192,
+   -0.056,
+   1.312,
+   -0.235,
+   0.278,
+   0.059
+  ],
+  [
+   0.203,
+   -0.6,
+   -0.348,
+   -0.356,
+   0.096,
+   -0.146,
+   1.273,
+   0.128,
+   -0.25
+  ],
+  [
+   -0.034,
+   -0.134,
+   -0.458,
+   -0.714,
+   0.749,
+   -0.167,
+   -0.193,
+   1.266,
+   -0.315
+  ],
+  [
+   -0.528,
+   -0.394,
+   0.485,
+   -0.019,
+   0.489,
+   -0.217,
+   0.347,
+   -0.111,
+   -0.053
+  ],
+  [
+   0.388,
+   0.079,
+   -0.197,
+   -0.17,
+   0.348,
+   -0.267,
+   -0.183,
+   0.017,
+   -0.015
   ]
  ],
- "train_photos": 466,
+ "train_photos": 448,
  "train_classes": {
-  "cornice": 49,
-  "avalanche_debris": 45,
+  "cornice": 45,
+  "avalanche_debris": 41,
   "glacier_stream": 11,
   "none": 151,
   "rockfall": 62,
-  "serac_icefall": 73,
+  "serac_icefall": 69,
   "loose_moraine": 7,
   "whiteout_fog": 4,
-  "crevasse": 64
+  "crevasse": 58
  },
  "test25": {
   "photos": 25,
-  "right_class": "15/25",
+  "right_class": "13/25",
   "per_class": {
-   "avalanche_debris": "2/5",
+   "avalanche_debris": "1/5",
    "cornice": "4/6",
-   "crevasse": "7/8",
+   "crevasse": "6/8",
    "serac_icefall": "2/6"
   },
   "confusions": {
    "serac_icefall->crevasse": 4,
-   "avalanche_debris->rockfall": 3,
+   "avalanche_debris->rockfall": 4,
    "crevasse->avalanche_debris": 1,
+   "crevasse->serac_icefall": 1,
    "cornice->none": 1,
    "cornice->rockfall": 1
   },
@@ -158,16 +159,16 @@
   "camera_path": {
    "model": "vision-camera-path",
    "label": "camera-yesno-0.8B-softmax-512-test25",
-   "at": "2026-11-29T08:43:10+00:00",
+   "at": "2026-11-29T09:03:47+00:00",
    "n": 50,
-   "exact_match": 0.6,
+   "exact_match": 0.52,
    "per_group": {
-    "real_photo": "30/50"
+    "real_photo": "26/50"
    },
-   "median_latency_s": 0.615,
-   "median_gen_tok_s": 130.6,
-   "median_prompt_tok_s": 1448.2,
-   "hazard_match": "30/50",
+   "median_latency_s": 0.606,
+   "median_gen_tok_s": 131.7,
+   "median_prompt_tok_s": 1476.2,
+   "hazard_match": "26/50",
    "action_match": "48/50",
    "no_warning": "2/50",
    "false_alarm": "0/0",
@@ -210,15 +211,15 @@
   "camera_path": {
    "model": "vision-camera-path",
    "label": "camera-yesno-0.8B-softmax-512-test114",
-   "at": "2026-11-29T08:45:19+00:00",
+   "at": "2026-11-29T09:05:56+00:00",
    "n": 228,
    "exact_match": 0.763,
    "per_group": {
     "real_photo": "174/228"
    },
-   "median_latency_s": 0.6,
+   "median_latency_s": 0.602,
    "median_gen_tok_s": 131.1,
-   "median_prompt_tok_s": 1412.0,
+   "median_prompt_tok_s": 1418.7,
    "hazard_match": "174/228",
    "action_match": "206/228",
    "no_warning": "6/156",
@@ -259,15 +260,15 @@
   "camera_path": {
    "model": "vision-camera-path",
    "label": "camera-yesno-0.8B-softmax-512-test114_eye",
-   "at": "2026-11-29T08:47:07+00:00",
+   "at": "2026-11-29T09:07:44+00:00",
    "n": 186,
    "exact_match": 0.753,
    "per_group": {
     "real_photo": "140/186"
    },
    "median_latency_s": 0.606,
-   "median_gen_tok_s": 130.9,
-   "median_prompt_tok_s": 1421.8,
+   "median_gen_tok_s": 131.0,
+   "median_prompt_tok_s": 1425.1,
    "hazard_match": "140/186",
    "action_match": "170/186",
    "no_warning": "6/146",
@@ -290,11 +291,11 @@
    "whiteout_fog": "1/1"
   },
   "confusions": {
-   "crevasse->serac_icefall": 1,
-   "none->serac_icefall": 1,
+   "none->crevasse": 1,
    "loose_moraine->rockfall": 1,
    "glacier_stream->serac_icefall": 1,
    "loose_moraine->glacier_stream": 1,
+   "crevasse->serac_icefall": 1,
    "serac_icefall->crevasse": 1
   },
   "describer_seconds_per_photo": 2.83,
@@ -308,7 +309,7 @@
   },
   "confusions": {
    "none->rockfall": 2,
-   "none->serac_icefall": 1
+   "none->crevasse": 1
   },
   "describer_seconds_per_photo": 2.8,
   "false_alarms": "3/22"
@@ -337,5 +338,54 @@
   },
   "describer_seconds_per_photo": 2.86,
   "false_alarms": "2/14"
+ },
+ "test114_creator_clean": {
+  "photos": 79,
+  "right_class": "64/79",
+  "per_class": {
+   "avalanche_debris": "6/6",
+   "cornice": "9/11",
+   "crevasse": "5/9",
+   "glacier_stream": "1/2",
+   "loose_moraine": "0/2",
+   "none": "20/24",
+   "rockfall": "10/11",
+   "serac_icefall": "12/13",
+   "whiteout_fog": "1/1"
+  },
+  "confusions": {
+   "none->cornice": 2,
+   "crevasse->serac_icefall": 2,
+   "crevasse->avalanche_debris": 2,
+   "loose_moraine->rockfall": 1,
+   "glacier_stream->serac_icefall": 1,
+   "loose_moraine->glacier_stream": 1,
+   "none->serac_icefall": 1,
+   "serac_icefall->crevasse": 1,
+   "rockfall->avalanche_debris": 1,
+   "cornice->serac_icefall": 1,
+   "cornice->none": 1,
+   "none->rockfall": 1
+  },
+  "describer_seconds_per_photo": 2.81,
+  "false_alarms": "4/24",
+  "camera_path": {
+   "model": "vision-camera-path",
+   "label": "camera-yesno-0.8B-softmax-512-test114_creator_clean",
+   "at": "2026-11-29T09:14:21+00:00",
+   "n": 158,
+   "exact_match": 0.81,
+   "per_group": {
+    "real_photo": "128/158"
+   },
+   "median_latency_s": 0.615,
+   "median_gen_tok_s": 128.1,
+   "median_prompt_tok_s": 1402.3,
+   "hazard_match": "128/158",
+   "action_match": "144/158",
+   "no_warning": "2/110",
+   "false_alarm": "8/48",
+   "descriptions": "descriptions_yesno_softmax_n0.5_test114_creator_clean_512.jsonl"
+  }
  }
 }
