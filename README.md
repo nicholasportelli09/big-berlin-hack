@@ -293,7 +293,8 @@ Tools: Xcode, Swift Package Manager, Node, Python 3 for the data and scoring scr
 
 ## Data and licences
 
-Third-party data, photos, fonts and models keep their own licences, listed here.
+The code is under the [MIT licence](LICENSE). Third-party data, photos, fonts, models and the distil labs playbook
+(`hackathon.md`, `.claude/skills/distil-hackathon`) are not part of it and keep their own terms.
 
 | Data | Source | Licence and credit |
 |---|---|---|
