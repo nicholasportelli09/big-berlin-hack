@@ -44,7 +44,9 @@ import Testing
                      "set up in \(Self.ms(since: launched)) ms; footprint \(Self.mb()) MB"]
         var answered = 0
         var spokenOK = 0
-        for (i, said) in Self.requests.enumerated() {
+        // SUMMIT_G6_SAID="a|b": other sentences (to check a demo phrasing); the default is the G6 list.
+        let requests = Self.env["SUMMIT_G6_SAID"].map { $0.split(separator: "|").map(String.init) } ?? Self.requests
+        for (i, said) in requests.enumerated() {
             let start = ContinuousClock.now
             let (audio, speech) = try await voice.synthesize(said)
             let ttsMs = Self.ms(since: start)
@@ -80,13 +82,14 @@ import Testing
             #expect(!plan.steps.isEmpty || plan.sentence != nil, "\(photo.lastPathComponent): no answer")
         }
         await models.unloadAll()
-        lines.append("answered \(answered)/\(Self.requests.count) requests; heard word for word \(spokenOK)/\(Self.requests.count); "
+        lines.append("answered \(answered)/\(requests.count) requests; heard word for word \(spokenOK)/\(requests.count); "
                      + "process peak footprint \(Self.peakMB()) MB (Mac, not the phone); total \(Self.ms(since: launched) / 1000) s")
         let report = lines.joined(separator: "\n")
         print(report)
         let dir = PipelinePaths.repo.appending(path: "ios/SummitCore/.build/engine-reports")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        try report.write(to: dir.appending(path: "g6-mac.txt"), atomically: true, encoding: .utf8)
+        try report.write(to: dir.appending(path: Self.env["SUMMIT_G6_SAID"] == nil ? "g6-mac.txt" : "g6-said.txt"),
+                         atomically: true, encoding: .utf8)
     }
 
     static func ms(since start: ContinuousClock.Instant) -> Int {
