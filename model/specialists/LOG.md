@@ -390,3 +390,22 @@ Measured on the Mac with `eval_llama.py` (same prompts, same test sets, temperat
   own copies in ~/summit-assets/models/summit/mlx, separate files). Freed 9,131 MB (26 GB free after). Kept:
   Qwen3.5-2B-4bit-text, -6bit-text, Qwen3.5-0.8B-4bit, every GGUF, adapter and the HF staging set. eval_mlx.py's
   default base is now the 4-bit text-only folder (same scores as the full 4-bit: e2e 0.870).
+- 2026-11-29 07:49: Orca restarted around 00:20; this session was down until 07:49 (nothing ran in between; the
+  OmniForge gauntlet had stopped in its Study stage, with no spec or tests yet).
+- 2026-11-29 08:00: controller it3 (C4, account 2, $1.99): distil's eval 0.596 -> 0.936 on 94 rows (old 76/82,
+  via_avoid 12/12). DECIDING check, llama.cpp Q4_K_M, v3 prompt + schema, 94 rows: base 0.670 (57/82 old, 6/12
+  new), it2 0.957 (79/82, 11/12), it3 0.968 (79/82, 12/12). PASSES the rule (>= 79/82 and >= 11/12). Misses: "drop
+  the view down to eye level" (top_down), "make it bigger i cant read the names" (zoom_out), "take us around the
+  crevasse to the monte rosa hut" (fly_to). End to end with it3: 0.905 on 304, 263/292 = 0.901 on the old 292 (it2:
+  264/292). Caveat: it2 with only the new prompt and schema already gets 11/12 via_avoid.
+- 2026-11-29 08:15: it3 shipped the AGENTS.md way: GGUF only (MLX is stopped) to the private HF repo, revision
+  468d9e2003083bd85d406de73364e26727125bff (gguf/controller.gguf sha256 7dfdf0af..., 87,307,264 B; model card
+  updated; it2 stays at cd0ae98). The release is ONE commit, 65d6439 on lane/model-it3-release (main ef99805):
+  tools.json via/avoid, prompts/controller.txt v3, tool-routing.json gap closed, summit-models.json
+  controller-adapter-gguf source (2 lines), Fixtures/prompt_controller.txt (re-rendered with Qwen3.5's chat
+  template; the renderer reproduces the old fixture byte for byte). check_routing ok, sync_prompts --check ok, the
+  Swift loader validates, summit-models downloads it3. Not pushed to main by me: the merge agent owns ios/SummitCore
+  (AGENTS.md); it is cherry-picking it into lane/merge and rerunning G1-G5 and G7.
+- 2026-11-29 08:24: vision: the data worker had 17 labelled photos (1,267 candidates, 104 checked) by morning, too
+  few to train a describer; the gauntlet stays stopped until Wiktor decides (coordinator recommends stopping for
+  today). via/avoid total spend $14.94 (account 2).

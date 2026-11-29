@@ -1,50 +1,66 @@
-# SUMMIT models: results (28 Nov)
+# SUMMIT models: results (29 Nov)
 
-**Headline: our fine-tuned small models vs the same models untrained, on the runtime the demo uses (MLX on the
-iPhone, Qwen3.5-2B at 6-bit).** Through the whole voice path (router, then the specialist), exact answers rise from
-**0.432 to 0.911**; on the team's 50 hand-written commands from **35/50 to 49/50**.
+**Headline: our fine-tuned small models vs the same models untrained, on the runtime the iPhone app ships
+(llama.cpp: one Qwen3.5-2B Q4_K_M base + one LoRA adapter per specialist).** Through the whole voice path (router,
+then the specialist), exact answers rise from **0.449 to 0.904**; on the team's 50 hand-written commands from
+**36/50 to 49/50**.
 
-## Lift per model on MLX 6-bit (the demo's runtime)
+## Lift per model on llama.cpp Q4_K_M (the shipped runtime)
 
-One shared base, mlx-community/Qwen3.5-2B-6bit (language weights 1,459 MB; a text-only copy without the unused
-vision tower is at `~/summit-assets/models/mlx/Qwen3.5-2B-6bit-text`), and one LoRA adapter per specialist, loaded
-as SummitCore's `PEFTRemap.swift` does and switched per request.
+One shared base, Qwen3.5-2B Q4_K_M GGUF (1,222 MB of language weights, memory-mapped), and one 87 MB LoRA adapter per
+specialist, switched per request. The adapters are in the private Hugging Face repo `riripatate/summit-adapters`.
 
 | Model | What it does | Untrained base | **Fine-tuned** | Teacher (GLM-5.3) | Test rows | Median latency (Mac) |
 |---|---|---|---|---|---|---|
-| Router | picks the specialist(s) for a transcript | 0.630 | **0.976** | 0.99 | 292 | 0.67 s |
-| Controller | map actions: fly, layers, views, routes, new walking route | 0.707 | **0.976** | 0.96 | 82 | 0.29 s |
-| Emergency | structured rescue report, only stated facts | 0.261 | **0.826** | 0.83 | 23 | 0.50 s |
-| Knowledge | picks the stored answer: bulletin, terrain, hazards, first aid, gear, position, alpine terms | 0.625 | **0.917** | 0.97 | 192 | 0.32 s |
-| Vision interpreter | photo description -> hazard, level, action, reroute | 0.191 | **0.867** | 0.86 | 241 | 0.85 s |
-| **End to end** | transcript -> router -> specialist(s) -> app actions | **0.432** | **0.911** | | 292 | 0.42 s |
+| Router | picks the specialist(s) for a transcript | 0.654 | **0.976** | 0.99 | 292 | 0.06 s |
+| Controller | map actions: fly, layers, views, routes, new walking route | 0.683 | **0.976** | 0.96 | 82 | 0.32 s |
+| Emergency | structured rescue report, only stated facts | 0.348 | **0.826** | 0.83 | 23 | 0.62 s |
+| Knowledge | picks the stored answer: bulletin, terrain, hazards, first aid, gear, position, alpine terms | 0.589 | **0.906** | 0.97 | 192 | 0.69 s |
+| Vision interpreter | photo description -> hazard, level, action, reroute | 0.282 | **0.867** | 0.86 | 241 | 1.09 s |
+| **End to end** | transcript -> router -> specialist(s) -> app actions | **0.449** | **0.904** | | 292 | 1.03 s |
 
-End to end by group (untrained -> fine-tuned, MLX 6-bit):
+End to end by group (untrained -> fine-tuned, llama.cpp Q4_K_M):
 
 | Group | Untrained | Fine-tuned |
 |---|---|---|
-| Team's 50 hand-written commands | 35/50 | **49/50** |
-| Two commands in one sentence | 6/16 | **15/16** |
-| German, French, Italian | 19/33 | **33/33** |
+| Team's 50 hand-written commands | 36/50 | **49/50** |
+| Two commands in one sentence | 5/16 | **15/16** |
+| German, French, Italian | 18/33 | **32/33** |
 | Position and alpine knowledge | 12/20 | **19/20** |
-| New walking routes (trace_route) | 2/10 | **10/10** |
-| Lookups (hazards, first aid, gear) | 52/163 | **140/163** |
+| New walking routes (trace_route) | 5/10 | **10/10** |
+| Lookups (hazards, first aid, gear) | 55/163 | **139/163** |
 
-Vision interpreter by group (untrained -> fine-tuned): real hazard photos through the 0.8B describer **0/50 ->
-21/50** (capped by the describer); generated photo descriptions **46/191 -> 188/191**. Latencies are on a MacBook
-(system prompt cached per model); on the iPhone 16 Pro the ios-engine worker measures them.
+Vision interpreter by group (untrained -> fine-tuned): real hazard photos through the 0.8B describer **6/50 ->
+21/50** (capped by the describer); generated photo descriptions **62/191 -> 188/191**. Latencies are on a MacBook
+(system prompt cached per model) and vary with the Mac's load; on the iPhone 16 Pro the ios-engine worker measures them.
 
-## The same adapters on other runtimes (comparison)
+## New on 29 Nov: routes through or around a named place (controller iteration 3)
 
-| Model | MLX 6-bit (demo) | MLX 4-bit | llama.cpp Q4_K_M |
+"Route to the Hörnli hut via Schwarzsee but not through the Furggsattel": `trace_route` learned `via` and `avoid`
+(job description v3: 26 new seed rows in four languages + 452 generated rows; $14.94 on distil). The pass rule was
+fixed before any result: at least 79/82 on the old rows and 11/12 on the new via / avoid rows, on llama.cpp Q4_K_M.
+
+| Controller, 94 test rows (v3 prompt and schema) | Untrained | it2 (shipped until now) | **it3** |
 |---|---|---|---|
-| Router | 0.630 -> **0.976** | 0.435 -> 0.976 | 0.654 -> 0.976 |
-| Controller | 0.707 -> **0.976** | 0.549 -> 0.939 | 0.683 -> 0.976 |
-| Emergency | 0.261 -> **0.826** | 0.174 -> 0.783 | 0.348 -> 0.826 |
-| Knowledge | 0.625 -> **0.917** | 0.531 -> 0.870 | 0.589 -> 0.906 |
-| Vision interpreter | 0.191 -> **0.867** | 0.212 -> 0.880 | 0.282 -> 0.867 |
-| **End to end** | **0.432 -> 0.911** | 0.236 -> 0.870 | 0.449 -> 0.904 |
-| Base weights (language part) | 1,459 MB | 1,010 MB | 1,222 MB (GGUF, memory-mapped) |
+| Old 82 rows | 57/82 | 79/82 | **79/82** |
+| New via / avoid rows (4 languages, incl. 3 that must not use them) | 6/12 | 11/12 | **12/12** |
+| All | 0.670 | 0.957 | **0.968** |
+
+End to end with it3: 0.905 on 304 rows, 0.901 on the old 292 (it2: 0.904). It passed, and ships as one commit
+(prompt, schema, routing gap, config, prompt fixture: `lane/model-it3-release` 65d6439), applied by the merge agent;
+it2 stays the rollback (Hugging Face revision cd0ae98).
+
+## The same adapters on other runtimes (comparison; MLX is not shipped since 28 Nov 22:05)
+
+| Model | llama.cpp Q4_K_M (shipped) | MLX 6-bit | MLX 4-bit |
+|---|---|---|---|
+| Router | 0.654 -> **0.976** | 0.630 -> 0.976 | 0.435 -> 0.976 |
+| Controller | 0.683 -> **0.976** | 0.707 -> 0.976 | 0.549 -> 0.939 |
+| Emergency | 0.348 -> **0.826** | 0.261 -> 0.826 | 0.174 -> 0.783 |
+| Knowledge | 0.589 -> **0.906** | 0.625 -> 0.917 | 0.531 -> 0.870 |
+| Vision interpreter | 0.282 -> **0.867** | 0.191 -> 0.867 | 0.212 -> 0.880 |
+| **End to end** | **0.449 -> 0.904** | 0.432 -> 0.911 | 0.236 -> 0.870 |
+| Base weights (language part) | 1,222 MB (GGUF, memory-mapped) | 1,459 MB | 1,010 MB |
 
 The adapters work on all three: fine-tuned scores agree within a few rows. MLX 4-bit loses a little (plain 4-bit;
 only 3 of its 35 misses are values outside the tool schema, so it is precision, not the missing grammar that
@@ -101,14 +117,18 @@ camera path = description -> the fine-tuned vision interpreter (llama.cpp Q4_K_M
 Not worth switching: the 2B says "shapes: none" far more often, so real hazards get no warning. The 0.8B wins partly
 by naming an overhanging lip of snow on most photos; false alarms on photos without a hazard are not measured (no
 such photos in the test set). Mac: one llama-server with the 2B, its projector and the five adapters used 2,752 MB;
-MLX 2B 4-bit describing alone peaked at 2.97 GB.
+MLX 2B 4-bit describing alone peaked at 2.97 GB. A describer fine-tuned on labelled photos (distil supports vision
+students) was prepared overnight but not trained: only 17 photos were labelled by morning.
 
 ## Read with care
 
 - The emergency test set is small (23 rows): one row is 4 points.
+- Controller it3 meets its rule exactly (79/82 old rows, the threshold); it2 under its own prompt had 80/82. The
+  via / avoid set is 12 rows, and it2 with only the new prompt and schema already gets 11 of them.
 - The vision real-photo group is capped by the off-the-shelf 0.8B describer (it names the right hazard shape in
   about 9 of 25 photos); the interpreter itself scores 0.98 on clear descriptions.
 - distil's server-side evaluation and llama.cpp differ by about ±0.02-0.04 per model; the shipped adapters were
-  chosen on llama.cpp (knowledge iteration 1: 0.906 here vs 0.880 for the larger iteration).
+  chosen on llama.cpp (knowledge iteration 1: 0.906 here vs 0.880 for the larger iteration; controller it3: 0.936
+  on distil vs 0.968 here).
 - The models never say "safe": the vision interpreter reports possible hazards only, and the app reads stored,
   checked text for every answer.
