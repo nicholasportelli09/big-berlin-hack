@@ -14,7 +14,12 @@
   iPhone." **The word "scripted" is no longer in the film** (asked for at 12:43): the answers on screen are still the
   page's scripted results and nothing was recorded on an iPhone, so say so if asked. PITCH-PLAN.md asks for that
   sentence to be spoken.
-- The 30 s cut (v7) does not have these changes unless a `summit-v8-30s` file is listed below.
+- **30 s cut, v8:** `summit-v8-30s-4k.mp4`, `summit-v8-30s-1080.mp4`. Same corrections; no scores and no "run locally"
+  line (its end card is 2.8 s, too short to read that sentence). Checks: 1800 frames all different, no black or flash
+  frames, -14.1 LUFS, -2.6 dBTP, sound within 1.78 frames.
+- v8 50 s checks: 3000 frames all different, no black or flash frames, brightness steps at frames 2004, 2005, 2352,
+  -14.1 LUFS, -2.7 dBTP, sound within 1.56 frames, 30 of 30 captions pass. No critic saw v8.
+- The v7 files below are the versions before these corrections: do not show them.
 
 **Sound not auditioned.** Nobody has listened to either cut; everything about the sound was measured. Listen once.
 
