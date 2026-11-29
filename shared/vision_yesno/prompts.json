@@ -1,0 +1,56 @@
+{
+ "model": "the shipped describer: Qwen3.5-0.8B-Q8_0.gguf + mmproj-F16.gguf on llama.cpp build 12359 (b1b770d90), chat template from the GGUF (--jinja) with enable_thinking false",
+ "image": {
+  "longest_side": 512,
+  "resample": "Lanczos (PIL Image.thumbnail)",
+  "jpeg_quality": 90,
+  "note": "the photo is shrunk so its longest side is 512 px, then handed to the projector"
+ },
+ "request": {
+  "messages": "one user message: the image first, then the question text",
+  "temperature": 0,
+  "max_tokens": 1,
+  "top_logprobs": 20
+ },
+ "p_yes": "take the 20 most probable first answer tokens; y = sum of the probabilities of those whose text, trimmed and lowercased, is 'yes', n = the same for 'no'; p_yes = y / (y + n), or 0.5 when y + n <= 0.05; rounded to 4 decimals",
+ "questions": [
+  {
+   "class": "crevasse",
+   "text": "Does this photo show a crevasse (a crack or slot in glacier ice or snow)? Answer yes or no."
+  },
+  {
+   "class": "serac_icefall",
+   "text": "Does this photo show seracs or an icefall (towers or blocks of glacier ice)? Answer yes or no."
+  },
+  {
+   "class": "cornice",
+   "text": "Does this photo show an overhanging snow cornice on a ridge? Answer yes or no."
+  },
+  {
+   "class": "avalanche_debris",
+   "text": "Does this photo show avalanche debris (piled, broken snow below a slope)? Answer yes or no."
+  },
+  {
+   "class": "rockfall",
+   "text": "Does this photo show fallen rocks or rockfall debris? Answer yes or no."
+  },
+  {
+   "class": "glacier_stream",
+   "text": "Does this photo show water flowing on or through glacier ice (a meltwater stream or a moulin)? Answer yes or no."
+  },
+  {
+   "class": "whiteout_fog",
+   "text": "Is the view in this photo mostly hidden by fog, cloud or a whiteout? Answer yes or no."
+  },
+  {
+   "class": "loose_moraine",
+   "text": "Does this photo show a slope of loose gravel, scree or moraine rubble? Answer yes or no."
+  },
+  {
+   "class": "none",
+   "text": "Does this photo show only ordinary mountain scenery, with no visible hazard? Answer yes or no."
+  }
+ ],
+ "rendered_prompt_example": "<|im_start|>user\n<__media__>Does this photo show a crevasse (a crack or slot in glacier ice or snow)? Answer yes or no.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+ "rendered_prompt_note": "<__media__> is llama.cpp's mtmd media marker: mtmd_tokenize puts the image embedding there (with the model's vision start/end tokens)"
+}

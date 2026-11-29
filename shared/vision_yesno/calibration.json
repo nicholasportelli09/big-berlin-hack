@@ -1,0 +1,252 @@
+{
+ "version": "yesno-0.8B-2026-11-29",
+ "classes": [
+  "crevasse",
+  "serac_icefall",
+  "cornice",
+  "avalanche_debris",
+  "rockfall",
+  "glacier_stream",
+  "whiteout_fog",
+  "loose_moraine",
+  "none"
+ ],
+ "features": "x = [logit(clip(p_yes[k], 1e-4, 1 - 1e-4)) for k in classes] + [1.0]",
+ "weights": [
+  [
+   0.734536,
+   0.334248,
+   0.243267,
+   -0.432696,
+   -0.478508,
+   0.547524,
+   -0.155505,
+   -0.278862,
+   -0.514004
+  ],
+  [
+   0.214069,
+   1.493679,
+   -0.706554,
+   -0.918471,
+   -0.271694,
+   0.195466,
+   0.098478,
+   0.254909,
+   -0.359884
+  ],
+  [
+   -0.261888,
+   0.081236,
+   1.464805,
+   -0.405321,
+   -0.623479,
+   -0.887,
+   -0.241859,
+   0.603186,
+   0.27032
+  ],
+  [
+   0.12046,
+   -0.278551,
+   -0.129021,
+   1.255619,
+   0.392099,
+   -0.092185,
+   -0.16152,
+   -0.653336,
+   -0.453565
+  ],
+  [
+   -0.304621,
+   0.066561,
+   -0.055674,
+   -0.143322,
+   0.374739,
+   0.267755,
+   -0.257462,
+   0.399606,
+   -0.347581
+  ],
+  [
+   -0.800586,
+   -0.281909,
+   -0.467829,
+   0.192348,
+   -0.056087,
+   1.311568,
+   -0.23483,
+   0.278494,
+   0.058831
+  ],
+  [
+   0.202979,
+   -0.600161,
+   -0.348398,
+   -0.355931,
+   0.09607,
+   -0.145527,
+   1.272977,
+   0.127863,
+   -0.249872
+  ],
+  [
+   -0.033559,
+   -0.133614,
+   -0.457929,
+   -0.714381,
+   0.74925,
+   -0.167423,
+   -0.193268,
+   1.266318,
+   -0.315394
+  ],
+  [
+   -0.527744,
+   -0.393684,
+   0.484927,
+   -0.018823,
+   0.489289,
+   -0.216859,
+   0.347332,
+   -0.111496,
+   -0.052941
+  ],
+  [
+   0.387806,
+   0.079288,
+   -0.197407,
+   -0.170181,
+   0.348159,
+   -0.267282,
+   -0.182606,
+   0.016875,
+   -0.014652
+  ]
+ ],
+ "weights_shape": "10 rows (the 9 logits in classes order, then the bias) x 9 columns (classes)",
+ "decision": "probs = softmax(x . weights); best = argmax(probs); if best == 'none' and probs['none'] < none_min: best = argmax over the 8 hazard classes",
+ "operating_points": {
+  "default": {
+   "none_min": 0.5,
+   "chosen_by": "5-fold CV on train photos grouped by creator: same accuracy as no threshold (0.714) with fewer hazards called none (6.4 % vs 6.7 %)",
+   "measured_on_held_out_photos": {
+    "test25": {
+     "right_class": "13/25",
+     "exact": "26/50",
+     "action": "48/50",
+     "no_warning": "2/50",
+     "false_alarm": "0/0"
+    },
+    "test114": {
+     "right_class": "87/114",
+     "exact": "174/228",
+     "action": "206/228",
+     "no_warning": "6/156",
+     "false_alarm": "10/72"
+    },
+    "test114_eye": {
+     "right_class": "70/93",
+     "exact": "140/186",
+     "action": "170/186",
+     "no_warning": "6/146",
+     "false_alarm": "4/40"
+    },
+    "hazard_free_photos_false_alarms": "3/22"
+   }
+  },
+  "strict": {
+   "none_min": 0.94,
+   "chosen_by": "5-fold CV on train photos grouped by creator: lowest none_min whose missed-hazard rate is <= the current describer path's 2/156 (CV: 0.67 % missed, 57 % false alarms)",
+   "measured_on_held_out_photos": {
+    "test25": {
+     "right_class": "14/25",
+     "exact": "28/50",
+     "action": "50/50",
+     "no_warning": "0/50",
+     "false_alarm": "0/0"
+    },
+    "test114": {
+     "right_class": "75/114",
+     "exact": "150/228",
+     "action": "184/228",
+     "no_warning": "0/156",
+     "false_alarm": "38/72"
+    },
+    "test114_eye": {
+     "right_class": "65/93",
+     "exact": "130/186",
+     "action": "162/186",
+     "no_warning": "0/146",
+     "false_alarm": "18/40"
+    },
+    "hazard_free_photos_false_alarms": "10/22"
+   }
+  }
+ },
+ "assess_hazards_id": {
+  "crevasse": "crevasse",
+  "serac_icefall": "icefall_serac",
+  "cornice": "cornice",
+  "avalanche_debris": "avalanche",
+  "rockfall": "rockfall",
+  "glacier_stream": "glacier_stream",
+  "whiteout_fog": "whiteout_fog",
+  "loose_moraine": "loose_moraine",
+  "none": "none"
+ },
+ "describer_line": {
+  "crevasse": {
+   "ground": "glacier ice and snow",
+   "shapes": "a crack or slot in the snow or ice"
+  },
+  "serac_icefall": {
+   "ground": "glacier ice",
+   "shapes": "a wall or tower of ice blocks"
+  },
+  "cornice": {
+   "ground": "snow",
+   "shapes": "an overhanging lip of snow on a ridge"
+  },
+  "avalanche_debris": {
+   "ground": "snow",
+   "shapes": "a pile of broken snow below a slope"
+  },
+  "rockfall": {
+   "ground": "rock and snow",
+   "shapes": "fallen rocks on the snow or path"
+  },
+  "glacier_stream": {
+   "ground": "glacier ice",
+   "shapes": "water running on the ice"
+  },
+  "whiteout_fog": {
+   "ground": "snow",
+   "shapes": "fog, no horizon"
+  },
+  "loose_moraine": {
+   "ground": "gravel and rock",
+   "shapes": "a slope of loose rubble"
+  },
+  "none": {
+   "ground": "snow and rock",
+   "shapes": "none"
+  }
+ },
+ "train": {
+  "photos": 448,
+  "from": "manifest_train.csv (vision-data) + vision/hazard-photos train split, minus the 18 test photos that split contains; none of the 25 test photos or the 114 agreed test rows",
+  "classes": {
+   "avalanche_debris": 41,
+   "cornice": 45,
+   "crevasse": 58,
+   "glacier_stream": 11,
+   "loose_moraine": 7,
+   "none": 151,
+   "rockfall": 62,
+   "serac_icefall": 69,
+   "whiteout_fog": 4
+  }
+ },
+ "not_covered": "wet_snow_glide, slip_hard_snow_ice (no train photos): the check never answers them"
+}
