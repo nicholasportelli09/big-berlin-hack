@@ -50,6 +50,9 @@ By [13:58](docs/partners/aikido-1358.png) both "exposed secret" entries (false a
 
 ## Results: fine-tuned against the same model untrained
 
+**The five adapters are open weights:** [huggingface.co/riripatate/summit-adapters](https://huggingface.co/riripatate/summit-adapters),
+with sizes, sha256 and licence in [`MODELS.md`](MODELS.md).
+
 Same base model (Qwen3.5-2B Q4_K_M), same prompts, same engine as the phone (llama.cpp), temperature 0. A row counts only if
 **every tool call and every argument is exactly right and in order**; there is no partial credit.
 
@@ -226,8 +229,8 @@ mkdir -p ~/summit-assets/ios && (cd ~/summit-assets/ios \
      --local-dir whisperkit/tokenizers/models/openai/whisper-base)
 ```
 
-The language models, and everything packed into one folder for the phone (about 3 GB, `ios/SummitAssets`). With access to the
-private adapters, set `HF_TOKEN` to your Hugging Face token first. `status` must say "ready offline" for llama.cpp, and the
+The language models, and everything packed into one folder for the phone (about 3 GB, `ios/SummitAssets`). For the
+adapters no token is needed: they are public ([`MODELS.md`](MODELS.md)). `status` must say "ready offline" for llama.cpp, and the
 last line stores today's SLF bulletin.
 
 ```sh
@@ -245,7 +248,7 @@ Then build the map (step 2), open `ios/Summit.xcodeproj`, choose the scheme **Su
 identifier** under Signing, your iPhone, and Run. **Open the app once with signal** (iOS verifies a newly installed app
 online), then switch to airplane mode. The first launch prepares the models; give it a minute.
 
-**Without access to the adapters** the download stops with an error at the first one, after the base models. Continue with
+**If the adapter download fails** (no network to Hugging Face), it stops with an error at the first adapter, after the base models. Continue with
 `status`: the app then runs every role on the untrained base model. It works, with far lower accuracy.
 
 ### 5. Optional: the online extras
@@ -273,7 +276,7 @@ git), `research` fetches the Tavily briefing. Then press Run in Xcode again.
 
 Test sets, training configurations, results and the scorer are on branch `lane/model`; the exact commands are at the top of
 `model/specialists/eval_llama.py` (one `llama-server` with the base and the adapters, then the script). The untrained column
-needs only the public base model. The fine-tuned column needs the adapters, which are in a private Hugging Face repository.
+needs only the public base model. The fine-tuned column needs the adapters, which are public on Hugging Face ([`MODELS.md`](MODELS.md)).
 
 ## APIs, frameworks and tools
 
@@ -310,7 +313,8 @@ Tools: Xcode, Swift Package Manager, Node, Python 3 for the data and scoring scr
 ## Data and licences
 
 The code is under the [MIT licence](LICENSE). Third-party data, photos, fonts, models and the distil labs playbook
-(`hackathon.md`, `.claude/skills/distil-hackathon`) are not part of it and keep their own terms.
+(`hackathon.md`, `.claude/skills/distil-hackathon`) are not part of it and keep their own terms. The five fine-tuned adapters are
+public under the distil labs R&D License (non-commercial) on top of Qwen3.5-2B (Apache-2.0): [`MODELS.md`](MODELS.md).
 
 | Data | Source | Licence and credit |
 |---|---|---|
