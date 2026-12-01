@@ -232,7 +232,7 @@ Skipped for speed (hackathon.md): blind review of smokes, memory smoke before tr
   it3 are both within the noise of it1 (0.973): plateau, router stops; it3 is the final router. Left: four
   knowledge questions about conditions read as none, the guard dog as vision, seizure slang, steep-slope location.
 - 2026-11-28 16:47: account 2 signed in (profile ~/.config/distil-profiles/friend1): Wiktor's own second distil
-  account (wiktor.k...@gmail.com, $200), not a friend's; the coordinator said use it. Account 1 is about used up by
+  account (email removed, $200), not a friend's; the coordinator said use it. Account 1 is about used up by
   dry-run prices, so new jobs go to account 2. Knowledge alternative B on account 2: K2 copied (6ac98248...),
   +1,500 rows of the usual mix ($55.99), then 2B and 0.8B (it2b-*); alternative A (aimed-1, 700 rows) runs on
   account 1; the better one is kept.
